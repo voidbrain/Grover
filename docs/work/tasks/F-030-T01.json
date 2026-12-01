@@ -44,5 +44,10 @@
     "estimateAgentHours": 1.0,
     "ownerHours": 0
   },
-  "prs": []
+  "prs": [
+    {
+      "pr": 79,
+      "note": "implemented and verified"
+    }
+  ]
 }
