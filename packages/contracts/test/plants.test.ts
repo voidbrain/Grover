@@ -8,8 +8,10 @@ import {
   ancestry,
   generationLabel,
   geneticsLabel,
+  isPlantClosed,
   lineage,
   phaseForPlant,
+  plantClosedOn,
 } from '../src/index.ts';
 import { slugify } from '../src/kinds.ts';
 
@@ -22,6 +24,40 @@ test('plant rules: a seedling has no mother, no plant is its own mother', () => 
   assert.equal(Plant.safeParse({ id: 'a', name: 'A', generation: 1, motherId: 'a' }).success, false);
   assert.equal(Plant.safeParse({ id: 'a', name: 'A', generation: 2, motherId: 'b' }).success, true);
   assert.equal(Plant.safeParse({ id: 'a', name: 'A', startedOn: '24/11/2026' }).success, false, 'dates are YYYY-MM-DD');
+});
+
+test('ended plant rules (F-031): history without a harvest, mutually exclusive with harvestedOn', () => {
+  const open = Plant.parse({ id: 'p', name: 'P', startedOn: '2026-01-01', placedOn: '2026-01-10' });
+  assert.equal(open.endedOn, null);
+  assert.equal(isPlantClosed(open), false);
+  assert.equal(plantClosedOn(open), null);
+
+  const ended = Plant.parse({
+    id: 'p',
+    name: 'P',
+    startedOn: '2026-01-01',
+    placedOn: '2026-01-10',
+    endedOn: '2026-02-01',
+  });
+  assert.equal(isPlantClosed(ended), true);
+  assert.equal(plantClosedOn(ended), '2026-02-01');
+  assert.equal(ended.harvestedOn, null);
+
+  assert.equal(
+    Plant.safeParse({ id: 'p', name: 'P', harvestedOn: '2026-02-01', endedOn: '2026-02-01' }).success,
+    false,
+    'cannot be both harvested and ended',
+  );
+  assert.equal(
+    Plant.safeParse({ id: 'p', name: 'P', startedOn: '2026-02-10', endedOn: '2026-02-01' }).success,
+    false,
+    'cannot end before starting',
+  );
+  assert.equal(
+    Plant.safeParse({ id: 'p', name: 'P', placedOn: '2026-02-10', endedOn: '2026-02-01' }).success,
+    false,
+    'cannot end before being placed',
+  );
 });
 
 test('labels', () => {

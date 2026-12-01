@@ -115,6 +115,10 @@ export const MIGRATIONS: readonly string[] = [
   `
   ALTER TABLE rooms ADD COLUMN tank_colours TEXT;
   `,
+  // 10: ended plant state (F-031): history without a harvest.
+  `
+  ALTER TABLE plants ADD COLUMN ended_on TEXT;
+  `,
 ];
 
 export function openDb(path: string): DatabaseSync {

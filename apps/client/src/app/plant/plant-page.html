@@ -9,7 +9,7 @@
       <p class="facts">
         {{ h.origin }}
         @if (h.pot) {
-          · {{ p.harvestedOn ? 'grew in' : 'in' }} {{ h.pot }}
+          · {{ p.harvestedOn || p.endedOn ? 'grew in' : 'in' }} {{ h.pot }}
         }
         @if (current(); as c) {
           · {{ c.name }}, day {{ c.day }}
@@ -126,7 +126,9 @@
             />
           }
         </div>
-        <p class="hint">Green bands: the phase's range. Dashed lines: feeds, placing, bloom, flush, harvest.</p>
+        <p class="hint">
+          Green bands: the phase's range. Dashed lines: feeds, placing, bloom, flush, harvest or ended.
+        </p>
         @if (perDay(); as d) {
           <bx-stacked-bar-chart
             label="Given per day"

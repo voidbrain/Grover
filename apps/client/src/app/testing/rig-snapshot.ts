@@ -61,7 +61,7 @@ export const snapshot = {
   alerts: [{ key: 'feed:pot-1', roomId: 'grow-1', potId: 'pot-1', level: 'bad', message: 'feed stopped', since: now }],
   feeds: [],
   potPhases: {},
-  plants: [{ id: 'nl', name: 'NL g2', potId: 'pot-1', harvestedOn: null }],
+  plants: [{ id: 'nl', name: 'NL g2', potId: 'pot-1', harvestedOn: null, endedOn: null }],
   strains: [],
   breeders: [],
   probeKinds: {

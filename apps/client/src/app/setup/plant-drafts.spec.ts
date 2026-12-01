@@ -33,6 +33,7 @@ describe('plant drafts', () => {
       bloomOn: null,
       flushOn: null,
       harvestedOn: null,
+      endedOn: '2026-11-28',
       yieldGrams: null,
       notes: '',
     };

@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { generationLabel, geneticsLabel } from '@grover/contracts/kinds';
+import { generationLabel, geneticsLabel, isPlantClosed } from '@grover/contracts/kinds';
 import { Clock } from '../clock';
 import { Hub } from '../hub';
 import { BreederEditor, PlantEditor, StrainEditor } from './plant-editors';
@@ -79,9 +79,15 @@ export class PlantsSetup {
   private readonly clock = inject(Clock);
   protected readonly plantRows = computed(() =>
     this.plants()
-      .filter((p) => this.showHarvested() || p.harvestedOn === null)
+      .filter((p) => this.showHarvested() || !isPlantClosed(p))
       .map((p) => ({
-        where: p.harvestedOn ? ('harvested' as const) : p.potId ? ('tent' as const) : ('elsewhere' as const),
+        where: p.harvestedOn
+          ? ('harvested' as const)
+          : p.endedOn
+            ? ('ended' as const)
+            : p.potId
+              ? ('tent' as const)
+              : ('elsewhere' as const),
         age: p.startedOn
           ? Math.max(0, Math.floor((this.clock.now() - Date.parse(`${p.startedOn}T00:00:00Z`)) / 86_400_000))
           : null,
@@ -95,10 +101,12 @@ export class PlantsSetup {
   );
   protected readonly inTent = computed(() => this.plantRows().filter((r) => r.where === 'tent'));
   protected readonly elsewhere = computed(() => this.plantRows().filter((r) => r.where === 'elsewhere'));
-  protected readonly harvested = computed(() => this.plantRows().filter((r) => r.where === 'harvested'));
+  protected readonly past = computed(() =>
+    this.plantRows().filter((r) => r.where === 'harvested' || r.where === 'ended'),
+  );
   /** Pots with no growing plant. */
   protected readonly freePots = computed(() =>
-    this.pots().filter((pot) => !this.plants().some((p) => p.potId === pot.id && p.harvestedOn === null)),
+    this.pots().filter((pot) => !this.plants().some((p) => p.potId === pot.id && !isPlantClosed(p))),
   );
   protected readonly placeChoice = signal<Record<string, string>>({});
 
@@ -114,6 +122,10 @@ export class PlantsSetup {
   }
   protected async harvest(plantId: string, name: string): Promise<void> {
     if (confirm(`Record ${name} as harvested today? Its pot becomes free.`)) await this.hub.harvest(plantId);
+  }
+  protected async endPlant(plantId: string, name: string): Promise<void> {
+    if (confirm(`Record ${name} as ended today (without harvest)? Its history stays and any pot becomes free.`))
+      await this.hub.endPlant(plantId);
   }
   protected async place(plantId: string): Promise<void> {
     const wanted = this.placeChoice()[plantId];
@@ -131,7 +143,7 @@ export class PlantsSetup {
     return this.hub.busy().has(key);
   }
 
-  protected readonly harvestedCount = computed(() => this.plants().filter((p) => p.harvestedOn !== null).length);
+  protected readonly pastCount = computed(() => this.plants().filter((p) => isPlantClosed(p)).length);
 
   protected readonly strainRows = computed(() =>
     this.strains().map((s) => ({

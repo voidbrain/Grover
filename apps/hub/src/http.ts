@@ -6,6 +6,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { ZodError } from 'zod';
 import {
   CuttingsRequest,
+  EndPlantRequest,
   HarvestRequest,
   Id,
   ModeRequest,
@@ -181,6 +182,10 @@ export async function createHttp(hub: Hub): Promise<FastifyInstance> {
   app.post<{ Params: { id: string } }>('/api/plants/:id/harvest', async (req) => {
     const body = HarvestRequest.parse(req.body);
     return thenPublish(plants.harvest(req.params.id, body.date, body.yieldGrams));
+  });
+  app.post<{ Params: { id: string } }>('/api/plants/:id/end', async (req) => {
+    const body = EndPlantRequest.parse(req.body);
+    return thenPublish(plants.end(req.params.id, body.date));
   });
   app.post<{ Params: { id: string } }>('/api/pots/:id/place', async (req) =>
     thenPublish(plants.place(req.params.id, PlaceRequest.parse(req.body).plantId)),

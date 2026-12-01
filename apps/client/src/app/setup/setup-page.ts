@@ -217,7 +217,7 @@ export class SetupPage {
   protected readonly calendars = computed(() => this.hub.snapshot()?.calendars ?? []);
   protected readonly plantSummary = computed(() => {
     const s = this.hub.snapshot();
-    const growing = (s?.plants ?? []).filter((p) => p.harvestedOn === null).length;
+    const growing = (s?.plants ?? []).filter((p) => p.harvestedOn === null && p.endedOn === null).length;
     return `${growing} growing, ${(s?.strains ?? []).length} strains, ${(s?.breeders ?? []).length} breeders.`;
   });
   protected readonly agents = computed(() => this.hub.snapshot()?.agents ?? []);

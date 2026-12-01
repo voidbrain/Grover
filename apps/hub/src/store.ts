@@ -17,6 +17,7 @@ import {
   Breeder,
   Strain,
   Plant,
+  isPlantClosed,
   type Alert,
   type FeedView,
   type ProbeKind,
@@ -594,14 +595,15 @@ export class Store {
         flushOn: r['flush_on'] ?? null,
         placedOn: r['placed_on'] ?? null,
         harvestedOn: r['harvested_on'] ?? null,
+        endedOn: r['ended_on'] ?? null,
         yieldGrams: r['yield_grams'] ?? null,
         notes: r['notes'],
       }),
     );
   }
-  /** The plant growing in a pot now (not harvested), if any. */
+  /** The plant growing in a pot now (neither harvested nor ended), if any. */
   plantInPot(potId: string): Plant | null {
-    return this.listPlants().find((p) => p.potId === potId && p.harvestedOn === null) ?? null;
+    return this.listPlants().find((p) => p.potId === potId && !isPlantClosed(p)) ?? null;
   }
   putPlant(input: unknown): Plant {
     const p = Plant.parse(input);
@@ -612,19 +614,19 @@ export class Store {
     if (p.motherId && !this.listPlants().some((x) => x.id === p.motherId))
       throw new BadReference(`unknown mother plant ${p.motherId}`);
     if (p.potId && !this.listPots().some((x) => x.id === p.potId)) throw new BadReference(`unknown pot ${p.potId}`);
-    // A pot holds one growing plant (F-013); a harvested plant keeps its pot as history.
-    if (p.potId && p.harvestedOn === null) {
-      const other = this.listPlants().find((x) => x.potId === p.potId && x.harvestedOn === null && x.id !== p.id);
-      if (other) throw new BadReference(`${p.potId} already holds ${other.name}: harvest it or move it first`);
+    // A pot holds one growing plant (F-013); a harvested or ended plant keeps its pot as history.
+    if (p.potId && !isPlantClosed(p)) {
+      const other = this.listPlants().find((x) => x.potId === p.potId && !isPlantClosed(x) && x.id !== p.id);
+      if (other) throw new BadReference(`${p.potId} already holds ${other.name}: harvest it, end it or move it first`);
     }
     this.db
       .prepare(
         `INSERT INTO plants (id, name, strain_id, breeder_id, generation, mother_id, pot_id, medium, started_on, trimmed_on, bloom_on,
-           flush_on, harvested_on, yield_grams, notes, placed_on) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           flush_on, harvested_on, ended_on, yield_grams, notes, placed_on) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(id) DO UPDATE SET name = excluded.name, strain_id = excluded.strain_id, breeder_id = excluded.breeder_id,
            generation = excluded.generation, mother_id = excluded.mother_id, pot_id = excluded.pot_id, medium = excluded.medium,
            started_on = excluded.started_on, trimmed_on = excluded.trimmed_on, bloom_on = excluded.bloom_on,
-           flush_on = excluded.flush_on, harvested_on = excluded.harvested_on, yield_grams = excluded.yield_grams, notes = excluded.notes,
+           flush_on = excluded.flush_on, harvested_on = excluded.harvested_on, ended_on = excluded.ended_on, yield_grams = excluded.yield_grams, notes = excluded.notes,
            placed_on = excluded.placed_on`,
       )
       .run(
@@ -641,6 +643,7 @@ export class Store {
         p.bloomOn,
         p.flushOn,
         p.harvestedOn,
+        p.endedOn,
         p.yieldGrams,
         p.notes,
         p.placedOn,

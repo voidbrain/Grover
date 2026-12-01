@@ -93,15 +93,15 @@ export interface PlantReport {
   timeline: (PhaseSpan & { fromMs: number; toMs: number })[];
   /** Its pot's readings over `from`–`to`, at most a few hundred points each. */
   series: Record<'level' | 'ec' | 'ph' | 'waterTemp', { at: number; value: number }[]>;
-  /** Placed, bloom, flush and harvest days; feeds at their time. */
+  /** Placed, bloom, flush, harvest and ended days; feeds at their time. */
   markers: (
-    | { kind: 'placed' | 'bloom' | 'flush' | 'harvest'; day: string; at: number }
+    | { kind: 'placed' | 'bloom' | 'flush' | 'harvest' | 'ended'; day: string; at: number }
     | { kind: 'feed'; at: number; state: FeedView['state'] }
   )[];
   /** Over its whole time in the tent, whatever the range. */
   stats: PlantStats;
   /** Its feeds over its whole time in the tent, newest first. */
   feeds: FeedView[];
-  /** Its pot's open alerts while it grows there (none once harvested: they would be the next plant's). */
+  /** Its pot's open alerts while it grows there (none once harvested or ended: they would be the next plant's). */
   alerts: Alert[];
 }

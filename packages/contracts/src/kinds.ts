@@ -158,6 +158,16 @@ export function ancestry(
   };
 }
 
+/** Whether a plant is no longer growing (harvested or ended without a harvest, F-031). */
+export function isPlantClosed(p: Pick<Plant, 'harvestedOn' | 'endedOn'>): boolean {
+  return p.harvestedOn !== null || p.endedOn !== null;
+}
+
+/** The closing date of a harvested or ended plant, or null while it is still growing. */
+export function plantClosedOn(p: Pick<Plant, 'harvestedOn' | 'endedOn'>): string | null {
+  return p.harvestedOn ?? p.endedOn;
+}
+
 /** The line of mothers of a plant, newest first (the plant itself excluded), safe against loops. */
 export function lineage(plantId: string, plants: readonly Plant[]): Plant[] {
   const out: Plant[] = [];

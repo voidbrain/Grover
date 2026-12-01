@@ -148,6 +148,14 @@
                 >
                   Harvest
                 </button>
+                <button
+                  type="button"
+                  class="ghost small"
+                  [disabled]="!hub.connected() || busy('plant:' + pl.id)"
+                  (click)="endPlant(pl.id, pl.name)"
+                >
+                  End
+                </button>
               </div>
             } @empty {
               @if (nursery().length) {

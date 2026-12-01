@@ -65,19 +65,35 @@ export class PlantCycle {
     });
   }
 
+  private assertOpen(p: Plant): void {
+    if (p.harvestedOn) throw new BadReference(`${p.name} was harvested on ${p.harvestedOn}`);
+    if (p.endedOn) throw new BadReference(`${p.name} ended on ${p.endedOn}`);
+  }
+
   /** Records the harvest (today unless given) and frees the pot; the plant keeps its pot as history. */
   harvest(plantId: string, date?: string, yieldGrams?: number | null): Plant {
     const p = this.plant(plantId);
     if (p.harvestedOn) throw new BadReference(`${p.name} was already harvested on ${p.harvestedOn}`);
+    if (p.endedOn) throw new BadReference(`${p.name} already ended on ${p.endedOn}`);
     if (date && date > this.today())
       throw new BadReference(`${date} is in the future: record a harvest when it happens`);
     return this.store.putPlant({ ...p, harvestedOn: date ?? this.today(), yieldGrams: yieldGrams ?? p.yieldGrams });
   }
 
+  /** Records a plant as ended without a harvest (today unless given), freeing any pot while keeping its history. */
+  end(plantId: string, date?: string): Plant {
+    const p = this.plant(plantId);
+    if (p.harvestedOn) throw new BadReference(`${p.name} was already harvested on ${p.harvestedOn}`);
+    if (p.endedOn) throw new BadReference(`${p.name} already ended on ${p.endedOn}`);
+    if (date && date > this.today())
+      throw new BadReference(`${date} is in the future: record an ended plant when it happens`);
+    return this.store.putPlant({ ...p, endedOn: date ?? this.today() });
+  }
+
   /** Records the switch to flowering (today): the plant's phase moves on, and the light if it follows this plant. */
   markBloom(plantId: string): Plant {
     const p = this.plant(plantId);
-    if (p.harvestedOn) throw new BadReference(`${p.name} was harvested on ${p.harvestedOn}`);
+    this.assertOpen(p);
     if (p.bloomOn) throw new BadReference(`${p.name} switched to bloom on ${p.bloomOn}`);
     return this.store.putPlant({ ...p, bloomOn: this.today() });
   }
@@ -85,7 +101,7 @@ export class PlantCycle {
   /** Records the start of the flush (today). */
   markFlush(plantId: string): Plant {
     const p = this.plant(plantId);
-    if (p.harvestedOn) throw new BadReference(`${p.name} was harvested on ${p.harvestedOn}`);
+    this.assertOpen(p);
     if (!p.bloomOn) throw new BadReference(`${p.name} has not switched to bloom yet`);
     if (p.flushOn) throw new BadReference(`${p.name} started its flush on ${p.flushOn}`);
     return this.store.putPlant({ ...p, flushOn: this.today() });
@@ -95,10 +111,10 @@ export class PlantCycle {
   place(potId: string, plantId: string): Plant {
     const p = this.plant(plantId);
     if (!this.store.listPots().some((x) => x.id === potId)) throw new NotFound(`pot ${potId}`);
-    if (p.harvestedOn) throw new BadReference(`${p.name} was harvested on ${p.harvestedOn}`);
+    this.assertOpen(p);
     if (p.potId === potId) return p;
     if (p.potId && this.store.plantInPot(p.potId)?.id === p.id)
-      throw new BadReference(`${p.name} is in ${p.potId}: harvest it, or edit it to move it`);
+      throw new BadReference(`${p.name} is in ${p.potId}: harvest it, end it, or edit it to move it`);
     return this.store.putPlant({ ...p, potId, placedOn: this.today() });
   }
 }
