@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "F-031-T01",
+  "parent": "F-031",
+  "title": "Add endedOn plant state across contracts, migration 10, hub, MCP and client UI",
+  "goal": "Plants can be closed without a harvest while preserving full pot and report history",
+  "status": "closed",
+  "acceptance": [
+    "Plant schema supports endedOn mutually exclusive with harvestedOn and validated against startedOn/placedOn",
+    "SQLite migration 10 adds plants.ended_on; store, plant-cycle, plant-report, HTTP POST /api/plants/:id/end and MCP tools treat ended plants as closed while keeping history",
+    "Client UI supports ending a plant, editing endedOn, showing Past plants (harvested & ended) and rendering Ended (no harvest) on the plant page",
+    "Contracts, hub, HTTP+MCP e2e and client unit tests pass; live hub data is untouched"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "packages/contracts/**",
+    "apps/hub/**",
+    "apps/client/**",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/F-031.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm run test:coverage",
+    "npm run test:client",
+    "npm run build",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Done 2026-12-02 across contracts, migration 10, hub, MCP, Angular client and tests.",
+    "reviewed": "2026-12-02",
+    "agentHours": 0,
+    "baselineAgentHours": 2.0,
+    "estimateAgentHours": 2.0,
+    "ownerHours": 0
+  },
+  "prs": [
+    {
+      "pr": 80,
+      "note": "implemented and verified"
+    }
+  ]
+}

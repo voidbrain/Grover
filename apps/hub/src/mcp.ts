@@ -6,6 +6,7 @@ import {
   ancestry,
   generationLabel,
   geneticsLabel,
+  isPlantClosed,
   lineage,
   type Strain,
   type StrainNode,
@@ -63,7 +64,7 @@ export function createMcpServer(hub: Hub): McpServer {
             pots: store.listPots(room.id).map((pot) => ({
               ...pot,
               phase: feeder.potPhase(pot),
-              plants: store.listPlants().filter((p) => p.potId === pot.id && p.harvestedOn === null),
+              plants: store.listPlants().filter((p) => p.potId === pot.id && !isPlantClosed(p)),
             })),
             alerts: alerts.list().filter((a) => a.roomId === room.id),
             probes: store.listProbes(room.id).map((p) => ({
@@ -100,7 +101,7 @@ export function createMcpServer(hub: Hub): McpServer {
       const plants = store.listPlants();
       return text(
         plants
-          .filter((p) => (potId ? p.potId === potId : true) && (growingOnly ? p.harvestedOn === null : true))
+          .filter((p) => (potId ? p.potId === potId : true) && (growingOnly ? !isPlantClosed(p) : true))
           .map((p) => {
             const strain = strains.find((s) => s.id === p.strainId) ?? null;
             return {

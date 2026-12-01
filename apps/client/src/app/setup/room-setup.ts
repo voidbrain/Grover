@@ -112,7 +112,9 @@ export class RoomSetup {
   /** Plants growing in this tent's pots (the ones the light can follow). */
   protected readonly tentPlants = computed(() => {
     const pots = new Set(this.pots().map((p) => p.id));
-    return (this.snapshot()?.plants ?? []).filter((p) => p.potId && pots.has(p.potId) && p.harvestedOn === null);
+    return (this.snapshot()?.plants ?? []).filter(
+      (p) => p.potId && pots.has(p.potId) && p.harvestedOn === null && p.endedOn === null,
+    );
   });
   protected readonly pots = computed(() => (this.snapshot()?.pots ?? []).filter((p) => p.roomId === this.id()));
   protected readonly probes = computed(() => (this.snapshot()?.probes ?? []).filter((p) => p.roomId === this.id()));

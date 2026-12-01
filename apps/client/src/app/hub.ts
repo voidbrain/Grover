@@ -307,6 +307,13 @@ export class Hub {
       return r;
     });
   }
+  endPlant(plantId: string) {
+    return this.act(`plant:${plantId}`, async () => {
+      const r = await firstValueFrom(this.http.post<Plant>(`/api/plants/${plantId}/end`, {}));
+      await this.refresh();
+      return r;
+    });
+  }
   place(potId: string, plantId: string) {
     return this.act(`pot:${potId}`, async () => {
       const r = await firstValueFrom(this.http.post<Plant>(`/api/pots/${potId}/place`, { plantId }));

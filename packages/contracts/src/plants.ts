@@ -50,7 +50,7 @@ export const Plant = z
     generation: z.number().int().min(0).max(99).default(0),
     /** The plant it was cut from, when recorded. */
     motherId: Id.nullable().default(null),
-    /** Where it grows now; null when not in a pot (a mother kept aside, harvested, imported). */
+    /** Where it grows now; null when not in a pot (a mother kept aside, harvested, ended, imported). */
     potId: Id.nullable().default(null),
     medium: Medium.nullable().default(null),
     startedOn: IsoDate.nullable().default(null),
@@ -60,6 +60,8 @@ export const Plant = z
     bloomOn: IsoDate.nullable().default(null),
     flushOn: IsoDate.nullable().default(null),
     harvestedOn: IsoDate.nullable().default(null),
+    /** The day it ended without a harvest (F-031: died, culled, or historical stop); frees its pot and keeps history. */
+    endedOn: IsoDate.nullable().default(null),
     yieldGrams: z.number().min(0).nullable().default(null),
     notes: z.string().default(''),
   })
@@ -70,6 +72,18 @@ export const Plant = z
   .refine((p) => !p.placedOn || !p.harvestedOn || p.placedOn <= p.harvestedOn, {
     message: 'it went into the tent after its harvest',
     path: ['placedOn'],
+  })
+  .refine((p) => !p.placedOn || !p.endedOn || p.placedOn <= p.endedOn, {
+    message: 'it went into the tent after it ended',
+    path: ['placedOn'],
+  })
+  .refine((p) => !p.startedOn || !p.endedOn || p.startedOn <= p.endedOn, {
+    message: 'it ended before it started',
+    path: ['endedOn'],
+  })
+  .refine((p) => !(p.harvestedOn && p.endedOn), {
+    message: 'a plant is either harvested or ended, not both',
+    path: ['endedOn'],
   })
   .refine((p) => p.motherId !== p.id, { message: 'a plant cannot be its own mother', path: ['motherId'] })
   .refine((p) => p.motherId === null || p.generation > 0, {
@@ -85,5 +99,8 @@ export const CuttingsRequest = z.object({ count: z.number().int().min(1).max(20)
 export const HarvestRequest = z.object({
   date: IsoDate.optional(),
   yieldGrams: z.number().min(0).nullable().optional(),
+});
+export const EndPlantRequest = z.object({
+  date: IsoDate.optional(),
 });
 export const PlaceRequest = z.object({ plantId: Id });

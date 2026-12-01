@@ -75,6 +75,7 @@ export interface PlantDraft {
   bloomOn: string;
   flushOn: string;
   harvestedOn: string;
+  endedOn: string;
   yieldGrams: string;
   notes: string;
 }
@@ -93,6 +94,7 @@ export const plantDraft = (p?: Plant): PlantDraft => ({
   bloomOn: p?.bloomOn ?? '',
   flushOn: p?.flushOn ?? '',
   harvestedOn: p?.harvestedOn ?? '',
+  endedOn: p?.endedOn ?? '',
   yieldGrams: text(p?.yieldGrams),
   notes: p?.notes ?? '',
 });
@@ -113,6 +115,7 @@ export const toPlant = (d: PlantDraft): Plant => ({
   bloomOn: date(d.bloomOn),
   flushOn: date(d.flushOn),
   harvestedOn: date(d.harvestedOn),
+  endedOn: date(d.endedOn),
   yieldGrams: optionalNumber(d.yieldGrams),
   notes: d.notes.trim(),
 });

@@ -2,7 +2,7 @@ import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { Actuator, Alert, Probe } from '@grover/contracts';
-import { TANK_PUMP, TANK_ROLES, TANK_TITLES, isPump, tankColour } from '@grover/contracts/kinds';
+import { TANK_PUMP, TANK_ROLES, TANK_TITLES, isPlantClosed, isPump, tankColour } from '@grover/contracts/kinds';
 import { Clock } from '../clock';
 import { Hub } from '../hub';
 import { PumpControl } from '../room/pump-control';
@@ -111,7 +111,7 @@ export class RigMap {
           const p = own(kind) ?? (kind === 'ph' || kind === 'ec' ? shared(kind) : undefined);
           if (p) tiles.push(this.tile(p, pot.id, !own(kind)));
         }
-        const plant = (this.snap()?.plants ?? []).find((p) => p.potId === pot.id && p.harvestedOn === null) ?? null;
+        const plant = (this.snap()?.plants ?? []).find((p) => p.potId === pot.id && !isPlantClosed(p)) ?? null;
         const phase = this.snap()?.potPhases?.[pot.id] ?? null;
         const alerts = this.alerts().filter((a) => a.potId === pot.id);
         return {

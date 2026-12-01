@@ -426,3 +426,37 @@ test('events queued while the hub is unreachable arrive once after reconnect', a
   await until(() => agent.state.queued === 0, 'outbox drained');
   assert.ok(hub.store.latestReading('air-temp'));
 });
+
+test('F-031: POST /api/plants/:id/end closes a plant without harvest and removes it from MCP growingOnly and pot overview', async () => {
+  hub.store.putPlant({
+    id: 'ended-e2e',
+    name: 'Ended E2E',
+    generation: 0,
+    potId: 'pot-4',
+    startedOn: '2026-10-01',
+    placedOn: '2026-10-10',
+  });
+  const call = async (name: string, args: Record<string, unknown>, id: number) => {
+    const res = await fetch(`${base}/mcp`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      body: JSON.stringify({ jsonrpc: '2.0', id, method: 'tools/call', params: { name, arguments: args } }),
+    });
+    return JSON.parse(((await res.json()) as any).result.content[0].text as string);
+  };
+  const ended = await api('POST', '/api/plants/ended-e2e/end', {});
+  assert.equal(ended.status, 200);
+  assert.ok(ended.json.endedOn);
+  assert.equal(ended.json.harvestedOn, null);
+
+  const growing = (await call('grover_plants', { growingOnly: true }, 30)) as { plant: { id: string } }[];
+  assert.ok(!growing.some((x) => x.plant.id === 'ended-e2e'));
+
+  const all = (await call('grover_plants', {}, 31)) as { plant: { id: string; endedOn?: string } }[];
+  const found = all.find((x) => x.plant.id === 'ended-e2e');
+  assert.ok(found?.plant.endedOn);
+
+  const overview = (await call('grover_overview', {}, 32)) as { pots: { id: string; plants?: { id: string }[] }[] }[];
+  const pot4 = overview[0]!.pots.find((p) => p.id === 'pot-4');
+  assert.ok(!(pot4?.plants ?? []).some((p) => p.id === 'ended-e2e'));
+});

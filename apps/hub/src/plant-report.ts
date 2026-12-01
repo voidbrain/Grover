@@ -1,9 +1,11 @@
 import {
   addDays,
   downsample,
+  isPlantClosed,
   localMidnight,
   localTime,
   phaseTimeline,
+  plantClosedOn,
   plantStats,
   type PlantReport,
   type PlantReportRange,
@@ -39,7 +41,7 @@ export class PlantReports {
     if (!plant) throw new NotFound(`plant ${plantId}`);
     const today = localTime(new Date(this.now()), this.timeZone).day;
     const start = plant.placedOn ?? plant.startedOn ?? today;
-    const end = max(start, plant.harvestedOn ?? today);
+    const end = max(start, plantClosedOn(plant) ?? today);
     const from = range === 'all' ? start : max(start, addDays(end, 1 - RANGE_DAYS[range]));
     const midnight = (day: string) => localMidnight(day, this.timeZone);
     // Local midnights from `start` to the day after `end`: day i runs [bounds[i], bounds[i + 1]).
@@ -84,13 +86,14 @@ export class PlantReports {
 
     const feeds = pot ? this.store.feeds(startMs, pot.id, 10_000).filter((f) => f.requestedAt < endMs) : [];
     const markers: PlantReport['markers'] = [];
-    const day = (kind: 'placed' | 'bloom' | 'flush' | 'harvest', d: string | null) => {
+    const day = (kind: 'placed' | 'bloom' | 'flush' | 'harvest' | 'ended', d: string | null) => {
       if (d) markers.push({ kind, day: d, at: midnight(d) });
     };
     day('placed', plant.placedOn);
     day('bloom', plant.bloomOn);
     day('flush', plant.flushOn);
     day('harvest', plant.harvestedOn);
+    day('ended', plant.endedOn);
     for (const f of feeds)
       if (f.requestedAt >= fromMs && f.state !== 'refused')
         markers.push({ kind: 'feed', at: f.requestedAt, state: f.state });
@@ -120,7 +123,7 @@ export class PlantReports {
         yieldGrams: plant.yieldGrams,
       }),
       feeds,
-      alerts: pot && !plant.harvestedOn ? this.store.alerts().filter((a) => a.potId === pot.id) : [],
+      alerts: pot && !isPlantClosed(plant) ? this.store.alerts().filter((a) => a.potId === pot.id) : [],
     };
   }
 }

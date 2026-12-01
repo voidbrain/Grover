@@ -109,6 +109,34 @@ test("a harvested plant does not show the next plant's alerts; a disabled probe 
   );
 });
 
+test('F-031: an ended plant stops its report at endedOn, emits an ended marker and drops live pot alerts', () => {
+  const store = new Store(openDb(':memory:'));
+  seedDemo(store, 'pi-1');
+  const now = Date.parse('2026-02-15T12:00:00Z');
+  const reports = new PlantReports(store, 'UTC', () => now);
+  const p = store.listPlants().find((x) => x.id === 'nl5h-gen2')!;
+  store.putPlant({ ...p, startedOn: '2026-01-01', placedOn: '2026-01-01', endedOn: '2026-01-18' });
+  store.raiseAlert({
+    key: 'probe:pot-3-level:below',
+    roomId: 'grow-1',
+    potId: 'pot-3',
+    level: 'warn',
+    message: 'low',
+    since: now,
+  });
+  store.addReading({ probeId: 'ec', value: 1.2, at: Date.parse('2026-01-10T12:00:00Z') });
+  store.addReading({ probeId: 'ec', value: 1.9, at: Date.parse('2026-02-01T12:00:00Z') });
+  const r = reports.report('nl5h-gen2', 'all');
+  assert.equal(r.to, '2026-01-18');
+  assert.deepEqual(r.alerts, []);
+  assert.deepEqual(
+    r.series.ec.map((x) => x.value),
+    [1.2],
+  );
+  assert.ok(r.markers.some((m) => m.kind === 'ended' && m.day === '2026-01-18'));
+  assert.ok(!r.markers.some((m) => m.kind === 'harvest'));
+});
+
 test('a report over half a year of 5-minute readings stays quick (the hub runs the broker too)', () => {
   const store = new Store(openDb(':memory:'));
   seedDemo(store, 'pi-1');

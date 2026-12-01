@@ -304,6 +304,7 @@ export class StrainEditor {
         <label class="field">Bloom from <input type="date" [formField]="f.bloomOn" /></label>
         <label class="field">Flush from <input type="date" [formField]="f.flushOn" /></label>
         <label class="field">Harvested <input type="date" [formField]="f.harvestedOn" /></label>
+        <label class="field">Ended (no harvest) <input type="date" [formField]="f.endedOn" /></label>
         <label class="field">
           Yield (g)
           <input type="text" inputmode="decimal" [formField]="f.yieldGrams" />

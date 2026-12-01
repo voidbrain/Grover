@@ -21,6 +21,7 @@ const plant = {
   bloomOn: null,
   flushOn: null,
   harvestedOn: null,
+  endedOn: null,
   yieldGrams: null,
   notes: '',
 };
@@ -202,5 +203,28 @@ describe('PlantPage', () => {
     fixture.detectChanges();
     await settle();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Not placed in a pot yet');
+  });
+
+  it('shows Ended (no harvest), grew in pot and Last day for an ended plant (F-031)', async () => {
+    snapshot = {
+      plants: [{ ...plant, endedOn: '2026-11-20' }],
+      strains: [],
+      breeders: [],
+      pots: [{ id: 'pot-3', name: 'Pot 3' }],
+      feeds: [],
+    };
+    const el = await render(
+      report({
+        to: '2026-11-20',
+        markers: [
+          { kind: 'placed', day: '2026-10-20', at: Date.parse('2026-10-19T22:00:00Z') },
+          { kind: 'ended', day: '2026-11-20', at: Date.parse('2026-11-19T23:00:00Z') },
+        ],
+      }),
+    );
+    expect(el.textContent).toContain('grew in Pot 3');
+    expect(el.textContent).toContain('Ended (no harvest)');
+    expect(el.textContent).toContain('2026-11-20');
+    expect(el.textContent).toContain('Last day');
   });
 });

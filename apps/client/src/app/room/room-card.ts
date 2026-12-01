@@ -9,6 +9,7 @@ import {
   TANK_TITLES,
   generationLabel,
   geneticsLabel,
+  isPlantClosed,
   isPump,
   tankColour,
 } from '@grover/contracts/kinds';
@@ -105,7 +106,7 @@ export class RoomCard {
         const strains = this.snap()?.strains ?? [];
         const breeders = this.snap()?.breeders ?? [];
         const plants = (this.snap()?.plants ?? [])
-          .filter((p) => p.potId === pot.id && p.harvestedOn === null)
+          .filter((p) => p.potId === pot.id && !isPlantClosed(p))
           .map((p) => {
             const strain = strains.find((s) => s.id === p.strainId);
             const breeder = breeders.find((b) => b.id === (p.breederId ?? strain?.breederId));
@@ -181,7 +182,7 @@ export class RoomCard {
 
   /** Plants growing elsewhere, ready to go into a free pot. */
   protected readonly nursery = computed(() =>
-    (this.snap()?.plants ?? []).filter((p) => p.potId === null && p.harvestedOn === null),
+    (this.snap()?.plants ?? []).filter((p) => p.potId === null && !isPlantClosed(p)),
   );
   protected readonly placeChoice = signal<Record<string, string>>({});
 
@@ -198,6 +199,11 @@ export class RoomCard {
 
   protected async harvest(plantId: string, name: string): Promise<void> {
     if (confirm(`Record ${name} as harvested today? Its pot becomes free.`)) await this.hub.harvest(plantId);
+  }
+
+  protected async endPlant(plantId: string, name: string): Promise<void> {
+    if (confirm(`Record ${name} as ended today (without harvest)? Its history stays and its pot becomes free.`))
+      await this.hub.endPlant(plantId);
   }
 
   protected async place(pot: Pot): Promise<void> {

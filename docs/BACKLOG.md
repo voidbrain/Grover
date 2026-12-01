@@ -3,7 +3,7 @@
 Current work ledger, reviewed 27 November 2026 against main `f616a30`. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 50.5 h agent + 13.5 h owner across 69 open steps of 26 features and 2 other records. Generated from the task files.
+**Remaining effort:** 50.5 h agent + 13.75 h owner across 70 open steps of 27 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1258,6 +1258,52 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-01 |
 | Verification | Pending |
 | Reviewed | 2026-12-01 |
+
+</details>
+
+---
+### <a id="f-031"></a>[✨ F-031](#top)
+
+**Ended plant state: history without a harvest**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h owner | — | — | — | 🧑‍🔧 | — |
+
+🧑 **→** Next: `F-031-T02` — after Calvary is updated, optionally end a test plant or move the nine legacy stopgap plants from `harvestedOn` to `endedOn` (live hub data was not touched).
+
+| | |
+|---|---|
+| **Issue** | Owner request 2026-11-28 ("b later"): nine legacy plants were closed with last-recorded-date harvests as a stopgap because Grover only knew `harvestedOn`. A plant that died, was culled, or ended historically without a harvest needs an explicit ended state (`endedOn`) that frees its pot, keeps its history, and never pretends it was harvested. |
+| **Reproduce** | A plant can only leave a pot and move to history by setting `harvestedOn`; there is no way to end a plant without recording a harvest. |
+| **Check** | `Plant` supports `endedOn` (mutually exclusive with `harvestedOn`, cannot precede `startedOn` or `placedOn`); SQLite migration 10 adds `plants.ended_on`; `POST /api/plants/:id/end` frees the pot, keeps pot/report history, blocks further cycle actions, and removes the plant from MCP `growingOnly` / active pot overview; `PlantReports` stops at `endedOn`, emits an `ended` marker, and drops live pot alerts; the UI offers **End** on growing plants, shows **Ended (no harvest)** in the editor and plant page, and lists ended plants alongside harvested ones under **Past plants**; live hub data is untouched; tests across contracts, hub, HTTP+MCP e2e, and client pass. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Who | PRs |
+|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-031-t02"></a>F-031-T02 — Owner checks ended plant state on Calvary and optionally updates legacy stopgap plants | — | 0 h | 0 h agent + 0.25 h owner | Planned | [🧑‍🔧](work/records/F-031.md) | — |
+| 🟢 Small | **Total** | 2 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0.25 h owner | 1 of 2 completed | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-031-t01"></a>F-031-T01 — Add endedOn plant state across contracts, migration 10, hub, MCP and client UI | 2 h | 0 h | Completed | [PR #80](https://github.com/voidbrain/Grover/pull/80) implemented and verified |
+
+</details>
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+[Full notes & evidence](work/records/F-031.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-031-T01: [PR #80](https://github.com/voidbrain/Grover/pull/80) implemented and verified. [#80](https://github.com/voidbrain/Grover/pull/80) (`F-031-T01`); code: `packages/contracts/src/plants.ts`, `packages/contracts/src/kinds.ts`, `apps/hub/src/db.ts`, `apps/hub/src/store.ts`, `apps/hub/src/plant-cycle.ts`, `apps/hub/src/plant-report.ts`, `apps/hub/src/http.ts`, `apps/hub/src/mcp.ts`, `apps/client/src/app/` |
+| Opened | 2026-12-02 |
+| Verification | Pending |
+| Reviewed | 2026-12-02 |
 
 </details>
 

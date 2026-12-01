@@ -2,7 +2,7 @@ import { DatePipe, DecimalPipe, PercentPipe } from '@angular/common';
 import { Component, computed, inject, input, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { PlantReport, PlantReportRange } from '@grover/contracts';
-import { doseTank, generationLabel, geneticsLabel, lineage, tankColour } from '@grover/contracts/kinds';
+import { doseTank, generationLabel, geneticsLabel, isPlantClosed, lineage, tankColour } from '@grover/contracts/kinds';
 import {
   BxLineChart,
   BxStackedBarChart,
@@ -45,6 +45,7 @@ const MARKER_TITLES = {
   bloom: 'Switched to bloom',
   flush: 'Flush started',
   harvest: 'Harvested',
+  ended: 'Ended (no harvest)',
 };
 
 /** Whole days from one calendar date (YYYY-MM-DD) to another, whatever the browser's time zone. */
@@ -69,10 +70,11 @@ interface LogLine {
 export class PlantPage {
   private readonly hub = inject(Hub);
   readonly id = input.required<string>();
-  /** A harvested plant's "today" is its last day in the tent. */
-  protected readonly ranges = computed(() =>
-    this.plant()?.harvestedOn ? RANGES.map((r) => (r.id === 'day' ? { ...r, label: 'Last day' } : r)) : RANGES,
-  );
+  /** A closed (harvested or ended) plant's "today" is its last day in the tent. */
+  protected readonly ranges = computed(() => {
+    const p = this.plant();
+    return p && isPlantClosed(p) ? RANGES.map((r) => (r.id === 'day' ? { ...r, label: 'Last day' } : r)) : RANGES;
+  });
   protected readonly range = signal<PlantReportRange>('all');
 
   private readonly snap = this.hub.snapshot;
@@ -101,6 +103,7 @@ export class PlantPage {
         ['Bloom', p.bloomOn],
         ['Flush', p.flushOn],
         ['Harvested', p.harvestedOn],
+        ['Ended (no harvest)', p.endedOn],
       ].filter((d): d is [string, string] => !!d[1]),
     };
   });
@@ -108,7 +111,7 @@ export class PlantPage {
   /** What, in the plant's record, changes its report (a stable string: snapshots arrive often). */
   private readonly plantKey = computed(() => {
     const p = this.plant();
-    return p ? [p.potId, p.placedOn, p.bloomOn, p.flushOn, p.harvestedOn, p.yieldGrams].join('|') : null;
+    return p ? [p.potId, p.placedOn, p.bloomOn, p.flushOn, p.harvestedOn, p.endedOn, p.yieldGrams].join('|') : null;
   });
 
   /** Its pot's feeds and their states: a new feed or one finishing reloads the report. */
@@ -133,7 +136,8 @@ export class PlantPage {
 
   protected readonly current = computed(() => {
     const r = this.report.value();
-    if (!r || this.plant()?.harvestedOn) return null;
+    const p = this.plant();
+    if (!r || (p && isPlantClosed(p))) return null;
     const span = r.timeline.at(-1);
     return span ? { name: span.name, day: daysFrom(span.from, r.to) + 1 } : null;
   });

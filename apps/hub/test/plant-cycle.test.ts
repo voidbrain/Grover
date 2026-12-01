@@ -328,3 +328,43 @@ test('moving a pH probe away from its temperature probe releases the link instea
   assert.equal(moved.calibration!.calibratedAt, saved.calibration!.calibratedAt, 'the points still hold');
   hub.store.putProbe({ ...moved, potId: 'pot-1' });
 });
+
+test('F-031: ending a plant without a harvest frees its pot, keeps history, blocks further cycle actions and hides it from growingOnly', async () => {
+  hub.store.putPlant({
+    id: 'ended-demo',
+    name: 'Ended demo',
+    strainId: 'northern-lights-5-x-haze',
+    generation: 1,
+    potId: 'pot-4',
+    startedOn: daysAgo(20),
+    placedOn: daysAgo(15),
+  });
+  assert.equal(hub.store.plantInPot('pot-4')!.id, 'ended-demo');
+
+  const future = await api('POST', '/api/plants/ended-demo/end', { date: '2099-01-01' });
+  assert.equal(future.status, 400);
+  assert.match(future.json.error, /future/);
+
+  const ended = await api('POST', '/api/plants/ended-demo/end', {});
+  assert.equal(ended.status, 200);
+  assert.equal(ended.json.endedOn, daysAgo(0));
+  assert.equal(ended.json.harvestedOn, null);
+  assert.equal(ended.json.yieldGrams, null);
+  assert.equal(ended.json.potId, 'pot-4', 'keeps pot as history');
+  assert.equal(hub.store.plantInPot('pot-4'), null, 'pot is now free');
+
+  assert.equal((await api('POST', '/api/plants/ended-demo/end', {})).status, 400, 'cannot end twice');
+  assert.equal((await api('POST', '/api/plants/ended-demo/harvest', {})).status, 400, 'cannot harvest ended plant');
+  assert.equal((await api('POST', '/api/plants/ended-demo/bloom', {})).status, 400, 'cannot bloom ended plant');
+  assert.equal(
+    (await api('POST', '/api/pots/pot-4/place', { plantId: 'ended-demo' })).status,
+    400,
+    'cannot re-place ended plant',
+  );
+
+  // Another plant can now be placed in pot-4
+  hub.store.putPlant({ id: 'next-in-pot4', name: 'Next in pot 4', generation: 0, startedOn: daysAgo(5) });
+  const placed = await api('POST', '/api/pots/pot-4/place', { plantId: 'next-in-pot4' });
+  assert.equal(placed.status, 200);
+  assert.equal(hub.store.plantInPot('pot-4')!.id, 'next-in-pot4');
+});
