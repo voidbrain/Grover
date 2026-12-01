@@ -3,7 +3,7 @@
 Current work ledger, reviewed 27 November 2026 against main `f616a30`. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 50.5 h agent + 13.25 h owner across 68 open steps of 25 features and 2 other records. Generated from the task files.
+**Remaining effort:** 50.5 h agent + 13.5 h owner across 69 open steps of 26 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1212,6 +1212,52 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-24 |
 | Verification | 2026-11-24: PR CI green on #28 and the main run after merge (c5e0bf3) green; the owner's choice of colours is pending. |
 | Reviewed | 2026-11-24 |
+
+</details>
+
+---
+### <a id="f-030"></a>[✨ F-030](#top)
+
+**Probe page readings chart with 🧱 bricks `bx-line-chart`**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h owner | — | — | — | 🧑‍🔧 | — |
+
+🧑 **→** Next: `F-030-T02` — after Calvary is updated, look at one probe page (e.g. EC) in light and dark mode.
+
+| | |
+|---|---|
+| **Issue** | Follow-up to [F-029](work/records/F-029.md). While the plant page moved to 🧱 bricks `bx-line-chart`, the single-probe history page (`apps/client/src/app/probe-page.ts`) still drew an inline hand-coded SVG with no interactive readout, no local time axis, and no data-table text alternative. |
+| **Reproduce** | Open `/probes/ec`: the chart is a hand-drawn `<svg>` with five value ticks and no time axis, point readout or data table. |
+| **Check** | `apps/client/src/app/probe-page.ts` renders the readings chart through `bx-line-chart` with the phase target band, local wall-clock time axis and point labels (`localAxis`, `localStamp`), stats summary, and data-table disclosure; the old inline SVG code and CSS are removed; unit and Playwright e2e tests pass; `docs/STYLE-GUIDE.md` is updated; owner has checked the page in light and dark mode (`F-030-T02`). |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Who |
+|---|---|---|---|---|---|:---:|
+| 🟢 Small | <a id="f-030-t02"></a>F-030-T02 — Owner looks at the probe page chart on Calvary, light and dark | — | 0 h | 0 h agent + 0.25 h owner | Planned | [🧑‍🔧](work/records/F-030.md) |
+| 🟢 Small | **Total** | 1 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0.25 h owner | 1 of 2 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status |
+|---|---|---|---|---|
+| — | <a id="f-030-t01"></a>F-030-T01 — Replace hand-drawn SVG in probe-page.ts with bricks bx-line-chart | 1 h | 0 h | Completed |
+
+</details>
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+[Full notes & evidence](work/records/F-030.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Code: `apps/client/src/app/probe-page.ts`, `apps/client/src/app/probe-page.spec.ts`, `e2e/plant-charts.spec.ts`, `docs/STYLE-GUIDE.md` |
+| Opened | 2026-12-01 |
+| Verification | Pending |
+| Reviewed | 2026-12-01 |
 
 </details>
 

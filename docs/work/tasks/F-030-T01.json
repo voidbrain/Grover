@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "F-030-T01",
+  "parent": "F-030",
+  "title": "Replace hand-drawn SVG in probe-page.ts with bricks bx-line-chart",
+  "goal": "The probe history page uses bx-line-chart with local time, target band and data table",
+  "status": "closed",
+  "acceptance": [
+    "apps/client/src/app/probe-page.ts renders readings with bx-line-chart (localAxis/localStamp, phase target band, data table, emptyText) and removes the hand-drawn SVG markup and CSS",
+    "Unit tests (probe-page.spec.ts) and e2e test (e2e/plant-charts.spec.ts) pass",
+    "docs/STYLE-GUIDE.md reflects that probe-page.ts uses bx-line-chart"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "apps/client/src/app/probe-page.ts",
+    "apps/client/src/app/probe-page.spec.ts",
+    "e2e/plant-charts.spec.ts",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/F-030.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm run test:client",
+    "npm run build",
+    "npm run e2e",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Done 2026-12-01: probe-page.ts moved to bx-line-chart with localAxis/localStamp, unit and Playwright e2e tests added, STYLE-GUIDE updated.",
+    "reviewed": "2026-12-01",
+    "agentHours": 0,
+    "baselineAgentHours": 1.0,
+    "estimateAgentHours": 1.0,
+    "ownerHours": 0
+  },
+  "prs": []
+}
