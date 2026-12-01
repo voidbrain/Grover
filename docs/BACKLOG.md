@@ -1280,16 +1280,16 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Who |
-|---|---|---|---|---|---|:---:|
-| 🟢 Small | <a id="f-031-t02"></a>F-031-T02 — Owner checks ended plant state on Calvary and optionally updates legacy stopgap plants | — | 0 h | 0 h agent + 0.25 h owner | Planned | [🧑‍🔧](work/records/F-031.md) |
-| 🟢 Small | **Total** | 2 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0.25 h owner | 1 of 2 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Who | PRs |
+|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-031-t02"></a>F-031-T02 — Owner checks ended plant state on Calvary and optionally updates legacy stopgap plants | — | 0 h | 0 h agent + 0.25 h owner | Planned | [🧑‍🔧](work/records/F-031.md) | — |
+| 🟢 Small | **Total** | 2 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0.25 h owner | 1 of 2 completed | | |
 
 <details><summary>Done steps (1)</summary>
 
-| Effort | Step | Estimate | Actual | Status |
-|---|---|---|---|---|
-| — | <a id="f-031-t01"></a>F-031-T01 — Add endedOn plant state across contracts, migration 10, hub, MCP and client UI | 2 h | 0 h | Completed |
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-031-t01"></a>F-031-T01 — Add endedOn plant state across contracts, migration 10, hub, MCP and client UI | 2 h | 0 h | Completed | [PR #80](https://github.com/voidbrain/Grover/pull/80) implemented and verified |
 
 </details>
 
@@ -1300,7 +1300,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Code: `packages/contracts/src/plants.ts`, `packages/contracts/src/kinds.ts`, `apps/hub/src/db.ts`, `apps/hub/src/store.ts`, `apps/hub/src/plant-cycle.ts`, `apps/hub/src/plant-report.ts`, `apps/hub/src/http.ts`, `apps/hub/src/mcp.ts`, `apps/client/src/app/` |
+| PR / evidence | Steps: F-031-T01: [PR #80](https://github.com/voidbrain/Grover/pull/80) implemented and verified. [#80](https://github.com/voidbrain/Grover/pull/80) (`F-031-T01`); code: `packages/contracts/src/plants.ts`, `packages/contracts/src/kinds.ts`, `apps/hub/src/db.ts`, `apps/hub/src/store.ts`, `apps/hub/src/plant-cycle.ts`, `apps/hub/src/plant-report.ts`, `apps/hub/src/http.ts`, `apps/hub/src/mcp.ts`, `apps/client/src/app/` |
 | Opened | 2026-12-02 |
 | Verification | Pending |
 | Reviewed | 2026-12-02 |
