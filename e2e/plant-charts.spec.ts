@@ -19,3 +19,19 @@ test('the plant page shows its bricks charts and their data tables', async ({ pa
 
   await expect(page.getByRole('figure', { name: 'Given per day' })).toContainText('No feeds in this range.');
 });
+
+// F-030: the probe page uses the 🧱 bricks line chart with local time labels, target band and data table.
+test('the probe page shows the bricks line chart and its data table', async ({ page, request }) => {
+  await expect.poll(async () => (await request.post('/api/probes/ec/read', { data: {} })).ok()).toBe(true);
+  await page.goto('/probes/ec');
+
+  const chart = page.getByRole('figure', { name: 'EC (shared)', exact: true });
+  await expect(chart).toBeVisible();
+  await expect(chart.getByRole('button').first()).toHaveAttribute(
+    'aria-label',
+    /^EC \(shared\), \d{4}-\d\d-\d\d \d\d:\d\d: /,
+  );
+  await chart.getByText('Data table').click();
+  await expect(chart.getByRole('table').getByRole('row')).not.toHaveCount(0);
+  await expect(chart.getByRole('columnheader', { name: 'Time' })).toBeVisible();
+});
