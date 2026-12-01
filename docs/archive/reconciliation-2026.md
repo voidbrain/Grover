@@ -27,3 +27,7 @@ PRs #45–#72 merged on green CI. Closed B-006 (#44), B-008 (#38, >28 green CI r
 ## 2026-11-27 — main `f616a30`
 
 PR #75 merged on green CI: it closed and archived B-017 and F-012 on the owner's 2026-11-27 evidence (records only, so no active record names it).
+
+## 2026-12-01 — main `c7555eb`
+
+PRs #76 (F-029 bricks 0.5.0 charts) and #77 (relative harness template path) merged on green CI. Reconciling `project-harness v10.26.0` (from v10.24.2: optional step `runner` field, B-127, F-110).
