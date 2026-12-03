@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-01T08:24:36.589Z",
+  "reviewed": "2026-12-03T12:25:57.202Z",
   "policy": "c9570a34ab0c7e4f1274fe37802a6eff8e7edfb8266c98f0cec7119533729b2b",
   "inputs": {
     "AGENTS.md": "5b919756fe961a72afc7f0389b0155a61abf0ac5044e4ddb407f85835a478ede",
@@ -13,7 +13,7 @@
     "docs/agents/maintenance.md": "32c077eeab35a9bbe769ea4afa93454ca15631b398794b0bc423591e62f0cbe9",
     "docs/agents/mcp.md": "06efbb58a50f9236506ca0afa9a79bb1d42c12ca380a29ed0254bf0a537f860d",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
-    "docs/agents/parallel-work.md": "b5de7ecdca952e62d3f0895dd140f9e7296c938466c67a1d074a872495307fc7",
+    "docs/agents/parallel-work.md": "a3ca9a484304bfd175b628d1d6112355847f100ca25da723b8d5088e0bdf52c0",
     "docs/agents/procedures.md": "87005b2c20ae21d25ae91d49b1f066ddadab70c4b6ea0f03de88d7c2d6648cc7",
     "docs/agents/prompt-caching.md": "3b8962bd4f2f713d5730e999e65338ebdd90347ee09dffbd9c8da98e2405a21e",
     "docs/agents/rule-review.md": "20edef109354858933477c5284ff91a16179a3aad85346fd1bb44b4e80bdb195",
@@ -35,10 +35,10 @@
     "docs/backlog/ownership.md": "d2d39a4e2a56fb7a18c5cce2fe5490282a9c89c947574746bacd71f1040c457f",
     "docs/backlog/records.md": "d7b02554622b29436241c941b42fcefb7b0ec1a104fb5eceb2ad9dadfc14b814",
     "docs/backlog/review.md": "ef87c07f91c8bf43b56d200dc3ab5d32326fcc35d13733e99a0da2cf5c094d2a",
-    "docs/backlog/steps.md": "dc48183dc193b489c4e097effdef61c20f223c49aa11539a2a1d6e33379e747f",
+    "docs/backlog/steps.md": "21fc9c5c872bb16ada649253b3317482e1531c14f116babfae4d87b29b7ee2a8",
     "tools/task-claims.mjs": "f22fa98ed34d2914b3c5572353f8352a2a84a77b81e30316575f4b7d7aa17272",
     "tools/usage-launch.mjs": "51dea30282a89f7efa8fa0291679447d8f25a1b4b2aeb805173db603d093d6f5",
-    "tools/work-items.mjs": "c522770983008bff7679ff210e8e007bfae3f365c1289dad226ed12e32508223",
+    "tools/work-items.mjs": "d19386997ae311e68b2044638be16878763cbfa2e8cd21ec28d3b1b130300595",
     "tools/work-usage.mjs": "780c9ca35d2057e6ac86ca1f6168a8e315622919215dc317ae6238e875bcf023"
   },
   "measurements": {
@@ -95,55 +95,15 @@
   },
   "outcomes": [
     {
-      "kind": "none",
-      "disposition": "no-change",
-      "evidence": "First adoption at template v10.9.0 on 2026-11-24: the governing files were adapted from the template for Grover; no friction measurements exist yet, so no rule, tool or skill change is proposed. Harness checks run: check:rules, check:backlog, check:tooling, check:audits, impact-map."
-    },
-    {
-      "kind": "none",
-      "disposition": "no-change",
-      "evidence": "Reconcile from v10.9.0 to v10.20.0 on 2026-11-25 (owner-approved): copied tools and guides updated from the tag; adapted files (ci.yml, angular.md, pull-requests.md, ordering.md, review.md) carry the template lines; README note applies only to built views, not adopted. The manual-conflicts candidate came from the first adoption; this reconcile had no copied-file conflict, so no rule or tool change is proposed."
-    },
-    {
-      "kind": "tool",
-      "disposition": "implemented",
-      "target": "tools/check-conventions.mjs",
-      "evidence": "B-002 closed 2026-11-25: harness v10.20.0 copied check-conventions.mjs with conventions.sourceDirs = apps/client/src; a planted standalone: true in apps/client/src made check:conventions exit 1."
-    },
-    {
-      "kind": "rule",
-      "disposition": "implemented",
-      "target": "AGENTS.md",
-      "evidence": "B-001 decided 2026-11-24: default branch renamed to main, so the AGENTS project line reading main as master and the .harness.json defaultBranch override were removed; check:rules and check:backlog pass."
-    },
-    {
-      "kind": "rule",
-      "disposition": "implemented",
-      "target": "docs/agents/areas.md",
-      "evidence": "F-004: area notes: calibration applied on the agent, raw reads never stored, uncalibrated analog pH/EC never used for feeds; covered by calibration.test.ts, agent.test.ts, plant-cycle.test.ts."
-    },
-    {
-      "kind": "none",
-      "disposition": "no-change",
-      "evidence": "Reconcile from v10.20.0 to v10.21.4 on 2026-11-26 (F-099): copied tools and guides updated byte-for-byte from the tag; pull-requests.md was unchanged from v10.20.0 so the template text replaced it; no copied-file conflict, so no rule or tool change is proposed."
-    },
-    {
-      "kind": "rule",
-      "disposition": "implemented",
-      "target": "AGENTS.md",
-      "evidence": "2026-11-26: reconcile to project-harness v10.24.1: copied files byte-identical from the tag, behaviour-checks page registered, procedures table and agent-rule lines merged, project lines kept; owner authorised the reconcile in chat 2026-11-26 ('ok to all') although the template backlog is not empty."
-    },
-    {
-      "kind": "rule",
-      "disposition": "implemented",
-      "target": "AGENTS.md",
-      "evidence": "2026-11-26: reconcile to project-harness v10.24.2 (B-129): coordinator-only solution pages (and tools/solution.mjs where present) deleted and dropped from copied (the owner approved 2026-11-26, 'yep': coordinator-only harness files are not copied into ordinary projects); check-harness, reconcile-preview, maintenance, procedures and solution-profile copied byte-identical from the tag; AGENTS solution-profile row no longer promises the refresh page."
-    },
-    {
       "kind": "tool",
       "disposition": "implemented",
       "target": "tools/work-items.mjs",
-      "evidence": "2026-12-01: reconcile to project-harness v10.26.0 (from v10.24.2): copied tools/work-items.mjs, tools/behaviour.mjs, docs/agents/parallel-work.md and docs/agents/solution-profile.md byte-identically from tag v10.26.0; merged the optional step runner bullet into adapted docs/backlog/steps.md; coordinator-only files skipped as this repository is not a coordinator. The manual-conflicts candidate is from initial adoption; zero conflicts in this reconcile. check-harness --strict, check:fast and check:maintenance pass."
+      "evidence": "Harness v10.27.0 reconcile: optional step areas field accepted by the work-items check; one-time owner exception 2026-12-03, coordinator:F-035-T01."
+    },
+    {
+      "kind": "none",
+      "disposition": "no-change",
+      "evidence": "parallel-work.md and steps.md gain only the areas field description; no rule changes."
     }
   ]
 }
