@@ -31,3 +31,7 @@ PR #75 merged on green CI: it closed and archived B-017 and F-012 on the owner's
 ## 2026-12-01 — main `c7555eb`
 
 PRs #76 (F-029 bricks 0.5.0 charts) and #77 (relative harness template path) merged on green CI. Reconciling `project-harness v10.26.0` (from v10.24.2: optional step `runner` field, B-127, F-110).
+
+## 2026-12-03 — harness v10.27.0
+
+PR [#81](https://github.com/voidbrain/Grover/pull/81) reconciles `project-harness` to v10.27.0 (from v10.26.0: optional step `areas` field in work-items/parallel-work/steps). One-time owner exception (🚦 Coordinator:F-035-T01): reconciled although the harness backlog is not empty; 10.27.1 and 11.0.0 skipped.
