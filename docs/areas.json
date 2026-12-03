@@ -1,0 +1,24 @@
+{
+  "areas": [
+    {
+      "id": "alerts",
+      "title": "Alerts for NERV"
+    },
+    {
+      "id": "hardware",
+      "title": "Hardware on the Raspberry Pi"
+    },
+    {
+      "id": "app",
+      "title": "Grow app: plants, schedules, rig"
+    },
+    {
+      "id": "bricks-adoption",
+      "title": "Bricks in the client"
+    },
+    {
+      "id": "maintenance",
+      "title": "Audits, tests, backups and settings"
+    }
+  ]
+}

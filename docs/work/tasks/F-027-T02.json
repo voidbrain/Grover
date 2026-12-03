@@ -48,5 +48,8 @@
       "pr": 56,
       "note": "timed-switch case note"
     }
+  ],
+  "areas": [
+    "maintenance"
   ]
 }

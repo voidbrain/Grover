@@ -48,5 +48,8 @@
       "pr": 31,
       "note": "implementation and review fixes"
     }
+  ],
+  "areas": [
+    "app"
   ]
 }
