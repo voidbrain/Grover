@@ -28,11 +28,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who |
-|---|---|---|---|---|---|---|---|:---:|
-| 🟢 Small | <a id="f-005-t04"></a>F-005-T04 — Owner installs the agent on a small second Pi in the tent (later) | 0 h | 0 h | 0 h agent + 1 h owner | Planned | — | [F-003-T02](#f-003-t02), [F-005-T03](#f-005-t03), [F-018-T03](#f-018-t03) | [🧑‍🔧](acceptance/pi-deploy.md) |
-| 🟢 Small | <a id="f-005-t03"></a>F-005-T03 — Fix the README and service files from the first installs (hub on Calvary, agent on the tent Pi) | 0.5 h | 0 h | 0.5 h | Planned | [F-005-T04](#f-005-t04) | — | ⏳ 🤖 |
-| 🟢 Small | **Total** | 0.5 h (3 of 4 steps) | 0 h (0 of 4 steps recorded) | 0.5 h agent + 1 h owner | 2 of 4 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who |
+|---|---|---|---|---|---|---|---|---|:---:|
+| 🟢 Small | <a id="f-005-t04"></a>F-005-T04 — Owner installs the agent on a small second Pi in the tent (later) | 0 h | 0 h | 0 h agent + 1 h owner | Planned | — | [F-003-T02](#f-003-t02), [F-005-T03](#f-005-t03), [F-018-T03](#f-018-t03) | hardware | [🧑‍🔧](acceptance/pi-deploy.md) |
+| 🟢 Small | <a id="f-005-t03"></a>F-005-T03 — Fix the README and service files from the first installs (hub on Calvary, agent on the tent Pi) | 0.5 h | 0 h | 0.5 h | Planned | [F-005-T04](#f-005-t04) | — | hardware | ⏳ 🤖 |
+| 🟢 Small | **Total** | 0.5 h (3 of 4 steps) | 0 h (0 of 4 steps recorded) | 0.5 h agent + 1 h owner | 2 of 4 completed | | | | |
 
 <details><summary>Done steps (2)</summary>
 
@@ -77,14 +77,14 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who |
-|---|---|---|---|---|---|---|---|:---:|
-| 🟢 Small | <a id="f-003-t01"></a>F-003-T01 — Owner chooses the water-level sensor | 0 h | 0 h | 0 h agent + 0.5 h owner | Ready | — | [F-003-T03](#f-003-t03) | [🤔](decisions/level-sensor.md) |
-| 🟢 Small | <a id="f-003-t02"></a>F-003-T02 — Owner runs bring-up steps 1–4 on the Pi (buses, bindings, reads, switches) | 0 h | 0 h | 0 h agent + 2 h owner | Planned | [F-005-T04](#f-005-t04) | [F-003-T04](#f-003-t04), [F-004-T02](#f-004-t02) | ⏳ 🧑‍🔧 |
-| 🟡 Medium | <a id="f-003-t03"></a>F-003-T03 — Driver for the chosen level sensor | 2 h | 0 h | 2 h | Planned | [F-003-T01](#f-003-t01) | [F-003-T04](#f-003-t04) | ⏳ 🤖 |
-| 🟢 Small | <a id="f-003-t04"></a>F-003-T04 — Owner runs bring-up steps 5–6 on the Pi (pump calibration, levels, a first feed, safety) | 0 h | 0 h | 0 h agent + 2 h owner | Planned | [F-003-T02](#f-003-t02), [F-003-T03](#f-003-t03) | [F-003-T05](#f-003-t05) | ⏳ 🧑‍🔧 |
-| 🟢 Small | <a id="f-003-t05"></a>F-003-T05 — Record the bring-up results; open B- records for driver faults | 0.5 h | 0 h | 0.5 h | Planned | [F-003-T04](#f-003-t04) | — | ⏳ 🤖 |
-| 🟡 Medium | **Total** | 2.5 h | 0 h (0 of 5 steps recorded) | 2.5 h agent + 4.5 h owner | 0 of 5 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who |
+|---|---|---|---|---|---|---|---|---|:---:|
+| 🟢 Small | <a id="f-003-t01"></a>F-003-T01 — Owner chooses the water-level sensor | 0 h | 0 h | 0 h agent + 0.5 h owner | Ready | — | [F-003-T03](#f-003-t03) | hardware | [🤔](decisions/level-sensor.md) |
+| 🟢 Small | <a id="f-003-t02"></a>F-003-T02 — Owner runs bring-up steps 1–4 on the Pi (buses, bindings, reads, switches) | 0 h | 0 h | 0 h agent + 2 h owner | Planned | [F-005-T04](#f-005-t04) | [F-003-T04](#f-003-t04), [F-004-T02](#f-004-t02) | hardware | ⏳ 🧑‍🔧 |
+| 🟡 Medium | <a id="f-003-t03"></a>F-003-T03 — Driver for the chosen level sensor | 2 h | 0 h | 2 h | Planned | [F-003-T01](#f-003-t01) | [F-003-T04](#f-003-t04) | hardware | ⏳ 🤖 |
+| 🟢 Small | <a id="f-003-t04"></a>F-003-T04 — Owner runs bring-up steps 5–6 on the Pi (pump calibration, levels, a first feed, safety) | 0 h | 0 h | 0 h agent + 2 h owner | Planned | [F-003-T02](#f-003-t02), [F-003-T03](#f-003-t03) | [F-003-T05](#f-003-t05) | hardware | ⏳ 🧑‍🔧 |
+| 🟢 Small | <a id="f-003-t05"></a>F-003-T05 — Record the bring-up results; open B- records for driver faults | 0.5 h | 0 h | 0.5 h | Planned | [F-003-T04](#f-003-t04) | — | hardware | ⏳ 🤖 |
+| 🟡 Medium | **Total** | 2.5 h | 0 h (0 of 5 steps recorded) | 2.5 h agent + 4.5 h owner | 0 of 5 completed | | | | |
 
 <details>
 <summary>Next action, estimates and PR history</summary>
@@ -120,11 +120,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who | PRs |
-|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-004-t02"></a>F-004-T02 — Owner calibrates the real pH and EC probes on the Pi | 0 h | 0 h | 0 h agent + 1 h owner | Planned | [F-003-T02](#f-003-t02) | [F-004-T03](#f-004-t03) | ⏳ 🧑‍🔧 | — |
-| 🟢 Small | <a id="f-004-t03"></a>F-004-T03 — Record the calibration result; fix what it found | 0.25 h | 0 h | 0.25 h | Planned | [F-004-T02](#f-004-t02) | — | ⏳ 🤖 | — |
-| 🟢 Small | **Total** | 0.25 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 0.25 h agent + 1 h owner | 1 of 3 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-004-t02"></a>F-004-T02 — Owner calibrates the real pH and EC probes on the Pi | 0 h | 0 h | 0 h agent + 1 h owner | Planned | [F-003-T02](#f-003-t02) | [F-004-T03](#f-004-t03) | hardware | ⏳ 🧑‍🔧 | — |
+| 🟢 Small | <a id="f-004-t03"></a>F-004-T03 — Record the calibration result; fix what it found | 0.25 h | 0 h | 0.25 h | Planned | [F-004-T02](#f-004-t02) | — | hardware | ⏳ 🤖 | — |
+| 🟢 Small | **Total** | 0.25 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 0.25 h agent + 1 h owner | 1 of 3 completed | | | | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -168,11 +168,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who | PRs |
-|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-011-t02"></a>F-011-T02 — Owner tries a feed on the simulated rig on the dev stack | 0 h | 0 h | 0 h agent + 0.5 h owner | Ready | — | [F-011-T03](#f-011-t03) | [🧑‍🔧](acceptance/dev-stack.md#a-feed) | — |
-| 🟢 Small | <a id="f-011-t03"></a>F-011-T03 — Record the try of a feed; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | [F-011-T02](#f-011-t02) | — | ⏳ 🤖 | — |
-| 🟢 Small | **Total** | 0.5 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 0.5 h agent + 0.5 h owner | 1 of 3 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-011-t02"></a>F-011-T02 — Owner tries a feed on the simulated rig on the dev stack | 0 h | 0 h | 0 h agent + 0.5 h owner | Ready | — | [F-011-T03](#f-011-t03) | hardware | [🧑‍🔧](acceptance/dev-stack.md#a-feed) | — |
+| 🟢 Small | <a id="f-011-t03"></a>F-011-T03 — Record the try of a feed; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | [F-011-T02](#f-011-t02) | — | hardware | ⏳ 🤖 | — |
+| 🟢 Small | **Total** | 0.5 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 0.5 h agent + 0.5 h owner | 1 of 3 completed | | | | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -216,12 +216,12 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
-|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-027-t01"></a>F-027-T01 — Pin gauntlet-protocol, validate in CI, tool-name test and recorded skips | 0.75 h | 0 h | 0.75 h | Planned | — | [F-027-T02](#f-027-t02) | [PR #54](https://github.com/voidbrain/Grover/pull/54) plan |
-| 🟡 Medium | <a id="f-027-t02"></a>F-027-T02 — Tool-choice, approval and argument cases, Italian and English | 1.5 h | 0 h | 1.5 h | Planned | [F-027-T01](#f-027-t01) | [F-027-T03](#f-027-t03), [F-028-T04](#f-028-t04) | [PR #54](https://github.com/voidbrain/Grover/pull/54) plan; [PR #56](https://github.com/voidbrain/Grover/pull/56) timed-switch case note |
-| 🟢 Small | <a id="f-027-t03"></a>F-027-T03 — Answer-from-result cases on overview and alerts payloads, Italian and English | 1 h | 0 h | 1 h | Planned | [F-027-T02](#f-027-t02) | — | [PR #54](https://github.com/voidbrain/Grover/pull/54) plan |
-| 🟡 Medium | **Total** | 3.25 h | 0 h (0 of 3 steps recorded) | 3.25 h | 0 of 3 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-027-t01"></a>F-027-T01 — Pin gauntlet-protocol, validate in CI, tool-name test and recorded skips | 0.75 h | 0 h | 0.75 h | Planned | — | [F-027-T02](#f-027-t02) | maintenance | [PR #54](https://github.com/voidbrain/Grover/pull/54) plan |
+| 🟡 Medium | <a id="f-027-t02"></a>F-027-T02 — Tool-choice, approval and argument cases, Italian and English | 1.5 h | 0 h | 1.5 h | Planned | [F-027-T01](#f-027-t01) | [F-027-T03](#f-027-t03), [F-028-T04](#f-028-t04) | maintenance | [PR #54](https://github.com/voidbrain/Grover/pull/54) plan; [PR #56](https://github.com/voidbrain/Grover/pull/56) timed-switch case note |
+| 🟢 Small | <a id="f-027-t03"></a>F-027-T03 — Answer-from-result cases on overview and alerts payloads, Italian and English | 1 h | 0 h | 1 h | Planned | [F-027-T02](#f-027-t02) | — | maintenance | [PR #54](https://github.com/voidbrain/Grover/pull/54) plan |
+| 🟡 Medium | **Total** | 3.25 h | 0 h (0 of 3 steps recorded) | 3.25 h | 0 of 3 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -256,10 +256,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who | PRs |
-|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-008-t03"></a>F-008-T03 — Owner sees a Grover alert delivered by NERV (waits on nerv:F-122-T02) | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | `nerv:F-122-T02` | — | ⏳ 🧑‍🔧 | — |
-| 🟢 Small | **Total** | 3 h (3 of 4 steps) | 0 h (0 of 4 steps recorded) | 0.25 h owner | 3 of 4 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-008-t03"></a>F-008-T03 — Owner sees a Grover alert delivered by NERV (waits on nerv:F-122-T02) | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | `nerv:F-122-T02` | — | alerts | ⏳ 🧑‍🔧 | — |
+| 🟢 Small | **Total** | 3 h (3 of 4 steps) | 0 h (0 of 4 steps recorded) | 0.25 h owner | 3 of 4 completed | | | | | |
 
 <details><summary>Done steps (3)</summary>
 
@@ -305,14 +305,14 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who | PRs |
-|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-026-t01"></a>F-026-T01 — Scheduled backup with retention | 2 h | 0 h | 2 h | Planned | — | [F-026-T02](#f-026-t02), [F-026-T03](#f-026-t03) | 🤖 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
-| 🟡 Medium | <a id="f-026-t02"></a>F-026-T02 — Restore drill as an automated test | 1.5 h | 0 h | 1.5 h | Planned | [F-026-T01](#f-026-t01) | [F-026-T05](#f-026-t05) | ⏳ 🤖 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
-| 🟢 Small | <a id="f-026-t03"></a>F-026-T03 — Owner: choose where the off-host copy goes | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | [F-026-T01](#f-026-t01) | [F-026-T04](#f-026-t04) | ⏳ 🤔 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
-| 🟡 Medium | <a id="f-026-t04"></a>F-026-T04 — Off-host copy of the backup | 1.5 h | 0 h | 1.5 h | Planned | [F-026-T03](#f-026-t03) | [F-026-T05](#f-026-t05) | ⏳ 🤖 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
-| 🟢 Small | <a id="f-026-t05"></a>F-026-T05 — Owner: restore once on the Pi from the off-host copy | 0 h | 0 h | 0 h agent + 0.5 h owner | Planned | [F-026-T02](#f-026-t02), [F-026-T04](#f-026-t04) | — | ⏳ 🧑‍🔧 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
-| 🔴 Large | **Total** | 5 h | 0 h (0 of 5 steps recorded) | 5 h agent + 0.75 h owner | 0 of 5 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟡 Medium | <a id="f-026-t01"></a>F-026-T01 — Scheduled backup with retention | 2 h | 0 h | 2 h | Planned | — | [F-026-T02](#f-026-t02), [F-026-T03](#f-026-t03) | maintenance | 🤖 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
+| 🟡 Medium | <a id="f-026-t02"></a>F-026-T02 — Restore drill as an automated test | 1.5 h | 0 h | 1.5 h | Planned | [F-026-T01](#f-026-t01) | [F-026-T05](#f-026-t05) | maintenance | ⏳ 🤖 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
+| 🟢 Small | <a id="f-026-t03"></a>F-026-T03 — Owner: choose where the off-host copy goes | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | [F-026-T01](#f-026-t01) | [F-026-T04](#f-026-t04) | maintenance | ⏳ 🤔 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
+| 🟡 Medium | <a id="f-026-t04"></a>F-026-T04 — Off-host copy of the backup | 1.5 h | 0 h | 1.5 h | Planned | [F-026-T03](#f-026-t03) | [F-026-T05](#f-026-t05) | maintenance | ⏳ 🤖 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
+| 🟢 Small | <a id="f-026-t05"></a>F-026-T05 — Owner: restore once on the Pi from the off-host copy | 0 h | 0 h | 0 h agent + 0.5 h owner | Planned | [F-026-T02](#f-026-t02), [F-026-T04](#f-026-t04) | — | maintenance | ⏳ 🧑‍🔧 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
+| 🔴 Large | **Total** | 5 h | 0 h (0 of 5 steps recorded) | 5 h agent + 0.75 h owner | 0 of 5 completed | | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -347,11 +347,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who | PRs |
-|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-006-t02"></a>F-006-T02 — Owner tries the Setup pages on the dev stack | 0 h | 0 h | 0 h agent + 0.5 h owner | Ready | — | [F-006-T03](#f-006-t03) | [🧑‍🔧](acceptance/dev-stack.md#setup-pages) | — |
-| 🟢 Small | <a id="f-006-t03"></a>F-006-T03 — Record the try of the Setup pages; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | [F-006-T02](#f-006-t02) | — | ⏳ 🤖 | — |
-| 🟢 Small | **Total** | 0.5 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 0.5 h agent + 0.5 h owner | 1 of 3 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-006-t02"></a>F-006-T02 — Owner tries the Setup pages on the dev stack | 0 h | 0 h | 0 h agent + 0.5 h owner | Ready | — | [F-006-T03](#f-006-t03) | app | [🧑‍🔧](acceptance/dev-stack.md#setup-pages) | — |
+| 🟢 Small | <a id="f-006-t03"></a>F-006-T03 — Record the try of the Setup pages; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | [F-006-T02](#f-006-t02) | — | app | ⏳ 🤖 | — |
+| 🟢 Small | **Total** | 0.5 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 0.5 h agent + 0.5 h owner | 1 of 3 completed | | | | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -395,11 +395,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who | PRs |
-|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-007-t02"></a>F-007-T02 — Owner tries Switch to bloom and the light line on the dev stack | 0 h | 0 h | 0 h agent + 0.25 h owner | Ready | — | [F-007-T03](#f-007-t03) | [🧑‍🔧](acceptance/dev-stack.md#lights-and-switch-to-bloom) | — |
-| 🟢 Small | <a id="f-007-t03"></a>F-007-T03 — Record the try of Switch to bloom; fix what it found | 0.25 h | 0 h | 0.25 h | Planned | [F-007-T02](#f-007-t02) | — | ⏳ 🤖 | — |
-| 🟢 Small | **Total** | 0.25 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 0.25 h agent + 0.25 h owner | 1 of 3 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-007-t02"></a>F-007-T02 — Owner tries Switch to bloom and the light line on the dev stack | 0 h | 0 h | 0 h agent + 0.25 h owner | Ready | — | [F-007-T03](#f-007-t03) | app | [🧑‍🔧](acceptance/dev-stack.md#lights-and-switch-to-bloom) | — |
+| 🟢 Small | <a id="f-007-t03"></a>F-007-T03 — Record the try of Switch to bloom; fix what it found | 0.25 h | 0 h | 0.25 h | Planned | [F-007-T02](#f-007-t02) | — | app | ⏳ 🤖 | — |
+| 🟢 Small | **Total** | 0.25 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 0.25 h agent + 0.25 h owner | 1 of 3 completed | | | | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -443,11 +443,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who | PRs |
-|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-013-t02"></a>F-013-T02 — Owner tries the plant cycle on the dev stack | 0 h | 0 h | 0 h agent + 0.5 h owner | Ready | — | [F-013-T03](#f-013-t03) | [🧑‍🔧](acceptance/dev-stack.md#plant-cycle) | — |
-| 🟢 Small | <a id="f-013-t03"></a>F-013-T03 — Record the try of the plant cycle; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | [F-013-T02](#f-013-t02) | — | ⏳ 🤖 | — |
-| 🟢 Small | **Total** | 0.5 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 0.5 h agent + 0.5 h owner | 1 of 3 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-013-t02"></a>F-013-T02 — Owner tries the plant cycle on the dev stack | 0 h | 0 h | 0 h agent + 0.5 h owner | Ready | — | [F-013-T03](#f-013-t03) | app | [🧑‍🔧](acceptance/dev-stack.md#plant-cycle) | — |
+| 🟢 Small | <a id="f-013-t03"></a>F-013-T03 — Record the try of the plant cycle; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | [F-013-T02](#f-013-t02) | — | app | ⏳ 🤖 | — |
+| 🟢 Small | **Total** | 0.5 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 0.5 h agent + 0.5 h owner | 1 of 3 completed | | | | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -491,11 +491,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who | PRs |
-|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-014-t02"></a>F-014-T02 — Owner tries the plant page on the dev stack | 0 h | 0 h | 0 h agent + 0.25 h owner | Ready | — | [F-014-T03](#f-014-t03) | [🧑‍🔧](acceptance/dev-stack.md#plant-page) | — |
-| 🟢 Small | <a id="f-014-t03"></a>F-014-T03 — Record the try of the plant page; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | [F-014-T02](#f-014-t02) | — | ⏳ 🤖 | — |
-| 🟢 Small | **Total** | 0.5 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 0.5 h agent + 0.25 h owner | 1 of 3 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-014-t02"></a>F-014-T02 — Owner tries the plant page on the dev stack | 0 h | 0 h | 0 h agent + 0.25 h owner | Ready | — | [F-014-T03](#f-014-t03) | app | [🧑‍🔧](acceptance/dev-stack.md#plant-page) | — |
+| 🟢 Small | <a id="f-014-t03"></a>F-014-T03 — Record the try of the plant page; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | [F-014-T02](#f-014-t02) | — | app | ⏳ 🤖 | — |
+| 🟢 Small | **Total** | 0.5 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 0.5 h agent + 0.25 h owner | 1 of 3 completed | | | | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -539,11 +539,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who | PRs |
-|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-015-t02"></a>F-015-T02 — Owner tries the rig map on a phone and a laptop, light and dark on the dev stack | 0 h | 0 h | 0 h agent + 0.5 h owner | Ready | — | [F-015-T03](#f-015-t03) | [🧑‍🔧](acceptance/dev-stack.md#rig-map) | — |
-| 🟢 Small | <a id="f-015-t03"></a>F-015-T03 — Record the try of the rig map; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | [F-015-T02](#f-015-t02) | — | ⏳ 🤖 | — |
-| 🟢 Small | **Total** | 0.5 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 0.5 h agent + 0.5 h owner | 1 of 3 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-015-t02"></a>F-015-T02 — Owner tries the rig map on a phone and a laptop, light and dark on the dev stack | 0 h | 0 h | 0 h agent + 0.5 h owner | Ready | — | [F-015-T03](#f-015-t03) | app | [🧑‍🔧](acceptance/dev-stack.md#rig-map) | — |
+| 🟢 Small | <a id="f-015-t03"></a>F-015-T03 — Record the try of the rig map; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | [F-015-T02](#f-015-t02) | — | app | ⏳ 🤖 | — |
+| 🟢 Small | **Total** | 0.5 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 0.5 h agent + 0.5 h owner | 1 of 3 completed | | | | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -587,11 +587,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who | PRs |
-|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-016-t02"></a>F-016-T02 — Owner tries weekday schedules on the dev stack | 0 h | 0 h | 0 h agent + 0.25 h owner | Ready | — | [F-016-T03](#f-016-t03) | [🧑‍🔧](acceptance/dev-stack.md#weekday-schedules) | — |
-| 🟢 Small | <a id="f-016-t03"></a>F-016-T03 — Record the try of weekday schedules; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | [F-016-T02](#f-016-t02) | — | ⏳ 🤖 | — |
-| 🟢 Small | **Total** | 3.5 h | 0 h (0 of 3 steps recorded) | 0.5 h agent + 0.25 h owner | 1 of 3 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-016-t02"></a>F-016-T02 — Owner tries weekday schedules on the dev stack | 0 h | 0 h | 0 h agent + 0.25 h owner | Ready | — | [F-016-T03](#f-016-t03) | app | [🧑‍🔧](acceptance/dev-stack.md#weekday-schedules) | — |
+| 🟢 Small | <a id="f-016-t03"></a>F-016-T03 — Record the try of weekday schedules; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | [F-016-T02](#f-016-t02) | — | app | ⏳ 🤖 | — |
+| 🟢 Small | **Total** | 3.5 h | 0 h (0 of 3 steps recorded) | 0.5 h agent + 0.25 h owner | 1 of 3 completed | | | | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -634,12 +634,12 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who | PRs |
-|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-018-t01"></a>F-018-T01 — Owner writes down the pump wiring (L298N inputs on MCP23017 pins) | 0 h | 0 h | 0 h agent + 0.5 h owner | Ready | — | [F-018-T03](#f-018-t03) | [🧑‍🔧](acceptance/pump-wiring.md) | — |
-| 🟢 Small | <a id="f-018-t03"></a>F-018-T03 — Owner runs each pump forward and stops it on the Pi | 0 h | 0 h | 0 h agent + 1 h owner | Planned | [F-018-T01](#f-018-t01), [F-005-T04](#f-005-t04) | [F-018-T04](#f-018-t04) | ⏳ 🧑‍🔧 | — |
-| 🟢 Small | <a id="f-018-t04"></a>F-018-T04 — Record the pump device check; fix what it found | 0.25 h | 0 h | 0.25 h | Planned | [F-018-T03](#f-018-t03) | — | ⏳ 🤖 | — |
-| 🟢 Small | **Total** | 2.25 h | 0 h (0 of 4 steps recorded) | 0.25 h agent + 1.5 h owner | 1 of 4 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-018-t01"></a>F-018-T01 — Owner writes down the pump wiring (L298N inputs on MCP23017 pins) | 0 h | 0 h | 0 h agent + 0.5 h owner | Ready | — | [F-018-T03](#f-018-t03) | hardware | [🧑‍🔧](acceptance/pump-wiring.md) | — |
+| 🟢 Small | <a id="f-018-t03"></a>F-018-T03 — Owner runs each pump forward and stops it on the Pi | 0 h | 0 h | 0 h agent + 1 h owner | Planned | [F-018-T01](#f-018-t01), [F-005-T04](#f-005-t04) | [F-018-T04](#f-018-t04) | hardware | ⏳ 🧑‍🔧 | — |
+| 🟢 Small | <a id="f-018-t04"></a>F-018-T04 — Record the pump device check; fix what it found | 0.25 h | 0 h | 0.25 h | Planned | [F-018-T03](#f-018-t03) | — | hardware | ⏳ 🤖 | — |
+| 🟢 Small | **Total** | 2.25 h | 0 h (0 of 4 steps recorded) | 0.25 h agent + 1.5 h owner | 1 of 4 completed | | | | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -682,11 +682,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
-|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-012-t01"></a>B-012-T01 — Find why the 10-minute config republish exists and pin the chosen behaviour with a failing-first test | 0.5 h | 0 h | 0.5 h | Planned | — | [B-012-T02](#b-012-t02) | [PR #57](https://github.com/voidbrain/Grover/pull/57) plan |
-| 🟢 Small | <a id="b-012-t02"></a>B-012-T02 — Fix the code or update DESIGN.md to match, and document the four undocumented API routes | 0.5 h | 0 h | 0.5 h | Planned | [B-012-T01](#b-012-t01) | — | [PR #57](https://github.com/voidbrain/Grover/pull/57) plan |
-| 🟢 Small | **Total** | 1 h | 0 h (0 of 2 steps recorded) | 1 h | 0 of 2 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-012-t01"></a>B-012-T01 — Find why the 10-minute config republish exists and pin the chosen behaviour with a failing-first test | 0.5 h | 0 h | 0.5 h | Planned | — | [B-012-T02](#b-012-t02) | app | [PR #57](https://github.com/voidbrain/Grover/pull/57) plan |
+| 🟢 Small | <a id="b-012-t02"></a>B-012-T02 — Fix the code or update DESIGN.md to match, and document the four undocumented API routes | 0.5 h | 0 h | 0.5 h | Planned | [B-012-T01](#b-012-t01) | — | app | [PR #57](https://github.com/voidbrain/Grover/pull/57) plan |
+| 🟢 Small | **Total** | 1 h | 0 h (0 of 2 steps recorded) | 1 h | 0 of 2 completed | | | | |
 
 <details>
 <summary>Next action, estimates and PR history</summary>
@@ -721,12 +721,12 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who | PRs |
-|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-019-t01"></a>F-019-T01 — Web app manifest and icons | 1 h | 0 h | 0 h | Implemented; verification pending | — | [F-019-T02](#f-019-t02) | 🤖 | [PR #31](https://github.com/voidbrain/Grover/pull/31) implementation and review fixes |
-| 🟢 Small | <a id="f-019-t02"></a>F-019-T02 — Service worker for the app shell | 1.5 h | 0 h | 0 h | Implemented; verification pending | [F-019-T01](#f-019-t01) | [F-019-T03](#f-019-t03) | 🤖 | [PR #31](https://github.com/voidbrain/Grover/pull/31) implementation and review fixes |
-| 🟢 Small | <a id="f-019-t03"></a>F-019-T03 — Owner installs the app on the phone | 0 h | 0 h | 0 h agent + 0.25 h owner | Ready | [F-019-T02](#f-019-t02) | — | ⏳ 🧑‍🔧 | — |
-| 🟢 Small | **Total** | 2.5 h | 0 h (0 of 3 steps recorded) | 0.25 h owner | 0 of 3 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-019-t01"></a>F-019-T01 — Web app manifest and icons | 1 h | 0 h | 0 h | Implemented; verification pending | — | [F-019-T02](#f-019-t02) | app | 🤖 | [PR #31](https://github.com/voidbrain/Grover/pull/31) implementation and review fixes |
+| 🟢 Small | <a id="f-019-t02"></a>F-019-T02 — Service worker for the app shell | 1.5 h | 0 h | 0 h | Implemented; verification pending | [F-019-T01](#f-019-t01) | [F-019-T03](#f-019-t03) | app | 🤖 | [PR #31](https://github.com/voidbrain/Grover/pull/31) implementation and review fixes |
+| 🟢 Small | <a id="f-019-t03"></a>F-019-T03 — Owner installs the app on the phone | 0 h | 0 h | 0 h agent + 0.25 h owner | Ready | [F-019-T02](#f-019-t02) | — | app | ⏳ 🧑‍🔧 | — |
+| 🟢 Small | **Total** | 2.5 h | 0 h (0 of 3 steps recorded) | 0.25 h owner | 0 of 3 completed | | | | | |
 
 <details>
 <summary>Next action, estimates and PR history</summary>
@@ -762,10 +762,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-022-t03"></a>F-022-T03 — First token and skills reviews | 1 h | 0 h | 1 h | Planned | — |
-| 🟢 Small | **Total** | 2 h | 0 h (0 of 4 steps recorded) | 1 h | 3 of 4 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-022-t03"></a>F-022-T03 — First token and skills reviews | 1 h | 0 h | 1 h | Planned | maintenance | — |
+| 🟢 Small | **Total** | 2 h | 0 h (0 of 4 steps recorded) | 1 h | 3 of 4 completed | | |
 
 <details><summary>Done steps (3)</summary>
 
@@ -810,10 +810,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-025-t01"></a>F-025-T01 — arm64 CI job for apps/agent | 1 h | 0 h | 1 h | Planned | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
-| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-025-t01"></a>F-025-T01 — arm64 CI job for apps/agent | 1 h | 0 h | 1 h | Planned | hardware | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
+| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -848,13 +848,13 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who | PRs |
-|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-029-t01"></a>F-029-T01 — Upgrade bricks and replace plant-chart.ts with the bricks line chart | 2 h | 0 h | 0 h | Implemented; verification pending | — | [F-029-T02](#f-029-t02) | 🤖 | [PR #71](https://github.com/voidbrain/Grover/pull/71) plan |
-| 🟢 Small | <a id="f-029-t02"></a>F-029-T02 — Feeds and doses per day as a bricks bar or stacked bar chart | 1 h | 0 h | 0 h | Implemented; verification pending | [F-029-T01](#f-029-t01) | [F-029-T03](#f-029-t03) | 🤖 | [PR #71](https://github.com/voidbrain/Grover/pull/71) plan |
-| 🟢 Small | <a id="f-029-t03"></a>F-029-T03 — Update the Calvary hub to the merged main | 0.25 h | 0 h | 0.25 h | Planned | [F-029-T02](#f-029-t02) | [F-029-T04](#f-029-t04) | ⏳ 🤖 | — |
-| 🟢 Small | <a id="f-029-t04"></a>F-029-T04 — Owner looks at the plant page charts on Calvary, light and dark | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-029-T03](#f-029-t03) | — | ⏳ 🧑‍🔧 | — |
-| 🟢 Small | **Total** | 3.25 h (3 of 4 steps) | 0 h (0 of 4 steps recorded) | 0.25 h agent + 0.25 h owner | 0 of 4 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-029-t01"></a>F-029-T01 — Upgrade bricks and replace plant-chart.ts with the bricks line chart | 2 h | 0 h | 0 h | Implemented; verification pending | — | [F-029-T02](#f-029-t02) | bricks-adoption | 🤖 | [PR #71](https://github.com/voidbrain/Grover/pull/71) plan |
+| 🟢 Small | <a id="f-029-t02"></a>F-029-T02 — Feeds and doses per day as a bricks bar or stacked bar chart | 1 h | 0 h | 0 h | Implemented; verification pending | [F-029-T01](#f-029-t01) | [F-029-T03](#f-029-t03) | bricks-adoption | 🤖 | [PR #71](https://github.com/voidbrain/Grover/pull/71) plan |
+| 🟢 Small | <a id="f-029-t03"></a>F-029-T03 — Update the Calvary hub to the merged main | 0.25 h | 0 h | 0.25 h | Planned | [F-029-T02](#f-029-t02) | [F-029-T04](#f-029-t04) | bricks-adoption | ⏳ 🤖 | — |
+| 🟢 Small | <a id="f-029-t04"></a>F-029-T04 — Owner looks at the plant page charts on Calvary, light and dark | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-029-T03](#f-029-t03) | — | bricks-adoption | ⏳ 🧑‍🔧 | — |
+| 🟢 Small | **Total** | 3.25 h (3 of 4 steps) | 0 h (0 of 4 steps recorded) | 0.25 h agent + 0.25 h owner | 0 of 4 completed | | | | | |
 
 <details>
 <summary>Next action, estimates and PR history</summary>
@@ -889,11 +889,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
-|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-009-t02"></a>F-009-T02 — Browser scenarios: run a pump, switch the mode, axe scan | 2 h | 0 h | 2 h | Planned | — | [F-009-T03](#f-009-t03) | — |
-| 🟢 Small | <a id="f-009-t03"></a>F-009-T03 — Run the browser suite in CI | 1 h | 0 h | 1 h | Planned | [F-009-T02](#f-009-t02) | — | — |
-| 🟡 Medium | **Total** | 5 h | 0 h (0 of 3 steps recorded) | 3 h | 1 of 3 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-009-t02"></a>F-009-T02 — Browser scenarios: run a pump, switch the mode, axe scan | 2 h | 0 h | 2 h | Planned | — | [F-009-T03](#f-009-t03) | maintenance | — |
+| 🟢 Small | <a id="f-009-t03"></a>F-009-T03 — Run the browser suite in CI | 1 h | 0 h | 1 h | Planned | [F-009-T02](#f-009-t02) | — | maintenance | — |
+| 🟡 Medium | **Total** | 5 h | 0 h (0 of 3 steps recorded) | 3 h | 1 of 3 completed | | | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -937,11 +937,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-021-t01"></a>F-021-T01 — Next audit as kind full | 3 h | 0 h | 3 h | Planned | — | [F-021-T02](#f-021-t02) |
-| 🟢 Small | <a id="f-021-t02"></a>F-021-T02 — Turn audit.enforce on | 0.5 h | 0 h | 0.5 h | Planned | [F-021-T01](#f-021-t01) | — |
-| 🟡 Medium | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 3.5 h | 0 of 2 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
+|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-021-t01"></a>F-021-T01 — Next audit as kind full | 3 h | 0 h | 3 h | Planned | — | [F-021-T02](#f-021-t02) | maintenance |
+| 🟢 Small | <a id="f-021-t02"></a>F-021-T02 — Turn audit.enforce on | 0.5 h | 0 h | 0.5 h | Planned | [F-021-T01](#f-021-t01) | — | maintenance |
+| 🟡 Medium | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 3.5 h | 0 of 2 completed | | | |
 
 <details>
 <summary>Next action, estimates and PR history</summary>
@@ -976,11 +976,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
-|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-023-t01"></a>F-023-T01 — Axe pass per main route in the Playwright e2e | 2.5 h | 0 h | 2.5 h | Planned | — | [F-023-T02](#f-023-t02) | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
-| 🟡 Medium | <a id="f-023-t02"></a>F-023-T02 — Put the e2e suite, with axe, into CI | 1.5 h | 0 h | 1.5 h | Planned | [F-023-T01](#f-023-t01) | — | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
-| 🟡 Medium | **Total** | 4 h | 0 h (0 of 2 steps recorded) | 4 h | 0 of 2 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-023-t01"></a>F-023-T01 — Axe pass per main route in the Playwright e2e | 2.5 h | 0 h | 2.5 h | Planned | — | [F-023-T02](#f-023-t02) | maintenance | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
+| 🟡 Medium | <a id="f-023-t02"></a>F-023-T02 — Put the e2e suite, with axe, into CI | 1.5 h | 0 h | 1.5 h | Planned | [F-023-T01](#f-023-t01) | — | maintenance | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
+| 🟡 Medium | **Total** | 4 h | 0 h (0 of 2 steps recorded) | 4 h | 0 of 2 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -1015,11 +1015,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
-|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-024-t01"></a>F-024-T01 — Threat-map checker with the closed-gap rule | 1 h | 0 h | 1 h | Planned | — | [F-024-T02](#f-024-t02) | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
-| 🟡 Medium | <a id="f-024-t02"></a>F-024-T02 — Write the threat map | 1.5 h | 0 h | 1.5 h | Planned | [F-024-T01](#f-024-t01) | — | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
-| 🟡 Medium | **Total** | 2.5 h | 0 h (0 of 2 steps recorded) | 2.5 h | 0 of 2 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-024-t01"></a>F-024-T01 — Threat-map checker with the closed-gap rule | 1 h | 0 h | 1 h | Planned | — | [F-024-T02](#f-024-t02) | maintenance | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
+| 🟡 Medium | <a id="f-024-t02"></a>F-024-T02 — Write the threat map | 1.5 h | 0 h | 1.5 h | Planned | [F-024-T01](#f-024-t01) | — | maintenance | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
+| 🟡 Medium | **Total** | 2.5 h | 0 h (0 of 2 steps recorded) | 2.5 h | 0 of 2 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -1054,13 +1054,13 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
-|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-028-t01"></a>F-028-T01 — Design the timed switch in docs/DESIGN.md | 0.5 h | 0 h | 0.5 h | Planned | — | [F-028-T02](#f-028-t02) | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan |
-| 🟡 Medium | <a id="f-028-t02"></a>F-028-T02 — Hub timers: store, revert, cancel, restart | 2 h | 0 h | 2 h | Planned | [F-028-T01](#f-028-t01) | [F-028-T03](#f-028-t03) | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan |
-| 🟡 Medium | <a id="f-028-t03"></a>F-028-T03 — MCP argument, REST and client: set, show and cancel a timer | 1.5 h | 0 h | 1.5 h | Planned | [F-028-T02](#f-028-t02) | [F-028-T04](#f-028-t04) | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan |
-| 🟢 Small | <a id="f-028-t04"></a>F-028-T04 — grover-v1 timed cases, Italian and English | 0.5 h | 0 h | 0.5 h | Planned | [F-028-T03](#f-028-t03), [F-027-T02](#f-027-t02) | — | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan |
-| 🔴 Large | **Total** | 4.5 h | 0 h (0 of 4 steps recorded) | 4.5 h | 0 of 4 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-028-t01"></a>F-028-T01 — Design the timed switch in docs/DESIGN.md | 0.5 h | 0 h | 0.5 h | Planned | — | [F-028-T02](#f-028-t02) | app | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan |
+| 🟡 Medium | <a id="f-028-t02"></a>F-028-T02 — Hub timers: store, revert, cancel, restart | 2 h | 0 h | 2 h | Planned | [F-028-T01](#f-028-t01) | [F-028-T03](#f-028-t03) | app | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan |
+| 🟡 Medium | <a id="f-028-t03"></a>F-028-T03 — MCP argument, REST and client: set, show and cancel a timer | 1.5 h | 0 h | 1.5 h | Planned | [F-028-T02](#f-028-t02) | [F-028-T04](#f-028-t04) | app | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan |
+| 🟢 Small | <a id="f-028-t04"></a>F-028-T04 — grover-v1 timed cases, Italian and English | 0.5 h | 0 h | 0.5 h | Planned | [F-028-T03](#f-028-t03), [F-027-T02](#f-027-t02) | — | app | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan |
+| 🔴 Large | **Total** | 4.5 h | 0 h (0 of 4 steps recorded) | 4.5 h | 0 of 4 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -1095,15 +1095,15 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who | PRs |
-|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-020-t03"></a>F-020-T03 — Primitives: buttons, inputs, selects, switch and badges | 3 h | 0 h | 3 h | Planned | `bricks:F-003-T01` | [F-020-T04](#f-020-t04) | ⏳ 🤖 | — |
-| 🟡 Medium | <a id="f-020-t04"></a>F-020-T04 — Setup pages: form field, data table, card and confirm dialog | 3 h | 0 h | 3 h | Planned | [F-020-T03](#f-020-t03), `bricks:F-003-T02`, `bricks:F-003-T04`, `bricks:F-003-T06` | [F-020-T05](#f-020-t05) | ⏳ 🤖 | — |
-| 🟡 Medium | <a id="f-020-t05"></a>F-020-T05 — Dashboard and room card: card, status rows, empty state, dialog | 3 h | 0 h | 3 h | Planned | [F-020-T04](#f-020-t04), `bricks:F-003-T04`, `bricks:F-003-T05` | [F-020-T06](#f-020-t06) | ⏳ 🤖 | — |
-| 🟡 Medium | <a id="f-020-t06"></a>F-020-T06 — Plant page, probe page and rig map on bricks | 2 h | 0 h | 2 h | Planned | [F-020-T05](#f-020-t05) | [F-020-T07](#f-020-t07) | ⏳ 🤖 | — |
-| 🟡 Medium | <a id="f-020-t07"></a>F-020-T07 — Contribute segmented control and stat tile to bricks, then use them | 3 h | 0 h | 3 h | Planned | [F-020-T06](#f-020-t06) | [F-020-T08](#f-020-t08) | ⏳ 🤖 | — |
-| 🟢 Small | <a id="f-020-t08"></a>F-020-T08 — Owner: look at the client on bricks, phone and desktop | 0 h | 0 h | 0 h agent + 0.5 h owner | Planned | [F-020-T07](#f-020-t07) | — | ⏳ 🧑‍🔧 | — |
-| 🟣 Very large | **Total** | 17 h | 0 h (0 of 8 steps recorded) | 14 h agent + 0.5 h owner | 2 of 8 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟡 Medium | <a id="f-020-t03"></a>F-020-T03 — Primitives: buttons, inputs, selects, switch and badges | 3 h | 0 h | 3 h | Planned | `bricks:F-003-T01` | [F-020-T04](#f-020-t04) | bricks-adoption | ⏳ 🤖 | — |
+| 🟡 Medium | <a id="f-020-t04"></a>F-020-T04 — Setup pages: form field, data table, card and confirm dialog | 3 h | 0 h | 3 h | Planned | [F-020-T03](#f-020-t03), `bricks:F-003-T02`, `bricks:F-003-T04`, `bricks:F-003-T06` | [F-020-T05](#f-020-t05) | bricks-adoption | ⏳ 🤖 | — |
+| 🟡 Medium | <a id="f-020-t05"></a>F-020-T05 — Dashboard and room card: card, status rows, empty state, dialog | 3 h | 0 h | 3 h | Planned | [F-020-T04](#f-020-t04), `bricks:F-003-T04`, `bricks:F-003-T05` | [F-020-T06](#f-020-t06) | bricks-adoption | ⏳ 🤖 | — |
+| 🟡 Medium | <a id="f-020-t06"></a>F-020-T06 — Plant page, probe page and rig map on bricks | 2 h | 0 h | 2 h | Planned | [F-020-T05](#f-020-t05) | [F-020-T07](#f-020-t07) | bricks-adoption | ⏳ 🤖 | — |
+| 🟡 Medium | <a id="f-020-t07"></a>F-020-T07 — Contribute segmented control and stat tile to bricks, then use them | 3 h | 0 h | 3 h | Planned | [F-020-T06](#f-020-t06) | [F-020-T08](#f-020-t08) | bricks-adoption | ⏳ 🤖 | — |
+| 🟢 Small | <a id="f-020-t08"></a>F-020-T08 — Owner: look at the client on bricks, phone and desktop | 0 h | 0 h | 0 h agent + 0.5 h owner | Planned | [F-020-T07](#f-020-t07) | — | bricks-adoption | ⏳ 🧑‍🔧 | — |
+| 🟣 Very large | **Total** | 17 h | 0 h (0 of 8 steps recorded) | 14 h agent + 0.5 h owner | 2 of 8 completed | | | | | |
 
 <details><summary>Done steps (2)</summary>
 
@@ -1147,11 +1147,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who |
-|---|---|---|---|---|---|---|---|:---:|
-| 🟢 Small | <a id="b-009-t01"></a>B-009-T01 — Owner decides on closing the eight v1 Dependabot PRs | 0 h | 0 h | 0 h agent + 0.25 h owner | Ready | — | [B-009-T02](#b-009-t02) | [🤔](decisions/v1-dependabot-prs.md) |
-| 🟢 Small | <a id="b-009-t02"></a>B-009-T02 — Close the v1 Dependabot PRs and delete their branches | 0.25 h | 0 h | 0.25 h | Planned | [B-009-T01](#b-009-t01) | — | ⏳ 🤖 |
-| 🟢 Small | **Total** | 0.25 h | 0 h (0 of 2 steps recorded) | 0.25 h agent + 0.25 h owner | 0 of 2 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who |
+|---|---|---|---|---|---|---|---|---|:---:|
+| 🟢 Small | <a id="b-009-t01"></a>B-009-T01 — Owner decides on closing the eight v1 Dependabot PRs | 0 h | 0 h | 0 h agent + 0.25 h owner | Ready | — | [B-009-T02](#b-009-t02) | maintenance | [🤔](decisions/v1-dependabot-prs.md) |
+| 🟢 Small | <a id="b-009-t02"></a>B-009-T02 — Close the v1 Dependabot PRs and delete their branches | 0.25 h | 0 h | 0.25 h | Planned | [B-009-T01](#b-009-t01) | — | maintenance | ⏳ 🤖 |
+| 🟢 Small | **Total** | 0.25 h | 0 h (0 of 2 steps recorded) | 0.25 h agent + 0.25 h owner | 0 of 2 completed | | | | |
 
 <details>
 <summary>Next action, estimates and PR history</summary>
@@ -1186,11 +1186,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who | PRs |
-|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-017-t03"></a>F-017-T03 — Owner picks the nutrient colours | 0 h | 0 h | 0 h agent + 0.25 h owner | Ready | — | [F-017-T04](#f-017-t04) | [🧑‍🔧](acceptance/dev-stack.md#nutrient-colours) | — |
-| 🟢 Small | <a id="f-017-t04"></a>F-017-T04 — Record the colour choice; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | [F-017-T03](#f-017-t03) | — | ⏳ 🤖 | — |
-| 🟢 Small | **Total** | 3.5 h | 0 h (0 of 4 steps recorded) | 0.5 h agent + 0.25 h owner | 2 of 4 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-017-t03"></a>F-017-T03 — Owner picks the nutrient colours | 0 h | 0 h | 0 h agent + 0.25 h owner | Ready | — | [F-017-T04](#f-017-t04) | app | [🧑‍🔧](acceptance/dev-stack.md#nutrient-colours) | — |
+| 🟢 Small | <a id="f-017-t04"></a>F-017-T04 — Record the colour choice; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | [F-017-T03](#f-017-t03) | — | app | ⏳ 🤖 | — |
+| 🟢 Small | **Total** | 3.5 h | 0 h (0 of 4 steps recorded) | 0.5 h agent + 0.25 h owner | 2 of 4 completed | | | | | |
 
 <details><summary>Done steps (2)</summary>
 
@@ -1234,10 +1234,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Who | PRs |
-|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-030-t02"></a>F-030-T02 — Owner looks at the probe page chart on Calvary, light and dark | — | 0 h | 0 h agent + 0.25 h owner | Planned | [🧑‍🔧](work/records/F-030.md) | — |
-| 🟢 Small | **Total** | 1 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0.25 h owner | 1 of 2 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
+|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-030-t02"></a>F-030-T02 — Owner looks at the probe page chart on Calvary, light and dark | — | 0 h | 0 h agent + 0.25 h owner | Planned | bricks-adoption | [🧑‍🔧](work/records/F-030.md) | — |
+| 🟢 Small | **Total** | 1 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0.25 h owner | 1 of 2 completed | | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -1280,10 +1280,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Who | PRs |
-|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-031-t02"></a>F-031-T02 — Owner checks ended plant state on Calvary and optionally updates legacy stopgap plants | — | 0 h | 0 h agent + 0.25 h owner | Planned | [🧑‍🔧](work/records/F-031.md) | — |
-| 🟢 Small | **Total** | 2 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0.25 h owner | 1 of 2 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
+|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-031-t02"></a>F-031-T02 — Owner checks ended plant state on Calvary and optionally updates legacy stopgap plants | — | 0 h | 0 h agent + 0.25 h owner | Planned | app | [🧑‍🔧](work/records/F-031.md) | — |
+| 🟢 Small | **Total** | 2 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0.25 h owner | 1 of 2 completed | | | |
 
 <details><summary>Done steps (1)</summary>
 

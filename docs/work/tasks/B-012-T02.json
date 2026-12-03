@@ -49,5 +49,8 @@
       "pr": 57,
       "note": "plan"
     }
+  ],
+  "areas": [
+    "app"
   ]
 }

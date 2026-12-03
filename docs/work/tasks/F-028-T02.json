@@ -36,14 +36,17 @@
     "estimate": "2 h agent",
     "basis": "Estimated 2026-11-26: a table, a scheduler and the restart path in the hub, with fake-clock tests. Not a measurement.",
     "reviewed": "2026-11-26",
-    "agentHours": 2.0,
-    "baselineAgentHours": 2.0,
-    "estimateAgentHours": 2.0
+    "agentHours": 2,
+    "baselineAgentHours": 2,
+    "estimateAgentHours": 2
   },
   "prs": [
     {
       "pr": 56,
       "note": "plan"
     }
+  ],
+  "areas": [
+    "app"
   ]
 }
