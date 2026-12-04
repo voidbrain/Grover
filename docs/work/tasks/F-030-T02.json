@@ -2,11 +2,12 @@
   "version": 1,
   "id": "F-030-T02",
   "parent": "F-030",
-  "title": "Owner looks at the probe page chart on Calvary, light and dark",
+  "title": "Agent looks at the probe page chart on Calvary, light and dark",
   "goal": "The bricks probe chart reads right on the real hub in local time",
   "status": "planned",
   "acceptance": [
-    "The owner follows the steps in docs/work/records/F-030.md (\"Owner check\") and confirms light and dark mode readability"
+    "The owner follows the steps in docs/work/records/F-030.md (\"Owner check\") and confirms light and dark mode readability",
+    "Owner 2026-12-04 in a 𖣂 nerv session (\"revaluate human steps, convert to agent where possible\"): the agent runs this check itself (browser automation with screenshots, the CLI, logs or CI on this Mac, the dev stack or the base) and records the evidence; a part only a person or a physical device can show goes back to the owner as a new step"
   ],
   "dependsOn": [
     "F-030-T01"
@@ -19,20 +20,20 @@
   ],
   "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
   "validation": [
-    "npm run check:work"
+    "npm run check:work",
+    "Evidence (screenshot, command output or log) in the record"
   ],
   "escalation": [
     "A material scope or effort increase goes to the owner"
   ],
-  "ownerLink": "docs/work/records/F-030.md",
   "effort": {
     "size": "small",
-    "estimate": "0.25 h owner",
-    "basis": "Quick visual check of one probe page in light and dark mode. Estimated 2026-12-01.",
-    "reviewed": "2026-12-01",
-    "agentHours": 0,
-    "ownerHours": 0.25,
-    "ownerKind": "procedure"
+    "estimate": "0.5 h agent",
+    "basis": "Re-estimated 2026-12-04 at agent speed: owner check became agent work. Not a measurement.",
+    "reviewed": "2026-12-04",
+    "agentHours": 0.5,
+    "baselineAgentHours": 0.5,
+    "estimateAgentHours": 0.5
   },
   "prs": [],
   "areas": [
