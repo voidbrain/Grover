@@ -170,7 +170,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-011-t02"></a>F-011-T02 — Agent tries a feed on the simulated rig on the dev stack | 0.5 h | 0 h | 0.5 h | Ready | — | [F-011-T03](#f-011-t03) | hardware | — |
+| 🟢 Small | <a id="f-011-t02"></a>F-011-T02 — Agent tries a feed on the simulated rig on the dev stack | 0.5 h | 0 h | 0.5 h | Ready | — | [F-011-T03](#f-011-t03) | hardware | [PR #311](https://github.com/voidbrain/Grover/pull/311) owner check became agent work |
 | 🟢 Small | <a id="f-011-t03"></a>F-011-T03 — Record the try of a feed; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | [F-011-T02](#f-011-t02) | — | hardware | — |
 | 🟢 Small | **Total** | 1 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 1 h | 1 of 3 completed | | | | |
 
@@ -189,7 +189,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-011-T01: [PR #17](https://github.com/voidbrain/Grover/pull/17) implementation. [#17](https://github.com/voidbrain/Grover/pull/17) (stacked on #16); [#30](https://github.com/voidbrain/Grover/pull/30) |
+| PR / evidence | Steps: F-011-T01: [PR #17](https://github.com/voidbrain/Grover/pull/17) implementation · F-011-T02: [PR #311](https://github.com/voidbrain/Grover/pull/311) owner check became agent work. [#17](https://github.com/voidbrain/Grover/pull/17) (stacked on #16); [#30](https://github.com/voidbrain/Grover/pull/30) |
 | Opened | 2026-11-24 |
 | Verification | 2026-11-24: PR CI green on #17 and the main run after merge (a5cf6e3) green; the owner's try is pending. |
 | Reviewed | 2026-11-24 |
@@ -258,7 +258,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-006-t02"></a>F-006-T02 — Agent tries the Setup pages on the dev stack | 0.5 h | 0 h | 0.5 h | Ready | — | [F-006-T03](#f-006-t03) | app | — |
+| 🟢 Small | <a id="f-006-t02"></a>F-006-T02 — Agent tries the Setup pages on the dev stack | 0.5 h | 0 h | 0.5 h | Ready | — | [F-006-T03](#f-006-t03) | app | [PR #311](https://github.com/voidbrain/Grover/pull/311) owner check became agent work |
 | 🟢 Small | <a id="f-006-t03"></a>F-006-T03 — Record the try of the Setup pages; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | [F-006-T02](#f-006-t02) | — | app | — |
 | 🟢 Small | **Total** | 1 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 1 h | 1 of 3 completed | | | | |
 
@@ -277,7 +277,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-006-T01: [PR #16](https://github.com/voidbrain/Grover/pull/16) implementation. [#16](https://github.com/voidbrain/Grover/pull/16) (stacked on #15); [#30](https://github.com/voidbrain/Grover/pull/30) |
+| PR / evidence | Steps: F-006-T01: [PR #16](https://github.com/voidbrain/Grover/pull/16) implementation · F-006-T02: [PR #311](https://github.com/voidbrain/Grover/pull/311) owner check became agent work. [#16](https://github.com/voidbrain/Grover/pull/16) (stacked on #15); [#30](https://github.com/voidbrain/Grover/pull/30) |
 | Opened | 2026-11-24 |
 | Verification | 2026-11-24: PR CI green on #16 and the main run after merge (1f80ff5) green; the owner's try is pending. |
 | Reviewed | 2026-11-24 |
@@ -306,7 +306,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-007-t02"></a>F-007-T02 — Agent tries Switch to bloom and the light line on the dev stack | 0.5 h | 0 h | 0.5 h | Ready | — | [F-007-T03](#f-007-t03) | app | — |
+| 🟢 Small | <a id="f-007-t02"></a>F-007-T02 — Agent tries Switch to bloom and the light line on the dev stack | 0.5 h | 0 h | 0.5 h | Ready | — | [F-007-T03](#f-007-t03) | app | [PR #311](https://github.com/voidbrain/Grover/pull/311) owner check became agent work |
 | 🟢 Small | <a id="f-007-t03"></a>F-007-T03 — Record the try of Switch to bloom; fix what it found | 0.25 h | 0 h | 0.25 h | Planned | [F-007-T02](#f-007-t02) | — | app | — |
 | 🟢 Small | **Total** | 0.75 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 0.75 h | 1 of 3 completed | | | | |
 
@@ -325,7 +325,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-007-T01: [PR #20](https://github.com/voidbrain/Grover/pull/20) implementation. [#20](https://github.com/voidbrain/Grover/pull/20); [#30](https://github.com/voidbrain/Grover/pull/30) |
+| PR / evidence | Steps: F-007-T01: [PR #20](https://github.com/voidbrain/Grover/pull/20) implementation · F-007-T02: [PR #311](https://github.com/voidbrain/Grover/pull/311) owner check became agent work. [#20](https://github.com/voidbrain/Grover/pull/20); [#30](https://github.com/voidbrain/Grover/pull/30) |
 | Opened | 2026-11-24 |
 | Verification | 2026-11-24: PR CI green on #20 and the main run after merge (9400372) green; the owner's try is pending. |
 | Reviewed | 2026-11-24 |
@@ -403,7 +403,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-013-t02"></a>F-013-T02 — Agent tries the plant cycle on the dev stack | 0.5 h | 0 h | 0.5 h | Ready | — | [F-013-T03](#f-013-t03) | app | — |
+| 🟢 Small | <a id="f-013-t02"></a>F-013-T02 — Agent tries the plant cycle on the dev stack | 0.5 h | 0 h | 0.5 h | Ready | — | [F-013-T03](#f-013-t03) | app | [PR #311](https://github.com/voidbrain/Grover/pull/311) owner check became agent work |
 | 🟢 Small | <a id="f-013-t03"></a>F-013-T03 — Record the try of the plant cycle; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | [F-013-T02](#f-013-t02) | — | app | — |
 | 🟢 Small | **Total** | 1 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 1 h | 1 of 3 completed | | | | |
 
@@ -422,7 +422,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-013-T01: [PR #19](https://github.com/voidbrain/Grover/pull/19) implementation. [#19](https://github.com/voidbrain/Grover/pull/19); [#30](https://github.com/voidbrain/Grover/pull/30) |
+| PR / evidence | Steps: F-013-T01: [PR #19](https://github.com/voidbrain/Grover/pull/19) implementation · F-013-T02: [PR #311](https://github.com/voidbrain/Grover/pull/311) owner check became agent work. [#19](https://github.com/voidbrain/Grover/pull/19); [#30](https://github.com/voidbrain/Grover/pull/30) |
 | Opened | 2026-11-24 |
 | Verification | 2026-11-24: PR CI green on #19 and the main run after merge (bc36108) green; the owner's try is pending. |
 | Reviewed | 2026-11-24 |
@@ -451,7 +451,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-014-t02"></a>F-014-T02 — Agent tries the plant page on the dev stack | 0.5 h | 0 h | 0.5 h | Ready | — | [F-014-T03](#f-014-t03) | app | — |
+| 🟢 Small | <a id="f-014-t02"></a>F-014-T02 — Agent tries the plant page on the dev stack | 0.5 h | 0 h | 0.5 h | Ready | — | [F-014-T03](#f-014-t03) | app | [PR #311](https://github.com/voidbrain/Grover/pull/311) owner check became agent work |
 | 🟢 Small | <a id="f-014-t03"></a>F-014-T03 — Record the try of the plant page; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | [F-014-T02](#f-014-t02) | — | app | — |
 | 🟢 Small | **Total** | 1 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 1 h | 1 of 3 completed | | | | |
 
@@ -470,7 +470,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-014-T01: [PR #25](https://github.com/voidbrain/Grover/pull/25) implementation. [#25](https://github.com/voidbrain/Grover/pull/25); [#30](https://github.com/voidbrain/Grover/pull/30) |
+| PR / evidence | Steps: F-014-T01: [PR #25](https://github.com/voidbrain/Grover/pull/25) implementation · F-014-T02: [PR #311](https://github.com/voidbrain/Grover/pull/311) owner check became agent work. [#25](https://github.com/voidbrain/Grover/pull/25); [#30](https://github.com/voidbrain/Grover/pull/30) |
 | Opened | 2026-11-24 |
 | Verification | 2026-11-24: PR CI green on #25 and the main run after merge (77851b1) green; the owner's try is pending. |
 | Reviewed | 2026-11-24 |
@@ -499,7 +499,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-016-t02"></a>F-016-T02 — Agent tries weekday schedules on the dev stack | 0.5 h | 0 h | 0.5 h | Ready | — | [F-016-T03](#f-016-t03) | app | — |
+| 🟢 Small | <a id="f-016-t02"></a>F-016-T02 — Agent tries weekday schedules on the dev stack | 0.5 h | 0 h | 0.5 h | Ready | — | [F-016-T03](#f-016-t03) | app | [PR #311](https://github.com/voidbrain/Grover/pull/311) owner check became agent work |
 | 🟢 Small | <a id="f-016-t03"></a>F-016-T03 — Record the try of weekday schedules; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | [F-016-T02](#f-016-t02) | — | app | — |
 | 🟢 Small | **Total** | 4 h | 0 h (0 of 3 steps recorded) | 1 h | 1 of 3 completed | | | | |
 
@@ -518,7 +518,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-016-T01: [PR #27](https://github.com/voidbrain/Grover/pull/27) implementation. [#24](https://github.com/voidbrain/Grover/pull/24) (record), [#27](https://github.com/voidbrain/Grover/pull/27); [#30](https://github.com/voidbrain/Grover/pull/30) |
+| PR / evidence | Steps: F-016-T01: [PR #27](https://github.com/voidbrain/Grover/pull/27) implementation · F-016-T02: [PR #311](https://github.com/voidbrain/Grover/pull/311) owner check became agent work. [#24](https://github.com/voidbrain/Grover/pull/24) (record), [#27](https://github.com/voidbrain/Grover/pull/27); [#30](https://github.com/voidbrain/Grover/pull/30) |
 | Opened | 2026-11-24 |
 | Verification | 2026-11-24: PR CI green on #27 and the main run after merge (236a17f) green; the owner's try is pending. |
 | Reviewed | 2026-11-24 |
@@ -853,7 +853,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | 🟢 Small | <a id="f-029-t01"></a>F-029-T01 — Upgrade bricks and replace plant-chart.ts with the bricks line chart | 2 h | 0 h | 0 h | Implemented; verification pending | — | [F-029-T02](#f-029-t02) | bricks-adoption | [PR #71](https://github.com/voidbrain/Grover/pull/71) plan |
 | 🟢 Small | <a id="f-029-t02"></a>F-029-T02 — Feeds and doses per day as a bricks bar or stacked bar chart | 1 h | 0 h | 0 h | Implemented; verification pending | [F-029-T01](#f-029-t01) | [F-029-T03](#f-029-t03) | bricks-adoption | [PR #71](https://github.com/voidbrain/Grover/pull/71) plan |
 | 🟢 Small | <a id="f-029-t03"></a>F-029-T03 — Update the Calvary hub to the merged main | 0.25 h | 0 h | 0.25 h | Planned | [F-029-T02](#f-029-t02) | [F-029-T04](#f-029-t04) | bricks-adoption | — |
-| 🟢 Small | <a id="f-029-t04"></a>F-029-T04 — Agent looks at the plant page charts on Calvary, light and dark | 0.5 h | 0 h | 0.5 h | Planned | [F-029-T03](#f-029-t03) | — | bricks-adoption | — |
+| 🟢 Small | <a id="f-029-t04"></a>F-029-T04 — Agent looks at the plant page charts on Calvary, light and dark | 0.5 h | 0 h | 0.5 h | Planned | [F-029-T03](#f-029-t03) | — | bricks-adoption | [PR #311](https://github.com/voidbrain/Grover/pull/311) owner check became agent work |
 | 🟢 Small | **Total** | 3.75 h | 0 h (0 of 4 steps recorded) | 0.75 h | 0 of 4 completed | | | | |
 
 <details>
@@ -863,7 +863,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-029-T01: [PR #71](https://github.com/voidbrain/Grover/pull/71) plan · F-029-T02: [PR #71](https://github.com/voidbrain/Grover/pull/71) plan. Plan: [#71](https://github.com/voidbrain/Grover/pull/71) (green CI); [#76](https://github.com/voidbrain/Grover/pull/76) |
+| PR / evidence | Steps: F-029-T01: [PR #71](https://github.com/voidbrain/Grover/pull/71) plan · F-029-T02: [PR #71](https://github.com/voidbrain/Grover/pull/71) plan · F-029-T04: [PR #311](https://github.com/voidbrain/Grover/pull/311) owner check became agent work. Plan: [#71](https://github.com/voidbrain/Grover/pull/71) (green CI); [#76](https://github.com/voidbrain/Grover/pull/76) |
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-27 |
@@ -1236,7 +1236,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-030-t02"></a>F-030-T02 — Agent looks at the probe page chart on Calvary, light and dark | 0.5 h | 0 h | 0.5 h | Planned | bricks-adoption | — |
+| 🟢 Small | <a id="f-030-t02"></a>F-030-T02 — Agent looks at the probe page chart on Calvary, light and dark | 0.5 h | 0 h | 0.5 h | Planned | bricks-adoption | [PR #311](https://github.com/voidbrain/Grover/pull/311) owner check became agent work |
 | 🟢 Small | **Total** | 1.5 h | 0 h (0 of 2 steps recorded) | 0.5 h | 1 of 2 completed | | |
 
 <details><summary>Done steps (1)</summary>
@@ -1254,7 +1254,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-030-T01: [PR #79](https://github.com/voidbrain/Grover/pull/79) implemented and verified. [#79](https://github.com/voidbrain/Grover/pull/79) (`F-030-T01`); code: `apps/client/src/app/probe-page.ts`, `apps/client/src/app/probe-page.spec.ts`, `e2e/plant-charts.spec.ts`, `docs/STYLE-GUIDE.md` |
+| PR / evidence | Steps: F-030-T01: [PR #79](https://github.com/voidbrain/Grover/pull/79) implemented and verified · F-030-T02: [PR #311](https://github.com/voidbrain/Grover/pull/311) owner check became agent work. [#79](https://github.com/voidbrain/Grover/pull/79) (`F-030-T01`); code: `apps/client/src/app/probe-page.ts`, `apps/client/src/app/probe-page.spec.ts`, `e2e/plant-charts.spec.ts`, `docs/STYLE-GUIDE.md` |
 | Opened | 2026-12-01 |
 | Verification | Pending |
 | Reviewed | 2026-12-01 |
