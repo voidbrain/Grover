@@ -40,5 +40,8 @@
   "ownerLink": "docs/DESIGN.md#timed-switch",
   "areas": [
     "app"
+  ],
+  "prs": [
+    99
   ]
 }
