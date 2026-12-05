@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test, type TestContext } from 'node:test';
 import type { Actuator, FeedPlan, Probe } from '@grover/contracts';
 import { Actuators } from '../src/actuators.ts';
 import { MockDrivers, MockWorld } from '../src/drivers/mock.ts';
@@ -59,6 +59,20 @@ async function rig() {
   return { world, acts, runner, reports, drivers };
 }
 
+/** Advances mocked time 1 ms at a time, letting promises settle in between, until `run` settles. */
+async function onMockTime(t: TestContext, run: Promise<void>): Promise<void> {
+  let settled = false;
+  run.then(
+    () => (settled = true),
+    () => (settled = true),
+  );
+  while (!settled) {
+    await new Promise((r) => setImmediate(r));
+    t.mock.timers.tick(1);
+  }
+  await run;
+}
+
 const plan = (over: Partial<FeedPlan> = {}): FeedPlan => ({
   feedId: 'f1',
   potId: 'pot-1',
@@ -86,10 +100,13 @@ const plan = (over: Partial<FeedPlan> = {}): FeedPlan => ({
   ...over,
 });
 
-test('a feed mixes, settles and empties the mixing tank into the pot', async () => {
+test('a feed mixes, settles and empties the mixing tank into the pot', async (t) => {
+  // Mocked time (B-022): the rig's pumps move exactly their planned volumes, whatever the machine's load. On wall
+  // time a slow slice could leave 0.21 L, which the probe reads as 1 cm (empty) while the check below wants 0.2 L.
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'] });
   const { world, runner, reports, drivers } = await rig();
   const potBefore = world.pot('pot-1').liters;
-  await runner.start(plan());
+  await onMockTime(t, runner.start(plan()));
   assert.equal(reports.at(-1)!.state, 'done', JSON.stringify(reports));
   assert.match(reports.at(-1)!.message, /mixing tank empty/);
   // Empty means at or below mixEmptyLevel (1 cm = 0.2 L here); allow for floating-point sums.

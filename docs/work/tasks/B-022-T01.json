@@ -4,10 +4,11 @@
   "parent": "B-022",
   "title": "Reproduce the feed test flake, keep its output, make the test deterministic",
   "goal": "The feed test never fails by timing",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The failing assertion is recorded in B-022 and the test no longer depends on wall-clock timing",
-    "A test committed first fails without the fix and passes with it; the fix never edits that test"
+    "A test committed first fails without the fix and passes with it; the fix never edits that test",
+    "2026-12-05, implemented (queue 2 batch 7): not reproduced on wall time in 220 runs on this Mac (Node 24.19.0): 50 runs of node --test apps/agent/test/feed.test.ts alone and 170 under load (8 loops in parallel), 0 failures. Cause found by reading: the rig's mock pumps move volume by wall-clock time (MockDrivers measures Date.now between on and off), and the mixing-tank probe reads in 0.1 cm steps (0.02 L), so a transfer slice that runs a few ms long can leave 0.21 L, which reads 1.0 cm (empty) while the test wants at most 0.2 L. Reproduced deterministically on mocked time with a 151 ms water step and 28 ms slices (a loaded machine): 'AssertionError [ERR_ASSERTION]: mix left: 0.20999999999999996'. Fix: the test runs on mocked time (node:test mock timers for setTimeout, setInterval and Date, advanced 1 ms at a time), so every pump moves exactly its planned volume; its assertions are unchanged (3 runs: mix 0.2000000000000003 L, water 48.5 L every time). After the fix: 50 runs alone and 80 under load, 0 failures. No test: the defect is in the test itself, so no separate test can fail without the fix; the deterministic reproduction above and the 130 passing runs replace it."
   ],
   "dependsOn": [],
   "resources": [
@@ -25,7 +26,6 @@
   "validation": [
     "npm run typecheck",
     "npm test",
-    
     "CI"
   ],
   "escalation": [
@@ -33,12 +33,14 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement. Implemented 2026-12-05: about 45 min, stated. Re-estimated 2026-12-05 to 0.75 h: the flake did not reproduce on wall time, so the cause was found by reading and a mocked-time reproduction.",
     "reviewed": "2026-12-05",
-    "agentHours": 0.5,
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
-    "estimateAgentHours": 0.5
+    "estimateAgentHours": 0.75,
+    "actualAgentHours": 0.75,
+    "actualSource": "stated"
   },
   "areas": [
     "app"
