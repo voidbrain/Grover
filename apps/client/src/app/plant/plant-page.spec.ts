@@ -252,4 +252,29 @@ describe('PlantPage', () => {
       expect(Math.min(...ticks), chart.querySelector('.title')!.textContent!).toBeGreaterThanOrEqual(0);
     }
   });
+
+  it('lists one day of actions in time order, a phase after the action that started it (B-020)', async () => {
+    const day = '2026-11-24';
+    const at = Date.parse('2026-11-23T23:00:00Z');
+    const phase = report().timeline[0]!;
+    const el = await render(
+      report({
+        timeline: [
+          { ...phase, to: '2026-11-23', toMs: at },
+          { ...phase, index: 5, name: 'Flush', from: day, fromMs: at },
+        ],
+        markers: [
+          { kind: 'placed', day: '2026-10-20', at: Date.parse('2026-10-19T22:00:00Z') },
+          { kind: 'bloom', day, at },
+          { kind: 'flush', day, at },
+          { kind: 'harvest', day, at },
+        ],
+      }),
+    );
+    const lines = [...el.querySelectorAll('.log li')]
+      .filter((li) => li.querySelector('time')!.textContent!.trim() === day)
+      .map((li) => li.querySelectorAll('span')[0]!.textContent!.trim());
+    // Newest first, as across days.
+    expect(lines).toEqual(['Harvested', 'Phase: Flush', 'Flush started', 'Switched to bloom']);
+  });
 });

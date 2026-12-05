@@ -99,6 +99,7 @@
                   <span aria-hidden="true">–</span>
                   <input type="number" step="0.1" [formField]="f.phases[i]![r[0]].max" aria-label="maximum" />
                 </div>
+                <gr-field-error [state]="f.phases[i]![r[0]]()" />
               </div>
             }
           </div>
