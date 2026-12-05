@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "F-025-T02",
+  "parent": "F-025",
+  "title": "Owner adds agent-arm64 to the required checks of main",
+  "goal": "An arm64 failure blocks a merge",
+  "status": "planned",
+  "acceptance": [
+    "On GitHub, voidbrain/Grover → Settings → Branches (or Rules) → the rule for main → Require status checks: add agent-arm64 beside check, save. Expected: the next PR's checks list agent-arm64 as Required. Reply ok, or what GitHub showed"
+  ],
+  "dependsOn": [
+    "F-025-T01"
+  ],
+  "resources": [
+    "docs/work/records/F-025.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral, invented test data only; no Tailscale names, IPs, agent tokens or personal data in Git.",
+  "validation": [
+    "The PR checks list shows agent-arm64 as Required"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.1 h owner",
+    "basis": "One setting. Estimated 2026-12-05. Not a measurement.",
+    "reviewed": "2026-12-05",
+    "agentHours": 0,
+    "ownerHours": 0.1,
+    "ownerKind": "procedure"
+  },
+  "ownerLink": "https://github.com/voidbrain/Grover/settings/branches",
+  "areas": [
+    "hardware"
+  ]
+}
