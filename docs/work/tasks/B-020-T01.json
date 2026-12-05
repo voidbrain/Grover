@@ -4,10 +4,11 @@
   "parent": "B-020",
   "title": "Order the plant log by event time within a day, test first",
   "goal": "The log reads in time order",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Events of one day show in time order, the same direction as across days",
-    "A test committed first fails without the fix and passes with it; the fix never edits that test"
+    "A test committed first fails without the fix and passes with it; the fix never edits that test",
+    "2026-12-05, implemented (queue 2 batch 7): whole-day log entries share the day's start instant, so they kept the order they were collected in. The plant page now orders entries of one instant by when they happen (placed, bloom, flush, then the phase they start, then harvest or end) in the page's direction, newest first: 'Harvested', 'Phase: Flush', 'Flush started', 'Switched to bloom'. Bloom, flush and harvest are stored as dates only, so this is the order within a day, not a time of day. Test committed first: apps/client/src/app/plant/plant-page.spec.ts, 'lists one day of actions in time order, a phase after the action that started it (B-020)'; it failed and passes with the fix."
   ],
   "dependsOn": [],
   "resources": [
@@ -33,12 +34,14 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement. Implemented 2026-12-05: about 30 min, stated.",
     "reviewed": "2026-12-05",
-    "agentHours": 0.5,
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
-    "estimateAgentHours": 0.5
+    "estimateAgentHours": 0.5,
+    "actualAgentHours": 0.5,
+    "actualSource": "stated"
   },
   "areas": [
     "app"

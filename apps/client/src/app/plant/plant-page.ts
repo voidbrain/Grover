@@ -40,6 +40,12 @@ const DOSE_TONES: Record<string, ChartTone> = {
   phDown: 'info',
 };
 
+/**
+ * Whole-day entries share one instant (the day's start): this orders them within the day, in the order they happen.
+ * A phase entry follows the action that started it; a harvest or an end comes last.
+ */
+const DAY_ORDER = { placed: 0, bloom: 1, flush: 2, phase: 3, harvest: 4, ended: 4 };
+
 const MARKER_TITLES = {
   placed: 'Into the tent',
   bloom: 'Switched to bloom',
@@ -58,6 +64,8 @@ interface LogLine {
   day?: string;
   what: string;
   detail: string;
+  /** Order within one instant (`DAY_ORDER`); feeds have their own time. */
+  order?: number;
 }
 
 /** A plant's page (F-014): who it is, how its pot held over its time in the tent, what it was given. */
@@ -240,9 +248,11 @@ export class PlantPage {
         detail: [given, ec, ph, f.state === 'done' ? null : f.message].filter(Boolean).join(' · '),
       });
     }
-    for (const s of r.timeline) lines.push({ at: s.fromMs, day: s.from, what: `Phase: ${s.name}`, detail: '' });
+    for (const s of r.timeline)
+      lines.push({ at: s.fromMs, day: s.from, what: `Phase: ${s.name}`, detail: '', order: DAY_ORDER.phase });
     for (const m of r.markers)
-      if (m.kind !== 'feed') lines.push({ at: m.at, day: m.day, what: MARKER_TITLES[m.kind], detail: '' });
-    return lines.sort((a, b) => b.at - a.at);
+      if (m.kind !== 'feed')
+        lines.push({ at: m.at, day: m.day, what: MARKER_TITLES[m.kind], detail: '', order: DAY_ORDER[m.kind] });
+    return lines.sort((a, b) => b.at - a.at || (b.order ?? 0) - (a.order ?? 0));
   });
 }
