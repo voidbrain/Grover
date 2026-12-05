@@ -4,10 +4,11 @@
   "parent": "B-018",
   "title": "Say 'stopped' once in the stopped-feed banner, test first",
   "goal": "The banner reads cleanly",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The banner and the pot card name a feed stopped with Stop all without repeating 'stopped'",
-    "A test committed first fails without the fix and passes with it; the fix never edits that test"
+    "A test committed first fails without the fix and passes with it; the fix never edits that test",
+    "2026-12-05, implemented (queue 2 batch 7): the agent's Stop all cancel reason is now 'Stop all was used', so the hub banner reads '<pot>: feed stopped, Stop all was used. Everything was switched off; check the mixing tank.' and the pot card 'Last feed stopped <when>: Stop all was used'. Test committed first: apps/hub/test/e2e.test.ts, 'pumps cannot be run by hand while a feed runs; Stop all ends the feed with everything off' (the feed message has no 'stopped', the feed:pot-4 alert text); it failed with 'stopped with Stop all' and passes with the fix. Deviation from the record's Check: the text is pinned by the hub+agent e2e test, not a client test, because the text comes from the agent and the hub; the client shows it as is."
   ],
   "dependsOn": [],
   "resources": [
@@ -33,12 +34,14 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement. Implemented 2026-12-05: about 15 min, stated.",
     "reviewed": "2026-12-05",
-    "agentHours": 0.5,
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
-    "estimateAgentHours": 0.5
+    "estimateAgentHours": 0.5,
+    "actualAgentHours": 0.25,
+    "actualSource": "stated"
   },
   "areas": [
     "app"
