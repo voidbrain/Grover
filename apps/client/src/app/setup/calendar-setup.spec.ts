@@ -10,6 +10,8 @@ import { CalendarSetup } from './calendar-setup';
 describe('CalendarSetup', () => {
   for (const label of ['EC (mS/cm)', 'pH', 'Water °C', 'Level (cm)']) {
     it(`says a wrong ${label} range next to it and saves nothing`, async () => {
+      // Another spec's snapshot (without calendars) may sit in the Hub's cache when the specs share a worker.
+      localStorage.removeItem('grover.snapshot');
       await TestBed.configureTestingModule({
         imports: [CalendarSetup],
         providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
