@@ -4,11 +4,12 @@
   "parent": "B-012",
   "title": "Find why the 10-minute config republish exists and pin the chosen behaviour with a failing-first test",
   "goal": "The reason is recorded and a test that fails without the chosen behaviour is committed first",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Why: git log -S publishAllConfigs on apps/hub/src/hub.ts (F-007, fed6e9f) and the F-007 record are cited in B-012; the comment's reason (calendar-driven light phases) is confirmed against Lights",
     "Decision recorded in B-012: keep the periodic resend (and whether it also covers recovery after a lost retained message or broker restart, tested if so) or replace it; the owner is asked only if recovery behaviour is unclear",
-    "A test is committed first that fails without the chosen behaviour (fake timers: after one interval every agent's config is republished; or the replacement path delivers a phase change to the agent) and passes with the code"
+    "A test is committed first that fails without the chosen behaviour (fake timers: after one interval every agent's config is republished; or the replacement path delivers a phase change to the agent) and passes with the code",
+    "2026-12-05, implemented (queue 2 batch 6): why: git log -S publishAllConfigs -- apps/hub/src/hub.ts finds one commit, fed6e9f (F-007), and its comment says phases move with the days so a light following the calendar changes on its own; Lights.apply adjusts each config (agents.setConfigAdjuster), so a re-sent config carries the day's light window. Decision: keep the periodic resend, for the calendar only. Recovery after a lost retained message or a broker restart does not need it: the broker is embedded in the hub, so a broker restart is a hub restart, and the hub republishes an agent's config whenever that agent connects (AgentLink 'client' event, apps/hub/src/agents.ts:73-76; AGENTS.md Known pitfalls). The owner is not asked: recovery is clear. Test committed first: apps/hub/test/config-refresh.test.ts (mock timers: no resend before 10 minutes, one at 10, two at 20); it fails with the interval's body emptied (checked locally, not committed) and passes with the code. B-012-T02 updates DESIGN.md"
   ],
   "dependsOn": [],
   "resources": [
@@ -34,12 +35,14 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "One interval test with fake timers plus reading one commit. Estimated 2026-11-26. Not a measurement.",
-    "reviewed": "2026-11-26",
-    "agentHours": 0.5,
+    "estimate": "0 remaining",
+    "basis": "One interval test with fake timers plus reading one commit. Estimated 2026-11-26. Not a measurement. Implemented 2026-12-05: about 30 min, stated.",
+    "reviewed": "2026-12-05",
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
-    "estimateAgentHours": 0.5
+    "estimateAgentHours": 0.5,
+    "actualAgentHours": 0.5,
+    "actualSource": "stated"
   },
   "prs": [
     {
