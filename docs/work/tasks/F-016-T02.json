@@ -4,10 +4,11 @@
   "parent": "F-016",
   "title": "Agent tries weekday schedules on the dev stack",
   "goal": "The owner has tried the weekday editor",
-  "status": "ready",
+  "status": "closed",
   "acceptance": [
     "The owner reports fine or what felt wrong",
-    "Owner 2026-12-04 in a 𖣂 nerv session (\"revaluate human steps, convert to agent where possible\"): the agent runs this check itself (browser automation with screenshots, the CLI, logs or CI on this Mac, the dev stack or the base) and records the evidence; a part only a person or a physical device can show goes back to the owner as a new step"
+    "Owner 2026-12-04 in a 𖣂 nerv session (\"revaluate human steps, convert to agent where possible\"): the agent runs this check itself (browser automation with screenshots, the CLI, logs or CI on this Mac, the dev stack or the base) and records the evidence; a part only a person or a physical device can show goes back to the owner as a new step",
+    "2026-12-05, agent try (queue 2 batch 6): npm run dev from main on this Mac (GROVER_HTTP_PORT=8091), mock drivers, Chrome on 127.0.0.1. Setup → Tent 1 → the Fan schedule: the editor shows Mon to Fri, then Sat and Sun, with Every day, Weekdays and Weekend. Weekend saved and the list read 'on 06:00–00:00, Sat, Sun'; Weekdays 'on 06:00–00:00, Mon–Fri'; Every day 'on 06:00–00:00'. With no day ticked, Save showed 'Pick at least one day.' and saved nothing. As expected; no finding. Screenshots kept locally"
   ],
   "dependsOn": [
     "F-016-T01"
@@ -29,12 +30,14 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Re-estimated 2026-12-04 at agent speed: owner check became agent work. Not a measurement.",
-    "reviewed": "2026-12-04",
-    "agentHours": 0.5,
+    "estimate": "0 remaining",
+    "basis": "Re-estimated 2026-12-04 at agent speed: owner check became agent work. Not a measurement. Closed 2026-12-05: about 15 min of agent time, stated.",
+    "reviewed": "2026-12-05",
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
-    "estimateAgentHours": 0.5
+    "estimateAgentHours": 0.5,
+    "actualAgentHours": 0.25,
+    "actualSource": "stated"
   },
   "areas": [
     "app"
