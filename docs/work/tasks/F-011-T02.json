@@ -4,10 +4,11 @@
   "parent": "F-011",
   "title": "Agent tries a feed on the simulated rig on the dev stack",
   "goal": "The owner has tried a feed on the simulated rig and said what felt wrong",
-  "status": "ready",
+  "status": "closed",
   "acceptance": [
     "The owner follows the page on the Mac and reports fine or what felt wrong",
-    "Owner 2026-12-04 in a 𖣂 nerv session (\"revaluate human steps, convert to agent where possible\"): the agent runs this check itself (browser automation with screenshots, the CLI, logs or CI on this Mac, the dev stack or the base) and records the evidence; a part only a person or a physical device can show goes back to the owner as a new step"
+    "Owner 2026-12-04 in a 𖣂 nerv session (\"revaluate human steps, convert to agent where possible\"): the agent runs this check itself (browser automation with screenshots, the CLI, logs or CI on this Mac, the dev stack or the base) and records the evidence; a part only a person or a physical device can show goes back to the owner as a new step",
+    "2026-12-05, agent try (queue 2 batch 6): npm run dev from main on this Mac (GROVER_HTTP_PORT=8091, port 8080 was taken), mock drivers, driven in Chrome on 127.0.0.1. Pot 1 Preview feed listed the batch (2 L: water 1974 mL, grow 10.2, micro 6.8, bloom 3.4, pH down 6 mL; EC 1 to 1.55, pH 6.99 to 6.08) with its reasons; Feed now showed 'Feeding now: 9 pump runs, then transfer', then each pump step ('grow: 10.2 mL'), and the water tank fell from 25 to 24.8 cm; every Feed now button was disabled while it ran, so a second feed could not start; Stop all aborted it (GET /api/feeds: state aborted) and the agent reported no active actuator, loops off. Screenshots kept locally. Findings: the stop banner reads 'feed stopped, stopped with Stop all' (B-018); the second feed is prevented by disabled buttons, not refused with a message, which is fine"
   ],
   "dependsOn": [
     "F-011-T01"
@@ -29,12 +30,14 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Re-estimated 2026-12-04 at agent speed: owner check became agent work. Not a measurement.",
-    "reviewed": "2026-12-04",
-    "agentHours": 0.5,
+    "estimate": "0 remaining",
+    "basis": "Re-estimated 2026-12-04 at agent speed: owner check became agent work. Not a measurement. Closed 2026-12-05: about 15 min of agent time, stated.",
+    "reviewed": "2026-12-05",
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
-    "estimateAgentHours": 0.5
+    "estimateAgentHours": 0.5,
+    "actualAgentHours": 0.25,
+    "actualSource": "stated"
   },
   "areas": [
     "hardware"
