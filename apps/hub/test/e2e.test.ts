@@ -294,6 +294,11 @@ test('pumps cannot be run by hand while a feed runs; Stop all ends the feed with
   await api('POST', '/api/rooms/grow-1/stop');
   await until(() => hub.store.getFeed(json.feedId)!.state === 'aborted', 'feed aborted');
   assert.match(hub.store.getFeed(json.feedId)!.message, /Stop all/);
+  // B-018: the banner and the pot card ("Last feed stopped …: <message>") say 'stopped' once.
+  assert.doesNotMatch(hub.store.getFeed(json.feedId)!.message, /stopped/);
+  const alerts = (await api('GET', '/api/alerts')).json as { key: string; message: string }[];
+  const alert = alerts.find((a) => a.key === 'feed:pot-4');
+  assert.match(alert?.message ?? '', /: feed stopped, Stop all was used\. Everything was switched off/);
   assert.ok(![...drivers.states.entries()].some(([id, on]) => on && id.startsWith('pump')), 'no pump left on');
   hub.store.putRoom({ ...hub.store.getRoom('grow-1'), mixSettleSeconds: 0 });
   Object.assign(drivers.world.mix, { liters: 0, nutrientMl: 0, phDownMl: 0 });
