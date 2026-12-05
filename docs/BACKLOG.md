@@ -3,7 +3,7 @@
 Current work ledger, reviewed 27 November 2026 against main `f616a30`. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 52.75 h agent + 10.75 h owner across 65 open steps of 27 features and 3 other records. 1.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 53.25 h agent + 10.75 h owner across 66 open steps of 27 features and 5 other records. 1.5 h of actual effort recorded on 6 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -437,9 +437,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-014-T02 — Agent tries the plant page on the dev stack (Ready).
+💻 **→** Next: F-014-T03 — Record the try of the plant page; fix what it found (Planned).
 
 | | |
 |---|---|
@@ -449,17 +449,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-014-t02"></a>F-014-T02 — Agent tries the plant page on the dev stack | 0.5 h | 0 h | 0.5 h | Ready | — | [F-014-T03](#f-014-t03) | app | [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work |
-| 🟢 Small | <a id="f-014-t03"></a>F-014-T03 — Record the try of the plant page; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | [F-014-T02](#f-014-t02) | — | app | — |
-| 🟢 Small | **Total** | 1 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 1 h | 1 of 3 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-014-t03"></a>F-014-T03 — Record the try of the plant page; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | app | — |
+| 🟢 Small | **Total** | 1 h (2 of 3 steps) | 0.25 h (1 of 3 steps recorded) | 0.5 h | 2 of 3 completed | | |
 
-<details><summary>Done steps (1)</summary>
+<details><summary>Done steps (2)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-014-t01"></a>F-014-T01 — Build the plant page | — | 0 h | Completed | [PR #25](https://github.com/voidbrain/Grover/pull/25) implementation |
+| — | <a id="f-014-t02"></a>F-014-T02 — Agent tries the plant page on the dev stack | 0.5 h | 0.25 h (stated) | Completed | [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work |
 
 </details>
 
@@ -470,7 +470,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-014-T01: [PR #25](https://github.com/voidbrain/Grover/pull/25) implementation · F-014-T02: [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work. [#25](https://github.com/voidbrain/Grover/pull/25); [#30](https://github.com/voidbrain/Grover/pull/30) |
+| PR / evidence | Steps: F-014-T01: [PR #25](https://github.com/voidbrain/Grover/pull/25) implementation · F-014-T02: [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work. [#25](https://github.com/voidbrain/Grover/pull/25); [#30](https://github.com/voidbrain/Grover/pull/30); [#90](https://github.com/voidbrain/Grover/pull/90) |
 | Opened | 2026-11-24 |
 | Verification | 2026-11-24: PR CI green on #25 and the main run after merge (77851b1) green; the owner's try is pending. |
 | Reviewed | 2026-11-24 |
@@ -772,6 +772,82 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | F-006-T02 try, 2026-12-05; [#86](https://github.com/voidbrain/Grover/pull/86) |
+| Opened | 2026-12-05 |
+| Verification | Pending |
+| Reviewed | 2026-12-05 |
+
+</details>
+
+---
+### <a id="b-020"></a>[🐞 B-020](#top)
+
+**The plant page log lists one day's events out of order**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-020-T01 — Order the plant log by event time within a day, test first (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-05 by the agent's try F-014-T02 on the dev stack: after Switch to bloom, Start flush and Harvest on the same day, the log of NL5xHaze gen 2 reads 'Phase: Flush', 'Switched to bloom', 'Flush started', 'Harvested' (all 2026-12-05), in neither time order: the newest event (Harvested) is last and the phase change comes before the action that caused it. |
+| **Reproduce** | npm run dev; on pot 3 press Switch to bloom, Start flush, then Harvest; open /plants/nl5h-gen2 and read the Log. |
+| **Check** | Log entries are in one time order (the page's chosen direction) within a day too, by the event's time, with a phase entry after the action that started it; a hub or client test pins it with invented events on one day. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-020-t01"></a>B-020-T01 — Order the plant log by event time within a day, test first | 0.5 h | 0 h | 0.5 h | Planned | app |
+| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+[Full notes & evidence](work/records/B-020.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | F-014-T02 try, 2026-12-05; [#90](https://github.com/voidbrain/Grover/pull/90) |
+| Opened | 2026-12-05 |
+| Verification | Pending |
+| Reviewed | 2026-12-05 |
+
+</details>
+
+---
+### <a id="b-021"></a>[🐞 B-021](#top)
+
+**The plant page's EC chart axis goes below zero**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-021-T01 — Clamp the chart axis at zero for non-negative values, test first (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-05 by the agent's try F-014-T02 on the dev stack: on /plants/nl5h-gen2 the EC chart's lowest axis value is -0.14 (From Start) or -0.10 (Last Month). EC cannot be negative; the padding around the phase band pushes the axis under zero. |
+| **Reproduce** | npm run dev; open /plants/nl5h-gen2 (with the flush phase, band 0–0.6) and read the EC axis on From Start. |
+| **Check** | An axis for a value that cannot be negative (EC, level, water temperature in this rig) starts at 0 or above; a client test pins it with a band starting at 0. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-021-t01"></a>B-021-T01 — Clamp the chart axis at zero for non-negative values, test first | 0.5 h | 0 h | 0.5 h | Planned | app |
+| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+[Full notes & evidence](work/records/B-021.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | F-014-T02 try, 2026-12-05; [#90](https://github.com/voidbrain/Grover/pull/90) |
 | Opened | 2026-12-05 |
 | Verification | Pending |
 | Reviewed | 2026-12-05 |
