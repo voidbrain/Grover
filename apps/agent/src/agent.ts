@@ -380,7 +380,7 @@ export class Agent {
           return ack(true, null, cmd.on ? 1 : 0);
         }
         case 'stop_all':
-          this.feeds.cancel('stopped with Stop all');
+          this.feeds.cancel('Stop all was used');
           await this.actuators.allOff(cmd.source);
           return ack(true, null);
         case 'feed': {
