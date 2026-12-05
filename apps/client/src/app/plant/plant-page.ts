@@ -2,7 +2,15 @@ import { DatePipe, DecimalPipe, PercentPipe } from '@angular/common';
 import { Component, computed, inject, input, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { PlantReport, PlantReportRange } from '@grover/contracts';
-import { doseTank, generationLabel, geneticsLabel, isPlantClosed, lineage, tankColour } from '@grover/contracts/kinds';
+import {
+  PROBE_KINDS,
+  doseTank,
+  generationLabel,
+  geneticsLabel,
+  isPlantClosed,
+  lineage,
+  tankColour,
+} from '@grover/contracts/kinds';
 import {
   BxLineChart,
   BxStackedBarChart,
@@ -10,6 +18,7 @@ import {
   type LineChartBand,
   type LineChartMarker,
   type StackedBarSeries,
+  linearDomain,
 } from '@voidbrain/bricks/components';
 import { Hub } from '../hub';
 import { dosesPerDay, localAxis, localStamp } from './plant-charts';
@@ -155,40 +164,57 @@ export class PlantPage {
         ? { at: localAxis(m.at), label: `Feed (${m.state})` }
         : { at: localAxis(m.at), label: `${MARKER_TITLES[m.kind]} ${m.day}` },
     );
-    const chart = (title: string, unit: string, points: { at: number; value: number }[], b: LineChartBand[]) => ({
-      title,
-      unit,
-      series: [
-        { name: title, points: points.map((p) => ({ x: localAxis(p.at), y: p.value, label: localStamp(p.at) })) },
-      ],
-      bands: b,
-      markers,
-      domain,
-    });
+    const chart = (
+      title: string,
+      unit: string,
+      points: { at: number; value: number }[],
+      b: LineChartBand[],
+      lowest: number,
+    ) => {
+      // The y axis as bricks pads it, but never below what the probe can read (B-021: no negative EC).
+      const [lo, hi] = linearDomain([...points.map((p) => p.value), ...b.flatMap((x) => [x.min, x.max])], {
+        padRatio: 0.08,
+      });
+      return {
+        title,
+        unit,
+        series: [
+          { name: title, points: points.map((p) => ({ x: localAxis(p.at), y: p.value, label: localStamp(p.at) })) },
+        ],
+        bands: b,
+        markers,
+        domain,
+        domainY: [Math.max(lowest, lo), hi] as const,
+      };
+    };
     return [
       chart(
         'Level',
         kinds?.water_level.unit ?? 'cm',
         r.series.level,
         bands((s) => s.waterLevel),
+        PROBE_KINDS.water_level.min,
       ),
       chart(
         'EC',
         kinds?.ec.unit ?? 'mS/cm',
         r.series.ec,
         bands((s) => s.ec),
+        PROBE_KINDS.ec.min,
       ),
       chart(
         'pH',
         kinds?.ph.unit ?? 'pH',
         r.series.ph,
         bands((s) => s.ph),
+        PROBE_KINDS.ph.min,
       ),
       chart(
         'Water temperature',
         kinds?.water_temperature.unit ?? '°C',
         r.series.waterTemp,
         bands((s) => s.waterTemp),
+        PROBE_KINDS.water_temperature.min,
       ),
     ];
   });
