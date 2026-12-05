@@ -1421,7 +1421,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-028-T01: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan · F-028-T02: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan · F-028-T03: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan · F-028-T04: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan. Plan: [#56](https://github.com/voidbrain/Grover/pull/56) (green CI) |
+| PR / evidence | Steps: F-028-T01: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan · F-028-T02: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan · F-028-T03: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan · F-028-T04: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan. Plan: [#56](https://github.com/voidbrain/Grover/pull/56) (green CI); [#92](https://github.com/voidbrain/Grover/pull/92) |
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-27 |
