@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
-import { FormField, applyEach, form, max, min, required, submit } from '@angular/forms/signals';
+import { FormField, applyEach, form, max, min, required, submit, validate } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { Calendar, DEFAULT_CALENDAR, type Phase } from '@grover/contracts';
 import { Hub } from '../hub';
@@ -105,6 +105,10 @@ export class CalendarSetup {
       max(p.lightHours, 24, { message: '0 to 24' });
       for (const k of ['grow', 'micro', 'bloom', 'ripen', 'phDown'] as const)
         min(p.dose[k], 0, { message: 'Not negative' });
+      for (const k of ['ec', 'ph', 'waterTemp', 'waterLevel'] as const)
+        validate(p[k], ({ value }) =>
+          value().min > value().max ? { kind: 'range', message: 'The minimum is above the maximum' } : undefined,
+        );
     });
   });
   protected readonly run = new EditorRun();

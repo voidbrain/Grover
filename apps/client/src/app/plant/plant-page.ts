@@ -2,7 +2,15 @@ import { DatePipe, DecimalPipe, PercentPipe } from '@angular/common';
 import { Component, computed, inject, input, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { PlantReport, PlantReportRange } from '@grover/contracts';
-import { doseTank, generationLabel, geneticsLabel, isPlantClosed, lineage, tankColour } from '@grover/contracts/kinds';
+import {
+  PROBE_KINDS,
+  doseTank,
+  generationLabel,
+  geneticsLabel,
+  isPlantClosed,
+  lineage,
+  tankColour,
+} from '@grover/contracts/kinds';
 import {
   BxLineChart,
   BxStackedBarChart,
@@ -10,6 +18,7 @@ import {
   type LineChartBand,
   type LineChartMarker,
   type StackedBarSeries,
+  linearDomain,
 } from '@voidbrain/bricks/components';
 import { Hub } from '../hub';
 import { dosesPerDay, localAxis, localStamp } from './plant-charts';
@@ -40,6 +49,12 @@ const DOSE_TONES: Record<string, ChartTone> = {
   phDown: 'info',
 };
 
+/**
+ * Whole-day entries share one instant (the day's start): this orders them within the day, in the order they happen.
+ * A phase entry follows the action that started it; a harvest or an end comes last.
+ */
+const DAY_ORDER = { placed: 0, bloom: 1, flush: 2, phase: 3, harvest: 4, ended: 4 };
+
 const MARKER_TITLES = {
   placed: 'Into the tent',
   bloom: 'Switched to bloom',
@@ -58,6 +73,8 @@ interface LogLine {
   day?: string;
   what: string;
   detail: string;
+  /** Order within one instant (`DAY_ORDER`); feeds have their own time. */
+  order?: number;
 }
 
 /** A plant's page (F-014): who it is, how its pot held over its time in the tent, what it was given. */
@@ -155,40 +172,57 @@ export class PlantPage {
         ? { at: localAxis(m.at), label: `Feed (${m.state})` }
         : { at: localAxis(m.at), label: `${MARKER_TITLES[m.kind]} ${m.day}` },
     );
-    const chart = (title: string, unit: string, points: { at: number; value: number }[], b: LineChartBand[]) => ({
-      title,
-      unit,
-      series: [
-        { name: title, points: points.map((p) => ({ x: localAxis(p.at), y: p.value, label: localStamp(p.at) })) },
-      ],
-      bands: b,
-      markers,
-      domain,
-    });
+    const chart = (
+      title: string,
+      unit: string,
+      points: { at: number; value: number }[],
+      b: LineChartBand[],
+      lowest: number,
+    ) => {
+      // The y axis as bricks pads it, but never below what the probe can read (B-021: no negative EC).
+      const [lo, hi] = linearDomain([...points.map((p) => p.value), ...b.flatMap((x) => [x.min, x.max])], {
+        padRatio: 0.08,
+      });
+      return {
+        title,
+        unit,
+        series: [
+          { name: title, points: points.map((p) => ({ x: localAxis(p.at), y: p.value, label: localStamp(p.at) })) },
+        ],
+        bands: b,
+        markers,
+        domain,
+        domainY: [Math.max(lowest, lo), hi] as const,
+      };
+    };
     return [
       chart(
         'Level',
         kinds?.water_level.unit ?? 'cm',
         r.series.level,
         bands((s) => s.waterLevel),
+        PROBE_KINDS.water_level.min,
       ),
       chart(
         'EC',
         kinds?.ec.unit ?? 'mS/cm',
         r.series.ec,
         bands((s) => s.ec),
+        PROBE_KINDS.ec.min,
       ),
       chart(
         'pH',
         kinds?.ph.unit ?? 'pH',
         r.series.ph,
         bands((s) => s.ph),
+        PROBE_KINDS.ph.min,
       ),
       chart(
         'Water temperature',
         kinds?.water_temperature.unit ?? '°C',
         r.series.waterTemp,
         bands((s) => s.waterTemp),
+        PROBE_KINDS.water_temperature.min,
       ),
     ];
   });
@@ -240,9 +274,11 @@ export class PlantPage {
         detail: [given, ec, ph, f.state === 'done' ? null : f.message].filter(Boolean).join(' · '),
       });
     }
-    for (const s of r.timeline) lines.push({ at: s.fromMs, day: s.from, what: `Phase: ${s.name}`, detail: '' });
+    for (const s of r.timeline)
+      lines.push({ at: s.fromMs, day: s.from, what: `Phase: ${s.name}`, detail: '', order: DAY_ORDER.phase });
     for (const m of r.markers)
-      if (m.kind !== 'feed') lines.push({ at: m.at, day: m.day, what: MARKER_TITLES[m.kind], detail: '' });
-    return lines.sort((a, b) => b.at - a.at);
+      if (m.kind !== 'feed')
+        lines.push({ at: m.at, day: m.day, what: MARKER_TITLES[m.kind], detail: '', order: DAY_ORDER[m.kind] });
+    return lines.sort((a, b) => b.at - a.at || (b.order ?? 0) - (a.order ?? 0));
   });
 }

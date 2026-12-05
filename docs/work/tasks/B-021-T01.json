@@ -4,10 +4,11 @@
   "parent": "B-021",
   "title": "Clamp the chart axis at zero for non-negative values, test first",
   "goal": "No negative EC on the axis",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The EC (and level) axis never shows a value below zero",
-    "A test committed first fails without the fix and passes with it; the fix never edits that test"
+    "A test committed first fails without the fix and passes with it; the fix never edits that test",
+    "2026-12-05, implemented (queue 2 batch 7): the plant page now gives each chart its y range: bricks' own padding (linearDomain, 8%) over the readings and the phase bands, with the lower end raised to the probe kind's lowest value (PROBE_KINDS min: 0 for level, EC, pH and water temperature), so a band starting at 0 no longer pulls the axis to -0.05. Test committed first: apps/client/src/app/plant/plant-page.spec.ts, 'never draws an axis below zero for a value that cannot be negative (B-021)' (bands 0–0.6 on all four charts); it failed ('Level: expected -0.05 to be greater than or equal to 0') and passes with the fix. Not looked at in a browser."
   ],
   "dependsOn": [],
   "resources": [
@@ -32,12 +33,14 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement. Implemented 2026-12-05: about 30 min, stated.",
     "reviewed": "2026-12-05",
-    "agentHours": 0.5,
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
-    "estimateAgentHours": 0.5
+    "estimateAgentHours": 0.5,
+    "actualAgentHours": 0.5,
+    "actualSource": "stated"
   },
   "areas": [
     "app"
