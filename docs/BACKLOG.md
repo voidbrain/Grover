@@ -3,7 +3,7 @@
 Current work ledger, reviewed 5 December 2026 against main `87c13fe`. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 47.5 h agent + 11.25 h owner across 58 open steps of 23 features and 1 other record. 1 h of actual effort recorded on 3 steps. Generated from the task files.
+**Remaining effort:** 47 h agent + 11.25 h owner across 57 open steps of 22 features and 1 other record. 1 h of actual effort recorded on 3 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -285,7 +285,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-014-T03 — Record the try of the plant page; fix what it found (Planned).
+💻 **→** Next: F-014-T04 — Agent tries the feed markers on the plant page (Planned).
 
 | | |
 |---|---|
@@ -297,15 +297,16 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-014-t03"></a>F-014-T03 — Record the try of the plant page; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | app | — |
-| 🟢 Small | **Total** | 1 h (2 of 3 steps) | 0.25 h (1 of 3 steps recorded) | 0.5 h | 2 of 3 completed | | |
+| 🟢 Small | <a id="f-014-t04"></a>F-014-T04 — Agent tries the feed markers on the plant page | 0.5 h | 0 h | 0.5 h | Planned | app | — |
+| 🟢 Small | **Total** | 1.5 h (3 of 4 steps) | 0.5 h (2 of 4 steps recorded) | 0.5 h | 3 of 4 completed | | |
 
-<details><summary>Done steps (2)</summary>
+<details><summary>Done steps (3)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-014-t01"></a>F-014-T01 — Build the plant page | — | 0 h | Completed | [PR #25](https://github.com/voidbrain/Grover/pull/25) implementation |
 | — | <a id="f-014-t02"></a>F-014-T02 — Agent tries the plant page on the dev stack | 0.5 h | 0.25 h (stated) | Completed | [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work |
+| — | <a id="f-014-t03"></a>F-014-T03 — Record the try of the plant page; fix what it found | 0.5 h | 0.25 h (stated) | Completed | [PR #105](https://github.com/voidbrain/Grover/pull/105) try recorded |
 
 </details>
 
@@ -316,7 +317,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-014-T01: [PR #25](https://github.com/voidbrain/Grover/pull/25) implementation · F-014-T02: [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work. [#25](https://github.com/voidbrain/Grover/pull/25); [#30](https://github.com/voidbrain/Grover/pull/30); [#90](https://github.com/voidbrain/Grover/pull/90) |
+| PR / evidence | Steps: F-014-T01: [PR #25](https://github.com/voidbrain/Grover/pull/25) implementation · F-014-T02: [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work · F-014-T03: [PR #105](https://github.com/voidbrain/Grover/pull/105) try recorded. [#25](https://github.com/voidbrain/Grover/pull/25); [#30](https://github.com/voidbrain/Grover/pull/30); [#90](https://github.com/voidbrain/Grover/pull/90); [#105](https://github.com/voidbrain/Grover/pull/105) |
 | Opened | 2026-11-24 |
 | Verification | 2026-11-24: PR CI green on #25 and the main run after merge (77851b1) green; the owner's try is pending. |
 | Reviewed | 2026-11-24 |
@@ -325,53 +326,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-016"></a>[✨ F-016](#top)
-
-**Schedules by day of week, weekends apart**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-016-T03 — Record the try of weekday schedules; fix what it found (Planned).
-
-| | |
-|---|---|
-| **Issue** | Schedule rules (window, every, at, dark) repeat the same every day. The old app (tag `legacy-v1`, `detail-panel/schedule-panel`) had a schedule per weekday with weekends shown apart. Requested by the owner on 2026-11-24. |
-| **Reproduce** | `npm run dev`, Setup → a tent → Schedules: a rule cannot be limited to some days. |
-| **Check** | A schedule rule can name the weekdays it runs on (default every day); the agent applies it in the tent's time zone, also offline; the schedule editor picks days with a weekdays/weekend shortcut and shows the week with weekends apart; light rules from the grow calendar stay daily. `PROTOCOL_VERSION` bumped if the rule shape changes; tests in contracts (which days a rule is due) and the e2e test. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-016-t03"></a>F-016-T03 — Record the try of weekday schedules; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | app | — |
-| 🟢 Small | **Total** | 4 h | 0.25 h (1 of 3 steps recorded) | 0.5 h | 2 of 3 completed | | |
-
-<details><summary>Done steps (2)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-016-t01"></a>F-016-T01 — Weekdays on schedule rules: contracts, agent and editor | 3 h | 0 h | Completed | [PR #27](https://github.com/voidbrain/Grover/pull/27) implementation |
-| — | <a id="f-016-t02"></a>F-016-T02 — Agent tries weekday schedules on the dev stack | 0.5 h | 0.25 h (stated) | Completed | [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work |
-
-</details>
-
-<details>
-<summary>Next action, estimates and PR history</summary>
-
-[Full notes & evidence](work/records/F-016.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-016-T01: [PR #27](https://github.com/voidbrain/Grover/pull/27) implementation · F-016-T02: [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work. [#24](https://github.com/voidbrain/Grover/pull/24) (record), [#27](https://github.com/voidbrain/Grover/pull/27); [#30](https://github.com/voidbrain/Grover/pull/30); [#89](https://github.com/voidbrain/Grover/pull/89) |
-| Opened | 2026-11-24 |
-| Verification | 2026-11-24: PR CI green on #27 and the main run after merge (236a17f) green; the owner's try is pending. |
-| Reviewed | 2026-11-24 |
-
-</details>
-
----
 ### <a id="f-026"></a>[✨ F-026](#top)
 
 **Hub backup schedule, off-host copy and restore drill**
