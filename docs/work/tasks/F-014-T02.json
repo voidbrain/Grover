@@ -4,10 +4,11 @@
   "parent": "F-014",
   "title": "Agent tries the plant page on the dev stack",
   "goal": "The owner has tried the plant page and said what felt wrong",
-  "status": "ready",
+  "status": "closed",
   "acceptance": [
     "The owner follows the page on the Mac and reports fine or what felt wrong",
-    "Owner 2026-12-04 in a 𖣂 nerv session (\"revaluate human steps, convert to agent where possible\"): the agent runs this check itself (browser automation with screenshots, the CLI, logs or CI on this Mac, the dev stack or the base) and records the evidence; a part only a person or a physical device can show goes back to the owner as a new step"
+    "Owner 2026-12-04 in a 𖣂 nerv session (\"revaluate human steps, convert to agent where possible\"): the agent runs this check itself (browser automation with screenshots, the CLI, logs or CI on this Mac, the dev stack or the base) and records the evidence; a part only a person or a physical device can show goes back to the owner as a new step",
+    "2026-12-05, agent try (queue 2 batch 6): npm run dev from main on this Mac (GROVER_HTTP_PORT=8091), mock drivers, Chrome on 127.0.0.1, after the bloom, flush and harvest of the other tries. /plants/nl5h-gen2: a header with strain, breeder, genetics and THC, ancestry ('2nd cutting of NL5xHaze mother ← NL5xHaze from seed · grew in Pot 3') and the dates (started, into the tent, bloom, flush, harvested); the In the tent numbers (20 days, 0 feeds, 0 L, EC and pH in range, yield); charts of level, EC and pH with the phase bands and dashed markers; water temperature 'No readings in this range' (the demo has no water temperature probe); Given per day 'No feeds in this range' (this plant had no feed); a log. Last Day, Last Week, Last Month and From Start each redrew the charts. Feed markers on the charts could not be seen: this plant had no feed. Findings: the log lists the same day's events in neither order ('Phase: Flush', 'Switched to bloom', 'Flush started', 'Harvested'), B-020; the EC axis goes below zero (-0.14 on From Start, -0.10 on Last Month), B-021. Screenshots kept locally"
   ],
   "dependsOn": [
     "F-014-T01"
@@ -29,12 +30,14 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Re-estimated 2026-12-04 at agent speed: owner check became agent work. Not a measurement.",
-    "reviewed": "2026-12-04",
-    "agentHours": 0.5,
+    "estimate": "0 remaining",
+    "basis": "Re-estimated 2026-12-04 at agent speed: owner check became agent work. Not a measurement. Closed 2026-12-05: about 15 min of agent time, stated.",
+    "reviewed": "2026-12-05",
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
-    "estimateAgentHours": 0.5
+    "estimateAgentHours": 0.5,
+    "actualAgentHours": 0.25,
+    "actualSource": "stated"
   },
   "areas": [
     "app"
