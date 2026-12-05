@@ -4,10 +4,11 @@
   "parent": "F-006",
   "title": "Agent tries the Setup pages on the dev stack",
   "goal": "The owner has tried the Setup pages and said what felt wrong",
-  "status": "ready",
+  "status": "closed",
   "acceptance": [
     "The owner follows the page on the Mac and reports fine or what felt wrong",
-    "Owner 2026-12-04 in a 𖣂 nerv session (\"revaluate human steps, convert to agent where possible\"): the agent runs this check itself (browser automation with screenshots, the CLI, logs or CI on this Mac, the dev stack or the base) and records the evidence; a part only a person or a physical device can show goes back to the owner as a new step"
+    "Owner 2026-12-04 in a 𖣂 nerv session (\"revaluate human steps, convert to agent where possible\"): the agent runs this check itself (browser automation with screenshots, the CLI, logs or CI on this Mac, the dev stack or the base) and records the evidence; a part only a person or a physical device can show goes back to the owner as a new step",
+    "2026-12-05, agent try (queue 2 batch 6): npm run dev from main on this Mac (GROVER_HTTP_PORT=8091), mock drivers, driven in Chrome on 127.0.0.1. Setup → Tent 1 → Add probe: Save with an empty name shows 'Give it a name' under the Name field and saves nothing; a probe named 'Test probe' saved and listed at once, renamed to 'Test probe renamed' and listed at once, deleted after the confirm 'Delete probe \"Test probe renamed\"? Its schedules are deleted too.' and gone at once. Default photoperiod: the Seedling EC range changed and saved, and was put back to 0.3–1.2 (checked in /api/snapshot). EC minimum 2 above the maximum 1.2: nothing saved, but the message is the raw schema text 'phases.0.ec: min must be <= max' in a box under the phases, not next to the field (B-019). Screenshots kept locally"
   ],
   "dependsOn": [
     "F-006-T01"
@@ -29,12 +30,14 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Re-estimated 2026-12-04 at agent speed: owner check became agent work. Not a measurement.",
-    "reviewed": "2026-12-04",
-    "agentHours": 0.5,
+    "estimate": "0 remaining",
+    "basis": "Re-estimated 2026-12-04 at agent speed: owner check became agent work. Not a measurement. Closed 2026-12-05: about 15 min of agent time, stated.",
+    "reviewed": "2026-12-05",
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
-    "estimateAgentHours": 0.5
+    "estimateAgentHours": 0.5,
+    "actualAgentHours": 0.25,
+    "actualSource": "stated"
   },
   "areas": [
     "app"
