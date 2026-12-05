@@ -3,7 +3,7 @@
 Current work ledger, reviewed 27 November 2026 against main `f616a30`. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 51.25 h agent + 11.25 h owner across 67 open steps of 27 features and 5 other records. 2.5 h of actual effort recorded on 8 steps. Generated from the task files.
+**Remaining effort:** 51.75 h agent + 11.25 h owner across 68 open steps of 27 features and 6 other records. 2.5 h of actual effort recorded on 8 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -848,6 +848,44 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | F-014-T02 try, 2026-12-05; [#90](https://github.com/voidbrain/Grover/pull/90) |
+| Opened | 2026-12-05 |
+| Verification | Pending |
+| Reviewed | 2026-12-05 |
+
+</details>
+
+---
+### <a id="b-022"></a>[🐞 B-022](#top)
+
+**The agent test 'a feed mixes, settles and empties the mixing tank into the pot' failed once locally**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-022-T01 — Reproduce the feed test flake, keep its output, make the test deterministic (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-05 by the agent during B-012-T01: one `npm test` run on this Mac (Node 24.19.0) failed apps/agent/test/feed.test.ts:89, 'a feed mixes, settles and empties the mixing tank into the pot' (322 ms); the next run passed with no change. The failure text was overwritten by the rerun, so the failing assertion is unknown. The test runs a real FeedRunner with timers on a simulated rig, so a timing margin is the likely cause. |
+| **Reproduce** | Run `node --test apps/agent/test/feed.test.ts` in a loop (for example 50 times) and keep the first failure's output. |
+| **Check** | The cause is found from a kept failure and fixed so the test is deterministic (fake timers or an awaited condition, not a longer wait); 50 runs in a row pass. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-022-t01"></a>B-022-T01 — Reproduce the feed test flake, keep its output, make the test deterministic | 0.5 h | 0 h | 0.5 h | Planned | app |
+| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+[Full notes & evidence](work/records/B-022.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | B-012-T01 local test run, 2026-12-05 |
 | Opened | 2026-12-05 |
 | Verification | Pending |
 | Reviewed | 2026-12-05 |
