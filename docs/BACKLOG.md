@@ -3,7 +3,7 @@
 Current work ledger, reviewed 27 November 2026 against main `f616a30`. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 48.5 h agent + 11.25 h owner across 61 open steps of 23 features and 3 other records. 1.5 h of actual effort recorded on 4 steps. Generated from the task files.
+**Remaining effort:** 47.5 h agent + 11.25 h owner across 61 open steps of 23 features and 3 other records. 2.5 h of actual effort recorded on 6 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -516,7 +516,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: B-012-T01 — Find why the 10-minute config republish exists and pin the chosen behaviour with a failing-first test (Implemented; verification pending).
 
@@ -531,8 +531,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="b-012-t01"></a>B-012-T01 — Find why the 10-minute config republish exists and pin the chosen behaviour with a failing-first test | 0.5 h | 0.5 h so far (stated) | 0 h | Implemented; verification pending | — | [B-012-T02](#b-012-t02) | app | [PR #57](https://github.com/voidbrain/Grover/pull/57) plan |
-| 🟢 Small | <a id="b-012-t02"></a>B-012-T02 — Fix the code or update DESIGN.md to match, and document the four undocumented API routes | 0.5 h | 0 h | 0.5 h | Planned | [B-012-T01](#b-012-t01) | — | app | [PR #57](https://github.com/voidbrain/Grover/pull/57) plan |
-| 🟢 Small | **Total** | 1 h | 0.5 h (1 of 2 steps recorded) | 0.5 h | 0 of 2 completed | | | | |
+| 🟢 Small | <a id="b-012-t02"></a>B-012-T02 — Fix the code or update DESIGN.md to match, and document the four undocumented API routes | 0.5 h | 0.5 h so far (stated) | 0 h | Implemented; verification pending | [B-012-T01](#b-012-t01) | — | app | [PR #57](https://github.com/voidbrain/Grover/pull/57) plan |
+| 🟢 Small | **Total** | 1 h | 1 h | 0 h | 0 of 2 completed | | | | |
 
 <details>
 <summary>Next action, estimates and PR history</summary>
@@ -541,7 +541,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-012-T01: [PR #57](https://github.com/voidbrain/Grover/pull/57) plan · B-012-T02: [PR #57](https://github.com/voidbrain/Grover/pull/57) plan. [#57](https://github.com/voidbrain/Grover/pull/57) (plan, green CI); owner decision 2026-11-26 "2 ok"; [#91](https://github.com/voidbrain/Grover/pull/91) |
+| PR / evidence | Steps: B-012-T01: [PR #57](https://github.com/voidbrain/Grover/pull/57) plan · B-012-T02: [PR #57](https://github.com/voidbrain/Grover/pull/57) plan. [#57](https://github.com/voidbrain/Grover/pull/57) (plan, green CI); owner decision 2026-11-26 "2 ok"; [#91](https://github.com/voidbrain/Grover/pull/91); [#103](https://github.com/voidbrain/Grover/pull/103) |
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-27 |
@@ -555,9 +555,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-021-T01 — Clamp the chart axis at zero for non-negative values, test first (Planned).
+💻 **→** Next: B-021-T01 — Clamp the chart axis at zero for non-negative values, test first (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -569,8 +569,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas |
 |---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-021-t01"></a>B-021-T01 — Clamp the chart axis at zero for non-negative values, test first | 0.5 h | 0 h | 0.5 h | Planned | app |
-| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | |
+| 🟢 Small | <a id="b-021-t01"></a>B-021-T01 — Clamp the chart axis at zero for non-negative values, test first | 0.5 h | 0.5 h so far (stated) | 0 h | Implemented; verification pending | app |
+| 🟢 Small | **Total** | 0.5 h | 0.5 h | 0 h | 0 of 1 completed | |
 
 <details>
 <summary>Next action, estimates and PR history</summary>
@@ -579,7 +579,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | F-014-T02 try, 2026-12-05; [#90](https://github.com/voidbrain/Grover/pull/90) |
+| PR / evidence | F-014-T02 try, 2026-12-05; [#90](https://github.com/voidbrain/Grover/pull/90); Test: apps/client/src/app/plant/plant-page.spec.ts, B-021 case; [#102](https://github.com/voidbrain/Grover/pull/102) |
 | Opened | 2026-12-05 |
 | Verification | Pending |
 | Reviewed | 2026-12-05 |

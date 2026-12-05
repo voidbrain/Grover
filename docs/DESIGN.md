@@ -57,11 +57,37 @@ The rig (confirmed by the owner, F-011):
 |---|---|---|
 | `grover/agents/<id>/status` | agent → hub | retained; last will = offline. Mode, running actuators, hash of the config it runs. |
 | `grover/agents/<id>/events` | agent → hub | readings, actuations, faults, feed progress; QoS 1, from the durable outbox. |
-| `grover/agents/<id>/config` | hub → agent | retained; everything the agent needs to run alone. Republished on every connect and setup change. |
+| `grover/agents/<id>/config` | hub → agent | retained; everything the agent needs to run alone. Republished on every connect, after every setup or plant change, and every 10 minutes: phases move with the days, so a light that follows the calendar changes on its own (`Lights` adjusts each config as it is built). Recovery needs no resend: the broker runs inside the hub, and an agent gets its config whenever it connects. |
 | `grover/agents/<id>/commands` | hub → agent | `read`, `run` (bounded), `switch`, `stop_all`, `feed` (a whole plan). |
 | `grover/agents/<id>/acks` | agent → hub | one per command; the hub waits up to `GROVER_COMMAND_TIMEOUT_MS`. |
 
 Protocol version 6 (2 added feeds, 3 the `dark` rule, 4 probe calibration: the hub treats analog pH/EC probes of an agent reporting an older protocol as uncalibrated; 5 schedule weekdays, which an older agent would run every day; 6 the `l298n` binding; hub and agent update together: an older agent refuses a newer config and keeps its previous one). The hub stores each event once (readings keyed by probe and time, actuations by actuator, time and state), so the agent can replay its outbox safely after an outage. `configHash` lets the client show whether the agent runs the current settings.
+
+## HTTP API
+
+[`http.ts`](../apps/hub/src/http.ts); bodies and answers in [`api.ts`](../packages/contracts/src/api.ts), [`domain.ts`](../packages/contracts/src/domain.ts) and [`plants.ts`](../packages/contracts/src/plants.ts). Times are milliseconds since the epoch. POST and PUT take a JSON body (an empty `{}` where nothing is needed; anything but JSON is 415). Errors answer `{ error }` (with `issues` for an invalid body): 400 invalid body or reference, 404 unknown id, 409 refused or still in use, 503 agent offline, 504 no answer from the agent.
+
+| Route | Query or body | Answers |
+|---|---|---|
+| `GET /api/health` | | `{ ok, agents: [{ id, online }] }` |
+| `GET /api/snapshot` | | everything the client shows: rooms (with phase and light), pots and their phases, probes, actuators, schedules, calendars, breeders, strains, plants, `AgentView[]`, latest readings, `Alert[]`, the last 7 days of `FeedView[]`, probe kinds |
+| `GET /api/probes/<id>/readings` | `since`, `until` (default: the last 24 h) | `Reading[]`, oldest first, at most 5000 |
+| `GET /api/actuations` | `since` (default: the last 24 h), `actuatorId` | `Actuation[]`, newest first, at most 500 |
+| `GET /api/faults` | `since` (default: the last 7 days) | `{ agentId, at, subject, message }[]`, newest first, at most 200 |
+| `GET /api/alerts` | | `Alert[]` ("Alert contract" below) |
+| `GET /api/feeds` | `since` (default: the last 7 days), `potId` | `FeedView[]`, newest first, at most 200 |
+| `GET /api/pots/<id>/feed` | | the feed the hub would run now: plan or refusal, with the pot's EC and pH |
+| `GET /api/plants/<id>/report` | `range`: `day`, `week`, `month` or `all` (default) | `PlantReport` |
+| `POST /api/probes/<id>/read`, `/read-raw` | | `CommandResult`; a raw read is not stored |
+| `POST /api/actuators/<id>/run` | `RunRequest` (`durationMs`) | `CommandResult` |
+| `POST /api/actuators/<id>/switch` | `SwitchRequest` (`on`) | `CommandResult` |
+| `POST /api/rooms/<id>/stop` | | `CommandResult`: Stop all on the room's agent |
+| `PUT /api/rooms/<id>/mode` | `ModeRequest` (`mode`) | the room |
+| `POST /api/pots/<id>/feed` | | `FeedView` |
+| `POST /api/plants/<id>/cuttings`, `/bloom`, `/flush`, `/harvest`, `/end`; `POST /api/pots/<id>/place` | `CuttingsRequest`, none, none, `HarvestRequest`, `EndPlantRequest`, `PlaceRequest` | the plant (cuttings: `{ plants, warning }`); configs are republished |
+| `PUT`, `DELETE /api/<rooms, pots, probes, actuators, schedules, calendars, breeders, strains, plants>/<id>` | the entity (`domain.ts`, `plants.ts`) | the saved entity, or 204; configs are republished |
+| `POST /api/agents/<id>/token`, `DELETE /api/agents/<id>` | | `{ agentId, token }` (shown once), or 204; the agent's connection is dropped |
+| `GET /api/live` (WebSocket) | | `LiveEvent` messages |
 
 ## Timed switch
 
