@@ -771,7 +771,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | F-006-T02 try, 2026-12-05; [#86](https://github.com/voidbrain/Grover/pull/86); Test: apps/client/src/app/setup/calendar-setup.spec.ts |
+| PR / evidence | F-006-T02 try, 2026-12-05; [#86](https://github.com/voidbrain/Grover/pull/86); Test: apps/client/src/app/setup/calendar-setup.spec.ts; [#100](https://github.com/voidbrain/Grover/pull/100) |
 | Opened | 2026-12-05 |
 | Verification | Pending |
 | Reviewed | 2026-12-05 |
