@@ -93,7 +93,7 @@ Protocol version 6 (2 added feeds, 3 the `dark` rule, 4 probe calibration: the h
 
 Planned (F-028; owner decision 2026-11-26, "yes to both"): "spegni il ventilatore per 2 ore" switches the fan off and the hub switches it back on two hours later, whether or not NERV is still online.
 
-- **One tool.** `grover_switch` gains an optional `durationMinutes` (an integer, 1 to 720) instead of a new tool, so a timed switch is still one hardware call behind NERV's approval. The reply names the revert time in the hub's local time ("off until 16:30"). Without `durationMinutes` the tool behaves as today. The client's switch gets the same option (F-028-T03).
+- **One tool.** `grover_switch` gains an optional `durationMinutes` (an integer, 1 to 1440; owner 2026-12-05: "24 h, longer with confirmation") instead of a new tool, so a timed switch is still one hardware call behind NERV's approval. The reply names the revert time in the hub's local time ("off until 16:30"). Without `durationMinutes` the tool behaves as today. The client's switch gets the same option (F-028-T03).
 - **Pumps never take a duration.** A pump keeps its bounded run (`grover_run_pump`, clamped to `maxRunMs`); `grover_switch` with `durationMinutes` on a pump is refused with a reason. Only lights, fans, recirculation and other switches can be timed.
 - **The hub owns the timer.** It is a row in the hub's SQLite (actuator, revert state, due time, source, created), written before the switch command is sent. A timer checker runs every minute and at hub start, so a revert that fell due while the hub was down runs at once after a restart. NERV holds nothing: it may be offline when the time comes.
 - **What it reverts to** (owner 2026-12-05, "to what its schedule says"): what the actuator's schedule (or, for a light, the grow calendar) says at revert time, not the state before the timed switch; an actuator with no schedule goes back to the state it had before.
@@ -106,7 +106,7 @@ Owner answers (F-028-T05, 2026-12-05 in chat):
 
 1. When the time is up, the switch follows what its schedule says at that moment (owner: "to what its schedule says").
 2. A schedule start or end inside the timed period does not cancel the timer: the timer holds until its end (owner: "timer holds").
-3. Longest duration: still open (owner asked "why 12h max?"); 12 hours is a cap so a forgotten or misheard timer cannot hold a switch for days. 🧑 Waits on the owner's answer.
+3. Longest duration: 24 hours; a longer timer needs the owner's explicit confirmation (owner: "24 h, longer with confirmation"). The tool takes up to 1440 minutes; a request above 24 hours is refused with a message, and NERV asks the owner to confirm before it sends a longer one in parts or as a schedule change. The cap stops a forgotten or misheard timer ("per 2 giorni") holding a switch for days.
 4. A timed switch is possible from the dashboard and by asking NERV (owner: "both"; F-028-T03).
 
 ## Safety
