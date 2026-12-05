@@ -4,7 +4,7 @@
   "parent": "B-021",
   "title": "Clamp the chart axis at zero for non-negative values, test first",
   "goal": "No negative EC on the axis",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The EC (and level) axis never shows a value below zero",
     "A test committed first fails without the fix and passes with it; the fix never edits that test",
@@ -34,7 +34,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement. Implemented 2026-12-05: about 30 min, stated.",
+    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement. Implemented 2026-12-05: about 30 min, stated. Closed 2026-12-05.",
     "reviewed": "2026-12-05",
     "agentHours": 0,
     "baselineAgentHours": 0.5,

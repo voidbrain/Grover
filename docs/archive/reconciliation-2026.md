@@ -39,3 +39,11 @@ PR [#81](https://github.com/voidbrain/Grover/pull/81) reconciles `project-harnes
 ## 2026-12-03 — areas (🚦 Coordinator:F-035-T03)
 
 PR [#82](https://github.com/voidbrain/Grover/pull/82) adds `docs/areas.json` (this project's ordered area list) and tags every open step with its record's area. Owner decision 2026-12-03; the owner confirms the lists in 🚦 Coordinator:F-035-T04.
+
+## 2026-11-26 — main `2eceb42` (moved from Other changes)
+
+**Reconciliation, 2026-11-26 (main `2eceb42`).** PRs #37-#44 merged on green PR CI: B-008, B-009, B-010, F-020 and B-006 work as named in their records. Harness reconciled from v10.20.0 to v10.21.4 (#45): F-099 closed.
+
+## 2026-12-05 — main `87c13fe`
+
+PRs #76–#103 merged on green CI (#95, #96 Dependabot still open, B-023). Records named by each: #76 F-029; #79 F-030; #80 F-031; #83 F-006, F-007, F-011, F-013; #84 B-009; #85 F-011, B-018; #86 F-006, B-019; #87 F-007; #88 F-013; #89 F-016; #90 F-014, B-020, B-021; #91, #103 B-012; #92, #99 F-028; #93 F-025; #94, #98 B-022; #97 B-018; #100 B-019; #101 B-020; #102 B-021. No record: #77 (relative harness path), #78 (harness v10.26.0), #81 (harness v10.27.0), #82 (areas), already logged above. This PR (#104) closes F-006, F-007, F-011, F-013 (agent tries, T03), B-012, B-018, B-019, B-020, B-021, B-022 (merged fixes) and opens B-023.

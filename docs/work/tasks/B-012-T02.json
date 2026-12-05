@@ -4,7 +4,7 @@
   "parent": "B-012",
   "title": "Fix the code or update DESIGN.md to match, and document the four undocumented API routes",
   "goal": "DESIGN.md and the code agree on when a config is republished; every /api route is listed",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "docs/DESIGN.md Protocol section states when the config is republished (on connect, on setup change and every 10 minutes for the grow calendar, or whatever T01 chose) and why; or the code is changed to match the document, with T01's test",
     "docs/DESIGN.md lists GET /api/actuations, /api/faults, /api/feeds and /api/health with their query parameters and response types from packages/contracts/src/api.ts; the other /api routes in apps/hub/src/http.ts are checked against it and any further missing one is added",
@@ -39,7 +39,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "One paragraph and one route table, plus a check of the remaining routes. Estimated 2026-11-26. Not a measurement. Implemented 2026-12-05: about 30 min, stated.",
+    "basis": "One paragraph and one route table, plus a check of the remaining routes. Estimated 2026-11-26. Not a measurement. Implemented 2026-12-05: about 30 min, stated. Closed 2026-12-05.",
     "reviewed": "2026-12-05",
     "agentHours": 0,
     "baselineAgentHours": 0.5,

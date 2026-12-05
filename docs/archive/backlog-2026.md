@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 4 | 5 |
+| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 4 | 7 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 5 | 15 |
 <!-- archive-recap:end -->
 
@@ -1023,6 +1023,74 @@ nerv chat "quali genetiche ho?"
 | Opened | 2026-12-05 |
 | Verification | Unit/integration 2026-12-05: plant-page.spec.ts orders one day's entries Harvested, Phase: Flush, Flush started, Switched to bloom (#101, PR CI green). Browser: not looked at. |
 | Reviewed | 2026-12-05 |
+
+</details>
+
+---
+
+### B-021
+
+**The plant page's EC chart axis goes below zero**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: fix #102 merged on green PR CI (03ecf61); Test: apps/client/src/app/plant/plant-page.spec.ts, B-021 case, committed first.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-05 by the agent's try F-014-T02 on the dev stack: on /plants/nl5h-gen2 the EC chart's lowest axis value is -0.14 (From Start) or -0.10 (Last Month). EC cannot be negative; the padding around the phase band pushes the axis under zero. |
+| **Reproduce** | npm run dev; open /plants/nl5h-gen2 (with the flush phase, band 0–0.6) and read the EC axis on From Start. |
+| **Check** | An axis for a value that cannot be negative (EC, level, water temperature in this rig) starts at 0 or above; a client test pins it with a band starting at 0. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: fix #102 merged on green PR CI (03ecf61); Test: apps/client/src/app/plant/plant-page.spec.ts, B-021 case, committed first. 2026-12-05: B-021-T01 implemented: each plant chart's y axis keeps bricks' padding but starts no lower than the probe kind's lowest value (0 for level, EC, pH, water temperature). Test: apps/client/src/app/plant/plant-page.spec.ts (B-021 case), committed first. Closes on merge with green CI. 2026-12-05: recorded from F-014-T02 (agent try on the dev stack); next B-021-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | F-014-T02 try, 2026-12-05; [#90](https://github.com/voidbrain/Grover/pull/90); Test: apps/client/src/app/plant/plant-page.spec.ts, B-021 case; [#102](https://github.com/voidbrain/Grover/pull/102) |
+| Opened | 2026-12-05 |
+| Verification | Unit/integration 2026-12-05: plant-page.spec.ts, bands 0-0.6 on all four charts give no y label below 0 (#102, PR CI green). Browser: not looked at. |
+| Reviewed | 2026-12-05 |
+
+</details>
+
+---
+
+### B-012
+
+**The hub republishes every agent config every 10 minutes, and DESIGN.md says it does not; four API routes are documented nowhere**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: T01 #91 (config-refresh.test.ts pins the 10-minute resend) and T02 #103 (DESIGN Protocol and HTTP API) merged on green PR CI (87c13fe).
+
+| | |
+|---|---|
+| **Issue** | Found by the coordinator's hidden-code sweep, 2026-11-26 ([page](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-hidden-code.md)); owner decision in chat 2026-11-26: "2 ok". `apps/hub/src/hub.ts:63` runs `setInterval(() => agents.publishAllConfigs(), 10 * 60_000)`, while `docs/DESIGN.md:60` says the config topic is "Republished on every connect and setup change". The code comment says why: phases move with the days, so a light following the calendar changes on its own (F-007, commit `fed6e9f`, 2026-11-24; the F-007 record says "configs re-sent every 10 minutes and after plant changes"). So the job is deliberate and F-007 documents it; DESIGN.md was not updated. Open question: whether the 10-minute resend is also needed for recovery after a lost retained message or a restarted broker. Separately, `/api/actuations`, `/api/faults`, `/api/feeds` and `/api/health` (`apps/hub/src/http.ts`) are typed in `packages/contracts/src/api.ts` but listed in no document: DESIGN draws "HTTP /api" as one box. |
+| **Reproduce** | Read `apps/hub/src/hub.ts` lines 61-64 against `docs/DESIGN.md` line 60; `grep -n "/api/actuations\|/api/faults\|/api/feeds\|/api/health" docs/DESIGN.md` finds nothing. |
+| **Check** | The behaviour DESIGN states is the behaviour the code has, and a test pins it (the periodic resend, with fake timers, republishes every config once per interval and an unchanged config changes nothing on the agent; or, if the resend is dropped, the calendar-driven light change still reaches the agent by another path); DESIGN's Protocol section says when the config is republished and why; the four routes are listed in DESIGN with their query parameters and response types. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: T01 #91 (config-refresh.test.ts pins the 10-minute resend) and T02 #103 (DESIGN Protocol and HTTP API) merged on green PR CI (87c13fe). 2026-12-05: B-012-T02 implemented: DESIGN.md Protocol says when and why the config is republished (connect, setup or plant change, every 10 minutes for the calendar; recovery is the republish on connect), and a new HTTP API section lists every route in http.ts with query parameters and answer types. Closes on merge with green CI. 2026-12-05: B-012-T01 implemented: keep the 10-minute resend as the calendar tick (F-007, fed6e9f); recovery is the republish on connect, since the broker lives in the hub; apps/hub/test/config-refresh.test.ts pins the interval. Next B-012-T02 (DESIGN.md). 2026-11-26: opened, planning only (no code changed). First read for B-012-T01: `git log -S publishAllConfigs -- apps/hub/src/hub.ts` finds a single commit, `fed6e9f` (F-007), so the history is known; what remains is the decision (keep the resend as the calendar tick, and say whether it also serves as recovery) and its failing-first test.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#57](https://github.com/voidbrain/Grover/pull/57) (plan, green CI); owner decision 2026-11-26 "2 ok"; [#91](https://github.com/voidbrain/Grover/pull/91); [#103](https://github.com/voidbrain/Grover/pull/103) |
+| Opened | 2026-11-26 |
+| Verification | Unit/integration 2026-12-05: apps/hub/test/config-refresh.test.ts (#91). Documentation 2026-12-05: DESIGN.md Protocol and the HTTP API table checked route by route against apps/hub/src/http.ts (#103). |
+| Reviewed | 2026-11-27 |
 
 </details>
 
