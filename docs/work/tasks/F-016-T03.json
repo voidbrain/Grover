@@ -4,10 +4,11 @@
   "parent": "F-016",
   "title": "Record the try of weekday schedules; fix what it found",
   "goal": "The owner's findings are fixed (test first for a defect) or recorded as new records, and the record closes",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "Each finding is fixed in a PR with a test or has its own B-/F- record",
-    "The record's Verification row names the owner's try and its date"
+    "The record's Verification row names the owner's try and its date",
+    "2026-12-05, done (queue 2 batch 8): the try was the agent's F-016-T02 on the dev stack, 2026-12-05 (the owner check became agent work, #83): Weekend, Weekdays and Every day saved and named in the schedule list; no day ticked refused with 'Pick at least one day.'; no finding, nothing to fix. F-016 closes with that try as its Verification."
   ],
   "dependsOn": [
     "F-016-T02"
@@ -30,13 +31,15 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-11-24: 0.5 h agent for small fixes; a larger finding gets its own record.",
-    "reviewed": "2026-11-24",
-    "agentHours": 0.5,
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-11-24: 0.5 h agent for small fixes; a larger finding gets its own record. Implemented 2026-12-05: about 15 min, stated. Closed 2026-12-05.",
+    "reviewed": "2026-12-05",
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 0.5,
-    "estimateAgentHours": 0.5
+    "estimateAgentHours": 0.5,
+    "actualAgentHours": 0.25,
+    "actualSource": "stated"
   },
   "areas": [
     "app"

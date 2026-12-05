@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-014-T04",
+  "parent": "F-014",
+  "title": "Agent tries the feed markers on the plant page",
+  "goal": "The plant page's charts show a marker for each feed, the one part of F-014's Check the first try could not see",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-05 in F-014-T03 (queue 2 batch 8): F-014-T02's plant had no feed, so no feed marker was seen, and no client or hub test draws a feed marker (plant-page.spec.ts and plant-report.test.ts cover placed, ended and harvest markers only)",
+    "On the dev stack (npm run dev, mock drivers), a feed runs for a pot with a growing plant; that plant's page shows a feed marker on the level, EC and pH charts at the feed's time, and Given per day shows the feed; screenshots kept locally, evidence recorded here",
+    "A missing or wrong marker becomes a B- record with a failing-first test; otherwise F-014 closes with this try in its Verification"
+  ],
+  "dependsOn": [
+    "F-014-T03"
+  ],
+  "resources": [
+    "apps/client/src/app/plant/plant-page.ts",
+    "docs/work/records/F-014.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "browser-testing"
+  ],
+  "privacy": "Neutral, invented test data only; no Tailscale names, IPs, agent tokens or personal data in Git.",
+  "validation": [
+    "Screenshots on this Mac",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-05 at agent speed: one feed on the dev stack and a look at one page. Not a measurement.",
+    "reviewed": "2026-12-05",
+    "agentHours": 0.5,
+    "ownerHours": 0,
+    "baselineAgentHours": 0.5,
+    "estimateAgentHours": 0.5
+  },
+  "areas": [
+    "app"
+  ]
+}
