@@ -809,7 +809,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | F-014-T02 try, 2026-12-05; [#90](https://github.com/voidbrain/Grover/pull/90); Test: apps/client/src/app/plant/plant-page.spec.ts, B-020 case |
+| PR / evidence | F-014-T02 try, 2026-12-05; [#90](https://github.com/voidbrain/Grover/pull/90); Test: apps/client/src/app/plant/plant-page.spec.ts, B-020 case; [#101](https://github.com/voidbrain/Grover/pull/101) |
 | Opened | 2026-12-05 |
 | Verification | Pending |
 | Reviewed | 2026-12-05 |
