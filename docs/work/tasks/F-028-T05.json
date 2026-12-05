@@ -7,7 +7,8 @@
   "status": "planned",
   "acceptance": [
     "The owner answers the four questions at the end of docs/DESIGN.md, \"Timed switch\" (what a timer reverts to; schedule start or end inside the timed period; the 12-hour longest duration; dashboard as well as NERV), in chat or in a comment, \"ok\" taking every proposal",
-    "The answers are written into DESIGN.md and F-028 before F-028-T02 starts"
+    "The answers are written into DESIGN.md and F-028 before F-028-T02 starts",
+    "2026-12-05, owner in chat: 1 \"to what its schedule says\" (not the proposal); 2 \"timer holds\"; 4 \"both\"; written into DESIGN.md. 3 still open: the owner asked \"why 12h max?\" (the cap stops a forgotten or misheard timer holding a switch for days); the step stays open on that answer"
   ],
   "dependsOn": [
     "F-028-T01"
