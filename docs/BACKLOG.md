@@ -518,7 +518,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-016-T01: [PR #27](https://github.com/voidbrain/Grover/pull/27) implementation · F-016-T02: [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work. [#24](https://github.com/voidbrain/Grover/pull/24) (record), [#27](https://github.com/voidbrain/Grover/pull/27); [#30](https://github.com/voidbrain/Grover/pull/30) |
+| PR / evidence | Steps: F-016-T01: [PR #27](https://github.com/voidbrain/Grover/pull/27) implementation · F-016-T02: [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work. [#24](https://github.com/voidbrain/Grover/pull/24) (record), [#27](https://github.com/voidbrain/Grover/pull/27); [#30](https://github.com/voidbrain/Grover/pull/30); [#89](https://github.com/voidbrain/Grover/pull/89) |
 | Opened | 2026-11-24 |
 | Verification | 2026-11-24: PR CI green on #27 and the main run after merge (236a17f) green; the owner's try is pending. |
 | Reviewed | 2026-11-24 |
