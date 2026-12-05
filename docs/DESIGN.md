@@ -63,6 +63,26 @@ The rig (confirmed by the owner, F-011):
 
 Protocol version 6 (2 added feeds, 3 the `dark` rule, 4 probe calibration: the hub treats analog pH/EC probes of an agent reporting an older protocol as uncalibrated; 5 schedule weekdays, which an older agent would run every day; 6 the `l298n` binding; hub and agent update together: an older agent refuses a newer config and keeps its previous one). The hub stores each event once (readings keyed by probe and time, actuations by actuator, time and state), so the agent can replay its outbox safely after an outage. `configHash` lets the client show whether the agent runs the current settings.
 
+## Timed switch
+
+Planned (F-028; owner decision 2026-11-26, "yes to both"): "spegni il ventilatore per 2 ore" switches the fan off and the hub switches it back on two hours later, whether or not NERV is still online.
+
+- **One tool.** `grover_switch` gains an optional `durationMinutes` (an integer, 1 to 720) instead of a new tool, so a timed switch is still one hardware call behind NERV's approval. The reply names the revert time in the hub's local time ("off until 16:30"). Without `durationMinutes` the tool behaves as today. The client's switch gets the same option (F-028-T03).
+- **Pumps never take a duration.** A pump keeps its bounded run (`grover_run_pump`, clamped to `maxRunMs`); `grover_switch` with `durationMinutes` on a pump is refused with a reason. Only lights, fans, recirculation and other switches can be timed.
+- **The hub owns the timer.** It is a row in the hub's SQLite (actuator, revert state, due time, source, created), written before the switch command is sent. A timer checker runs every minute and at hub start, so a revert that fell due while the hub was down runs at once after a restart. NERV holds nothing: it may be offline when the time comes.
+- **What it reverts to** (default, the owner may change it): the state the actuator had before the timed switch; for a light that follows the grow calendar, what the calendar says at revert time (the calendar may have moved on in two hours).
+- **What cancels it** (default): a later manual switch of the same actuator (UI or MCP), Stop all, a room mode change, or a new timed switch of the same actuator (which replaces it). A cancelled timer is kept in the log with its reason.
+- **Agent offline at revert time.** The revert goes through `Commands` like any switch; if the agent is offline (503), the hub retries every minute and raises an alert (`alerts/1`, kind `timed-switch-overdue`) after the first failure, cleared once the revert lands. It is never dropped silently.
+- **Safety.** The agent's limits are unchanged: the timer only sends ordinary switch commands, so `silent` and `off` modes and every agent-side check still apply; a revert refused by the mode is logged and the timer closes with that reason.
+- **Later, not now.** The deadline could also be handed to the agent, so it reverts while the hub is down; that needs a protocol change (`PROTOCOL_VERSION`) and is left for a later record.
+
+Owner questions (🧑, F-028-T05) before F-028-T02 builds it:
+
+1. When the time is up, should the fan (or switch) go back to how it was before, or follow what its schedule says at that moment? Proposed: how it was before; a light that follows the calendar follows the calendar.
+2. The fan has a daily schedule (on 06:00–00:00). If a schedule start or end falls inside the timed period, should the schedule win (the timer is cancelled at that moment) or should the timer hold until its end? Proposed: the timer holds until its end, then reverts as question 1 says.
+3. Is 12 hours (720 minutes) the right longest duration? Proposed: yes.
+4. Should a timed switch also be possible from the dashboard, or only by asking NERV? Proposed: both (F-028-T03).
+
 ## Safety
 
 Enforced on the agent ([`actuators.ts`](../apps/agent/src/actuators.ts)) whatever the hub sends, and checked again by the hub ([`commands.ts`](../apps/hub/src/commands.ts)) so refusals come back early with a reason:
