@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "B-022-T01",
+  "parent": "B-022",
+  "title": "Reproduce the feed test flake, keep its output, make the test deterministic",
+  "goal": "The feed test never fails by timing",
+  "status": "planned",
+  "acceptance": [
+    "The failing assertion is recorded in B-022 and the test no longer depends on wall-clock timing",
+    "A test committed first fails without the fix and passes with it; the fix never edits that test"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "apps/agent/test/feed.test.ts",
+    "apps/agent/src/**",
+    "docs/work/records/B-022.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit",
+    "typescript",
+    "regression-design"
+  ],
+  "privacy": "Neutral invented fixtures only; no personal data, credentials or private reports in Git.",
+  "validation": [
+    "npm run typecheck",
+    "npm test",
+    
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-05",
+    "agentHours": 0.5,
+    "baselineAgentHours": 0.5,
+    "estimateAgentHours": 0.5
+  },
+  "areas": [
+    "app"
+  ]
+}
