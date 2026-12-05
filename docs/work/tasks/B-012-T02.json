@@ -4,11 +4,12 @@
   "parent": "B-012",
   "title": "Fix the code or update DESIGN.md to match, and document the four undocumented API routes",
   "goal": "DESIGN.md and the code agree on when a config is republished; every /api route is listed",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "docs/DESIGN.md Protocol section states when the config is republished (on connect, on setup change and every 10 minutes for the grow calendar, or whatever T01 chose) and why; or the code is changed to match the document, with T01's test",
     "docs/DESIGN.md lists GET /api/actuations, /api/faults, /api/feeds and /api/health with their query parameters and response types from packages/contracts/src/api.ts; the other /api routes in apps/hub/src/http.ts are checked against it and any further missing one is added",
-    "No behaviour change beyond what T01 chose"
+    "No behaviour change beyond what T01 chose",
+    "2026-12-05, implemented (queue 2 batch 7): documentation only, as T01 chose (keep the resend). docs/DESIGN.md Protocol: the config topic is republished on every connect, after every setup or plant change, and every 10 minutes because phases move with the days (Lights adjusts each config as it is built); recovery needs no resend because the broker runs inside the hub and an agent gets its config whenever it connects. New 'HTTP API' section: every route in apps/hub/src/http.ts (checked one by one), with query parameters, defaults, limits and answer types from packages/contracts (incl. GET /api/actuations, /api/faults, /api/feeds and /api/health), the error codes and the JSON-body rule. Routes missing from every document besides the four: readings, pot feed preview, plant report, the plant-cycle actions, read-raw, mode, agent token and removal, live; all now listed. No code changed."
   ],
   "dependsOn": [
     "B-012-T01"
@@ -37,12 +38,14 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "One paragraph and one route table, plus a check of the remaining routes. Estimated 2026-11-26. Not a measurement.",
-    "reviewed": "2026-11-26",
-    "agentHours": 0.5,
+    "estimate": "0 remaining",
+    "basis": "One paragraph and one route table, plus a check of the remaining routes. Estimated 2026-11-26. Not a measurement. Implemented 2026-12-05: about 30 min, stated.",
+    "reviewed": "2026-12-05",
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
-    "estimateAgentHours": 0.5
+    "estimateAgentHours": 0.5,
+    "actualAgentHours": 0.5,
+    "actualSource": "stated"
   },
   "prs": [
     {
