@@ -885,7 +885,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | B-012-T01 local test run, 2026-12-05; [#94](https://github.com/voidbrain/Grover/pull/94); No test: the defect is in the test itself; a deterministic reproduction on mocked time (151 ms water step, 28 ms slices) failed with 'mix left: 0.20999999999999996', and 130 runs after the fix passed |
+| PR / evidence | B-012-T01 local test run, 2026-12-05; [#94](https://github.com/voidbrain/Grover/pull/94); No test: the defect is in the test itself; a deterministic reproduction on mocked time (151 ms water step, 28 ms slices) failed with 'mix left: 0.20999999999999996', and 130 runs after the fix passed; [#98](https://github.com/voidbrain/Grover/pull/98) |
 | Opened | 2026-12-05 |
 | Verification | Pending |
 | Reviewed | 2026-12-05 |
