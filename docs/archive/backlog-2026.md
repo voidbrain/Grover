@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 4 | 4 |
+| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 4 | 5 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 5 | 15 |
 <!-- archive-recap:end -->
 
@@ -988,6 +988,40 @@ nerv chat "quali genetiche ho?"
 | PR / evidence | B-012-T01 local test run, 2026-12-05; [#94](https://github.com/voidbrain/Grover/pull/94); No test: the defect is in the test itself; a deterministic reproduction on mocked time (151 ms water step, 28 ms slices) failed with 'mix left: 0.20999999999999996', and 130 runs after the fix passed; [#98](https://github.com/voidbrain/Grover/pull/98) |
 | Opened | 2026-12-05 |
 | Verification | Unit/integration 2026-12-05: feed.test.ts on mocked time, 130 runs after the fix (50 alone, 80 under load) with 0 failures; 220 wall-time runs before it did not reproduce; PR CI green on #98. |
+| Reviewed | 2026-12-05 |
+
+</details>
+
+---
+
+### B-020
+
+**The plant page log lists one day's events out of order**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: fix #101 merged on green PR CI (969c670); Test: apps/client/src/app/plant/plant-page.spec.ts, B-020 case, committed first.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-05 by the agent's try F-014-T02 on the dev stack: after Switch to bloom, Start flush and Harvest on the same day, the log of NL5xHaze gen 2 reads 'Phase: Flush', 'Switched to bloom', 'Flush started', 'Harvested' (all 2026-12-05), in neither time order: the newest event (Harvested) is last and the phase change comes before the action that caused it. |
+| **Reproduce** | npm run dev; on pot 3 press Switch to bloom, Start flush, then Harvest; open /plants/nl5h-gen2 and read the Log. |
+| **Check** | Log entries are in one time order (the page's chosen direction) within a day too, by the event's time, with a phase entry after the action that started it; a hub or client test pins it with invented events on one day. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: fix #101 merged on green PR CI (969c670); Test: apps/client/src/app/plant/plant-page.spec.ts, B-020 case, committed first. 2026-12-05: B-020-T01 implemented: entries of one day are ordered by when they happen (placed, bloom, flush, the phase they start, harvest), newest first like the rest of the log. Test: apps/client/src/app/plant/plant-page.spec.ts (B-020 case), committed first. Closes on merge with green CI. 2026-12-05: recorded from F-014-T02 (agent try on the dev stack); next B-020-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | F-014-T02 try, 2026-12-05; [#90](https://github.com/voidbrain/Grover/pull/90); Test: apps/client/src/app/plant/plant-page.spec.ts, B-020 case; [#101](https://github.com/voidbrain/Grover/pull/101) |
+| Opened | 2026-12-05 |
+| Verification | Unit/integration 2026-12-05: plant-page.spec.ts orders one day's entries Harvested, Phase: Flush, Flush started, Switched to bloom (#101, PR CI green). Browser: not looked at. |
 | Reviewed | 2026-12-05 |
 
 </details>
