@@ -3,7 +3,7 @@
 Current work ledger, reviewed 27 November 2026 against main `f616a30`. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 50.25 h agent + 11.25 h owner across 68 open steps of 27 features and 6 other records. 4 h of actual effort recorded on 11 steps. Generated from the task files.
+**Remaining effort:** 49 h agent + 11.25 h owner across 62 open steps of 23 features and 4 other records. 1.5 h of actual effort recorded on 4 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -150,54 +150,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-011"></a>[✨ F-011](#top)
-
-**Feed cycle per pot: supply tanks, mixing tank, pot pumps**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔺 P1 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-011-T03 — Record the try of a feed; fix what it found (Planned).
-
-| | |
-|---|---|
-| **Issue** | The owner's rig, confirmed 2026-11-24: per tent (room), lights, fan and air temperature on schedules. Six supply tanks (water, grow, micro, bloom, ripen, pH down), each with a level sensor and a pump into one mixing tank (with its own level). Per pot: a transfer pump from the mixing tank, a recirculation pump (closed loop), a level sensor, and pH/EC probes (to start, one pair may serve all pots). A feed mixes one pot's dose (by phase, adjusted by that pot's EC and pH) in the mixing tank and moves it to the pot. Before running: supply tanks must have enough, the mixing tank must be empty, the pot must be able to take the batch. Low tanks are notified. Ripen is used alone at the end, then a plain-water flush phase. Grover today doses into one reservoir and has no feed cycle. |
-| **Reproduce** | `npm run dev`: there is no way to feed a pot; the dose suggestion corrects a single reservoir. |
-| **Check** | A feed for a pot runs end to end on the simulated rig (water, nutrients, pH down into the mixing tank, settle, transfer until the mixing tank is empty or the pot is full); it is refused with a reason (and an alert) when a supply tank is low, the mixing tank is not empty or the pot cannot take the batch; a low pot level or out-of-range pot EC/pH starts one automatically when the tent's auto-feed is on; the agent aborts and switches everything off on stop, mode change or a failed check; tests cover the planner, the agent run and the hub-agent join. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-011-t03"></a>F-011-T03 — Record the try of a feed; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | hardware | — |
-| 🟢 Small | **Total** | 1 h (2 of 3 steps) | 0.25 h (1 of 3 steps recorded) | 0.5 h | 2 of 3 completed | | |
-
-<details><summary>Done steps (2)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-011-t01"></a>F-011-T01 — Build the feed cycle per pot | — | 0 h | Completed | [PR #17](https://github.com/voidbrain/Grover/pull/17) implementation |
-| — | <a id="f-011-t02"></a>F-011-T02 — Agent tries a feed on the simulated rig on the dev stack | 0.5 h | 0.25 h (stated) | Completed | [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work |
-
-</details>
-
-<details>
-<summary>Next action, estimates and PR history</summary>
-
-[Full notes & evidence](work/records/F-011.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-011-T01: [PR #17](https://github.com/voidbrain/Grover/pull/17) implementation · F-011-T02: [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work. [#17](https://github.com/voidbrain/Grover/pull/17) (stacked on #16); [#30](https://github.com/voidbrain/Grover/pull/30); [#85](https://github.com/voidbrain/Grover/pull/85) |
-| Opened | 2026-11-24 |
-| Verification | 2026-11-24: PR CI green on #17 and the main run after merge (a5cf6e3) green; the owner's try is pending. |
-| Reviewed | 2026-11-24 |
-
-</details>
-
----
-
 ### <a id="f-027"></a>[✨ F-027](#top)
 
 **Gauntlet pack for the hub's MCP tools (grover-v1), Italian and English**
@@ -238,102 +190,44 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 </details>
 
 ---
-### <a id="f-006"></a>[✨ F-006](#top)
+### <a id="b-023"></a>[🐞 B-023](#top)
 
-**Set-up screens in the client**
+**Four open Dependabot alerts on main: cross-spawn (1 critical, 2 high) and minimatch (1 low)**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-006-T03 — Record the try of the Setup pages; fix what it found (Planned).
+💻 **→** Next: B-023-T01 — Move cross-spawn and minimatch to patched versions, checks first (Planned).
 
 | | |
 |---|---|
-| **Issue** | Everything except daily operation is set up through the HTTP API with curl; the client has no way to add or edit a room, probe, actuator, schedule or calendar. |
-| **Reproduce** | Open the dashboard: there is no edit or add control. |
-| **Check** | Each entity can be created, edited and deleted from the client with validation messages from the contracts schemas; the owner has tried a full set-up in a browser. (A browser test is F-009.) |
+| **Issue** | Found 2026-12-05 (coordinator request, queue 2 batch 7): GitHub lists four open Dependabot alerts on `main`, all in `package-lock.json`. #62 critical, #63 high, #64 high: cross-spawn 7.0.6 (Windows-only command and argument injection; patched in 7.1.0 and 7.1.1), used by `@modelcontextprotocol/sdk` (hub) and eslint. #65 low: minimatch 11.0.9 (a proto key bypasses the shared matcher cache's weighting; patched in 11.0.10), used by `@fastify/static` (hub), eslint and typescript-eslint. The hub runs on Linux, so the cross-spawn paths are not reachable there, but the alerts stay open until the lockfile moves. Dependabot already opened [#96](https://github.com/voidbrain/Grover/pull/96) (cross-spawn 7.1.2) and [#95](https://github.com/voidbrain/Grover/pull/95) (minimatch 11.0.10), both green on 2026-12-05. |
+| **Reproduce** | `GH_REPO=voidbrain/Grover gh api repos/voidbrain/Grover/dependabot/alerts --jq '.[]\|select(.state=="open")\|.number'` lists 62–65; `npm ls cross-spawn minimatch` shows 7.0.6 and 11.0.9. |
+| **Check** | `npm ls` shows cross-spawn ≥ 7.1.1 and minimatch ≥ 11.0.10 on `main`; the full checks pass on the update (hub e2e incl. MCP and static files); the four alerts close on their own (none dismissed: dismissing is the owner's). |
 
-**Feature steps**
+**Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-006-t03"></a>F-006-T03 — Record the try of the Setup pages; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | app | — |
-| 🟢 Small | **Total** | 1 h (2 of 3 steps) | 0.25 h (1 of 3 steps recorded) | 0.5 h | 2 of 3 completed | | |
-
-<details><summary>Done steps (2)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-006-t01"></a>F-006-T01 — Build the Setup pages | — | 0 h | Completed | [PR #16](https://github.com/voidbrain/Grover/pull/16) implementation |
-| — | <a id="f-006-t02"></a>F-006-T02 — Agent tries the Setup pages on the dev stack | 0.5 h | 0.25 h (stated) | Completed | [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work |
-
-</details>
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-023-t01"></a>B-023-T01 — Move cross-spawn and minimatch to patched versions, checks first | 0.5 h | 0 h | 0.5 h | Planned | app |
+| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | |
 
 <details>
 <summary>Next action, estimates and PR history</summary>
 
-[Full notes & evidence](work/records/F-006.md)
+[Full notes & evidence](work/records/B-023.md)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-006-T01: [PR #16](https://github.com/voidbrain/Grover/pull/16) implementation · F-006-T02: [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work. [#16](https://github.com/voidbrain/Grover/pull/16) (stacked on #15); [#30](https://github.com/voidbrain/Grover/pull/30); [#86](https://github.com/voidbrain/Grover/pull/86) |
-| Opened | 2026-11-24 |
-| Verification | 2026-11-24: PR CI green on #16 and the main run after merge (1f80ff5) green; the owner's try is pending. |
-| Reviewed | 2026-11-24 |
+| PR / evidence | Dependabot alerts #62–#65, 2026-12-05; [#95](https://github.com/voidbrain/Grover/pull/95), [#96](https://github.com/voidbrain/Grover/pull/96) (Dependabot) |
+| Opened | 2026-12-05 |
+| Verification | Pending |
+| Reviewed | 2026-12-05 |
 
 </details>
 
 ---
-
-### <a id="f-007"></a>[✨ F-007](#top)
-
-**Lights follow the grow calendar; Switch to bloom**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-007-T03 — Record the try of Switch to bloom; fix what it found (Planned).
-
-| | |
-|---|---|
-| **Issue** | Each phase has `lightHours` (18 in veg, 12 in bloom) but nothing reads them: the light runs on a fixed schedule edited by hand. Agreed with the owner on 2026-11-24: the light window follows the calendar from a chosen start time; with staggered pots the tent's one light follows the most advanced plant, or a plant the owner picks; a Switch to bloom button (and Start flush) records the date on the plant, which moves its phase and, when it is the one the light follows, the light. |
-| **Reproduce** | Seed the demo tent (`npm run dev`) and move `calendarStart` back past day 42: the phase reads "Early bloom" but the light window stays 06:00–00:00. |
-| **Check** | With the tent set to follow the calendar, the agent receives a light window of the followed phase's hours from the chosen start, and the window changes (without a manual edit) when that plant switches to bloom; the most advanced plant is followed by default, a picked plant when set; a phase with 0 light hours keeps the light off; with the tent on its own schedules nothing changes; Switch to bloom and Start flush record today's date; tests cover the choice, the window, the agent and the button. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-007-t03"></a>F-007-T03 — Record the try of Switch to bloom; fix what it found | 0.25 h | 0 h | 0.25 h | Planned | app | — |
-| 🟢 Small | **Total** | 0.75 h (2 of 3 steps) | 0.25 h (1 of 3 steps recorded) | 0.25 h | 2 of 3 completed | | |
-
-<details><summary>Done steps (2)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-007-t01"></a>F-007-T01 — Build lights that follow the grow calendar | — | 0 h | Completed | [PR #20](https://github.com/voidbrain/Grover/pull/20) implementation |
-| — | <a id="f-007-t02"></a>F-007-T02 — Agent tries Switch to bloom and the light line on the dev stack | 0.5 h | 0.25 h (stated) | Completed | [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work |
-
-</details>
-
-<details>
-<summary>Next action, estimates and PR history</summary>
-
-[Full notes & evidence](work/records/F-007.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-007-T01: [PR #20](https://github.com/voidbrain/Grover/pull/20) implementation · F-007-T02: [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work. [#20](https://github.com/voidbrain/Grover/pull/20); [#30](https://github.com/voidbrain/Grover/pull/30); [#87](https://github.com/voidbrain/Grover/pull/87) |
-| Opened | 2026-11-24 |
-| Verification | 2026-11-24: PR CI green on #20 and the main run after merge (9400372) green; the owner's try is pending. |
-| Reviewed | 2026-11-24 |
-
-</details>
-
----
-
 ### <a id="f-008"></a>[✨ F-008](#top)
 
 **Alerts for NERV: out-of-range values, offline agent, faults**
@@ -378,54 +272,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-24 |
 | Verification | Unit/integration · 2026-11-27 · F-008-T02 (#35) and F-008-T04 (#53 CI 45839382908, `apps/hub/test/alert-contract.test.ts`) green; Human · Pending (F-008-T03 NERV alert delivery) |
 | Reviewed | 2026-11-27 |
-
-</details>
-
----
-
-### <a id="f-013"></a>[✨ F-013](#top)
-
-**Plant cycle: nursery, cuttings, harvest, a plant per pot, phase per plant**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-013-T03 — Record the try of the plant cycle; fix what it found (Planned).
-
-| | |
-|---|---|
-| **Issue** | The owner's cycle (2026-11-24): every plant (g0 from seed, or a cutting) starts elsewhere, not connected to the agent, then is placed in a free pot of the tent. When a plant in the tent is about to flower, cuttings are taken: they become the next generation, rooted elsewhere; when a plant in the tent is harvested, one of them takes its pot. A mother and its cuttings are never in the tent together. Pots can be staggered, so each pot's feed must follow its own plant's age and bloom date, not one tent calendar. Generations are finite: warn above 5. Today: no "take cuttings", "harvest" or "place in pot" actions, two growing plants can share a pot, and every pot is fed by the tent's calendar. |
-| **Reproduce** | `npm run dev`: recording cuttings or a harvest means editing plants one by one; feeding pot 3 uses the tent's day count whatever its plant's age. |
-| **Check** | Take cuttings creates N plants (next generation, that plant as mother, same strain and breeder, no pot, started today) and warns above generation 5; Harvest records the date (and yield) and frees the pot; Place in pot puts a nursery plant into a free pot and is refused for an occupied pot; a pot holds at most one growing plant; each pot's phase (and so its feed and target ranges) comes from its plant's start, bloom and flush dates, the tent calendar only when the pot has no growing plant or its plant has no (or a future) start date; the nursery is listed with age; tests cover the phase rule, the actions and the per-pot feed. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-013-t03"></a>F-013-T03 — Record the try of the plant cycle; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | app | — |
-| 🟢 Small | **Total** | 1 h (2 of 3 steps) | 0.25 h (1 of 3 steps recorded) | 0.5 h | 2 of 3 completed | | |
-
-<details><summary>Done steps (2)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-013-t01"></a>F-013-T01 — Build the plant cycle | — | 0 h | Completed | [PR #19](https://github.com/voidbrain/Grover/pull/19) implementation |
-| — | <a id="f-013-t02"></a>F-013-T02 — Agent tries the plant cycle on the dev stack | 0.5 h | 0.25 h (stated) | Completed | [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work |
-
-</details>
-
-<details>
-<summary>Next action, estimates and PR history</summary>
-
-[Full notes & evidence](work/records/F-013.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-013-T01: [PR #19](https://github.com/voidbrain/Grover/pull/19) implementation · F-013-T02: [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work. [#19](https://github.com/voidbrain/Grover/pull/19); [#30](https://github.com/voidbrain/Grover/pull/30); [#88](https://github.com/voidbrain/Grover/pull/88) |
-| Opened | 2026-11-24 |
-| Verification | 2026-11-24: PR CI green on #19 and the main run after merge (bc36108) green; the owner's try is pending. |
-| Reviewed | 2026-11-24 |
 
 </details>
 
@@ -703,82 +549,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 </details>
 
 ---
-### <a id="b-018"></a>[🐞 B-018](#top)
-
-**A feed stopped with Stop all says 'feed stopped, stopped with Stop all'**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-018-T01 — Say 'stopped' once in the stopped-feed banner, test first (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found 2026-12-05 by the agent's try F-011-T02 on the dev stack: after Stop all during a feed, the room banner reads 'Pot 1: feed stopped, stopped with Stop all. Everything was switched off; check the mixing tank.' and the pot card 'feed stopped 0s ago: stopped with Stop all'. The word 'stopped' is said twice. |
-| **Reproduce** | npm run dev, pot 1 Feed now, then Stop all: read the banner under the room header. |
-| **Check** | The banner says it once, for example 'Pot 1: feed stopped with Stop all. Everything was switched off; check the mixing tank.'; a client test pins the text. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-018-t01"></a>B-018-T01 — Say 'stopped' once in the stopped-feed banner, test first | 0.5 h | 0.25 h so far (stated) | 0 h | Implemented; verification pending | app |
-| 🟢 Small | **Total** | 0.5 h | 0.25 h | 0 h | 0 of 1 completed | |
-
-<details>
-<summary>Next action, estimates and PR history</summary>
-
-[Full notes & evidence](work/records/B-018.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | F-011-T02 try, 2026-12-05; [#85](https://github.com/voidbrain/Grover/pull/85); Test: apps/hub/test/e2e.test.ts, 'Stop all ends the feed with everything off'; [#97](https://github.com/voidbrain/Grover/pull/97) |
-| Opened | 2026-12-05 |
-| Verification | Pending |
-| Reviewed | 2026-12-05 |
-
-</details>
-
----
-### <a id="b-019"></a>[🐞 B-019](#top)
-
-**The calendar editor shows an invalid range as raw schema text below the phases, not next to the field**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-019-T01 — Show calendar range errors next to their field in plain words, test first (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found 2026-12-05 by the agent's try F-006-T02 on the dev stack: in Setup → Default photoperiod, an EC range whose minimum is above its maximum is refused (nothing saved) but the message is 'phases.0.ec: min must be <= max', in one box under the last phase. docs/acceptance/dev-stack.md expects a message next to the field, as the probe form does ('Give it a name'). |
-| **Reproduce** | npm run dev, Setup → Default photoperiod, set Seedling EC minimum to 2 (maximum 1.2), Save calendar. |
-| **Check** | The message sits next to the range it names, in plain words (for example 'EC: the lowest value is above the highest'), for every range (EC, pH, water temperature, level); a client test pins it. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-019-t01"></a>B-019-T01 — Show calendar range errors next to their field in plain words, test first | 0.5 h | 0.5 h so far (stated) | 0 h | Implemented; verification pending | app |
-| 🟢 Small | **Total** | 0.5 h | 0.5 h | 0 h | 0 of 1 completed | |
-
-<details>
-<summary>Next action, estimates and PR history</summary>
-
-[Full notes & evidence](work/records/B-019.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | F-006-T02 try, 2026-12-05; [#86](https://github.com/voidbrain/Grover/pull/86); Test: apps/client/src/app/setup/calendar-setup.spec.ts; [#100](https://github.com/voidbrain/Grover/pull/100) |
-| Opened | 2026-12-05 |
-| Verification | Pending |
-| Reviewed | 2026-12-05 |
-
-</details>
-
----
 ### <a id="b-020"></a>[🐞 B-020](#top)
 
 **The plant page log lists one day's events out of order**
@@ -848,44 +618,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | F-014-T02 try, 2026-12-05; [#90](https://github.com/voidbrain/Grover/pull/90) |
-| Opened | 2026-12-05 |
-| Verification | Pending |
-| Reviewed | 2026-12-05 |
-
-</details>
-
----
-### <a id="b-022"></a>[🐞 B-022](#top)
-
-**The agent test 'a feed mixes, settles and empties the mixing tank into the pot' failed once locally**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-022-T01 — Reproduce the feed test flake, keep its output, make the test deterministic (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found 2026-12-05 by the agent during B-012-T01: one `npm test` run on this Mac (Node 24.19.0) failed apps/agent/test/feed.test.ts:89, 'a feed mixes, settles and empties the mixing tank into the pot' (322 ms); the next run passed with no change. The failure text was overwritten by the rerun, so the failing assertion is unknown. The test runs a real FeedRunner with timers on a simulated rig, so a timing margin is the likely cause. |
-| **Reproduce** | Run `node --test apps/agent/test/feed.test.ts` in a loop (for example 50 times) and keep the first failure's output. |
-| **Check** | The cause is found from a kept failure and fixed so the test is deterministic (fake timers or an awaited condition, not a longer wait); 50 runs in a row pass. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-022-t01"></a>B-022-T01 — Reproduce the feed test flake, keep its output, make the test deterministic | 0.75 h | 0.75 h so far (stated) | 0 h | Implemented; verification pending | app |
-| 🟢 Small | **Total** | 0.75 h | 0.75 h | 0 h | 0 of 1 completed | |
-
-<details>
-<summary>Next action, estimates and PR history</summary>
-
-[Full notes & evidence](work/records/B-022.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | B-012-T01 local test run, 2026-12-05; [#94](https://github.com/voidbrain/Grover/pull/94); No test: the defect is in the test itself; a deterministic reproduction on mocked time (151 ms water step, 28 ms slices) failed with 'mix left: 0.20999999999999996', and 130 runs after the fix passed; [#98](https://github.com/voidbrain/Grover/pull/98) |
 | Opened | 2026-12-05 |
 | Verification | Pending |
 | Reviewed | 2026-12-05 |

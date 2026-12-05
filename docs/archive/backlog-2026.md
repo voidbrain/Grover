@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 0 | 1 |
+| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 4 | 4 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 5 | 15 |
 <!-- archive-recap:end -->
 
@@ -751,6 +751,244 @@ nerv chat "quali genetiche ho?"
 | Opened | 2026-11-25 |
 | Verification | Pending |
 | Reviewed | 2026-11-25 |
+
+</details>
+
+---
+
+### F-011
+
+**Feed cycle per pot: supply tanks, mixing tank, pot pumps**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: agent try F-011-T02 on the dev stack 2026-12-05 (#85); its finding B-018 fixed in #97, merged on green CI; F-011-T03 recorded the try (#104).
+
+| | |
+|---|---|
+| **Issue** | The owner's rig, confirmed 2026-11-24: per tent (room), lights, fan and air temperature on schedules. Six supply tanks (water, grow, micro, bloom, ripen, pH down), each with a level sensor and a pump into one mixing tank (with its own level). Per pot: a transfer pump from the mixing tank, a recirculation pump (closed loop), a level sensor, and pH/EC probes (to start, one pair may serve all pots). A feed mixes one pot's dose (by phase, adjusted by that pot's EC and pH) in the mixing tank and moves it to the pot. Before running: supply tanks must have enough, the mixing tank must be empty, the pot must be able to take the batch. Low tanks are notified. Ripen is used alone at the end, then a plain-water flush phase. Grover today doses into one reservoir and has no feed cycle. |
+| **Reproduce** | `npm run dev`: there is no way to feed a pot; the dose suggestion corrects a single reservoir. |
+| **Check** | A feed for a pot runs end to end on the simulated rig (water, nutrients, pH down into the mixing tank, settle, transfer until the mixing tank is empty or the pot is full); it is refused with a reason (and an alert) when a supply tank is low, the mixing tank is not empty or the pot cannot take the batch; a low pot level or out-of-range pot EC/pH starts one automatically when the tent's auto-feed is on; the agent aborts and switches everything off on stop, mode change or a failed check; tests cover the planner, the agent run and the hub-agent join. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: agent try F-011-T02 on the dev stack 2026-12-05 (#85); its finding B-018 fixed in #97, merged on green CI; F-011-T03 recorded the try (#104). 2026-12-05: F-011-T02 closed: the agent tried a feed on the simulated rig (preview, feed steps, supply level falling, second feed blocked, Stop all switching everything off); one wording finding, B-018. 2026-11-24: step plan adopted (owner decision, `workItems.featurePlans`): F-011-T01, F-011-T02, F-011-T03. Built 2026-11-24 on `feat/f011-feed-cycle` (stacked on #16). Contracts: tank roles on level probes, alert thresholds, pot volumes, tent feed and tap-water settings, `planFeed` (owner's rule, 2026-11-24: nutrients to reach the target EC after dilution, then pH down for the pH they cause; water by level and EC, in portions between additives) and `feedReason`, a dosing model that separates dilution, nutrient pH rise and pH down, protocol v2 with the `feed` command and event; the default calendar now has ripen alone and a Flush phase. Hub: `Feeder` (plan, start, one per tent, auto-feed with cooldown, learning from feeds) replaces the single-reservoir `Control`; `Alerts` (thresholds, feeds, agents); migration 2. Agent: `FeedRunner`; the mock driver simulates the whole rig. Client: dashboard per tent with alerts, tanks and pot cards (readings, last feed, preview, Feed now); setup fields for tank roles, alerts, pot volumes and feed settings. Checks: 46 backend tests (16 contracts incl. 7 planner cases and a model-recovery case, 6 agent feed runs on the simulated rig, e2e feed end to end, low-tank abort with alerts, auto-feed and cooldown, one feed per tent), 13 client tests, typecheck, lint, build; dev stack smoke on 2026-11-24: preview, feed started, a second feed refused, Stop all aborted the running feed. Not done: pages seen in a browser, anything on the real rig (F-003). Closes when CI passes and the owner has tried it.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#17](https://github.com/voidbrain/Grover/pull/17) (stacked on #16); [#30](https://github.com/voidbrain/Grover/pull/30); [#85](https://github.com/voidbrain/Grover/pull/85) |
+| Opened | 2026-11-24 |
+| Verification | Human (agent try in place of the owner's, #83): F-011-T02 on the dev stack (npm run dev, mock drivers, Chrome on 127.0.0.1) 2026-12-05: preview, feed steps, supply level falling, second feed prevented, Stop all switching everything off; finding B-018 fixed in #97. Unit/integration: PR CI green on #17 and on main after merge (a5cf6e3), 2026-11-24. Real rig: not run (F-003). |
+| Reviewed | 2026-11-24 |
+
+</details>
+
+---
+
+### F-006
+
+**Set-up screens in the client**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: agent try F-006-T02 on the dev stack 2026-12-05 (#86); its finding B-019 fixed in #100, merged on green CI; F-006-T03 recorded the try (#104).
+
+| | |
+|---|---|
+| **Issue** | Everything except daily operation is set up through the HTTP API with curl; the client has no way to add or edit a room, probe, actuator, schedule or calendar. |
+| **Reproduce** | Open the dashboard: there is no edit or add control. |
+| **Check** | Each entity can be created, edited and deleted from the client with validation messages from the contracts schemas; the owner has tried a full set-up in a browser. (A browser test is F-009.) |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: agent try F-006-T02 on the dev stack 2026-12-05 (#86); its finding B-019 fixed in #100, merged on green CI; F-006-T03 recorded the try (#104). 2026-12-05: F-006-T02 closed: the agent tried the Setup pages (probe add, rename, delete, empty-name message; calendar change saved and put back); the calendar's invalid-range message is raw schema text away from its field, B-019. 2026-11-24: step plan adopted (owner decision, `workItems.featurePlans`): F-006-T01, F-006-T02, F-006-T03. Built 2026-11-24 on `feat/f006-setup-screens` (stacked on #15): Setup overview (rooms, calendars, agent registration with a one-time token, rotate, remove), room page (room form, pots, probes, actuators, schedules with inline editors), calendar editor (phases, doses, ranges). Signal Forms with field messages, contracts schemas checked before sending. Hub: deleting a probe or actuator deletes its schedules; 409 for a calendar in use or an agent already running a room; token rotation drops the agent's connection; `DELETE /api/agents/<id>`. Checks: 5 hub tests (`apps/hub/test/setup.test.ts`), 8 client tests (draft round-trips for every binding and rule, the probe editor's PUT body and its refusal without a name), build, lint, and the dev stack served `/setup`, `/setup/rooms/grow-1`, `/setup/calendars/default`. Not done: looking at the pages in a browser (no browser here) and a browser test (F-009). Closes when CI passes and the owner has tried it.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#16](https://github.com/voidbrain/Grover/pull/16) (stacked on #15); [#30](https://github.com/voidbrain/Grover/pull/30); [#86](https://github.com/voidbrain/Grover/pull/86) |
+| Opened | 2026-11-24 |
+| Verification | Human (agent try in place of the owner's, #83): F-006-T02 on the dev stack (npm run dev, Chrome on 127.0.0.1) 2026-12-05: probe add, rename, delete, empty-name message, calendar change saved and put back; finding B-019 fixed in #100. Unit/integration: PR CI green on #16 and on main after merge (1f80ff5), 2026-11-24. Browser test: F-009. |
+| Reviewed | 2026-11-24 |
+
+</details>
+
+---
+
+### F-007
+
+**Lights follow the grow calendar; Switch to bloom**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: agent try F-007-T02 on the dev stack 2026-12-05 (#87), no finding; F-007-T03 recorded the try (#104).
+
+| | |
+|---|---|
+| **Issue** | Each phase has `lightHours` (18 in veg, 12 in bloom) but nothing reads them: the light runs on a fixed schedule edited by hand. Agreed with the owner on 2026-11-24: the light window follows the calendar from a chosen start time; with staggered pots the tent's one light follows the most advanced plant, or a plant the owner picks; a Switch to bloom button (and Start flush) records the date on the plant, which moves its phase and, when it is the one the light follows, the light. |
+| **Reproduce** | Seed the demo tent (`npm run dev`) and move `calendarStart` back past day 42: the phase reads "Early bloom" but the light window stays 06:00–00:00. |
+| **Check** | With the tent set to follow the calendar, the agent receives a light window of the followed phase's hours from the chosen start, and the window changes (without a manual edit) when that plant switches to bloom; the most advanced plant is followed by default, a picked plant when set; a phase with 0 light hours keeps the light off; with the tent on its own schedules nothing changes; Switch to bloom and Start flush record today's date; tests cover the choice, the window, the agent and the button. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: agent try F-007-T02 on the dev stack 2026-12-05 (#87), no finding; F-007-T03 recorded the try (#104). 2026-12-05: F-007-T02 closed: the agent tried Switch to bloom and Start flush: the light line moved from 18 h veg to 12 h Early bloom, then Flush, at once; no finding. 2026-11-24: step plan adopted (owner decision, `workItems.featurePlans`): F-007-T01, F-007-T02, F-007-T03. Built 2026-11-24 on `feat/f007-light-calendar`: tent settings `lightFrom`, `lightStart`, `lightPlantId` (migration 5), `chooseLightPhase` and `lightRule` (contracts), `Lights` on the hub rewriting the light's rule in the agent config, a `dark` schedule rule on the agent, configs re-sent every 10 minutes and after plant changes, Switch to bloom / Start flush (HTTP, MCP, pot card), the light line on the dashboard and the settings in the tent form. The demo tent follows the calendar. Also: the tent calendar's start date must be YYYY-MM-DD (migration 5 trims stored ones). Checks: 7 new tests (lighting, lights, agent dark rule), 94 backend and 15 client tests, build, lint; dev smoke: Switch to bloom moved the light from 06:00-00:00 to 06:00-18:00 and the agent received it within a second. An independent review (2026-11-24) found no blocker; fixed the same day with tests: dark is held on every tick (a light switched on by hand in a 0-hour phase went on staying on), protocol version 3 for the `dark` rule, an e2e case for Switch to bloom reaching the agent, distinct light schedule ids, the dashboard saying when the calendar has nothing to follow, `dark` kept when a schedule is edited, unreadable calendar dates cleared by migration 5. Closes when CI passes and the owner has tried it.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#20](https://github.com/voidbrain/Grover/pull/20); [#30](https://github.com/voidbrain/Grover/pull/30); [#87](https://github.com/voidbrain/Grover/pull/87) |
+| Opened | 2026-11-24 |
+| Verification | Human (agent try in place of the owner's, #83): F-007-T02 on the dev stack (npm run dev, Chrome on 127.0.0.1) 2026-12-05: Switch to bloom moved the light line from 18 h veg to 12 h Early bloom, then Start flush to Flush, at once; no finding. Unit/integration: PR CI green on #20 and on main after merge (9400372), 2026-11-24. Real rig: not run (F-003). |
+| Reviewed | 2026-11-24 |
+
+</details>
+
+---
+
+### F-013
+
+**Plant cycle: nursery, cuttings, harvest, a plant per pot, phase per plant**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: agent try F-013-T02 on the dev stack 2026-12-05 (#88), no finding; F-013-T03 recorded the try (#104).
+
+| | |
+|---|---|
+| **Issue** | The owner's cycle (2026-11-24): every plant (g0 from seed, or a cutting) starts elsewhere, not connected to the agent, then is placed in a free pot of the tent. When a plant in the tent is about to flower, cuttings are taken: they become the next generation, rooted elsewhere; when a plant in the tent is harvested, one of them takes its pot. A mother and its cuttings are never in the tent together. Pots can be staggered, so each pot's feed must follow its own plant's age and bloom date, not one tent calendar. Generations are finite: warn above 5. Today: no "take cuttings", "harvest" or "place in pot" actions, two growing plants can share a pot, and every pot is fed by the tent's calendar. |
+| **Reproduce** | `npm run dev`: recording cuttings or a harvest means editing plants one by one; feeding pot 3 uses the tent's day count whatever its plant's age. |
+| **Check** | Take cuttings creates N plants (next generation, that plant as mother, same strain and breeder, no pot, started today) and warns above generation 5; Harvest records the date (and yield) and frees the pot; Place in pot puts a nursery plant into a free pot and is refused for an occupied pot; a pot holds at most one growing plant; each pot's phase (and so its feed and target ranges) comes from its plant's start, bloom and flush dates, the tent calendar only when the pot has no growing plant or its plant has no (or a future) start date; the nursery is listed with age; tests cover the phase rule, the actions and the per-pot feed. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: agent try F-013-T02 on the dev stack 2026-12-05 (#88), no finding; F-013-T03 recorded the try (#104). 2026-12-05: F-013-T02 closed: the agent tried the plant cycle (two cuttings of the next generation, harvest freeing the pot, a cutting placed, a second plant refused in an occupied pot); no finding. 2026-11-24: step plan adopted (owner decision, `workItems.featurePlans`): F-013-T01, F-013-T02, F-013-T03. Requested 2026-11-24, built the same day on `feat/f013-plant-cycle`: `phaseForPlant` (contracts), `PlantCycle` (take cuttings, harvest, place) with HTTP and MCP, one growing plant per pot, the Feeder feeding each pot for its plant's phase (`potPhase`, also in the snapshot), the dashboard pot card (actions, its phase) and the plants page (In the tent, Growing elsewhere, Harvested). Checks: 5 new backend tests (phase per plant; cuttings, warning past 5, one per pot, harvest and place, staggered pots fed for their own phase), the existing test that put a second plant in pot 3 moved to pot 4 on purpose, 83 backend and 15 client tests, build, lint; dev smoke: cuttings, harvest, place, per-pot phases. The tent's light stays one schedule (F-007). An independent review (2026-11-24) found a hang in Take cuttings with long strain names (a blocker), duplicate cutting numbers, a wrong fallback when flushing without a flush phase, UTC instead of the grow's time zone, future harvest dates and doc gaps; all fixed the same day with tests (`plant-cycle.test.ts`, `plants.test.ts`). Before deploying on the real rig: record the bloom date of any plant already flowering. Closes when CI passes and the owner has tried it.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#19](https://github.com/voidbrain/Grover/pull/19); [#30](https://github.com/voidbrain/Grover/pull/30); [#88](https://github.com/voidbrain/Grover/pull/88) |
+| Opened | 2026-11-24 |
+| Verification | Human (agent try in place of the owner's, #83): F-013-T02 on the dev stack (npm run dev, Chrome on 127.0.0.1) 2026-12-05: two cuttings of the next generation, harvest freeing the pot, a cutting placed, a second plant refused in an occupied pot; no finding. Unit/integration: PR CI green on #19 and on main after merge (bc36108), 2026-11-24. |
+| Reviewed | 2026-11-24 |
+
+</details>
+
+---
+
+### B-018
+
+**A feed stopped with Stop all says 'feed stopped, stopped with Stop all'**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: fix #97 merged on green PR CI (58e93e0); Test: apps/hub/test/e2e.test.ts, Stop all ends the feed, committed first.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-05 by the agent's try F-011-T02 on the dev stack: after Stop all during a feed, the room banner reads 'Pot 1: feed stopped, stopped with Stop all. Everything was switched off; check the mixing tank.' and the pot card 'feed stopped 0s ago: stopped with Stop all'. The word 'stopped' is said twice. |
+| **Reproduce** | npm run dev, pot 1 Feed now, then Stop all: read the banner under the room header. |
+| **Check** | The banner says it once, for example 'Pot 1: feed stopped with Stop all. Everything was switched off; check the mixing tank.'; a client test pins the text. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: fix #97 merged on green PR CI (58e93e0); Test: apps/hub/test/e2e.test.ts, Stop all ends the feed, committed first. 2026-12-05: B-018-T01 implemented: the agent's Stop all reason is 'Stop all was used', so the banner reads 'Pot 1: feed stopped, Stop all was used. Everything was switched off; check the mixing tank.' Test: apps/hub/test/e2e.test.ts (Stop all ends the feed), committed first. Closes on merge with green CI. 2026-12-05: recorded from F-011-T02 (agent try on the dev stack); next B-018-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | F-011-T02 try, 2026-12-05; [#85](https://github.com/voidbrain/Grover/pull/85); Test: apps/hub/test/e2e.test.ts, 'Stop all ends the feed with everything off'; [#97](https://github.com/voidbrain/Grover/pull/97) |
+| Opened | 2026-12-05 |
+| Verification | Unit/integration 2026-12-05: hub+agent e2e test pins the Stop all feed message and the feed:pot-4 alert text (#97, PR CI green). Browser: not looked at; the client shows the hub text as is. |
+| Reviewed | 2026-12-05 |
+
+</details>
+
+---
+
+### B-019
+
+**The calendar editor shows an invalid range as raw schema text below the phases, not next to the field**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: fix #100 merged on green PR CI (c1d8f59); Test: apps/client/src/app/setup/calendar-setup.spec.ts, committed first.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-05 by the agent's try F-006-T02 on the dev stack: in Setup → Default photoperiod, an EC range whose minimum is above its maximum is refused (nothing saved) but the message is 'phases.0.ec: min must be <= max', in one box under the last phase. docs/acceptance/dev-stack.md expects a message next to the field, as the probe form does ('Give it a name'). |
+| **Reproduce** | npm run dev, Setup → Default photoperiod, set Seedling EC minimum to 2 (maximum 1.2), Save calendar. |
+| **Check** | The message sits next to the range it names, in plain words (for example 'EC: the lowest value is above the highest'), for every range (EC, pH, water temperature, level); a client test pins it. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: fix #100 merged on green PR CI (c1d8f59); Test: apps/client/src/app/setup/calendar-setup.spec.ts, committed first. 2026-12-05: B-019-T01 implemented: each target range is checked in the form and 'The minimum is above the maximum' shows under that range; nothing is saved. Test: apps/client/src/app/setup/calendar-setup.spec.ts, committed first. Closes on merge with green CI. 2026-12-05: recorded from F-006-T02 (agent try on the dev stack); next B-019-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | F-006-T02 try, 2026-12-05; [#86](https://github.com/voidbrain/Grover/pull/86); Test: apps/client/src/app/setup/calendar-setup.spec.ts; [#100](https://github.com/voidbrain/Grover/pull/100) |
+| Opened | 2026-12-05 |
+| Verification | Unit/integration 2026-12-05: calendar-setup.spec.ts, one case per range (EC, pH, water, level): message under that range, no schema text, no PUT (#100, PR CI green). Browser: not looked at. |
+| Reviewed | 2026-12-05 |
+
+</details>
+
+---
+
+### B-022
+
+**The agent test 'a feed mixes, settles and empties the mixing tank into the pot' failed once locally**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: fix #98 merged on green PR CI (2225d99); No test: the defect was in the test itself, reproduced on mocked time ('mix left: 0.20999999999999996').
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-05 by the agent during B-012-T01: one `npm test` run on this Mac (Node 24.19.0) failed apps/agent/test/feed.test.ts:89, 'a feed mixes, settles and empties the mixing tank into the pot' (322 ms); the next run passed with no change. The failure text was overwritten by the rerun, so the failing assertion is unknown. The test runs a real FeedRunner with timers on a simulated rig, so a timing margin is the likely cause. |
+| **Reproduce** | Run `node --test apps/agent/test/feed.test.ts` in a loop (for example 50 times) and keep the first failure's output. |
+| **Check** | The cause is found from a kept failure and fixed so the test is deterministic (fake timers or an awaited condition, not a longer wait); 50 runs in a row pass. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: fix #98 merged on green PR CI (2225d99); No test: the defect was in the test itself, reproduced on mocked time ('mix left: 0.20999999999999996'). 2026-12-05: B-022-T01 implemented: not reproduced in 220 wall-time runs (50 alone, 170 under load); cause found by reading and reproduced on mocked time: a slow transfer slice leaves 0.21 L, which the probe reads as 1.0 cm (empty), and the test wanted at most 0.2 L ('mix left: 0.20999999999999996'). The test now runs on mocked time, so pumps move exactly their planned volume; assertions unchanged; 130 runs after the fix, 0 failures. Closes on merge with green CI. 2026-12-05: recorded during B-012-T01 (a local npm test run); next B-022-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | B-012-T01 local test run, 2026-12-05; [#94](https://github.com/voidbrain/Grover/pull/94); No test: the defect is in the test itself; a deterministic reproduction on mocked time (151 ms water step, 28 ms slices) failed with 'mix left: 0.20999999999999996', and 130 runs after the fix passed; [#98](https://github.com/voidbrain/Grover/pull/98) |
+| Opened | 2026-12-05 |
+| Verification | Unit/integration 2026-12-05: feed.test.ts on mocked time, 130 runs after the fix (50 alone, 80 under load) with 0 failures; 220 wall-time runs before it did not reproduce; PR CI green on #98. |
+| Reviewed | 2026-12-05 |
 
 </details>
 

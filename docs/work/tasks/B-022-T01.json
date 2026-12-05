@@ -4,7 +4,7 @@
   "parent": "B-022",
   "title": "Reproduce the feed test flake, keep its output, make the test deterministic",
   "goal": "The feed test never fails by timing",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The failing assertion is recorded in B-022 and the test no longer depends on wall-clock timing",
     "A test committed first fails without the fix and passes with it; the fix never edits that test",
@@ -34,7 +34,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement. Implemented 2026-12-05: about 45 min, stated. Re-estimated 2026-12-05 to 0.75 h: the flake did not reproduce on wall time, so the cause was found by reading and a mocked-time reproduction.",
+    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement. Implemented 2026-12-05: about 45 min, stated. Re-estimated 2026-12-05 to 0.75 h: the flake did not reproduce on wall time, so the cause was found by reading and a mocked-time reproduction. Closed 2026-12-05.",
     "reviewed": "2026-12-05",
     "agentHours": 0,
     "baselineAgentHours": 0.5,
