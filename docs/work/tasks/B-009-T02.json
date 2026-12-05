@@ -4,11 +4,12 @@
   "parent": "B-009",
   "title": "Close the v1 Dependabot PRs and delete their branches",
   "goal": "No v1 Dependabot PR or branch remains",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "PRs #3 and #8 to #14 are closed with a comment naming B-009",
     "Their dependabot/npm_and_yarn/* branches are deleted",
-    "gh pr list shows no v1 Dependabot PR"
+    "gh pr list shows no v1 Dependabot PR",
+    "2026-12-05, closed: PRs #3 and #8 to #14 closed with a comment naming B-009 (2026-11-25); the two branches still left (dependabot/npm_and_yarn/decode-uri-component-0.2.2 and json5-2.2.3) deleted on the owner's approval; no dependabot branch and no open v1 Dependabot PR remain"
   ],
   "dependsOn": [
     "B-009-T01"
@@ -30,8 +31,8 @@
     "size": "small",
     "estimate": "0.25 h agent",
     "basis": "Estimated 2026-11-25 by the delivery audit: eight gh commands and the record.",
-    "reviewed": "2026-11-25",
-    "agentHours": 0.25,
+    "reviewed": "2026-12-05",
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 0.25,
     "estimateAgentHours": 0.25
