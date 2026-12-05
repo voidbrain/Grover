@@ -3,7 +3,7 @@
 Current work ledger, reviewed 27 November 2026 against main `f616a30`. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 54.25 h agent + 10.75 h owner across 68 open steps of 27 features and 3 other records. 0.5 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 53.75 h agent + 10.75 h owner across 67 open steps of 27 features and 3 other records. 0.75 h of actual effort recorded on 3 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -292,9 +292,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.75 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-007-T02 — Agent tries Switch to bloom and the light line on the dev stack (Ready).
+💻 **→** Next: F-007-T03 — Record the try of Switch to bloom; fix what it found (Planned).
 
 | | |
 |---|---|
@@ -304,17 +304,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-007-t02"></a>F-007-T02 — Agent tries Switch to bloom and the light line on the dev stack | 0.5 h | 0 h | 0.5 h | Ready | — | [F-007-T03](#f-007-t03) | app | [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work |
-| 🟢 Small | <a id="f-007-t03"></a>F-007-T03 — Record the try of Switch to bloom; fix what it found | 0.25 h | 0 h | 0.25 h | Planned | [F-007-T02](#f-007-t02) | — | app | — |
-| 🟢 Small | **Total** | 0.75 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 0.75 h | 1 of 3 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-007-t03"></a>F-007-T03 — Record the try of Switch to bloom; fix what it found | 0.25 h | 0 h | 0.25 h | Planned | app | — |
+| 🟢 Small | **Total** | 0.75 h (2 of 3 steps) | 0.25 h (1 of 3 steps recorded) | 0.25 h | 2 of 3 completed | | |
 
-<details><summary>Done steps (1)</summary>
+<details><summary>Done steps (2)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-007-t01"></a>F-007-T01 — Build lights that follow the grow calendar | — | 0 h | Completed | [PR #20](https://github.com/voidbrain/Grover/pull/20) implementation |
+| — | <a id="f-007-t02"></a>F-007-T02 — Agent tries Switch to bloom and the light line on the dev stack | 0.5 h | 0.25 h (stated) | Completed | [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work |
 
 </details>
 
