@@ -9,6 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
+| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 0 | 1 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 5 | 15 |
 <!-- archive-recap:end -->
 
@@ -713,6 +714,43 @@ nerv chat "quali genetiche ho?"
 | Opened | 2026-11-24 |
 | Verification | 2026-11-24: PR CI green on #18; the first main run after merge (448a499) failed in the e2e read test (a race with scheduled reads, fixed in the test by #19, 789002c); main green since bc36108. 2026-11-26: the import on the Calvary hub (F-012-T02, see the closure evidence above), and a read-only `grover_plants` MCP call there returned its 17 plants; `grover_strains` (#65 CI 45894638239 green) awaits Calvary hub update and NERV check. 2026-11-27: the owner ran `nerv chat "quali genetiche ho?"` on NERV-01 (runs 556b518a+; Calvary hub abaa053): NERV read the strains over MCP (`grover.grover_strains`, granted) and answered in Italian, 32 of 33 strains grouped by sativa/indica/balanced (the 33rd is the placeholder "Unknown (old record)"), sortie 606e811f-9650-4359-a6de-4cdf5843a0d1; see B-017 and nerv:B-176. Pots are unassigned: the hub has no rooms or pots yet, the owner's later setup, not part of this check (the pot card showing its plant is covered by the client tests). |
 | Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+<a id="archive-week-2026-11-30"></a>
+## Closed 2026-12-05
+
+### B-009
+
+**Eight Dependabot PRs from 2021 to 2023 still open against the removed v1 tree**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: Owner approved 2026-12-05 in the NERV chat (PR #84). PRs #3 and #8 to #14 were closed on 2026-11-25 from the owner's account, each with a comment naming B-009; their two remaining branches were deleted on 2026-12-05; gh pr list shows no v1 Dependabot PR and no dependabot branch remains.
+
+| | |
+|---|---|
+| **Issue** | PRs #3, #8, #9, #10, #11, #12, #13 and #14 (Dependabot, 2021-08 to 2023-03) bump packages of the v1 app, whose files the v2 rebuild removed (`0762df1`). Each keeps a `dependabot/npm_and_yarn/*` branch. They cannot be merged meaningfully, show up in every open-PR listing and in `gh pr list`, and the last Dependabot security job (2026-11-24, run 45425982568) failed on the removed `/CLIENT-ANGULAR/redneck` directory. All 41 Dependabot alerts are fixed; Dependabot security updates stay enabled for the current tree. Found by the delivery audit of 2026-11-25. |
+| **Reproduce** | `gh pr list -R voidbrain/Grover --state open`: eight Dependabot PRs on the v1 paths. |
+| **Check** | The owner decided; if approved, the eight PRs are closed with a comment naming this record and their branches deleted; `gh pr list` shows no v1 Dependabot PR. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: Owner approved 2026-12-05 in the NERV chat (PR #84). PRs #3 and #8 to #14 were closed on 2026-11-25 from the owner's account, each with a comment naming B-009; their two remaining branches were deleted on 2026-12-05; gh pr list shows no v1 Dependabot PR and no dependabot branch remains. 2026-11-25: step plan proposed by the delivery audit ([report](../audits/2026-11-25-delivery.md)). Closing PRs and deleting branches the agent did not create is ask-first (AGENTS.md): B-009-T01 is the owner's decision.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#37](https://github.com/voidbrain/Grover/pull/37) |
+| Opened | 2026-11-25 |
+| Verification | Pending |
+| Reviewed | 2026-11-25 |
 
 </details>
 
