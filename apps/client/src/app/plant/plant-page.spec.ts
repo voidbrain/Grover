@@ -227,6 +227,32 @@ describe('PlantPage', () => {
     expect(el.textContent).toContain('2026-11-20');
     expect(el.textContent).toContain('Last day');
   });
+  it('never draws an axis below zero for a value that cannot be negative (B-021)', async () => {
+    const phase = report().timeline[0]!;
+    const zero = { min: 0, max: 0.6 };
+    const at = Date.parse('2026-11-01T10:00:00');
+    const el = await render(
+      report({
+        timeline: [{ ...phase, name: 'Flush', ec: zero, ph: zero, waterLevel: zero, waterTemp: zero }],
+        series: {
+          level: [{ at, value: 0.3 }],
+          ec: [{ at, value: 0.3 }],
+          ph: [{ at, value: 0.3 }],
+          waterTemp: [{ at, value: 0.3 }],
+        },
+      }),
+    );
+    for (const chart of el.querySelectorAll('bx-line-chart')) {
+      // y-axis labels (the x axis's last label, a date, also ends at its anchor)
+      const ticks = [...chart.querySelectorAll('text.tick[text-anchor=end]')]
+        .map((t) => t.textContent!.trim())
+        .filter((t) => /^-?[\d.]+$/.test(t))
+        .map(Number);
+      expect(ticks.length).toBeGreaterThan(0);
+      expect(Math.min(...ticks), chart.querySelector('.title')!.textContent!).toBeGreaterThanOrEqual(0);
+    }
+  });
+
   it('lists one day of actions in time order, a phase after the action that started it (B-020)', async () => {
     const day = '2026-11-24';
     const at = Date.parse('2026-11-23T23:00:00Z');
