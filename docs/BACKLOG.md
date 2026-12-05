@@ -3,7 +3,7 @@
 Current work ledger, reviewed 27 November 2026 against main `f616a30`. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 54.25 h agent + 10.75 h owner across 68 open steps of 27 features and 2 other records. 0.25 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 54.25 h agent + 10.75 h owner across 68 open steps of 27 features and 3 other records. 0.5 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -244,9 +244,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-006-T02 — Agent tries the Setup pages on the dev stack (Ready).
+💻 **→** Next: F-006-T03 — Record the try of the Setup pages; fix what it found (Planned).
 
 | | |
 |---|---|
@@ -256,17 +256,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-006-t02"></a>F-006-T02 — Agent tries the Setup pages on the dev stack | 0.5 h | 0 h | 0.5 h | Ready | — | [F-006-T03](#f-006-t03) | app | [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work |
-| 🟢 Small | <a id="f-006-t03"></a>F-006-T03 — Record the try of the Setup pages; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | [F-006-T02](#f-006-t02) | — | app | — |
-| 🟢 Small | **Total** | 1 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 1 h | 1 of 3 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-006-t03"></a>F-006-T03 — Record the try of the Setup pages; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | app | — |
+| 🟢 Small | **Total** | 1 h (2 of 3 steps) | 0.25 h (1 of 3 steps recorded) | 0.5 h | 2 of 3 completed | | |
 
-<details><summary>Done steps (1)</summary>
+<details><summary>Done steps (2)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-006-t01"></a>F-006-T01 — Build the Setup pages | — | 0 h | Completed | [PR #16](https://github.com/voidbrain/Grover/pull/16) implementation |
+| — | <a id="f-006-t02"></a>F-006-T02 — Agent tries the Setup pages on the dev stack | 0.5 h | 0.25 h (stated) | Completed | [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work |
 
 </details>
 
@@ -734,6 +734,44 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | F-011-T02 try, 2026-12-05; [#85](https://github.com/voidbrain/Grover/pull/85) |
+| Opened | 2026-12-05 |
+| Verification | Pending |
+| Reviewed | 2026-12-05 |
+
+</details>
+
+---
+### <a id="b-019"></a>[🐞 B-019](#top)
+
+**The calendar editor shows an invalid range as raw schema text below the phases, not next to the field**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-019-T01 — Show calendar range errors next to their field in plain words, test first (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-05 by the agent's try F-006-T02 on the dev stack: in Setup → Default photoperiod, an EC range whose minimum is above its maximum is refused (nothing saved) but the message is 'phases.0.ec: min must be <= max', in one box under the last phase. docs/acceptance/dev-stack.md expects a message next to the field, as the probe form does ('Give it a name'). |
+| **Reproduce** | npm run dev, Setup → Default photoperiod, set Seedling EC minimum to 2 (maximum 1.2), Save calendar. |
+| **Check** | The message sits next to the range it names, in plain words (for example 'EC: the lowest value is above the highest'), for every range (EC, pH, water temperature, level); a client test pins it. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-019-t01"></a>B-019-T01 — Show calendar range errors next to their field in plain words, test first | 0.5 h | 0 h | 0.5 h | Planned | app |
+| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+[Full notes & evidence](work/records/B-019.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | F-006-T02 try, 2026-12-05 |
 | Opened | 2026-12-05 |
 | Verification | Pending |
 | Reviewed | 2026-12-05 |
