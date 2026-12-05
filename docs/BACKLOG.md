@@ -733,7 +733,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | F-011-T02 try, 2026-12-05; [#85](https://github.com/voidbrain/Grover/pull/85); Test: apps/hub/test/e2e.test.ts, 'Stop all ends the feed with everything off' |
+| PR / evidence | F-011-T02 try, 2026-12-05; [#85](https://github.com/voidbrain/Grover/pull/85); Test: apps/hub/test/e2e.test.ts, 'Stop all ends the feed with everything off'; [#97](https://github.com/voidbrain/Grover/pull/97) |
 | Opened | 2026-12-05 |
 | Verification | Pending |
 | Reviewed | 2026-12-05 |
