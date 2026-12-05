@@ -4,10 +4,11 @@
   "parent": "F-025",
   "title": "arm64 CI job for apps/agent",
   "goal": "The agent tests run on arm64 in CI",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "`ci.yml` has a job on `ubuntu-24.04-arm` that runs `npm ci` and the `apps/agent` tests, actions pinned by SHA",
-    "The job is green on `main`; the job name appears in the required checks list of the PR checks"
+    "The job is green on `main`; the job name appears in the required checks list of the PR checks",
+    "2026-12-05, implemented (queue 2 batch 6): ci.yml job agent-arm64 on ubuntu-24.04-arm (checkout and setup-node pinned by SHA, Node 24, npm ci, node --test 'apps/agent/test/*.test.ts'; 40 agent tests pass locally). Green on the PR is the evidence until it runs on main; making it a required check is a repository setting, the owner's: F-025-T02"
   ],
   "dependsOn": [],
   "resources": [
@@ -27,10 +28,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "The report's 1 h. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement.",
-    "reviewed": "2026-11-26",
-    "agentHours": 1,
+    "reviewed": "2026-12-05",
+    "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1
   },
