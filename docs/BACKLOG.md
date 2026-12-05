@@ -3,7 +3,7 @@
 Current work ledger, reviewed 27 November 2026 against main `f616a30`. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 53.25 h agent + 10.75 h owner across 66 open steps of 27 features and 3 other records. 1 h of actual effort recorded on 4 steps. Generated from the task files.
+**Remaining effort:** 52.75 h agent + 10.75 h owner across 65 open steps of 27 features and 3 other records. 1.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -485,9 +485,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-016-T02 — Agent tries weekday schedules on the dev stack (Ready).
+💻 **→** Next: F-016-T03 — Record the try of weekday schedules; fix what it found (Planned).
 
 | | |
 |---|---|
@@ -497,17 +497,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-016-t02"></a>F-016-T02 — Agent tries weekday schedules on the dev stack | 0.5 h | 0 h | 0.5 h | Ready | — | [F-016-T03](#f-016-t03) | app | [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work |
-| 🟢 Small | <a id="f-016-t03"></a>F-016-T03 — Record the try of weekday schedules; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | [F-016-T02](#f-016-t02) | — | app | — |
-| 🟢 Small | **Total** | 4 h | 0 h (0 of 3 steps recorded) | 1 h | 1 of 3 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-016-t03"></a>F-016-T03 — Record the try of weekday schedules; fix what it found | 0.5 h | 0 h | 0.5 h | Planned | app | — |
+| 🟢 Small | **Total** | 4 h | 0.25 h (1 of 3 steps recorded) | 0.5 h | 2 of 3 completed | | |
 
-<details><summary>Done steps (1)</summary>
+<details><summary>Done steps (2)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-016-t01"></a>F-016-T01 — Weekdays on schedule rules: contracts, agent and editor | 3 h | 0 h | Completed | [PR #27](https://github.com/voidbrain/Grover/pull/27) implementation |
+| — | <a id="f-016-t02"></a>F-016-T02 — Agent tries weekday schedules on the dev stack | 0.5 h | 0.25 h (stated) | Completed | [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work |
 
 </details>
 
@@ -518,7 +518,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-016-T01: [PR #27](https://github.com/voidbrain/Grover/pull/27) implementation · F-016-T02: [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work. [#24](https://github.com/voidbrain/Grover/pull/24) (record), [#27](https://github.com/voidbrain/Grover/pull/27); [#30](https://github.com/voidbrain/Grover/pull/30) |
+| PR / evidence | Steps: F-016-T01: [PR #27](https://github.com/voidbrain/Grover/pull/27) implementation · F-016-T02: [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work. [#24](https://github.com/voidbrain/Grover/pull/24) (record), [#27](https://github.com/voidbrain/Grover/pull/27); [#30](https://github.com/voidbrain/Grover/pull/30); [#89](https://github.com/voidbrain/Grover/pull/89) |
 | Opened | 2026-11-24 |
 | Verification | 2026-11-24: PR CI green on #27 and the main run after merge (236a17f) green; the owner's try is pending. |
 | Reviewed | 2026-11-24 |
