@@ -4,7 +4,7 @@
   "parent": "B-018",
   "title": "Say 'stopped' once in the stopped-feed banner, test first",
   "goal": "The banner reads cleanly",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The banner and the pot card name a feed stopped with Stop all without repeating 'stopped'",
     "A test committed first fails without the fix and passes with it; the fix never edits that test",
@@ -35,7 +35,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement. Implemented 2026-12-05: about 15 min, stated.",
+    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement. Implemented 2026-12-05: about 15 min, stated. Closed 2026-12-05.",
     "reviewed": "2026-12-05",
     "agentHours": 0,
     "baselineAgentHours": 0.5,
