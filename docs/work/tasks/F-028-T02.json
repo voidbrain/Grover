@@ -11,7 +11,8 @@
     "Tests with a fake clock and mock drivers: revert on time with NERV absent, overdue revert after a hub restart, cancel on a later switch, stop-all and mode change, agent offline at revert → retry and an alert, refusal of a duration on a pump"
   ],
   "dependsOn": [
-    "F-028-T01"
+    "F-028-T01",
+    "F-028-T05"
   ],
   "resources": [
     "apps/hub/src/**",

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-028-T05",
+  "parent": "F-028",
+  "title": "Owner answers the four timed-switch questions",
+  "goal": "The timed switch is built the way the owner wants",
+  "status": "planned",
+  "acceptance": [
+    "The owner answers the four questions at the end of docs/DESIGN.md, \"Timed switch\" (what a timer reverts to; schedule start or end inside the timed period; the 12-hour longest duration; dashboard as well as NERV), in chat or in a comment, \"ok\" taking every proposal",
+    "The answers are written into DESIGN.md and F-028 before F-028-T02 starts"
+  ],
+  "dependsOn": [
+    "F-028-T01"
+  ],
+  "resources": [
+    "docs/DESIGN.md",
+    "docs/work/records/F-028.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral, invented test data only; no Tailscale names, IPs, agent tokens or personal data in Git.",
+  "validation": [
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner",
+    "basis": "Four yes/no or pick-one questions. Estimated 2026-12-05. Not a measurement.",
+    "reviewed": "2026-12-05",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "decision"
+  },
+  "ownerLink": "docs/DESIGN.md#timed-switch",
+  "areas": [
+    "app"
+  ]
+}
