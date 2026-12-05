@@ -4,10 +4,11 @@
   "parent": "F-013",
   "title": "Agent tries the plant cycle on the dev stack",
   "goal": "The owner has tried the plant cycle and said what felt wrong",
-  "status": "ready",
+  "status": "closed",
   "acceptance": [
     "The owner follows the page on the Mac and reports fine or what felt wrong",
-    "Owner 2026-12-04 in a 𖣂 nerv session (\"revaluate human steps, convert to agent where possible\"): the agent runs this check itself (browser automation with screenshots, the CLI, logs or CI on this Mac, the dev stack or the base) and records the evidence; a part only a person or a physical device can show goes back to the owner as a new step"
+    "Owner 2026-12-04 in a 𖣂 nerv session (\"revaluate human steps, convert to agent where possible\"): the agent runs this check itself (browser automation with screenshots, the CLI, logs or CI on this Mac, the dev stack or the base) and records the evidence; a part only a person or a physical device can show goes back to the owner as a new step",
+    "2026-12-05, agent try (queue 2 batch 6): npm run dev from main on this Mac (GROVER_HTTP_PORT=8091), mock drivers, Chrome on 127.0.0.1. Pot 3 Take cuttings asked 'How many cuttings from NL5xHaze gen 2?' (default 4), answered 2: two generation-3 plants, 'Northern Lights #5 x Haze g3 #1' and '#2', mother nl5h-gen2 (/api/snapshot). Harvest asked 'Record NL5xHaze gen 2 as harvested today? Its pot becomes free.'; pot 3 became free and the plant went under 'Show harvested & ended plants'. Setup → Plants and strains: g3 #1 Place in pot 3 put it in the tent; the pot list for g3 #2 then offered only Pots 1, 2 and 4, and POST /api/pots/pot-3/place for g3 #2 was refused: 'pot-3 already holds Northern Lights #5 x Haze g3 #1: harvest it, end it or move it first'. As expected; no finding. Screenshots kept locally"
   ],
   "dependsOn": [
     "F-013-T01"
@@ -29,12 +30,14 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Re-estimated 2026-12-04 at agent speed: owner check became agent work. Not a measurement.",
-    "reviewed": "2026-12-04",
-    "agentHours": 0.5,
+    "estimate": "0 remaining",
+    "basis": "Re-estimated 2026-12-04 at agent speed: owner check became agent work. Not a measurement. Closed 2026-12-05: about 15 min of agent time, stated.",
+    "reviewed": "2026-12-05",
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
-    "estimateAgentHours": 0.5
+    "estimateAgentHours": 0.5,
+    "actualAgentHours": 0.25,
+    "actualSource": "stated"
   },
   "areas": [
     "app"
