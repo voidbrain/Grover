@@ -43,5 +43,11 @@
   },
   "areas": [
     "app"
+  ],
+  "prs": [
+    {
+      "pr": 105,
+      "note": "try recorded"
+    }
   ]
 }
