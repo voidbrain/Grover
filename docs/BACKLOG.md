@@ -3,7 +3,7 @@
 Current work ledger, reviewed 27 November 2026 against main `f616a30`. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 54.5 h agent + 11 h owner across 70 open steps of 27 features and 2 other records. Generated from the task files.
+**Remaining effort:** 54.25 h agent + 10.75 h owner across 68 open steps of 27 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1125,45 +1125,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-25 |
 | Verification | Unit/integration · 2026-11-26 · F-020-T01 (#41) and F-020-T02 (#42, `theme.spec.ts`) green CI; remaining components and Human check (F-020-T08) · Pending |
 | Reviewed | 2026-11-27 |
-
-</details>
-
----
-### <a id="b-009"></a>[🐞 B-009](#top)
-
-**Eight Dependabot PRs from 2021 to 2023 still open against the removed v1 tree**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h agent + 0.25 h owner | — | — | ⏳ | — | 🤔 |
-
-🧑 **→** Next: from tasks.
-
-| | |
-|---|---|
-| **Issue** | PRs #3, #8, #9, #10, #11, #12, #13 and #14 (Dependabot, 2021-08 to 2023-03) bump packages of the v1 app, whose files the v2 rebuild removed (`0762df1`). Each keeps a `dependabot/npm_and_yarn/*` branch. They cannot be merged meaningfully, show up in every open-PR listing and in `gh pr list`, and the last Dependabot security job (2026-11-24, run 45425982568) failed on the removed `/CLIENT-ANGULAR/redneck` directory. All 41 Dependabot alerts are fixed; Dependabot security updates stay enabled for the current tree. Found by the delivery audit of 2026-11-25. |
-| **Reproduce** | `gh pr list -R voidbrain/Grover --state open`: eight Dependabot PRs on the v1 paths. |
-| **Check** | The owner decided; if approved, the eight PRs are closed with a comment naming this record and their branches deleted; `gh pr list` shows no v1 Dependabot PR. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who |
-|---|---|---|---|---|---|---|---|---|:---:|
-| 🟢 Small | <a id="b-009-t01"></a>B-009-T01 — Owner decides on closing the eight v1 Dependabot PRs | 0 h | 0 h | 0 h agent + 0.25 h owner | Ready | — | [B-009-T02](#b-009-t02) | maintenance | [🤔](decisions/v1-dependabot-prs.md) |
-| 🟢 Small | <a id="b-009-t02"></a>B-009-T02 — Close the v1 Dependabot PRs and delete their branches | 0.25 h | 0 h | 0.25 h | Planned | [B-009-T01](#b-009-t01) | — | maintenance | ⏳ 🤖 |
-| 🟢 Small | **Total** | 0.25 h | 0 h (0 of 2 steps recorded) | 0.25 h agent + 0.25 h owner | 0 of 2 completed | | | | |
-
-<details>
-<summary>Next action, estimates and PR history</summary>
-
-[Full notes & evidence](work/records/B-009.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | [#37](https://github.com/voidbrain/Grover/pull/37) |
-| Opened | 2026-11-25 |
-| Verification | Pending |
-| Reviewed | 2026-11-25 |
 
 </details>
 

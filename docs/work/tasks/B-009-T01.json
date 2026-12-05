@@ -4,9 +4,10 @@
   "parent": "B-009",
   "title": "Owner decides on closing the eight v1 Dependabot PRs",
   "goal": "The owner approves or declines closing PRs #3 and #8 to #14 and deleting their branches",
-  "status": "ready",
+  "status": "closed",
   "acceptance": [
-    "The owner approves closing the eight PRs and deleting their branches, or declines with a reason"
+    "The owner approves closing the eight PRs and deleting their branches, or declines with a reason",
+    "2026-12-05, closed: owner approved in the NERV chat (\"ok\"); the eight PRs had been closed from the owner's account on 2026-11-25, each with a comment naming B-009"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,9 +29,9 @@
     "size": "small",
     "estimate": "0.25 h owner",
     "basis": "Estimated 2026-11-25 by the delivery audit: one decision.",
-    "reviewed": "2026-11-25",
+    "reviewed": "2026-12-05",
     "agentHours": 0,
-    "ownerHours": 0.25,
+    "ownerHours": 0,
     "ownerKind": "decision",
     "baselineAgentHours": 0,
     "estimateAgentHours": 0
