@@ -3,7 +3,7 @@
 Current work ledger, reviewed 27 November 2026 against main `f616a30`. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 50.75 h agent + 11.25 h owner across 68 open steps of 27 features and 6 other records. 3.5 h of actual effort recorded on 10 steps. Generated from the task files.
+**Remaining effort:** 50.25 h agent + 11.25 h owner across 68 open steps of 27 features and 6 other records. 4 h of actual effort recorded on 11 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -747,9 +747,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-019-T01 — Show calendar range errors next to their field in plain words, test first (Planned).
+💻 **→** Next: B-019-T01 — Show calendar range errors next to their field in plain words, test first (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -761,8 +761,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas |
 |---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-019-t01"></a>B-019-T01 — Show calendar range errors next to their field in plain words, test first | 0.5 h | 0 h | 0.5 h | Planned | app |
-| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | |
+| 🟢 Small | <a id="b-019-t01"></a>B-019-T01 — Show calendar range errors next to their field in plain words, test first | 0.5 h | 0.5 h so far (stated) | 0 h | Implemented; verification pending | app |
+| 🟢 Small | **Total** | 0.5 h | 0.5 h | 0 h | 0 of 1 completed | |
 
 <details>
 <summary>Next action, estimates and PR history</summary>
@@ -771,7 +771,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | F-006-T02 try, 2026-12-05; [#86](https://github.com/voidbrain/Grover/pull/86) |
+| PR / evidence | F-006-T02 try, 2026-12-05; [#86](https://github.com/voidbrain/Grover/pull/86); Test: apps/client/src/app/setup/calendar-setup.spec.ts; [#100](https://github.com/voidbrain/Grover/pull/100) |
 | Opened | 2026-12-05 |
 | Verification | Pending |
 | Reviewed | 2026-12-05 |
