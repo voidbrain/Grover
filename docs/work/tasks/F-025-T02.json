@@ -27,11 +27,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.1 h owner",
+    "estimate": "0.25 h owner",
     "basis": "One setting. Estimated 2026-12-05. Not a measurement.",
     "reviewed": "2026-12-05",
     "agentHours": 0,
-    "ownerHours": 0.1,
+    "ownerHours": 0.25,
     "ownerKind": "procedure"
   },
   "ownerLink": "https://github.com/voidbrain/Grover/settings/branches",

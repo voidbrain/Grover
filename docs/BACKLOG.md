@@ -3,7 +3,7 @@
 Current work ledger, reviewed 27 November 2026 against main `f616a30`. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 52.25 h agent + 11 h owner across 66 open steps of 27 features and 5 other records. 2.5 h of actual effort recorded on 8 steps. Generated from the task files.
+**Remaining effort:** 51.25 h agent + 11.25 h owner across 67 open steps of 27 features and 5 other records. 2.5 h of actual effort recorded on 8 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -950,9 +950,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h owner | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-025-T01 — arm64 CI job for apps/agent (Planned).
+💻 **→** Next: F-025-T01 — arm64 CI job for apps/agent (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -962,10 +962,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-025-t01"></a>F-025-T01 — arm64 CI job for apps/agent | 1 h | 0 h | 1 h | Planned | hardware | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
-| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-025-t01"></a>F-025-T01 — arm64 CI job for apps/agent | 1 h | 0 h | 0 h | Implemented; verification pending | — | [F-025-T02](#f-025-t02) | hardware | 🤖 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
+| 🟢 Small | <a id="f-025-t02"></a>F-025-T02 — Owner adds agent-arm64 to the required checks of main | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-025-T01](#f-025-t01) | — | hardware | ⏳ 🧑‍🔧 | — |
+| 🟢 Small | **Total** | 1 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0.25 h owner | 0 of 2 completed | | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
