@@ -4,11 +4,12 @@
   "parent": "F-028",
   "title": "Hub timers: store, revert, cancel, restart",
   "goal": "A timed switch reverts on time from the hub alone",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner decision 2026-11-26 in chat: \"yes to both\", including a timed switch in Grover (\"spegni il ventilatore per 2 ore\") via MCP behind NERV's approval. Italian is required for every model-facing feature.",
     "A switch_timers table and a scheduler in the hub; Commands.switch takes an optional duration and records the timer; revert goes through Commands with source timer, logged like any actuation",
-    "Tests with a fake clock and mock drivers: revert on time with NERV absent, overdue revert after a hub restart, cancel on a later switch, stop-all and mode change, agent offline at revert → retry and an alert, refusal of a duration on a pump"
+    "Tests with a fake clock and mock drivers: revert on time with NERV absent, overdue revert after a hub restart, cancel on a later switch, stop-all and mode change, agent offline at revert → retry and an alert, refusal of a duration on a pump",
+    "2026-12-06, implemented (queue 2 batch 9): migration 11 `switch_timers`; `Commands.switch(actuatorId, on, source, durationMinutes?)` records the timer before the command (1 to 1440 minutes; a pump refused), cancels an open timer on any later switch (a new timed one replaces it and keeps the state before the first), Stop all and a mode change cancel the room's timers, a closed timer keeps its outcome; `Timers` (apps/hub/src/timers.ts) checks at hub start and every minute, reverts with source `timer` to what the schedules say then (calendar lights included, through the agent's config) or to the state before when the actuator has no schedule; an agent that does not answer is retried every minute with alert `timer:<actuatorId>` (warn) until the revert lands; a refusal closes the timer with its reason. Tests: apps/hub/test/timers.test.ts (8, fake clock and fake agent). Not covered here: a schedule edge inside the timed period still switches the actuator (F-032)."
   ],
   "dependsOn": [
     "F-028-T01",
@@ -34,17 +35,23 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-11-26: a table, a scheduler and the restart path in the hub, with fake-clock tests. Not a measurement.",
-    "reviewed": "2026-11-26",
-    "agentHours": 2,
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-11-26: a table, a scheduler and the restart path in the hub, with fake-clock tests. Not a measurement. Implemented 2026-12-06: about 1.5 h, stated.",
+    "reviewed": "2026-12-06",
+    "agentHours": 0,
     "baselineAgentHours": 2,
-    "estimateAgentHours": 2
+    "estimateAgentHours": 2,
+    "actualAgentHours": 1.5,
+    "actualSource": "stated"
   },
   "prs": [
     {
       "pr": 56,
       "note": "plan"
+    },
+    {
+      "pr": 108,
+      "note": "feature"
     }
   ],
   "areas": [
