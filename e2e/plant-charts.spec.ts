@@ -34,4 +34,18 @@ test('the probe page shows the bricks line chart and its data table', async ({ p
   await chart.getByText('Data table').click();
   await expect(chart.getByRole('table').getByRole('row')).not.toHaveCount(0);
   await expect(chart.getByRole('columnheader', { name: 'Time' })).toBeVisible();
+
+  // F-030-T02: verify 24 h, 7 days, 30 days ranges in light and dark mode.
+  const shotDir = process.env['GROVER_PROBE_SHOT_DIR'];
+  for (const scheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    for (const range of ['24 h', '7 days', '30 days']) {
+      await page.getByText(range, { exact: true }).click();
+      await expect(chart).toBeVisible();
+    }
+    await page.getByText('24 h', { exact: true }).click();
+    if (shotDir) {
+      await page.screenshot({ path: `${shotDir}/probe-ec-${scheme}.png`, fullPage: true });
+    }
+  }
 });
