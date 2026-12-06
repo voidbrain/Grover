@@ -1157,7 +1157,7 @@ nerv chat "quali genetiche ho?"
 
 | Field | Value |
 |---|---|
-| PR / evidence | [#25](https://github.com/voidbrain/Grover/pull/25); [#30](https://github.com/voidbrain/Grover/pull/30); [#90](https://github.com/voidbrain/Grover/pull/90); [#105](https://github.com/voidbrain/Grover/pull/105) |
+| PR / evidence | [#25](https://github.com/voidbrain/Grover/pull/25); [#30](https://github.com/voidbrain/Grover/pull/30); [#90](https://github.com/voidbrain/Grover/pull/90); [#105](https://github.com/voidbrain/Grover/pull/105); [#107](https://github.com/voidbrain/Grover/pull/107) |
 | Opened | 2026-11-24 |
 | Verification | 2026-12-06: the agent's tries F-014-T02 (page, ranges, log) and F-014-T04 (feed markers) on the dev stack with invented demo data; findings B-020 and B-021 fixed (#101, #102). |
 | Reviewed | 2026-11-24 |
