@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 6 | 7 |
+| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 6 | 8 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 5 | 15 |
 <!-- archive-recap:end -->
 
@@ -1161,6 +1161,40 @@ nerv chat "quali genetiche ho?"
 | Opened | 2026-11-24 |
 | Verification | 2026-12-06: the agent's tries F-014-T02 (page, ranges, log) and F-014-T04 (feed markers) on the dev stack with invented demo data; findings B-020 and B-021 fixed (#101, #102). |
 | Reviewed | 2026-11-24 |
+
+</details>
+
+---
+
+### B-023
+
+**Four open Dependabot alerts on main: cross-spawn (1 critical, 2 high) and minimatch (1 low)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-06: #96 and #95 (Dependabot) merged on green CI, main green at bf5436b; alerts #62-#65 fixed, none dismissed; Test: none, lockfile only.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-05 (coordinator request, queue 2 batch 7): GitHub lists four open Dependabot alerts on `main`, all in `package-lock.json`. #62 critical, #63 high, #64 high: cross-spawn 7.0.6 (Windows-only command and argument injection; patched in 7.1.0 and 7.1.1), used by `@modelcontextprotocol/sdk` (hub) and eslint. #65 low: minimatch 11.0.9 (a proto key bypasses the shared matcher cache's weighting; patched in 11.0.10), used by `@fastify/static` (hub), eslint and typescript-eslint. The hub runs on Linux, so the cross-spawn paths are not reachable there, but the alerts stay open until the lockfile moves. Dependabot already opened [#96](https://github.com/voidbrain/Grover/pull/96) (cross-spawn 7.1.2) and [#95](https://github.com/voidbrain/Grover/pull/95) (minimatch 11.0.10), both green on 2026-12-05. |
+| **Reproduce** | `GH_REPO=voidbrain/Grover gh api repos/voidbrain/Grover/dependabot/alerts --jq '.[]\|select(.state=="open")\|.number'` lists 62–65; `npm ls cross-spawn minimatch` shows 7.0.6 and 11.0.9. |
+| **Check** | `npm ls` shows cross-spawn ≥ 7.1.1 and minimatch ≥ 11.0.10 on `main`; the full checks pass on the update (hub e2e incl. MCP and static files); the four alerts close on their own (none dismissed: dismissing is the owner's). |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-06: #96 and #95 (Dependabot) merged on green CI, main green at bf5436b; alerts #62-#65 fixed, none dismissed; Test: none, lockfile only. 2026-12-05: recorded; next B-023-T01 (land the lockfile updates).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Dependabot alerts #62–#65, 2026-12-05; [#95](https://github.com/voidbrain/Grover/pull/95), [#96](https://github.com/voidbrain/Grover/pull/96) (Dependabot); [#104](https://github.com/voidbrain/Grover/pull/104) |
+| Opened | 2026-12-05 |
+| Verification | 2026-12-06: npm ls shows cross-spawn 7.1.2 and minimatch 11.0.10 on main; GitHub lists alerts #62-#65 as fixed. |
+| Reviewed | 2026-12-05 |
 
 </details>
 

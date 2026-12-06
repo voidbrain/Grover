@@ -4,11 +4,12 @@
   "parent": "B-023",
   "title": "Move cross-spawn and minimatch to patched versions, checks first",
   "goal": "No open Dependabot alert on main",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "The lockfile has cross-spawn >= 7.1.1 and minimatch >= 11.0.10 (Dependabot #95 and #96, or one update replacing them), merged on green CI with the full checks (npm test incl. the hub e2e with MCP and static files, test:client, build)",
     "A lockfile-only update changes no behaviour, so no new test; if an update changes behaviour, a test that fails without the fix comes first",
-    "The four alerts (#62-#65) show as fixed on GitHub; none is dismissed (owner only)"
+    "The four alerts (#62-#65) show as fixed on GitHub; none is dismissed (owner only)",
+    "2026-12-06, done (queue 2 batch 9): Dependabot rebased both on main and the full CI (check: tests incl. hub e2e, test:client, build; agent-arm64) passed on each; #96 (cross-spawn 7.1.2) and #95 (minimatch 11.0.10) merged one at a time; main CI green at bf5436b; alerts #62-#65 show fixed (2026-12-06 07:34 and 07:38 UTC), none dismissed. Lockfile only: no behaviour change, no test."
   ],
   "dependsOn": [],
   "resources": [
@@ -32,12 +33,14 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-05 at agent speed: two green Dependabot lockfile PRs to land, then confirm the alerts closed. Not a measurement.",
-    "reviewed": "2026-12-05",
-    "agentHours": 0.5,
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-05 at agent speed: two green Dependabot lockfile PRs to land, then confirm the alerts closed. Not a measurement. Implemented 2026-12-06: about 15 min, stated. Closed 2026-12-06.",
+    "reviewed": "2026-12-06",
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
-    "estimateAgentHours": 0.5
+    "estimateAgentHours": 0.5,
+    "actualAgentHours": 0.25,
+    "actualSource": "stated"
   },
   "areas": [
     "app"
