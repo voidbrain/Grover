@@ -12,7 +12,8 @@
   ],
   "dependsOn": [
     "F-020-T02",
-    "bricks:F-003-T01"
+    "bricks:F-003-T01",
+    "bricks:F-008-T03"
   ],
   "resources": [
     "apps/client/src/**",
