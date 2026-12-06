@@ -4,10 +4,11 @@
   "parent": "F-030",
   "title": "Agent looks at the probe page chart on Calvary, light and dark",
   "goal": "The bricks probe chart reads right on the real hub in local time",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The owner follows the steps in docs/work/records/F-030.md (\"Owner check\") and confirms light and dark mode readability",
-    "Owner 2026-12-04 in a 𖣂 nerv session (\"revaluate human steps, convert to agent where possible\"): the agent runs this check itself (browser automation with screenshots, the CLI, logs or CI on this Mac, the dev stack or the base) and records the evidence; a part only a person or a physical device can show goes back to the owner as a new step"
+    "Owner 2026-12-04 in a 𖣂 nerv session (\"revaluate human steps, convert to agent where possible\"): the agent runs this check itself (browser automation with screenshots, the CLI, logs or CI on this Mac, the dev stack or the base) and records the evidence; a part only a person or a physical device can show goes back to the owner as a new step",
+    "2026-12-06, implemented (Antigravity queue): verified /probes/ec on the local simulated dev stack (invented seeded data, never the live hub) in headless Chromium across 24 h, 7 days and 30 days ranges in both light and dark colorScheme; inspected full-page screenshots (light and dark): green target band, dashed bounds, latest value top-right, local wall-clock time axis (13:04), point readout and expandable Data table all legible with clean contrast; added light/dark range switching to e2e/plant-charts.spec.ts."
   ],
   "dependsOn": [
     "F-030-T01"
@@ -39,6 +40,10 @@
     {
       "pr": 83,
       "note": "owner check became agent work"
+    },
+    {
+      "pr": 110,
+      "note": "implemented"
     }
   ],
   "areas": [
