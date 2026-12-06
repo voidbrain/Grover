@@ -4,10 +4,11 @@
   "parent": "F-019",
   "title": "Web app manifest and icons",
   "goal": "The client can be installed as an app",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A manifest (name, short name, icons from the favicon design, theme colours from STYLE-GUIDE tokens, standalone, start URL /)",
-    "The build serves it; a client spec or build check finds it"
+    "The build serves it; a client spec or build check finds it",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged in Grover#31, green main CI run 47691243965 (automated manifest/icon build check)."
   ],
   "dependsOn": [],
   "resources": [

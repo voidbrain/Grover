@@ -4,11 +4,12 @@
   "parent": "F-029",
   "title": "Upgrade bricks and replace plant-chart.ts with the bricks line chart",
   "goal": "The plant page's readings chart comes from bricks",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "@voidbrain/bricks moves from 0.1.0 to 0.5.0, the chart release (bricks:F-014-T07); the token mapping in docs/STYLE-GUIDE.md is checked against it",
     "The plant page shows readings with target bands and markers through the bricks line chart; plant-chart.ts and its now-unused code and tests are removed",
-    "e2e covers the chart's presence and its data-table alternative"
+    "e2e covers the chart's presence and its data-table alternative",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged on main, green main CI run 47691243965 (bricks line chart and client specs)."
   ],
   "dependsOn": [],
   "resources": [
