@@ -12,6 +12,7 @@ import {
   type StrainNode,
 } from '@grover/contracts';
 import type { Hub } from './hub.ts';
+import { MAX_TIMER_MINUTES } from './commands.ts';
 
 /**
  * Results are read by a model with a small budget, so they are compact JSON: no indentation, and a field that is
@@ -320,11 +321,16 @@ export function createMcpServer(hub: Hub): McpServer {
   server.registerTool(
     'grover_switch',
     {
-      description: 'CHANGES HARDWARE STATE. Turns a light, fan or water loop on or off.',
-      inputSchema: { actuatorId: z.string(), on: z.boolean() },
+      description:
+        'CHANGES HARDWARE STATE. Turns a light, fan or water loop on or off. Optional durationMinutes (1–1440, up to 24 h) reverts the actuator automatically when time is up (to its schedule or previous state).',
+      inputSchema: {
+        actuatorId: z.string(),
+        on: z.boolean(),
+        durationMinutes: z.number().int().min(1).max(MAX_TIMER_MINUTES).optional(),
+      },
       annotations: { readOnlyHint: false, destructiveHint: true },
     },
-    async ({ actuatorId, on }) => text(await commands.switch(actuatorId, on, 'mcp')),
+    async ({ actuatorId, on, durationMinutes }) => text(await commands.switch(actuatorId, on, 'mcp', durationMinutes)),
   );
 
   server.registerTool(

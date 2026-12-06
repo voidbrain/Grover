@@ -136,6 +136,25 @@ h3 {
 .dosing p {
   margin: 0 0 var(--bx-space-2);
 }
+.switch-name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bx-space-2);
+}
+
+.timer-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bx-space-1);
+  padding: 2px var(--bx-space-2);
+  border-radius: var(--bx-radius-badge);
+  border: var(--bx-line-width) solid var(--bx-warn);
+  background: var(--bx-surface-sunken);
+  color: var(--bx-text);
+  font-size: var(--bx-font-size-sm);
+}
+
 .empty {
   color: var(--bx-text-muted);
 }

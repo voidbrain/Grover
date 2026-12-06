@@ -464,4 +464,29 @@ test('F-031: POST /api/plants/:id/end closes a plant without harvest and removes
   const overview = (await call('grover_overview', {}, 32)) as { pots: { id: string; plants?: { id: string }[] }[] }[];
   const pot4 = overview[0]!.pots.find((p) => p.id === 'pot-4');
   assert.ok(!(pot4?.plants ?? []).some((p) => p.id === 'ended-e2e'));
+
+  // F-028-T03: MCP grover_switch accepts durationMinutes; snapshot exposes the open timer; REST cancels it.
+  const timed = (await call('grover_switch', { actuatorId: 'light', on: false, durationMinutes: 120 }, 33)) as {
+    ok: boolean;
+  };
+  assert.equal(timed.ok, true);
+  const snapWithTimer = await api('GET', '/api/snapshot');
+  assert.equal(snapWithTimer.status, 200);
+  assert.ok(snapWithTimer.json.timers.some((t: { actuatorId: string }) => t.actuatorId === 'light'));
+
+  const cancelled = await api('DELETE', '/api/actuators/light/timer');
+  assert.equal(cancelled.status, 200);
+  assert.equal(cancelled.json.cancelled, true);
+  const snapAfterCancel = await api('GET', '/api/snapshot');
+  assert.equal(
+    snapAfterCancel.json.timers.some((t: { actuatorId: string }) => t.actuatorId === 'light'),
+    false,
+  );
+
+  // REST switch route also takes durationMinutes
+  const restTimed = await api('POST', '/api/actuators/light/switch', { on: false, durationMinutes: 30 });
+  assert.equal(restTimed.status, 200);
+  assert.equal(restTimed.json.ok, true);
+  const snapRest = await api('GET', '/api/snapshot');
+  assert.ok(snapRest.json.timers.some((t: { actuatorId: string }) => t.actuatorId === 'light'));
 });

@@ -164,6 +164,15 @@ export class Commands {
     return { commandId: ack.id, ok: ack.ok, error: ack.error, value: ack.value };
   }
 
+  /** Cancels any open timer on an actuator without changing its current state (F-028-T03). */
+  cancelTimer(actuatorId: string, source: ActuationSource = 'manual'): boolean {
+    this.store.getActuator(actuatorId);
+    const open = this.store.openTimers({ actuatorId });
+    if (!open.length) return false;
+    this.cancelTimers({ actuatorId }, `cancelled (${source})`);
+    return true;
+  }
+
   private cancelTimers(filter: { roomId?: string; actuatorId?: string }, outcome: string): void {
     for (const t of this.store.openTimers(filter)) this.store.closeTimer(t.id, this.now(), outcome);
   }

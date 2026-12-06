@@ -46,4 +46,46 @@ describe('RoomCard', () => {
     light.click();
     expect(http.expectOne((r) => r.url.endsWith('/switch')).request.body).toEqual({ on: true });
   });
+
+  it('F-028-T03: shows remaining time badge on a timed switch and cancels it via DELETE /api/actuators/:id/timer', async () => {
+    await TestBed.configureTestingModule({
+      imports: [RoomCard],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    }).compileComponents();
+    const http = TestBed.inject(HttpTestingController);
+    const firstSwitch = snapshot.actuators.find((a) => a.kind === 'light')!;
+    const now = Date.now();
+    const snapWithTimer = {
+      ...snapshot,
+      timers: [
+        {
+          id: 1,
+          actuatorId: firstSwitch.id,
+          roomId: snapshot.rooms[0]!.id,
+          on: false,
+          setAt: now,
+          dueAt: now + 90 * 60_000,
+        },
+      ],
+    };
+    const fixture = TestBed.createComponent(RoomCard);
+    fixture.componentRef.setInput('room', snapWithTimer.rooms[0]);
+    fixture.detectChanges();
+    for (const r of http.match('/api/snapshot')) r.flush(snapWithTimer);
+    const hub = TestBed.inject(Hub);
+    hub.snapshot.set(snapWithTimer as never);
+    hub.connected.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const badge = el.querySelector(`[data-testid="timer-${firstSwitch.id}"]`);
+    expect(badge).not.toBeNull();
+    expect(badge!.textContent).toContain('1 h 30 min left');
+    badge!.querySelector<HTMLButtonElement>('button')!.click();
+    const del = http.expectOne(`/api/actuators/${firstSwitch.id}/timer`);
+    expect(del.request.method).toBe('DELETE');
+    del.flush({ cancelled: true });
+    await fixture.whenStable();
+    for (const r of http.match('/api/snapshot')) r.flush({ ...snapWithTimer, timers: [] });
+  });
 });

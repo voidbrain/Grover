@@ -127,6 +127,14 @@ export async function createHttp(hub: Hub): Promise<FastifyInstance> {
     agents: agents.views(),
     latest: store.latestReadings(),
     alerts: alerts.list(),
+    timers: store.openTimers().map(({ id, actuatorId, roomId, onDuring, createdAt, dueAt }) => ({
+      id,
+      actuatorId,
+      roomId,
+      on: onDuring,
+      setAt: createdAt,
+      dueAt,
+    })),
     feeds: store.feeds(Date.now() - 7 * 86_400_000),
     probeKinds: PROBE_KINDS,
   }));
@@ -157,9 +165,13 @@ export async function createHttp(hub: Hub): Promise<FastifyInstance> {
   app.post<{ Params: { id: string } }>('/api/actuators/:id/run', async (req) =>
     commands.run(req.params.id, RunRequest.parse(req.body), 'manual'),
   );
-  app.post<{ Params: { id: string } }>('/api/actuators/:id/switch', async (req) =>
-    commands.switch(req.params.id, SwitchRequest.parse(req.body).on, 'manual'),
-  );
+  app.post<{ Params: { id: string } }>('/api/actuators/:id/switch', async (req) => {
+    const body = SwitchRequest.parse(req.body);
+    return commands.switch(req.params.id, body.on, 'manual', body.durationMinutes);
+  });
+  app.delete<{ Params: { id: string } }>('/api/actuators/:id/timer', async (req) => ({
+    cancelled: commands.cancelTimer(req.params.id, 'manual'),
+  }));
   app.post<{ Params: { id: string } }>('/api/rooms/:id/stop', async (req) => commands.stopAll(req.params.id, 'manual'));
   // ── plant cycle (record changes, no hardware) ───────────────────────────
   // Plant changes can move a phase, and so the light: re-send configs after each.

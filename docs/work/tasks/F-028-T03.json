@@ -4,11 +4,12 @@
   "parent": "F-028",
   "title": "MCP argument, REST and client: set, show and cancel a timer",
   "goal": "NERV and the client can set a timed switch and see or cancel it",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner decision 2026-11-26 in chat: \"yes to both\", including a timed switch in Grover (\"spegni il ventilatore per 2 ore\") via MCP behind NERV's approval. Italian is required for every model-facing feature.",
     "grover_switch inputSchema gains durationMinutes (zod int, bounded); the description still starts \"CHANGES HARDWARE STATE\" and names the revert; annotations unchanged so NERV asks the owner first as today",
-    "The REST switch route takes the same field; the client shows the remaining time on the actuator with a cancel button (style guide tokens, Italian and English); the DESIGN.md tool table and the e2e MCP test updated"
+    "The REST switch route takes the same field; the client shows the remaining time on the actuator with a cancel button (style guide tokens, Italian and English); the DESIGN.md tool table and the e2e MCP test updated",
+    "2026-12-06, implemented (Antigravity queue): grover_switch MCP tool and POST /api/actuators/:id/switch accept bounded durationMinutes (1..1440); DELETE /api/actuators/:id/timer cancels an open timer; GET /api/snapshot exposes open timers; room-card displays remaining time badge (style guide tokens) with a Cancel button; DESIGN.md tool table, hub e2e MCP/REST tests and client room-card spec updated."
   ],
   "dependsOn": [
     "F-028-T02"

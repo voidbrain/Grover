@@ -243,7 +243,23 @@
       <ul class="list">
         @for (a of switches(); track a.id) {
           <li>
-            <span>{{ a.name }}</span>
+            <span class="switch-name">
+              {{ a.name }}
+              @if (timerFor(a.id); as t) {
+                <span class="timer-badge" [attr.data-testid]="'timer-' + a.id">
+                  {{ timerRemaining(t.dueAt) }}
+                  <button
+                    type="button"
+                    class="ghost small"
+                    [disabled]="busy('timer:' + a.id)"
+                    [attr.aria-label]="'Cancel timer for ' + a.name"
+                    (click)="hub.cancelTimer(a.id)"
+                  >
+                    Cancel
+                  </button>
+                </span>
+              }
+            </span>
             <button
               type="button"
               role="switch"

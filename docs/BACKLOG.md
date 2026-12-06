@@ -385,7 +385,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | [F-027-T02](#f-027-t02) | [F-032-T01](#f-032-t01) | 🤖 | — | — |
 
-💻 **→** Next: F-028-T03 — MCP argument, REST and client: set, show and cancel a timer (Planned).
+💻 **→** Next: F-028-T03 — MCP argument, REST and client: set, show and cancel a timer (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -397,7 +397,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-028-t03"></a>F-028-T03 — MCP argument, REST and client: set, show and cancel a timer | 1.5 h | 0 h | 1.5 h | Planned | — | [F-028-T04](#f-028-t04), [F-032-T01](#f-032-t01) | app | 🤖 | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan |
+| 🟡 Medium | <a id="f-028-t03"></a>F-028-T03 — MCP argument, REST and client: set, show and cancel a timer | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | [F-028-T04](#f-028-t04), [F-032-T01](#f-032-t01) | app | 🤖 | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan |
 | 🟢 Small | <a id="f-028-t04"></a>F-028-T04 — grover-v1 timed cases, Italian and English | 0.5 h | 0 h | 0.5 h | Planned | [F-028-T03](#f-028-t03), [F-027-T02](#f-027-t02) | — | app | ⏳ 🤖 | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan |
 | 🟡 Medium | **Total** | 4.5 h (4 of 5 steps) | 2 h (2 of 5 steps recorded) | 2 h | 3 of 5 completed | | | | | |
 

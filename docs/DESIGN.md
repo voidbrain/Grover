@@ -214,7 +214,7 @@ NERV drives Grover through the hub's MCP endpoint (`/mcp`, streamable HTTP, stat
 | `grover_readings`, `grover_history`, `grover_alerts`, `grover_feeds`, `grover_feed_preview`, `grover_plants` (strain, ancestry, generation, mothers, pot), `grover_strains` (every strain with breeder, genetics, ancestry and its plants), `grover_plant_report` (a plant's phases, statistics, feeds and its pot's alerts) | no |
 | `grover_take_cuttings`, `grover_harvest`, `grover_place_plant`, `grover_switch_to_bloom`, `grover_start_flush` | no (records only; bloom can move a calendar-driven light) |
 | `grover_read_probe` | takes a reading |
-| `grover_run_pump`, `grover_switch`, `grover_feed_pot`, `grover_set_mode` | yes |
+| `grover_run_pump`, `grover_switch` (optional `durationMinutes` 1–1440 for a timed switch that reverts automatically), `grover_feed_pot`, `grover_set_mode` | yes |
 | `grover_stop_all` | yes (always safe) |
 
 Tools that change hardware say so in their description and are annotated `readOnlyHint: false`, so NERV's gate can ask its owner first. They go through `Commands` like the UI, with source `mcp` in the log. Grover makes no model calls of its own: reasoning in language (explaining a trend, deciding whether to feed) happens in NERV with NERV's models, over these tools.
