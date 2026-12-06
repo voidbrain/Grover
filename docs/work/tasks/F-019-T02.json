@@ -4,10 +4,11 @@
   "parent": "F-019",
   "title": "Service worker for the app shell",
   "goal": "The installed app opens and shows the last snapshot while the hub is unreachable",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The app shell is cached; API calls are never served from the cache (a test shows it)",
-    "No push notifications"
+    "No push notifications",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged in Grover#31, green main CI run 47691243965 (automated service worker shell caching test)."
   ],
   "dependsOn": [
     "F-019-T01"

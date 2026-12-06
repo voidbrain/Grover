@@ -4,10 +4,11 @@
   "parent": "F-029",
   "title": "Feeds and doses per day as a bricks bar or stacked bar chart",
   "goal": "The owner sees what each pump gave per day at a glance",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The plant page shows mL per nutrient per day (stacked bar) from the finished feeds in the plant report's range (the feed history the hub already serves)",
-    "Empty state when there are no feeds; e2e checks the chart and its table"
+    "Empty state when there are no feeds; e2e checks the chart and its table",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged on main, green main CI run 47691243965 (bricks stacked bar chart and e2e checks)."
   ],
   "dependsOn": [
     "F-029-T01"
