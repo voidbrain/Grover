@@ -918,7 +918,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-030-t02"></a>F-030-T02 — Agent looks at the probe page chart on Calvary, light and dark | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | bricks-adoption | [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work |
+| 🟢 Small | <a id="f-030-t02"></a>F-030-T02 — Agent looks at the probe page chart on Calvary, light and dark | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | bricks-adoption | [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work; [PR #110](https://github.com/voidbrain/Grover/pull/110) implemented |
 | 🟢 Small | **Total** | 1.5 h | 0 h (0 of 2 steps recorded) | 0.5 h | 1 of 2 completed | | |
 
 <details><summary>Done steps (1)</summary>
@@ -936,7 +936,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-030-T01: [PR #79](https://github.com/voidbrain/Grover/pull/79) implemented and verified · F-030-T02: [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work. [#79](https://github.com/voidbrain/Grover/pull/79) (`F-030-T01`); code: `apps/client/src/app/probe-page.ts`, `apps/client/src/app/probe-page.spec.ts`, `e2e/plant-charts.spec.ts`, `docs/STYLE-GUIDE.md` |
+| PR / evidence | Steps: F-030-T01: [PR #79](https://github.com/voidbrain/Grover/pull/79) implemented and verified · F-030-T02: [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work; [PR #110](https://github.com/voidbrain/Grover/pull/110) implemented. [#79](https://github.com/voidbrain/Grover/pull/79) (`F-030-T01`); code: `apps/client/src/app/probe-page.ts`, `apps/client/src/app/probe-page.spec.ts`, `e2e/plant-charts.spec.ts`, `docs/STYLE-GUIDE.md` |
 | Opened | 2026-12-01 |
 | Verification | Pending |
 | Reviewed | 2026-12-01 |
