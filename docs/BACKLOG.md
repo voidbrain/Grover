@@ -3,7 +3,7 @@
 Current work ledger, reviewed 5 December 2026 against main `87c13fe`. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 45.5 h agent + 11 h owner across 55 open steps of 22 features. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 45.5 h agent + 11 h owner across 54 open steps of 22 features. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -385,7 +385,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | [F-027-T02](#f-027-t02) | [F-032-T01](#f-032-t01) | 🤖 | — | — |
 
-💻 **→** Next: F-028-T02 — Hub timers: store, revert, cancel, restart (Implemented; verification pending).
+💻 **→** Next: F-028-T03 — MCP argument, REST and client: set, show and cancel a timer (Planned).
 
 | | |
 |---|---|
@@ -397,16 +397,16 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-028-t02"></a>F-028-T02 — Hub timers: store, revert, cancel, restart | 2 h | 1.5 h so far (stated) | 0 h | Implemented; verification pending | — | [F-028-T03](#f-028-t03) | app | 🤖 | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #108](https://github.com/voidbrain/Grover/pull/108) feature |
-| 🟡 Medium | <a id="f-028-t03"></a>F-028-T03 — MCP argument, REST and client: set, show and cancel a timer | 1.5 h | 0 h | 1.5 h | Planned | [F-028-T02](#f-028-t02) | [F-028-T04](#f-028-t04), [F-032-T01](#f-032-t01) | app | ⏳ 🤖 | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan |
+| 🟡 Medium | <a id="f-028-t03"></a>F-028-T03 — MCP argument, REST and client: set, show and cancel a timer | 1.5 h | 0 h | 1.5 h | Planned | — | [F-028-T04](#f-028-t04), [F-032-T01](#f-032-t01) | app | 🤖 | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan |
 | 🟢 Small | <a id="f-028-t04"></a>F-028-T04 — grover-v1 timed cases, Italian and English | 0.5 h | 0 h | 0.5 h | Planned | [F-028-T03](#f-028-t03), [F-027-T02](#f-027-t02) | — | app | ⏳ 🤖 | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan |
-| 🟡 Medium | **Total** | 4.5 h (4 of 5 steps) | 2 h (2 of 5 steps recorded) | 2 h | 2 of 5 completed | | | | | |
+| 🟡 Medium | **Total** | 4.5 h (4 of 5 steps) | 2 h (2 of 5 steps recorded) | 2 h | 3 of 5 completed | | | | | |
 
-<details><summary>Done steps (2)</summary>
+<details><summary>Done steps (3)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-028-t01"></a>F-028-T01 — Design the timed switch in docs/DESIGN.md | 0.5 h | 0.5 h (stated) | Completed | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan |
+| — | <a id="f-028-t02"></a>F-028-T02 — Hub timers: store, revert, cancel, restart | 2 h | 1.5 h (stated) | Completed | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #108](https://github.com/voidbrain/Grover/pull/108) feature |
 | — | <a id="f-028-t05"></a>F-028-T05 — Owner answers the four timed-switch questions | — | 0 h | Completed | [PR #99](https://github.com/voidbrain/Grover/pull/99); [PR #106](https://github.com/voidbrain/Grover/pull/106) |
 
 </details>
