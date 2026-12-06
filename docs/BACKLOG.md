@@ -397,7 +397,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-028-t03"></a>F-028-T03 — MCP argument, REST and client: set, show and cancel a timer | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | [F-028-T04](#f-028-t04), [F-032-T01](#f-032-t01) | app | 🤖 | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan |
+| 🟡 Medium | <a id="f-028-t03"></a>F-028-T03 — MCP argument, REST and client: set, show and cancel a timer | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | [F-028-T04](#f-028-t04), [F-032-T01](#f-032-t01) | app | 🤖 | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #111](https://github.com/voidbrain/Grover/pull/111) implemented |
 | 🟢 Small | <a id="f-028-t04"></a>F-028-T04 — grover-v1 timed cases, Italian and English | 0.5 h | 0 h | 0.5 h | Planned | [F-028-T03](#f-028-t03), [F-027-T02](#f-027-t02) | — | app | ⏳ 🤖 | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan |
 | 🟡 Medium | **Total** | 4.5 h (4 of 5 steps) | 2 h (2 of 5 steps recorded) | 2 h | 3 of 5 completed | | | | | |
 
@@ -418,7 +418,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-028-T01: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan · F-028-T02: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #108](https://github.com/voidbrain/Grover/pull/108) feature; [PR #109](https://github.com/voidbrain/Grover/pull/109) closed · F-028-T03: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan · F-028-T04: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan · F-028-T05: [PR #99](https://github.com/voidbrain/Grover/pull/99); [PR #106](https://github.com/voidbrain/Grover/pull/106). Plan: [#56](https://github.com/voidbrain/Grover/pull/56) (green CI); [#92](https://github.com/voidbrain/Grover/pull/92); [#108](https://github.com/voidbrain/Grover/pull/108) |
+| PR / evidence | Steps: F-028-T01: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan · F-028-T02: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #108](https://github.com/voidbrain/Grover/pull/108) feature; [PR #109](https://github.com/voidbrain/Grover/pull/109) closed · F-028-T03: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #111](https://github.com/voidbrain/Grover/pull/111) implemented · F-028-T04: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan · F-028-T05: [PR #99](https://github.com/voidbrain/Grover/pull/99); [PR #106](https://github.com/voidbrain/Grover/pull/106). Plan: [#56](https://github.com/voidbrain/Grover/pull/56) (green CI); [#92](https://github.com/voidbrain/Grover/pull/92); [#108](https://github.com/voidbrain/Grover/pull/108) |
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-27 |
