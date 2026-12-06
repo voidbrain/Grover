@@ -842,7 +842,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-020-T01: [PR #41](https://github.com/voidbrain/Grover/pull/41) mapping check · F-020-T02: [PR #42](https://github.com/voidbrain/Grover/pull/42) tokens and Grover theme. [#40](https://github.com/voidbrain/Grover/pull/40) (record); [#41](https://github.com/voidbrain/Grover/pull/41) (green CI); [#42](https://github.com/voidbrain/Grover/pull/42) (green CI); [#59](https://github.com/voidbrain/Grover/pull/59) (coordinator prefix, green CI) |
+| PR / evidence | Steps: F-020-T01: [PR #41](https://github.com/voidbrain/Grover/pull/41) mapping check · F-020-T02: [PR #42](https://github.com/voidbrain/Grover/pull/42) tokens and Grover theme. [#40](https://github.com/voidbrain/Grover/pull/40) (record); [#41](https://github.com/voidbrain/Grover/pull/41) (green CI); [#42](https://github.com/voidbrain/Grover/pull/42) (green CI); [#59](https://github.com/voidbrain/Grover/pull/59) (coordinator prefix, green CI); [#112](https://github.com/voidbrain/Grover/pull/112) (F-020-T03 bricks:F-008-T03 dependency) |
 | Opened | 2026-11-25 |
 | Verification | Unit/integration · 2026-11-26 · F-020-T01 (#41) and F-020-T02 (#42, `theme.spec.ts`) green CI; remaining components and Human check (F-020-T08) · Pending |
 | Reviewed | 2026-12-06 |
