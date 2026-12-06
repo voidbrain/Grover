@@ -3,7 +3,7 @@
 Current work ledger, reviewed 5 December 2026 against main `87c13fe`. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 47 h agent + 11 h owner across 56 open steps of 22 features and 1 other record. 1 h of actual effort recorded on 3 steps. Generated from the task files.
+**Remaining effort:** 46.5 h agent + 11 h owner across 55 open steps of 21 features and 1 other record. 0.5 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -272,55 +272,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-24 |
 | Verification | Unit/integration · 2026-11-27 · F-008-T02 (#35) and F-008-T04 (#53 CI 45839382908, `apps/hub/test/alert-contract.test.ts`) green; Human · Pending (F-008-T03 NERV alert delivery) |
 | Reviewed | 2026-11-27 |
-
-</details>
-
----
-
-### <a id="f-014"></a>[✨ F-014](#top)
-
-**Plant page with statistics, as in the old app**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-014-T04 — Agent tries the feed markers on the plant page (Planned).
-
-| | |
-|---|---|
-| **Issue** | The old app's plant panel (tag `legacy-v1`, `components/plants/detail-panel/`) had a chart of the plant's probes with the phase's safe band and actuator events, ranges Today / Last week / Last month / From start, a doses bar, phase details, an event log and a table. The new app has only a chart per probe. Requested by the owner on 2026-11-24. |
-| **Reproduce** | `npm run dev`: there is no page for a plant; its readings, feeds and doses cannot be seen together. |
-| **Check** | A plant page (from the pot card and the plants page) shows: header (strain, generation and mother line, breeder, genetics, dates, days, current phase); charts of level, EC, pH and water temperature of its pot with the phase band and markers for feeds, bloom, flush and harvest, over Today / Last week / Last month / From start (from when it went into the pot); total water and nutrients given and the number of feeds; days in the tent, share of EC and pH readings in range, yield; a log of its feeds (EC/pH before and after), phase changes and its pot's alerts. Plants record when they are placed in a pot. Tests cover the statistics. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-014-t04"></a>F-014-T04 — Agent tries the feed markers on the plant page | 0.5 h | 0 h | 0.5 h | Planned | app | — |
-| 🟢 Small | **Total** | 1.5 h (3 of 4 steps) | 0.5 h (2 of 4 steps recorded) | 0.5 h | 3 of 4 completed | | |
-
-<details><summary>Done steps (3)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-014-t01"></a>F-014-T01 — Build the plant page | — | 0 h | Completed | [PR #25](https://github.com/voidbrain/Grover/pull/25) implementation |
-| — | <a id="f-014-t02"></a>F-014-T02 — Agent tries the plant page on the dev stack | 0.5 h | 0.25 h (stated) | Completed | [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work |
-| — | <a id="f-014-t03"></a>F-014-T03 — Record the try of the plant page; fix what it found | 0.5 h | 0.25 h (stated) | Completed | [PR #105](https://github.com/voidbrain/Grover/pull/105) try recorded |
-
-</details>
-
-<details>
-<summary>Next action, estimates and PR history</summary>
-
-[Full notes & evidence](work/records/F-014.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-014-T01: [PR #25](https://github.com/voidbrain/Grover/pull/25) implementation · F-014-T02: [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work · F-014-T03: [PR #105](https://github.com/voidbrain/Grover/pull/105) try recorded. [#25](https://github.com/voidbrain/Grover/pull/25); [#30](https://github.com/voidbrain/Grover/pull/30); [#90](https://github.com/voidbrain/Grover/pull/90); [#105](https://github.com/voidbrain/Grover/pull/105) |
-| Opened | 2026-11-24 |
-| Verification | 2026-11-24: PR CI green on #25 and the main run after merge (77851b1) green; the owner's try is pending. |
-| Reviewed | 2026-11-24 |
 
 </details>
 

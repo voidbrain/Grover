@@ -4,11 +4,12 @@
   "parent": "F-014",
   "title": "Agent tries the feed markers on the plant page",
   "goal": "The plant page's charts show a marker for each feed, the one part of F-014's Check the first try could not see",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "Found 2026-12-05 in F-014-T03 (queue 2 batch 8): F-014-T02's plant had no feed, so no feed marker was seen, and no client or hub test draws a feed marker (plant-page.spec.ts and plant-report.test.ts cover placed, ended and harvest markers only)",
     "On the dev stack (npm run dev, mock drivers), a feed runs for a pot with a growing plant; that plant's page shows a feed marker on the level, EC and pH charts at the feed's time, and Given per day shows the feed; screenshots kept locally, evidence recorded here",
-    "A missing or wrong marker becomes a B- record with a failing-first test; otherwise F-014 closes with this try in its Verification"
+    "A missing or wrong marker becomes a B- record with a failing-first test; otherwise F-014 closes with this try in its Verification",
+    "2026-12-06, done (queue 2 batch 9): on the dev stack (tools/dev.ts, mock drivers, a fresh GROVER_DEV_DIR outside the repo, invented demo data), NL5xHaze mother placed in Pot 1 (it has level, EC and pH probes), its probes read, a manual feed run to done (2 L, 08:31). The plant page shows a dashed \"Feed (done)\" marker at 08:31 on the level, EC and pH charts (Today and From Start; the placing marker at 00:00 too), 1 feed and 2 L given in the numbers, the feed in Given per day (12-06, 26.4 mL of nutrients) and \"Feed done 2 L · EC 1 · pH 7.01\" in the log. Water temperature has no probe in the demo, so no chart there. Screenshots kept on this Mac. No finding: F-014 closes with this try."
   ],
   "dependsOn": [
     "F-014-T03"
@@ -31,13 +32,15 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-05 at agent speed: one feed on the dev stack and a look at one page. Not a measurement.",
-    "reviewed": "2026-12-05",
-    "agentHours": 0.5,
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-05 at agent speed: one feed on the dev stack and a look at one page. Not a measurement. Implemented 2026-12-06: about 30 min, stated. Closed 2026-12-06.",
+    "reviewed": "2026-12-06",
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 0.5,
-    "estimateAgentHours": 0.5
+    "estimateAgentHours": 0.5,
+    "actualAgentHours": 0.5,
+    "actualSource": "stated"
   },
   "areas": [
     "app"
