@@ -18,6 +18,7 @@ import {
   Strain,
   Plant,
   isPlantClosed,
+  type ActuationSource,
   type Alert,
   type FeedView,
   type ProbeKind,
@@ -27,6 +28,23 @@ import {
 import { z } from 'zod';
 
 type Row = Record<string, SQLInputValue>;
+
+/** A timed switch (F-028): `onDuring` until `dueAt`, then the hub reverts it. Closed ones keep their outcome. */
+export interface SwitchTimer {
+  id: number;
+  actuatorId: string;
+  roomId: string;
+  onDuring: boolean;
+  /** The state before the timed switch: the revert target of an actuator with no schedule. */
+  beforeOn: boolean;
+  dueAt: number;
+  source: ActuationSource;
+  createdAt: number;
+  /** Reverts that could not reach the agent so far. */
+  failures: number;
+  closedAt: number | null;
+  outcome: string | null;
+}
 const bool = (v: unknown) => v === 1 || v === 1n;
 const json = (v: unknown) => JSON.parse(String(v));
 const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
@@ -769,6 +787,13 @@ export class Store {
       commandId: r['command_id'] == null ? null : String(r['command_id']),
     }));
   }
+  /** Whether the actuator's latest recorded actuation left it on (off when none). */
+  actuatorOn(actuatorId: string): boolean {
+    const r = this.db
+      .prepare('SELECT state FROM actuations WHERE actuator_id = ? ORDER BY at DESC LIMIT 1')
+      .get(actuatorId) as Row | undefined;
+    return r?.['state'] === 'on';
+  }
   addFault(agentId: string, at: number, subject: string, message: string): boolean {
     return (
       Number(
@@ -898,6 +923,54 @@ export class Store {
       .prepare(`SELECT MAX(requested_at) AS at FROM feeds WHERE pot_id = ? AND state != 'refused'`)
       .get(potId) as Row | undefined;
     return r?.['at'] == null ? null : Number(r['at']);
+  }
+
+  // ── timed switches (F-028) ─────────────────────────────────────────────────
+  addTimer(t: Omit<SwitchTimer, 'id' | 'failures' | 'closedAt' | 'outcome'>): SwitchTimer {
+    const res = this.db
+      .prepare(
+        'INSERT INTO switch_timers (actuator_id, room_id, on_during, before_on, due_at, source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      )
+      .run(t.actuatorId, t.roomId, t.onDuring ? 1 : 0, t.beforeOn ? 1 : 0, t.dueAt, t.source, t.createdAt);
+    return { ...t, id: Number(res.lastInsertRowid), failures: 0, closedAt: null, outcome: null };
+  }
+  /** Open timers, soonest first; of one room or one actuator when given. */
+  openTimers(filter: { roomId?: string; actuatorId?: string } = {}): SwitchTimer[] {
+    const rows = this.db
+      .prepare(
+        'SELECT * FROM switch_timers WHERE closed_at IS NULL AND (? IS NULL OR room_id = ?) AND (? IS NULL OR actuator_id = ?) ORDER BY due_at',
+      )
+      .all(filter.roomId ?? null, filter.roomId ?? null, filter.actuatorId ?? null, filter.actuatorId ?? null) as Row[];
+    return rows.map((r) => this.timer(r));
+  }
+  getTimer(id: number): SwitchTimer {
+    const r = this.db.prepare('SELECT * FROM switch_timers WHERE id = ?').get(id) as Row | undefined;
+    if (!r) throw new NotFound(`timer ${id}`);
+    return this.timer(r);
+  }
+  closeTimer(id: number, at: number, outcome: string): void {
+    this.db
+      .prepare('UPDATE switch_timers SET closed_at = ?, outcome = ? WHERE id = ? AND closed_at IS NULL')
+      .run(at, outcome, id);
+  }
+  timerFailed(id: number): number {
+    this.db.prepare('UPDATE switch_timers SET failures = failures + 1 WHERE id = ?').run(id);
+    return this.getTimer(id).failures;
+  }
+  private timer(r: Row): SwitchTimer {
+    return {
+      id: Number(r['id']),
+      actuatorId: String(r['actuator_id']),
+      roomId: String(r['room_id']),
+      onDuring: Number(r['on_during']) === 1,
+      beforeOn: Number(r['before_on']) === 1,
+      dueAt: Number(r['due_at']),
+      source: r['source'] as ActuationSource,
+      createdAt: Number(r['created_at']),
+      failures: Number(r['failures']),
+      closedAt: r['closed_at'] == null ? null : Number(r['closed_at']),
+      outcome: r['outcome'] == null ? null : String(r['outcome']),
+    };
   }
 
   // ── alerts ─────────────────────────────────────────────────────────────────

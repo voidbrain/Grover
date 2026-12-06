@@ -91,7 +91,7 @@ Protocol version 6 (2 added feeds, 3 the `dark` rule, 4 probe calibration: the h
 
 ## Timed switch
 
-Planned (F-028; owner decision 2026-11-26, "yes to both"): "spegni il ventilatore per 2 ore" switches the fan off and the hub switches it back on two hours later, whether or not NERV is still online.
+F-028 (owner decision 2026-11-26, "yes to both"): "spegni il ventilatore per 2 ore" switches the fan off and the hub switches it back on two hours later, whether or not NERV is still online. The hub side is built (F-028-T02: `switch_timers`, migration 11; [`timers.ts`](../apps/hub/src/timers.ts); `Commands.switch` takes `durationMinutes`); the MCP argument, the REST field and the client are F-028-T03.
 
 - **One tool.** `grover_switch` gains an optional `durationMinutes` (an integer, 1 to 1440; owner 2026-12-05: "24 h, longer with confirmation") instead of a new tool, so a timed switch is still one hardware call behind NERV's approval. The reply names the revert time in the hub's local time ("off until 16:30"). Without `durationMinutes` the tool behaves as today. The client's switch gets the same option (F-028-T03).
 - **Pumps never take a duration.** A pump keeps its bounded run (`grover_run_pump`, clamped to `maxRunMs`); `grover_switch` with `durationMinutes` on a pump is refused with a reason. Only lights, fans, recirculation and other switches can be timed.
@@ -99,6 +99,8 @@ Planned (F-028; owner decision 2026-11-26, "yes to both"): "spegni il ventilator
 - **What it reverts to** (owner 2026-12-05, "to what its schedule says"): what the actuator's schedule (or, for a light, the grow calendar) says at revert time, not the state before the timed switch; an actuator with no schedule goes back to the state it had before.
 - **What cancels it** (default): a later manual switch of the same actuator (UI or MCP), Stop all, a room mode change, or a new timed switch of the same actuator (which replaces it). A cancelled timer is kept in the log with its reason.
 - **Agent offline at revert time.** The revert goes through `Commands` like any switch; if the agent is offline (503), the hub retries every minute and raises an alert (`alerts/1`, kind `timed-switch-overdue`) after the first failure, cleared once the revert lands. It is never dropped silently.
+- **Source `timer`.** A revert is an ordinary switch command with actuation source `timer`, logged like any actuation. An agent older than the hub refuses that source (hub and agent update together), so its revert would be retried and alerted like an offline agent.
+- **Not yet: a schedule edge inside the timed period.** The agent acts on its window edges and knows nothing of the timer, so a window that starts or ends during the timed period still switches the actuator at its edge (owner answer 2 below wants the timer to hold). Recorded as F-032.
 - **Safety.** The agent's limits are unchanged: the timer only sends ordinary switch commands, so `silent` and `off` modes and every agent-side check still apply; a revert refused by the mode is logged and the timer closes with that reason.
 - **Later, not now.** The deadline could also be handed to the agent, so it reverts while the hub is down; that needs a protocol change (`PROTOCOL_VERSION`) and is left for a later record.
 
@@ -194,6 +196,7 @@ What NERV reads from `grover_alerts` and classifies by (nerv:F-122, [grover-aler
 | `feed:<potId>` | an automatic feed was refused (agent offline, tent not in normal mode, another feed running, a failed check, the agent refused it) | `warn` |
 | `feed:<potId>` | a feed stopped partway; everything was switched off | `bad` |
 | `agent:<agentId>` | a registered agent in a tent went offline | `bad` |
+| `timer:<actuatorId>` | a timed switch is due but the agent did not answer its revert; retried every minute, cleared when the revert lands or the timer closes (F-028) | `warn` |
 
 **Levels.** `warn`: something needs attention but nothing is running unsafely (a value left its range, or an automatic feed did not start). `bad`: something stopped that the owner must look at (a feed stopped partway with everything switched off, an agent offline so the tent runs on its own schedules). `level` is Grover's severity, not NERV's night class: NERV decides serious or minor from the key shape and the probe kind (nerv:F-122). A new key shape or a changed level changes that classification, hence the rule above.
 

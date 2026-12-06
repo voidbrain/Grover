@@ -119,6 +119,15 @@ export const MIGRATIONS: readonly string[] = [
   `
   ALTER TABLE plants ADD COLUMN ended_on TEXT;
   `,
+  // 11: timed switches (F-028): the hub reverts each when due, also after a restart; a closed one keeps its outcome.
+  `
+  CREATE TABLE switch_timers (
+    id INTEGER PRIMARY KEY, actuator_id TEXT NOT NULL, room_id TEXT NOT NULL, on_during INTEGER NOT NULL,
+    before_on INTEGER NOT NULL, due_at INTEGER NOT NULL, source TEXT NOT NULL, created_at INTEGER NOT NULL,
+    failures INTEGER NOT NULL DEFAULT 0, closed_at INTEGER, outcome TEXT
+  );
+  CREATE INDEX switch_timers_open ON switch_timers (due_at) WHERE closed_at IS NULL;
+  `,
 ];
 
 export function openDb(path: string): DatabaseSync {

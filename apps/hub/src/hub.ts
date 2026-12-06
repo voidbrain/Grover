@@ -13,6 +13,7 @@ import { PlantReports } from './plant-report.ts';
 import { createHttp } from './http.ts';
 import { startRetention } from './retention.ts';
 import { Store } from './store.ts';
+import { Timers } from './timers.ts';
 
 export interface Hub {
   config: HubConfig;
@@ -25,6 +26,7 @@ export interface Hub {
   plants: PlantCycle;
   lights: Lights;
   reports: PlantReports;
+  timers: Timers;
 }
 
 export interface RunningHub extends Hub {
@@ -51,7 +53,16 @@ export async function startHub(config: HubConfig): Promise<RunningHub> {
   const lights = new Lights(store, feeder);
   agents.setConfigAdjuster((c) => lights.apply(c));
   const reports = new PlantReports(store, config.timezone);
-  const hub: Hub = { config, store, bus, agents, commands, alerts, feeder, plants, lights, reports };
+  // A revert follows the schedules the agent runs on, calendar lights included.
+  const timers = new Timers(store, commands, alerts, {
+    timezone: config.timezone,
+    schedules: (roomId) => {
+      const agentId = store.getRoom(roomId).agentId;
+      return (agentId && agents.buildConfig(agentId)?.schedules) || store.roomSchedules(roomId);
+    },
+  });
+  timers.start();
+  const hub: Hub = { config, store, bus, agents, commands, alerts, feeder, plants, lights, reports, timers };
 
   const mqttPort = await agents.listen(config.mqttHost, config.mqttPort);
   const http = await createHttp(hub);
@@ -70,6 +81,7 @@ export async function startHub(config: HubConfig): Promise<RunningHub> {
     mqttPort,
     async close() {
       clearInterval(refresh);
+      timers.stop();
       stopRetention();
       feeder.stop();
       alerts.stop();

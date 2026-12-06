@@ -12,6 +12,9 @@ import type { Store } from './store.ts';
 
 export class Refused extends Error {}
 
+/** The longest timed switch (F-028, owner 2026-12-05: "24 h, longer with confirmation"). */
+export const MAX_TIMER_MINUTES = 1440;
+
 /**
  * Every single hardware action goes through here: the HTTP API and MCP tools (NERV). Feeds are planned by the Feeder
  * and run by the agent as one sequence with the same limits.
@@ -22,10 +25,12 @@ export class Commands {
   private readonly store: Store;
   private readonly agents: AgentLink;
   private readonly bus: Bus;
-  constructor(store: Store, agents: AgentLink, bus: Bus) {
+  private readonly now: () => number;
+  constructor(store: Store, agents: AgentLink, bus: Bus, now: () => number = Date.now) {
     this.store = store;
     this.agents = agents;
     this.bus = bus;
+    this.now = now;
   }
 
   private agentFor(roomId: string): string {
@@ -98,20 +103,74 @@ export class Commands {
     return { commandId: ack.id, ok: ack.ok, error: ack.error, value: ack.value };
   }
 
-  async switch(actuatorId: string, on: boolean, source: ActuationSource): Promise<CommandResult> {
+  /**
+   * Switches an actuator on or off. With `durationMinutes` (F-028) the hub records a timer, before the command is
+   * sent, and `Timers` switches it back when it is due. Any other switch of the same actuator cancels its open
+   * timer; a new timed one replaces it. Source `timer` is that revert, and cancels nothing.
+   */
+  async switch(
+    actuatorId: string,
+    on: boolean,
+    source: ActuationSource,
+    durationMinutes?: number,
+  ): Promise<CommandResult> {
     const a = this.store.getActuator(actuatorId);
     const room = this.store.getRoom(a.roomId);
     if (!a.enabled) throw new Refused(`actuator ${a.id} is disabled`);
+    if (durationMinutes !== undefined) {
+      if (isPump(a.kind)) throw new Refused(`${a.id} is a pump: it takes a bounded run, not a timed switch`);
+      if (!Number.isInteger(durationMinutes) || durationMinutes < 1)
+        throw new Refused('a timed switch lasts a whole number of minutes, at least 1');
+      if (durationMinutes > MAX_TIMER_MINUTES)
+        throw new Refused(
+          `a timed switch lasts at most 24 hours (${MAX_TIMER_MINUTES} minutes); a longer one needs the owner's confirmation`,
+        );
+    }
     if (isPump(a.kind) && on) throw new Refused(`${a.id} is a pump: use a bounded run`);
     if (on && room.mode === 'off') throw new Refused('room is off');
     if (on && room.mode === 'silent' && a.kind !== 'light')
       throw new Refused('room is silent: only lights can switch on');
-    const ack = await this.agents.command(this.agentFor(a.roomId), { kind: 'switch', actuatorId, on, source });
+    let timerId: number | null = null;
+    if (source !== 'timer') {
+      const replaced = this.store.openTimers({ actuatorId })[0];
+      this.cancelTimers(
+        { actuatorId },
+        durationMinutes === undefined
+          ? `cancelled: switched ${on ? 'on' : 'off'} (${source})`
+          : 'replaced by a new timer',
+      );
+      if (durationMinutes !== undefined) {
+        const now = this.now();
+        timerId = this.store.addTimer({
+          actuatorId,
+          roomId: a.roomId,
+          onDuring: on,
+          // A replaced timer keeps what was there before the first one.
+          beforeOn: replaced ? replaced.beforeOn : this.store.actuatorOn(actuatorId),
+          dueAt: now + durationMinutes * 60_000,
+          source,
+          createdAt: now,
+        }).id;
+      }
+    }
+    let ack;
+    try {
+      ack = await this.agents.command(this.agentFor(a.roomId), { kind: 'switch', actuatorId, on, source });
+    } catch (err) {
+      if (timerId !== null) this.store.closeTimer(timerId, this.now(), `not switched: ${(err as Error).message}`);
+      throw err;
+    }
+    if (timerId !== null && !ack.ok) this.store.closeTimer(timerId, this.now(), `not switched: ${ack.error}`);
     return { commandId: ack.id, ok: ack.ok, error: ack.error, value: ack.value };
+  }
+
+  private cancelTimers(filter: { roomId?: string; actuatorId?: string }, outcome: string): void {
+    for (const t of this.store.openTimers(filter)) this.store.closeTimer(t.id, this.now(), outcome);
   }
 
   /** Emergency stop: everything in the room off now. */
   async stopAll(roomId: string, source: ActuationSource): Promise<CommandResult> {
+    this.cancelTimers({ roomId }, 'cancelled: Stop all');
     const ack = await this.agents.command(this.agentFor(roomId), { kind: 'stop_all', source });
     return { commandId: ack.id, ok: ack.ok, error: ack.error, value: ack.value };
   }
@@ -119,6 +178,7 @@ export class Commands {
   /** Changes the mode and pushes it to the agent. The agent applies it even if it misses this moment (retained config). */
   setMode(roomId: string, mode: OperatingMode): void {
     const room = this.store.getRoom(roomId);
+    if (mode !== room.mode) this.cancelTimers({ roomId }, `cancelled: mode changed to ${mode}`);
     this.store.putRoom({ ...room, mode });
     if (room.agentId) this.agents.publishConfig(room.agentId);
     this.bus.emit({ type: 'room', roomId, mode });
