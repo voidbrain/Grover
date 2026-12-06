@@ -23,6 +23,7 @@ import type {
   Reading,
   Room,
   Schedule,
+  SwitchTimerView,
 } from '@grover/contracts';
 
 export type FeedPreview =
@@ -61,6 +62,7 @@ export interface Snapshot {
   agents: AgentView[];
   latest: Reading[];
   alerts: Alert[];
+  timers?: SwitchTimerView[];
   feeds: FeedView[];
   /** The phase each pot is fed for: its plant's own, or the tent's (null: none). */
   potPhases: Record<string, { phase: Phase; day: number; source: 'plant' | 'tent'; plantId: string | null } | null>;
@@ -252,10 +254,22 @@ export class Hub {
     if (!result?.ok) this.endPending(actuatorId);
     return result;
   }
-  switch(actuatorId: string, on: boolean) {
+  switch(actuatorId: string, on: boolean, durationMinutes?: number) {
     return this.act(`act:${actuatorId}`, () =>
-      firstValueFrom(this.http.post<CommandResult>(`/api/actuators/${actuatorId}/switch`, { on })),
+      firstValueFrom(
+        this.http.post<CommandResult>(
+          `/api/actuators/${actuatorId}/switch`,
+          durationMinutes === undefined ? { on } : { on, durationMinutes },
+        ),
+      ),
     );
+  }
+  cancelTimer(actuatorId: string) {
+    return this.act(`timer:${actuatorId}`, async () => {
+      const res = await firstValueFrom(this.http.delete<{ cancelled: boolean }>(`/api/actuators/${actuatorId}/timer`));
+      await this.refresh();
+      return res;
+    });
   }
   stop(roomId: string) {
     return this.act(`room:${roomId}`, () =>

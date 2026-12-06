@@ -83,6 +83,20 @@ export class RoomCard {
     ),
   );
 
+  protected timerFor(actuatorId: string) {
+    return (this.snap()?.timers ?? []).find((t) => t.actuatorId === actuatorId) ?? null;
+  }
+
+  protected timerRemaining(dueAt: number): string {
+    const mins = Math.max(1, Math.ceil((dueAt - this.clock.now()) / 60_000));
+    if (mins >= 60) {
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return m ? `${h} h ${m} min left` : `${h} h left`;
+    }
+    return `${mins} min left`;
+  }
+
   protected readonly pots = computed(() => {
     const all = this.probes();
     const shared = (kind: Probe['kind']) => all.find((p) => p.potId === null && p.tank === null && p.kind === kind);

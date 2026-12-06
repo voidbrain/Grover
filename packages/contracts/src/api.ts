@@ -12,7 +12,18 @@ export const RunRequest = z
   .refine((r) => (r.durationMs === undefined) !== (r.ml === undefined), 'give exactly one of durationMs or ml');
 export type RunRequest = z.infer<typeof RunRequest>;
 
-export const SwitchRequest = z.object({ on: z.boolean() });
+export const SwitchRequest = z.object({
+  on: z.boolean(),
+  durationMinutes: z.number().int().min(1).max(1440).optional(),
+});
+export interface SwitchTimerView {
+  id: number;
+  actuatorId: string;
+  roomId: string;
+  on: boolean;
+  setAt: number;
+  dueAt: number;
+}
 export const ModeRequest = z.object({ mode: OperatingMode });
 
 export const CommandResult = z.object({
