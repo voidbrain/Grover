@@ -3,7 +3,7 @@
 Current work ledger, reviewed 5 December 2026 against main `87c13fe`. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 45.5 h agent + 11 h owner across 54 open steps of 22 features. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 44 h agent + 11 h owner across 53 open steps of 22 features. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -377,55 +377,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 </details>
 
 ---
-### <a id="f-028"></a>[✨ F-028](#top)
-
-**Timed switch: "spegni il ventilatore per 2 ore", reverted by the hub**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | [F-027-T02](#f-027-t02) | [F-032-T01](#f-032-t01) | 🤖 | — | — |
-
-💻 **→** Next: F-028-T03 — MCP argument, REST and client: set, show and cancel a timer (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner decision 2026-11-26 in chat: "yes to both", including a timed switch in Grover ("spegni il ventilatore per 2 ore") via MCP behind NERV's approval. `grover_switch` takes only `actuatorId` and `on` (`apps/hub/src/mcp.ts`), so a timed request can only switch and leave it. The owner uses all modules in Italian. |
-| **Reproduce** | Ask NERV "spegni il ventilatore per 2 ore": at best the fan goes off and stays off; nothing turns it back on. |
-| **Check** | A written design (F-028-T01); the hub stores the timer and reverts on time even with NERV offline and after a hub restart, cancels on a later command, retries and alerts when the agent is offline (F-028-T02); `grover_switch` gains an optional bounded `durationMinutes`, still a hardware tool behind NERV's approval, with the timer shown and cancellable in the client (F-028-T03); grover-v1 cases in Italian and English (F-028-T04). |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-028-t03"></a>F-028-T03 — MCP argument, REST and client: set, show and cancel a timer | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | [F-028-T04](#f-028-t04), [F-032-T01](#f-032-t01) | app | 🤖 | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #111](https://github.com/voidbrain/Grover/pull/111) implemented |
-| 🟢 Small | <a id="f-028-t04"></a>F-028-T04 — grover-v1 timed cases, Italian and English | 0.5 h | 0 h | 0.5 h | Planned | [F-028-T03](#f-028-t03), [F-027-T02](#f-027-t02) | — | app | ⏳ 🤖 | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan |
-| 🟡 Medium | **Total** | 4.5 h (4 of 5 steps) | 2 h (2 of 5 steps recorded) | 2 h | 3 of 5 completed | | | | | |
-
-<details><summary>Done steps (3)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-028-t01"></a>F-028-T01 — Design the timed switch in docs/DESIGN.md | 0.5 h | 0.5 h (stated) | Completed | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan |
-| — | <a id="f-028-t02"></a>F-028-T02 — Hub timers: store, revert, cancel, restart | 2 h | 1.5 h (stated) | Completed | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #108](https://github.com/voidbrain/Grover/pull/108) feature; [PR #109](https://github.com/voidbrain/Grover/pull/109) closed |
-| — | <a id="f-028-t05"></a>F-028-T05 — Owner answers the four timed-switch questions | — | 0 h | Completed | [PR #99](https://github.com/voidbrain/Grover/pull/99); [PR #106](https://github.com/voidbrain/Grover/pull/106) |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-028.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-028-T01: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan · F-028-T02: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #108](https://github.com/voidbrain/Grover/pull/108) feature; [PR #109](https://github.com/voidbrain/Grover/pull/109) closed · F-028-T03: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #111](https://github.com/voidbrain/Grover/pull/111) implemented · F-028-T04: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan · F-028-T05: [PR #99](https://github.com/voidbrain/Grover/pull/99); [PR #106](https://github.com/voidbrain/Grover/pull/106). Plan: [#56](https://github.com/voidbrain/Grover/pull/56) (green CI); [#92](https://github.com/voidbrain/Grover/pull/92); [#108](https://github.com/voidbrain/Grover/pull/108) |
-| Opened | 2026-11-26 |
-| Verification | Pending |
-| Reviewed | 2026-11-27 |
-
-</details>
-
----
 ### <a id="f-019"></a>[✨ F-019](#top)
 
 **Install Grover as a web app on the phone**
@@ -547,6 +498,55 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-025-T01: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan. [#52](https://github.com/voidbrain/Grover/pull/52) (plan, green CI); [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26; [#93](https://github.com/voidbrain/Grover/pull/93) |
+| Opened | 2026-11-26 |
+| Verification | Pending |
+| Reviewed | 2026-11-27 |
+
+</details>
+
+---
+### <a id="f-028"></a>[✨ F-028](#top)
+
+**Timed switch: "spegni il ventilatore per 2 ore", reverted by the hub**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | [F-027-T02](#f-027-t02) | — | ⏳ | — | — |
+
+💻 **→** Next: F-028-T04 — grover-v1 timed cases, Italian and English (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner decision 2026-11-26 in chat: "yes to both", including a timed switch in Grover ("spegni il ventilatore per 2 ore") via MCP behind NERV's approval. `grover_switch` takes only `actuatorId` and `on` (`apps/hub/src/mcp.ts`), so a timed request can only switch and leave it. The owner uses all modules in Italian. |
+| **Reproduce** | Ask NERV "spegni il ventilatore per 2 ore": at best the fan goes off and stays off; nothing turns it back on. |
+| **Check** | A written design (F-028-T01); the hub stores the timer and reverts on time even with NERV offline and after a hub restart, cancels on a later command, retries and alerts when the agent is offline (F-028-T02); `grover_switch` gains an optional bounded `durationMinutes`, still a hardware tool behind NERV's approval, with the timer shown and cancellable in the client (F-028-T03); grover-v1 cases in Italian and English (F-028-T04). |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-028-t04"></a>F-028-T04 — grover-v1 timed cases, Italian and English | 0.5 h | 0 h | 0.5 h | Planned | [F-027-T02](#f-027-t02) | — | app | ⏳ 🤖 | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan |
+| 🟢 Small | **Total** | 4.5 h (4 of 5 steps) | 2 h (2 of 5 steps recorded) | 0.5 h | 4 of 5 completed | | | | | |
+
+<details><summary>Done steps (4)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-028-t01"></a>F-028-T01 — Design the timed switch in docs/DESIGN.md | 0.5 h | 0.5 h (stated) | Completed | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan |
+| — | <a id="f-028-t02"></a>F-028-T02 — Hub timers: store, revert, cancel, restart | 2 h | 1.5 h (stated) | Completed | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #108](https://github.com/voidbrain/Grover/pull/108) feature; [PR #109](https://github.com/voidbrain/Grover/pull/109) closed |
+| — | <a id="f-028-t03"></a>F-028-T03 — MCP argument, REST and client: set, show and cancel a timer | 1.5 h | 0 h | Completed | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #111](https://github.com/voidbrain/Grover/pull/111) implemented |
+| — | <a id="f-028-t05"></a>F-028-T05 — Owner answers the four timed-switch questions | — | 0 h | Completed | [PR #99](https://github.com/voidbrain/Grover/pull/99); [PR #106](https://github.com/voidbrain/Grover/pull/106) |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-028.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-028-T01: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan · F-028-T02: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #108](https://github.com/voidbrain/Grover/pull/108) feature; [PR #109](https://github.com/voidbrain/Grover/pull/109) closed · F-028-T03: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #111](https://github.com/voidbrain/Grover/pull/111) implemented · F-028-T04: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan · F-028-T05: [PR #99](https://github.com/voidbrain/Grover/pull/99); [PR #106](https://github.com/voidbrain/Grover/pull/106). Plan: [#56](https://github.com/voidbrain/Grover/pull/56) (green CI); [#92](https://github.com/voidbrain/Grover/pull/92); [#108](https://github.com/voidbrain/Grover/pull/108) |
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-27 |
@@ -766,7 +766,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | [F-028-T03](#f-028-t03) | — | ⏳ | — | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-032-T01 — Hold the timed state across a schedule edge, test first (Planned).
 
@@ -778,10 +778,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-032-t01"></a>F-032-T01 — Hold the timed state across a schedule edge, test first | 1.5 h | 0 h | 1.5 h | Planned | [F-028-T03](#f-028-t03) | — | app | [PR #108](https://github.com/voidbrain/Grover/pull/108) recorded |
-| 🟡 Medium | **Total** | 1.5 h | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-032-t01"></a>F-032-T01 — Hold the timed state across a schedule edge, test first | 1.5 h | 0 h | 1.5 h | Planned | app | [PR #108](https://github.com/voidbrain/Grover/pull/108) recorded |
+| 🟡 Medium | **Total** | 1.5 h | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
