@@ -9,7 +9,7 @@
     "The lockfile has cross-spawn >= 7.1.1 and minimatch >= 11.0.10 (Dependabot #95 and #96, or one update replacing them), merged on green CI with the full checks (npm test incl. the hub e2e with MCP and static files, test:client, build)",
     "A lockfile-only update changes no behaviour, so no new test; if an update changes behaviour, a test that fails without the fix comes first",
     "The four alerts (#62-#65) show as fixed on GitHub; none is dismissed (owner only)",
-    "2026-12-06, done (queue 2 batch 9): Dependabot rebased both on main and the full CI (check: tests incl. hub e2e, test:client, build; agent-arm64) passed on each; #96 (cross-spawn 7.1.2) and #95 (minimatch 11.0.10) merged one at a time; main CI green at bf5436b; alerts #62-#65 show fixed (2026-12-06 07:34 and 07:38 UTC), none dismissed. Lockfile only: no behaviour change, no test."
+    "2026-12-06, done (queue 2 batch 9): Dependabot rebased both on main and the full CI (check: tests incl. hub e2e, test:client, build; agent-arm64) passed on each; #96 (cross-spawn 7.1.2) and #95 (minimatch 11.0.10) merged one at a time; main CI green at bf5436b; alerts #62-#65 show fixed (2026-12-06 07:34 and 07:38 UTC), none dismissed. Lockfile only: no behaviour change, no test (#107)."
   ],
   "dependsOn": [],
   "resources": [
