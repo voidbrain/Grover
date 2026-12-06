@@ -15,7 +15,8 @@ import { Store } from '../src/store.ts';
  */
 
 const FIELDS = ['key', 'level', 'message', 'potId', 'roomId', 'since'];
-const KEY = /^(probe:[a-z0-9][a-z0-9_-]*:(below|above)|feed:[a-z0-9][a-z0-9_-]*|agent:[a-z0-9][a-z0-9_-]*)$/;
+const KEY =
+  /^(probe:[a-z0-9][a-z0-9_-]*:(below|above)|feed:[a-z0-9][a-z0-9_-]*|agent:[a-z0-9][a-z0-9_-]*|timer:[a-z0-9][a-z0-9_-]*)$/;
 
 const ok = (): Promise<CommandAck> =>
   Promise.resolve({ id: 'x', ok: true, error: null, value: null, at: Date.now(), calibratedAt: null });

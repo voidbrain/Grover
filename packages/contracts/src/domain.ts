@@ -309,7 +309,8 @@ export const Reading = z.object({
 });
 export type Reading = z.infer<typeof Reading>;
 
-export const ActuationSource = z.enum(['schedule', 'manual', 'feed', 'mcp', 'safety']);
+/** `timer`: the hub reverting a timed switch (F-028). */
+export const ActuationSource = z.enum(['schedule', 'manual', 'feed', 'mcp', 'safety', 'timer']);
 export type ActuationSource = z.infer<typeof ActuationSource>;
 
 export const Actuation = z.object({
