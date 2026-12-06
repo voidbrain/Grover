@@ -3,7 +3,7 @@
 Current work ledger, reviewed 5 December 2026 against main `87c13fe`. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 46.5 h agent + 11 h owner across 57 open steps of 23 features and 1 other record. 2.5 h of actual effort recorded on 4 steps. Generated from the task files.
+**Remaining effort:** 45.5 h agent + 11 h owner across 55 open steps of 22 features. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -190,44 +190,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 </details>
 
 ---
-### <a id="b-023"></a>[🐞 B-023](#top)
-
-**Four open Dependabot alerts on main: cross-spawn (1 critical, 2 high) and minimatch (1 low)**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-023-T01 — Move cross-spawn and minimatch to patched versions, checks first (Planned).
-
-| | |
-|---|---|
-| **Issue** | Found 2026-12-05 (coordinator request, queue 2 batch 7): GitHub lists four open Dependabot alerts on `main`, all in `package-lock.json`. #62 critical, #63 high, #64 high: cross-spawn 7.0.6 (Windows-only command and argument injection; patched in 7.1.0 and 7.1.1), used by `@modelcontextprotocol/sdk` (hub) and eslint. #65 low: minimatch 11.0.9 (a proto key bypasses the shared matcher cache's weighting; patched in 11.0.10), used by `@fastify/static` (hub), eslint and typescript-eslint. The hub runs on Linux, so the cross-spawn paths are not reachable there, but the alerts stay open until the lockfile moves. Dependabot already opened [#96](https://github.com/voidbrain/Grover/pull/96) (cross-spawn 7.1.2) and [#95](https://github.com/voidbrain/Grover/pull/95) (minimatch 11.0.10), both green on 2026-12-05. |
-| **Reproduce** | `GH_REPO=voidbrain/Grover gh api repos/voidbrain/Grover/dependabot/alerts --jq '.[]\|select(.state=="open")\|.number'` lists 62–65; `npm ls cross-spawn minimatch` shows 7.0.6 and 11.0.9. |
-| **Check** | `npm ls` shows cross-spawn ≥ 7.1.1 and minimatch ≥ 11.0.10 on `main`; the full checks pass on the update (hub e2e incl. MCP and static files); the four alerts close on their own (none dismissed: dismissing is the owner's). |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-023-t01"></a>B-023-T01 — Move cross-spawn and minimatch to patched versions, checks first | 0.5 h | 0 h | 0.5 h | Planned | app |
-| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | |
-
-<details>
-<summary>Next action, estimates and PR history</summary>
-
-[Full notes & evidence](work/records/B-023.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Dependabot alerts #62–#65, 2026-12-05; [#95](https://github.com/voidbrain/Grover/pull/95), [#96](https://github.com/voidbrain/Grover/pull/96) (Dependabot); [#104](https://github.com/voidbrain/Grover/pull/104) |
-| Opened | 2026-12-05 |
-| Verification | Pending |
-| Reviewed | 2026-12-05 |
-
-</details>
-
----
 ### <a id="f-008"></a>[✨ F-008](#top)
 
 **Alerts for NERV: out-of-range values, offline agent, faults**
@@ -272,55 +234,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-24 |
 | Verification | Unit/integration · 2026-11-27 · F-008-T02 (#35) and F-008-T04 (#53 CI 45839382908, `apps/hub/test/alert-contract.test.ts`) green; Human · Pending (F-008-T03 NERV alert delivery) |
 | Reviewed | 2026-11-27 |
-
-</details>
-
----
-
-### <a id="f-014"></a>[✨ F-014](#top)
-
-**Plant page with statistics, as in the old app**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-014-T04 — Agent tries the feed markers on the plant page (Planned).
-
-| | |
-|---|---|
-| **Issue** | The old app's plant panel (tag `legacy-v1`, `components/plants/detail-panel/`) had a chart of the plant's probes with the phase's safe band and actuator events, ranges Today / Last week / Last month / From start, a doses bar, phase details, an event log and a table. The new app has only a chart per probe. Requested by the owner on 2026-11-24. |
-| **Reproduce** | `npm run dev`: there is no page for a plant; its readings, feeds and doses cannot be seen together. |
-| **Check** | A plant page (from the pot card and the plants page) shows: header (strain, generation and mother line, breeder, genetics, dates, days, current phase); charts of level, EC, pH and water temperature of its pot with the phase band and markers for feeds, bloom, flush and harvest, over Today / Last week / Last month / From start (from when it went into the pot); total water and nutrients given and the number of feeds; days in the tent, share of EC and pH readings in range, yield; a log of its feeds (EC/pH before and after), phase changes and its pot's alerts. Plants record when they are placed in a pot. Tests cover the statistics. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-014-t04"></a>F-014-T04 — Agent tries the feed markers on the plant page | 0.5 h | 0 h | 0.5 h | Planned | app | — |
-| 🟢 Small | **Total** | 1.5 h (3 of 4 steps) | 0.5 h (2 of 4 steps recorded) | 0.5 h | 3 of 4 completed | | |
-
-<details><summary>Done steps (3)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-014-t01"></a>F-014-T01 — Build the plant page | — | 0 h | Completed | [PR #25](https://github.com/voidbrain/Grover/pull/25) implementation |
-| — | <a id="f-014-t02"></a>F-014-T02 — Agent tries the plant page on the dev stack | 0.5 h | 0.25 h (stated) | Completed | [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work |
-| — | <a id="f-014-t03"></a>F-014-T03 — Record the try of the plant page; fix what it found | 0.5 h | 0.25 h (stated) | Completed | [PR #105](https://github.com/voidbrain/Grover/pull/105) try recorded |
-
-</details>
-
-<details>
-<summary>Next action, estimates and PR history</summary>
-
-[Full notes & evidence](work/records/F-014.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-014-T01: [PR #25](https://github.com/voidbrain/Grover/pull/25) implementation · F-014-T02: [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work · F-014-T03: [PR #105](https://github.com/voidbrain/Grover/pull/105) try recorded. [#25](https://github.com/voidbrain/Grover/pull/25); [#30](https://github.com/voidbrain/Grover/pull/30); [#90](https://github.com/voidbrain/Grover/pull/90); [#105](https://github.com/voidbrain/Grover/pull/105) |
-| Opened | 2026-11-24 |
-| Verification | 2026-11-24: PR CI green on #25 and the main run after merge (77851b1) green; the owner's try is pending. |
-| Reviewed | 2026-11-24 |
 
 </details>
 

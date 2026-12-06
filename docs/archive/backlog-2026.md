@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 5 | 7 |
+| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 6 | 8 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 5 | 15 |
 <!-- archive-recap:end -->
 
@@ -1125,6 +1125,76 @@ nerv chat "quali genetiche ho?"
 | Opened | 2026-11-24 |
 | Verification | 2026-12-05: agent try F-016-T02 on the dev stack (Weekend, Weekdays, Every day saved and named; no day refused), no finding; recorded in F-016-T03. |
 | Reviewed | 2026-11-24 |
+
+</details>
+
+---
+
+## Closed 2026-12-06
+
+### F-014
+
+**Plant page with statistics, as in the old app**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-06: F-014-T04 agent try on the dev stack 2026-12-06: feed markers on level, EC and pH charts, Given per day and log; no finding.
+
+| | |
+|---|---|
+| **Issue** | The old app's plant panel (tag `legacy-v1`, `components/plants/detail-panel/`) had a chart of the plant's probes with the phase's safe band and actuator events, ranges Today / Last week / Last month / From start, a doses bar, phase details, an event log and a table. The new app has only a chart per probe. Requested by the owner on 2026-11-24. |
+| **Reproduce** | `npm run dev`: there is no page for a plant; its readings, feeds and doses cannot be seen together. |
+| **Check** | A plant page (from the pot card and the plants page) shows: header (strain, generation and mother line, breeder, genetics, dates, days, current phase); charts of level, EC, pH and water temperature of its pot with the phase band and markers for feeds, bloom, flush and harvest, over Today / Last week / Last month / From start (from when it went into the pot); total water and nutrients given and the number of feeds; days in the tent, share of EC and pH readings in range, yield; a log of its feeds (EC/pH before and after), phase changes and its pot's alerts. Plants record when they are placed in a pot. Tests cover the statistics. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-06: F-014-T04 agent try on the dev stack 2026-12-06: feed markers on level, EC and pH charts, Given per day and log; no finding. 2026-12-05: F-014-T03 closed: B-020 and B-021 fixed and closed (#101, #102); the feed markers were not seen in the try, so F-014-T04 tries a plant with a feed; next F-014-T04. 2026-12-05: F-014-T02 closed: the agent tried the plant page (header, numbers, charts with bands, range switching, log); two findings: the same day's log events out of order, B-020, and an EC axis below zero, B-021. 2026-11-24: step plan adopted (owner decision, `workItems.featurePlans`): F-014-T01, F-014-T02, F-014-T03. Requested 2026-11-24 ("should also see stats, they were in the old"); scope taken from the legacy plant panel the same day. Built 2026-11-24 on `feat/f014-plant-page`: `placedOn` on plants (migration 7, set by Place in pot, editable), `phaseTimeline`, `plantStats` and `downsample` in contracts, `GET /api/plants/<id>/report?range=day|week|month|all` and the MCP tool `grover_plant_report`, the page at `/plants/<id>` (linked from the pot card and the plants page) with header, statistics, nutrient bars, four charts with phase bands and event markers, and a log. Checks: 3 contract tests, 2 hub tests, an e2e case (HTTP and MCP agree), 2 client specs. Review of #25 fixed test-first: a report over half a year of 5-minute readings took 12.5 s inside the hub (a date formatter per reading); now about 0.1 s (one formatter per zone, each probe read once between local midnights, days assigned in one pass), with a test bound; the report gives local midnights as instants, so a browser in another zone draws the grow's days; a harvested plant shows no alerts (they would be the next plant's) and keeps the history of probes switched off since; the page reloads when a feed of its pot changes state; the placing date must fall between start and harvest. Deviations from the check: the log shows the pot's open alerts only, because cleared alerts are not stored; on a day a plant is harvested and the next placed in the same pot, that day's readings and feeds count for both. Closes when CI passes and the owner has looked at a plant's page.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#25](https://github.com/voidbrain/Grover/pull/25); [#30](https://github.com/voidbrain/Grover/pull/30); [#90](https://github.com/voidbrain/Grover/pull/90); [#105](https://github.com/voidbrain/Grover/pull/105); [#107](https://github.com/voidbrain/Grover/pull/107) |
+| Opened | 2026-11-24 |
+| Verification | 2026-12-06: the agent's tries F-014-T02 (page, ranges, log) and F-014-T04 (feed markers) on the dev stack with invented demo data; findings B-020 and B-021 fixed (#101, #102). |
+| Reviewed | 2026-11-24 |
+
+</details>
+
+---
+
+### B-023
+
+**Four open Dependabot alerts on main: cross-spawn (1 critical, 2 high) and minimatch (1 low)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-06: #96 and #95 (Dependabot) merged on green CI, main green at bf5436b; alerts #62-#65 fixed, none dismissed; Test: none, lockfile only.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-05 (coordinator request, queue 2 batch 7): GitHub lists four open Dependabot alerts on `main`, all in `package-lock.json`. #62 critical, #63 high, #64 high: cross-spawn 7.0.6 (Windows-only command and argument injection; patched in 7.1.0 and 7.1.1), used by `@modelcontextprotocol/sdk` (hub) and eslint. #65 low: minimatch 11.0.9 (a proto key bypasses the shared matcher cache's weighting; patched in 11.0.10), used by `@fastify/static` (hub), eslint and typescript-eslint. The hub runs on Linux, so the cross-spawn paths are not reachable there, but the alerts stay open until the lockfile moves. Dependabot already opened [#96](https://github.com/voidbrain/Grover/pull/96) (cross-spawn 7.1.2) and [#95](https://github.com/voidbrain/Grover/pull/95) (minimatch 11.0.10), both green on 2026-12-05. |
+| **Reproduce** | `GH_REPO=voidbrain/Grover gh api repos/voidbrain/Grover/dependabot/alerts --jq '.[]\|select(.state=="open")\|.number'` lists 62–65; `npm ls cross-spawn minimatch` shows 7.0.6 and 11.0.9. |
+| **Check** | `npm ls` shows cross-spawn ≥ 7.1.1 and minimatch ≥ 11.0.10 on `main`; the full checks pass on the update (hub e2e incl. MCP and static files); the four alerts close on their own (none dismissed: dismissing is the owner's). |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-06: #96 and #95 (Dependabot) merged on green CI, main green at bf5436b; alerts #62-#65 fixed, none dismissed; Test: none, lockfile only. 2026-12-05: recorded; next B-023-T01 (land the lockfile updates).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Dependabot alerts #62–#65, 2026-12-05; [#95](https://github.com/voidbrain/Grover/pull/95), [#96](https://github.com/voidbrain/Grover/pull/96) (Dependabot); [#104](https://github.com/voidbrain/Grover/pull/104); [#107](https://github.com/voidbrain/Grover/pull/107) |
+| Opened | 2026-12-05 |
+| Verification | 2026-12-06: npm ls shows cross-spawn 7.1.2 and minimatch 11.0.10 on main; GitHub lists alerts #62-#65 as fixed. |
+| Reviewed | 2026-12-05 |
 
 </details>
 
