@@ -4,12 +4,13 @@
   "parent": "F-028",
   "title": "Hub timers: store, revert, cancel, restart",
   "goal": "A timed switch reverts on time from the hub alone",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner decision 2026-11-26 in chat: \"yes to both\", including a timed switch in Grover (\"spegni il ventilatore per 2 ore\") via MCP behind NERV's approval. Italian is required for every model-facing feature.",
     "A switch_timers table and a scheduler in the hub; Commands.switch takes an optional duration and records the timer; revert goes through Commands with source timer, logged like any actuation",
     "Tests with a fake clock and mock drivers: revert on time with NERV absent, overdue revert after a hub restart, cancel on a later switch, stop-all and mode change, agent offline at revert → retry and an alert, refusal of a duration on a pump",
-    "2026-12-06, implemented (queue 2 batch 9): migration 11 `switch_timers`; `Commands.switch(actuatorId, on, source, durationMinutes?)` records the timer before the command (1 to 1440 minutes; a pump refused), cancels an open timer on any later switch (a new timed one replaces it and keeps the state before the first), Stop all and a mode change cancel the room's timers, a closed timer keeps its outcome; `Timers` (apps/hub/src/timers.ts) checks at hub start and every minute, reverts with source `timer` to what the schedules say then (calendar lights included, through the agent's config) or to the state before when the actuator has no schedule; an agent that does not answer is retried every minute with alert `timer:<actuatorId>` (warn) until the revert lands; a refusal closes the timer with its reason. Tests: apps/hub/test/timers.test.ts (8, fake clock and fake agent). Not covered here: a schedule edge inside the timed period still switches the actuator (F-032)."
+    "2026-12-06, implemented (queue 2 batch 9): migration 11 `switch_timers`; `Commands.switch(actuatorId, on, source, durationMinutes?)` records the timer before the command (1 to 1440 minutes; a pump refused), cancels an open timer on any later switch (a new timed one replaces it and keeps the state before the first), Stop all and a mode change cancel the room's timers, a closed timer keeps its outcome; `Timers` (apps/hub/src/timers.ts) checks at hub start and every minute, reverts with source `timer` to what the schedules say then (calendar lights included, through the agent's config) or to the state before when the actuator has no schedule; an agent that does not answer is retried every minute with alert `timer:<actuatorId>` (warn) until the revert lands; a refusal closes the timer with its reason. Tests: apps/hub/test/timers.test.ts (8, fake clock and fake agent). Not covered here: a schedule edge inside the timed period still switches the actuator (F-032).",
+    "2026-12-06, closed (queue 2 batch 9 closing sweep): every check here is automated (fake clock, mock drivers, apps/hub/test/timers.test.ts); #108 merged on green CI (run 47624415549); no CI run on its branch or on main failed since. The schedule-edge gap is F-032-T01"
   ],
   "dependsOn": [
     "F-028-T01",
@@ -52,6 +53,10 @@
     {
       "pr": 108,
       "note": "feature"
+    },
+    {
+      "pr": 109,
+      "note": "closed"
     }
   ],
   "areas": [
