@@ -745,7 +745,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
 |---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-033-t01"></a>F-033-T01 — Reconcile to the current Harness release, with built backlog views | 3 h | 0 h | 3 h | Planned | `project-harness:F-139-T04`, `project-harness:F-140-T01` | — | [PR #115](https://github.com/voidbrain/Grover/pull/115) recorded; [PR #116](https://github.com/voidbrain/Grover/pull/116) recorded |
+| 🟡 Medium | <a id="f-033-t01"></a>F-033-T01 — Reconcile to the current Harness release, with built backlog views | 3 h | 0 h | 3 h | Planned | `project-harness:F-139-T04`, `project-harness:F-140-T01` | — | [PR #115](https://github.com/voidbrain/Grover/pull/115) recorded; [PR #116](https://github.com/voidbrain/Grover/pull/116) recorded; [PR #117](https://github.com/voidbrain/Grover/pull/117) recorded |
 | 🟡 Medium | **Total** | 3 h | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | | |
 
 <details>
@@ -755,7 +755,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-033-T01: [PR #115](https://github.com/voidbrain/Grover/pull/115) recorded; [PR #116](https://github.com/voidbrain/Grover/pull/116) recorded. Recorded 2026-12-10 |
+| PR / evidence | Steps: F-033-T01: [PR #115](https://github.com/voidbrain/Grover/pull/115) recorded; [PR #116](https://github.com/voidbrain/Grover/pull/116) recorded; [PR #117](https://github.com/voidbrain/Grover/pull/117) recorded. Recorded 2026-12-10 |
 | Opened | 2026-12-10 |
 | Verification | Pending |
 | Reviewed | 2026-12-10 |
