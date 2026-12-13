@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "B-025-T01",
+  "parent": "B-025",
+  "title": "Correct README step 4's registration command",
+  "goal": "Correct README step 4's registration command",
+  "status": "planned",
+  "acceptance": [
+    "A failing test or command shows the README command refused, then README step 4 sends -H 'content-type: application/json' -d '{}' and the same command issues a token"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 0.25
+  },
+  "prs": [
+    {
+      "pr": 122,
+      "note": "2026-12-13 gap review proposals 6, 16"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}
