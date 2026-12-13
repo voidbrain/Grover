@@ -11,8 +11,12 @@ const ID = /\b[BF]-\d{3}\b/;
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 // Repeated until nothing changes, so a comment that removal splices together is removed too.
 const withoutHtmlComments = (text: string): string => {
-  const next = text.replace(/<!--[\s\S]*?-->/g, '');
-  return next === text ? text : withoutHtmlComments(next);
+  let previous: string;
+  do {
+    previous = text;
+    text = text.replace(/<!--[\s\S]*?-->/g, '');
+  } while (text !== previous);
+  return text;
 };
 const sources = globSync(['apps/*/src/**/*.ts', 'packages/*/src/**/*.ts', 'apps/client/public/**/*.js'], { cwd: root })
   .map((f) => f.replaceAll('\\', '/'))
