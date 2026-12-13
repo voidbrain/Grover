@@ -65,4 +65,4 @@ The hub serves a prebuilt client (`apps/client/dist`). Pulling new code without 
 
 ## Working on it
 
-Read [AGENTS.md](AGENTS.md) first (it applies to people too), then the [backlog](docs/BACKLOG.md) and its [rules](docs/BACKLOG-RULES.md). UI work follows the [style guide](docs/STYLE-GUIDE.md).
+Read [AGENTS.md](AGENTS.md) first (it applies to people too), then the [backlog](https://github.com/voidbrain/Grover/blob/backlog-views/docs/BACKLOG.md) (published view; `npm run work:build` writes it locally) and its [rules](docs/BACKLOG-RULES.md). UI work follows the [style guide](docs/STYLE-GUIDE.md).

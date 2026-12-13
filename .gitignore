@@ -20,3 +20,6 @@ test-results/
 .harness/review-outcomes.json
 # The complete test report the quiet reporter pairs with (tools/quiet-reporter.mjs).
 .test-report.txt
+
+# Built backlog view: npm run work:build writes it; CI publishes it to the backlog-views branch
+docs/BACKLOG.md

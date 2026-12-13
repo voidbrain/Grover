@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-031",
+  "kind": "feature",
+  "title": "Ended plant state: history without a harvest",
+  "priority": "P3",
+  "opened": "2026-12-02",
+  "reviewed": "2026-12-02"
+}

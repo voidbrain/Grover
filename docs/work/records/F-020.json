@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-020",
+  "kind": "feature",
+  "title": "Adopt 🧱 bricks in the client",
+  "priority": "P3",
+  "opened": "2026-11-25",
+  "reviewed": "2026-12-06"
+}

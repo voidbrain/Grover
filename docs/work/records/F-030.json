@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-030",
+  "kind": "feature",
+  "title": "Probe page readings chart with 🧱 bricks `bx-line-chart`",
+  "priority": "P3",
+  "opened": "2026-12-01",
+  "reviewed": "2026-12-01"
+}

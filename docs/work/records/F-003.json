@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-003",
+  "kind": "feature",
+  "title": "Hardware bring-up on the Raspberry Pi",
+  "priority": "P1",
+  "opened": "2026-11-24",
+  "reviewed": "2026-11-24"
+}
