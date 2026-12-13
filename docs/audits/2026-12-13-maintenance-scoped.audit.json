@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "kind": "scoped",
+  "reviewed": "2026-12-13T21:22:13.000Z",
+  "baseline": "79765f47b94ad6d78fa63fea163eaac9a779997f",
+  "report": "docs/audits/2026-12-13-maintenance-scoped.md",
+  "areas": {
+    "security": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-13-maintenance-scoped.md: 4 code-scanning and 1 Dependabot alert read, flagged lines read, npm audit 0 after the css-what bump",
+      "limits": "Static alerts and advisories only; no penetration test or live check"
+    },
+    "delivery": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-13-maintenance-scoped.md: scheduled Maintenance freshness runs and logs, maintenance.mjs check on the baseline, main CI/CodeQL/Backlog views runs",
+      "limits": "The 2026-12-14 scheduled run not yet seen; no deploy run"
+    }
+  },
+  "findings": [
+    {
+      "id": "2026-12-13-1",
+      "text": "Code-scanning #1 polynomial ReDoS in slugify: fixed in this PR (B-024)",
+      "evidence": "packages/contracts/src/kinds.ts"
+    },
+    {
+      "id": "2026-12-13-2",
+      "text": "Code-scanning #4 incomplete comment removal in a test helper: fixed in this PR (B-024)",
+      "evidence": "apps/hub/test/user-text-ids.test.ts"
+    },
+    {
+      "id": "2026-12-13-3",
+      "text": "Dependabot #68 css-what: lockfile bump in this PR (B-024)",
+      "evidence": "package-lock.json"
+    },
+    {
+      "id": "2026-12-13-4",
+      "text": "Code-scanning #2 regex injection in the copied work-usage tool: fixed in the template, project-harness:B-142",
+      "evidence": "tools/work-usage.mjs"
+    },
+    {
+      "id": "2026-12-13-5",
+      "text": "Code-scanning #3 SHA-256 of a random agent token flagged as a password hash: false positive, dismissal is the owner's (B-024)",
+      "evidence": "apps/hub/src/store.ts"
+    },
+    {
+      "id": "2026-12-13-6",
+      "text": "Scheduled Maintenance freshness failed 2026-12-11..13 on a stale receipt, refreshed in #118",
+      "evidence": ".github/workflows/maintenance.yml"
+    }
+  ]
+}
