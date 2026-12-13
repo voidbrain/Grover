@@ -50,9 +50,9 @@ PRs #76–#103 merged on green CI (#95, #96 Dependabot still open, B-023). Recor
 
 ## 2026-12-13 — main `bbe176d`
 
-Health sweep #119: PRs #95–#118 (17) merged with no failing check. Harness reconcile not done here.
+Health sweep #120: PRs #95–#118 (17) merged with no failing check. Harness reconcile not done here.
 
-[#119](https://github.com/voidbrain/Grover/pull/119), records only, solution health sweep of 2026-12-13 on main `bbe176d`: the CI of every PR merged since the previous entry was read (none failed); PRs named by no record until this entry, all records-only sweeps, reconciles, releases or dependency bumps: #113, #114 (closing and verify sweeps).
+[#120](https://github.com/voidbrain/Grover/pull/120), records only, solution health sweep of 2026-12-13 on main `bbe176d`: the CI of every PR merged since the previous entry was read (none failed); PRs named by no record until this entry, all records-only sweeps, reconciles, releases or dependency bumps: #113, #114 (closing and verify sweeps).
 
 Kept implemented: F-030-T02 (the live Calvary hub visual check).
 
