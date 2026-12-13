@@ -9,7 +9,11 @@ import ts from 'typescript';
 // Every string and template literal in the source and every Angular template is scanned, so a new one fails here.
 const ID = /\b[BF]-\d{3}\b/;
 const root = fileURLToPath(new URL('../../../', import.meta.url));
-const withoutHtmlComments = (text: string) => text.replace(/<!--[\s\S]*?-->/g, '');
+// Repeated until nothing changes, so a comment that removal splices together is removed too.
+const withoutHtmlComments = (text: string): string => {
+  const next = text.replace(/<!--[\s\S]*?-->/g, '');
+  return next === text ? text : withoutHtmlComments(next);
+};
 const sources = globSync(['apps/*/src/**/*.ts', 'packages/*/src/**/*.ts', 'apps/client/public/**/*.js'], { cwd: root })
   .map((f) => f.replaceAll('\\', '/'))
   .filter((f) => !f.endsWith('.spec.ts'));
