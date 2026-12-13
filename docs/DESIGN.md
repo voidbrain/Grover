@@ -1,0 +1,238 @@
+# Grover design
+
+How Grover works today, checked against the code. Planned work lives in the [backlog](BACKLOG.md), not here. Numbers (phase ranges, doses, priors) live in the code and are linked, not copied.
+
+## Parts
+
+```
+           tailnet (Tailscale: MagicDNS + HTTPS via `tailscale serve`)
+ ┌──────────────┐   HTTP /api, WebSocket /api/live   ┌──────────────────────────────┐
+ │ Client       │ ─────────────────────────────────▶ │ HUB  apps/hub                │
+ │ Angular      │       served by the hub            │ SQLite: the source of truth  │
+ └──────────────┘                                    │ Commands, feeds, alerts      │
+ ┌──────────────┐   MCP /mcp (streamable HTTP)       │ embedded MQTT broker (aedes) │
+ │ NERV         │ ─────────────────────────────────▶ │                              │
+ └──────────────┘                                    └──────────────┬───────────────┘
+                                                        MQTT 1883   │  agents connect out
+                                                                    ▼
+                                                     AGENT apps/agent (one per Pi)
+                                                     drivers · safety · schedules · outbox
+```
+
+- **Contracts** (`packages/contracts`): every shape that crosses a boundary, as zod schemas, plus the pure logic both sides need (schedule rules, the feed planner, the dosing model). `@grover/contracts/kinds` is the zod-free subset the browser imports.
+- **Hub** (`apps/hub`): one process. `Store` (SQLite through `node:sqlite`, migrations in `db.ts`), `AgentLink` (broker, auth, topic ACLs, configs, request/ack commands), `Commands` (single hardware actions), `Feeder` (plans and starts feeds, learns from them, auto-feed), `Alerts`, `http.ts` (API, live socket, MCP, static client).
+- **Agent** (`apps/agent`): one per Raspberry Pi, one room each. `Actuators` (safety), `FeedRunner` (runs a feed step by step), drivers (`drivers/mock.ts` simulates the whole rig, `drivers/hardware.ts`), `Outbox` (durable event queue), `Agent` (config, schedule runner, commands).
+- **Client** (`apps/client`): dashboard per tent (alerts, tent probes, tank levels, each pot with its readings against the phase range, last feed, feed preview and "Feed now", switches, manual pump runs, mode, stop), a probe history chart, and Setup: rooms, pots, probes, actuators, schedules, grow calendars, agent registration, and plants, strains and breeders. Each pot card names its plant (strain, origin, breeder, genetics, THC). It reads `/api/snapshot`, follows `/api/live` and writes through the same `PUT`/`DELETE` routes as any API client; forms are checked with the contracts schemas before sending, and the hub checks again.
+
+Hub and agent are separate processes even on the same Pi, so the agent's safety does not depend on the hub staying up.
+
+## Domain
+
+Defined in [`domain.ts`](../packages/contracts/src/domain.ts) and [`kinds.ts`](../packages/contracts/src/kinds.ts).
+
+The rig (confirmed by the owner, F-011):
+
+```
+ supply tanks (each with a level probe)          mixing tank (level probe)        pots (each: level probe,
+ water · grow · micro · bloom · ripen · pH down ──supply pumps──▶  ▣  ──pot feed pump──▶ recirculation loop, pH/EC)
+```
+
+- **Room** (a tent): one agent; lights, fan and air temperature on schedules; a mode, `autoFeed`, a grow calendar with its day 1, and the mixing tank settings (`mixEmptyLevel`, `mixSettleSeconds`), the tap water's EC and pH, and `feedCooldownMinutes`.
+- **Pot**: `liters` (when full, scales pH corrections), `feedLiters` (largest batch) and `litersPerCm` (to tell whether a batch fits). Its probes and pumps carry its id: a level probe, pH/EC (or the tent's shared pair), a feed pump (`pump_transfer`) and a recirculation pump (`water_loop`, on a 24 h window).
+- **Probe**: air temperature, water temperature, water level, pH or EC, with a binding that tells the agent which driver to use. A level probe with a `tank` role measures a supply tank or the mixing tank. Any probe can have `alertBelow` / `alertAbove`.
+- **Actuator**: a *switch* (light, fan, recirculation: holds a state) or a *pump* (bounded runs only): the six supply pumps into the mixing tank, and the pots' feed pumps. Pumps have `maxRunMs` (hard cap) and `mlPerSecond` (calibration, needed to dose by volume).
+- **Nutrient colours** (F-017): a tent keeps a colour per supply tank (`tankColours`, only the ones that differ from the defaults in `kinds.ts`); the client shows it beside the tank, its pump and the plant page's dose bars.
+- **Schedule**: a target (probe or actuator) and a rule: `window` (on between two times, may wrap midnight), `at` (listed times), `every` (every N minutes from midnight), `dark` (held off). A schedule may name its weekdays (`days`, 1 Monday … 7 Sunday, F-016; none: every day); a window past midnight belongs to the day it started on (a 24-hour window, `from` equal to `to`, counts by calendar day), and on other days a window holds off, `dark` is not held and nothing fires. A switch turned on by hand holds until its window's next edge; a day its window does not run starts with an edge, so a hand switch on such a day, or on the evening before one, holds until midnight. An edge that would switch off never cuts another enabled window of the same switch that wants it on (a weekday and a weekend window on one light). Times are local to the hub's time zone, which travels in the agent config. Light schedules made from the grow calendar run every day.
+- **Calendar**: ordered phases, each with days, light hours, dose per 10 L and ranges for EC, pH, water temperature and level. The default calendar comes from the original Grover tables, with ripen alone in its own phase and a plain-water Flush phase at the end: [`DEFAULT_CALENDAR`](../packages/contracts/src/dosing.ts).
+- **What grows** ([`plants.ts`](../packages/contracts/src/plants.ts)): *breeders*; *strains* with their breeder, parent strains (ancestry, one level each, followed recursively), sativa share (indica is the rest), THC/CBD, flowering days, autoflower and notes saying where the numbers come from; *plants* with strain, the breeder the seed came from, generation (0 from seed, 1 first cutting, 2 a cutting of a cutting…), the mother plant it was cut from, its pot (or none), medium, dates (start, trim, bloom, flush, harvest), yield and notes. A strain or breeder still in use, or a strain listed as another's parent, cannot be deleted (409); deleting a pot takes its plant out of the pot, deleting a mother leaves its cuttings without one. Saving a reference to something that does not exist, or an ancestry loop, is refused (400). `npm run hub -- import-legacy <dump.sql>` adds the old Grover's breeders, strains and plants once (old pots do not map; strains take the breeder their plants share; a record with the same name is the same record; names whose ids collide get -2, -3… and are listed; dumps without column lists or cut short are refused).
+- **Plant cycle** (F-013, [`plant-cycle.ts`](../apps/hub/src/plant-cycle.ts)): every plant starts elsewhere (no pot; the nursery is not connected to the agent) and is placed in a free pot; a pot holds one growing plant. *Take cuttings* records N plants of the next generation (that plant as mother, same strain and breeder, no pot, started today), with a warning past generation 5; *Harvest* records the date and frees the pot (the plant keeps it as history); *Place in pot* puts a plant from elsewhere into a free pot. Pots can be staggered, so each pot is fed for its plant's own phase ([`phaseForPlant`](../packages/contracts/src/dosing.ts)): non-flowering phases from its start date, holding in the last one until its bloom date is recorded; flowering phases from the bloom date, then on into flushing; flushing from its flush date (holding in the last flowering phase when the calendar has no flushing one). A pot follows the tent's calendar when it has no growing plant, or its plant has no start date (or one in the future). Days count calendar dates in the hub's time zone (`GROVER_TZ`), so a day starts at local midnight. Note for existing grows: a plant that is already flowering needs its bloom date recorded, or it is fed as veg; and a pot with a started plant gets a phase (and can auto-feed) even when the tent's calendar has no start date.
+- **Light** (F-007, [`lights.ts`](../apps/hub/src/lights.ts), [`lighting.ts`](../packages/contracts/src/lighting.ts)): a tent's light either keeps its own schedules or follows the grow calendar (`lightFrom`). Following the calendar, the hub replaces the light's window schedules in the agent's config with the followed phase's `lightHours` from `lightStart` (0 hours keeps it dark, held on every tick so a light switched on by hand goes off again; 24 keeps it on); the schedules the owner stored are kept for switching back. The tent has one light, so with staggered pots it follows `lightPlantId`, or the most advanced plant (furthest phase, then most days), or the tent calendar when no pot has a plant. The hub re-sends configs every 10 minutes and after each plant change, so the window moves on its own when a phase changes. With nothing to follow (no calendar, no started plant, past the last phase) the light's own schedules run, and the dashboard says so. *Switch to bloom* and *Start flush* record today's date on a plant.
+- **Operating modes**: `normal` (everything runs), `silent` (probes and lights only), `off` (everything off, no readings).
+
+## Protocol (hub ↔ agent)
+
+[`mqtt.ts`](../packages/contracts/src/mqtt.ts). Agents authenticate with username = client id = agent id and a token the hub issued (`POST /api/agents/<id>/token`; only its hash is stored).
+
+| Topic | Direction | What |
+|---|---|---|
+| `grover/agents/<id>/status` | agent → hub | retained; last will = offline. Mode, running actuators, hash of the config it runs. |
+| `grover/agents/<id>/events` | agent → hub | readings, actuations, faults, feed progress; QoS 1, from the durable outbox. |
+| `grover/agents/<id>/config` | hub → agent | retained; everything the agent needs to run alone. Republished on every connect, after every setup or plant change, and every 10 minutes: phases move with the days, so a light that follows the calendar changes on its own (`Lights` adjusts each config as it is built). Recovery needs no resend: the broker runs inside the hub, and an agent gets its config whenever it connects. |
+| `grover/agents/<id>/commands` | hub → agent | `read`, `run` (bounded), `switch`, `stop_all`, `feed` (a whole plan). |
+| `grover/agents/<id>/acks` | agent → hub | one per command; the hub waits up to `GROVER_COMMAND_TIMEOUT_MS`. |
+
+Protocol version 6 (2 added feeds, 3 the `dark` rule, 4 probe calibration: the hub treats analog pH/EC probes of an agent reporting an older protocol as uncalibrated; 5 schedule weekdays, which an older agent would run every day; 6 the `l298n` binding; hub and agent update together: an older agent refuses a newer config and keeps its previous one). The hub stores each event once (readings keyed by probe and time, actuations by actuator, time and state), so the agent can replay its outbox safely after an outage. `configHash` lets the client show whether the agent runs the current settings.
+
+## HTTP API
+
+[`http.ts`](../apps/hub/src/http.ts); bodies and answers in [`api.ts`](../packages/contracts/src/api.ts), [`domain.ts`](../packages/contracts/src/domain.ts) and [`plants.ts`](../packages/contracts/src/plants.ts). Times are milliseconds since the epoch. POST and PUT take a JSON body (an empty `{}` where nothing is needed; anything but JSON is 415). Errors answer `{ error }` (with `issues` for an invalid body): 400 invalid body or reference, 404 unknown id, 409 refused or still in use, 503 agent offline, 504 no answer from the agent.
+
+| Route | Query or body | Answers |
+|---|---|---|
+| `GET /api/health` | | `{ ok, agents: [{ id, online }] }` |
+| `GET /api/snapshot` | | everything the client shows: rooms (with phase and light), pots and their phases, probes, actuators, schedules, calendars, breeders, strains, plants, `AgentView[]`, latest readings, `Alert[]`, the last 7 days of `FeedView[]`, probe kinds |
+| `GET /api/probes/<id>/readings` | `since`, `until` (default: the last 24 h) | `Reading[]`, oldest first, at most 5000 |
+| `GET /api/actuations` | `since` (default: the last 24 h), `actuatorId` | `Actuation[]`, newest first, at most 500 |
+| `GET /api/faults` | `since` (default: the last 7 days) | `{ agentId, at, subject, message }[]`, newest first, at most 200 |
+| `GET /api/alerts` | | `Alert[]` ("Alert contract" below) |
+| `GET /api/feeds` | `since` (default: the last 7 days), `potId` | `FeedView[]`, newest first, at most 200 |
+| `GET /api/pots/<id>/feed` | | the feed the hub would run now: plan or refusal, with the pot's EC and pH |
+| `GET /api/plants/<id>/report` | `range`: `day`, `week`, `month` or `all` (default) | `PlantReport` |
+| `POST /api/probes/<id>/read`, `/read-raw` | | `CommandResult`; a raw read is not stored |
+| `POST /api/actuators/<id>/run` | `RunRequest` (`durationMs`) | `CommandResult` |
+| `POST /api/actuators/<id>/switch` | `SwitchRequest` (`on`) | `CommandResult` |
+| `POST /api/rooms/<id>/stop` | | `CommandResult`: Stop all on the room's agent |
+| `PUT /api/rooms/<id>/mode` | `ModeRequest` (`mode`) | the room |
+| `POST /api/pots/<id>/feed` | | `FeedView` |
+| `POST /api/plants/<id>/cuttings`, `/bloom`, `/flush`, `/harvest`, `/end`; `POST /api/pots/<id>/place` | `CuttingsRequest`, none, none, `HarvestRequest`, `EndPlantRequest`, `PlaceRequest` | the plant (cuttings: `{ plants, warning }`); configs are republished |
+| `PUT`, `DELETE /api/<rooms, pots, probes, actuators, schedules, calendars, breeders, strains, plants>/<id>` | the entity (`domain.ts`, `plants.ts`) | the saved entity, or 204; configs are republished |
+| `POST /api/agents/<id>/token`, `DELETE /api/agents/<id>` | | `{ agentId, token }` (shown once), or 204; the agent's connection is dropped |
+| `GET /api/live` (WebSocket) | | `LiveEvent` messages |
+
+## Timed switch
+
+F-028 (owner decision 2026-11-26, "yes to both"): "spegni il ventilatore per 2 ore" switches the fan off and the hub switches it back on two hours later, whether or not NERV is still online. The hub side is built (F-028-T02: `switch_timers`, migration 11; [`timers.ts`](../apps/hub/src/timers.ts); `Commands.switch` takes `durationMinutes`); the MCP argument, the REST field and the client are F-028-T03.
+
+- **One tool.** `grover_switch` gains an optional `durationMinutes` (an integer, 1 to 1440; owner 2026-12-05: "24 h, longer with confirmation") instead of a new tool, so a timed switch is still one hardware call behind NERV's approval. The reply names the revert time in the hub's local time ("off until 16:30"). Without `durationMinutes` the tool behaves as today. The client's switch gets the same option (F-028-T03).
+- **Pumps never take a duration.** A pump keeps its bounded run (`grover_run_pump`, clamped to `maxRunMs`); `grover_switch` with `durationMinutes` on a pump is refused with a reason. Only lights, fans, recirculation and other switches can be timed.
+- **The hub owns the timer.** It is a row in the hub's SQLite (actuator, revert state, due time, source, created), written before the switch command is sent. A timer checker runs every minute and at hub start, so a revert that fell due while the hub was down runs at once after a restart. NERV holds nothing: it may be offline when the time comes.
+- **What it reverts to** (owner 2026-12-05, "to what its schedule says"): what the actuator's schedule (or, for a light, the grow calendar) says at revert time, not the state before the timed switch; an actuator with no schedule goes back to the state it had before.
+- **What cancels it** (default): a later manual switch of the same actuator (UI or MCP), Stop all, a room mode change, or a new timed switch of the same actuator (which replaces it). A cancelled timer is kept in the log with its reason.
+- **Agent offline at revert time.** The revert goes through `Commands` like any switch; if the agent is offline (503), the hub retries every minute and raises an alert (`alerts/1`, kind `timed-switch-overdue`) after the first failure, cleared once the revert lands. It is never dropped silently.
+- **Source `timer`.** A revert is an ordinary switch command with actuation source `timer`, logged like any actuation. An agent older than the hub refuses that source (hub and agent update together), so its revert would be retried and alerted like an offline agent.
+- **Not yet: a schedule edge inside the timed period.** The agent acts on its window edges and knows nothing of the timer, so a window that starts or ends during the timed period still switches the actuator at its edge (owner answer 2 below wants the timer to hold). Recorded as F-032.
+- **Safety.** The agent's limits are unchanged: the timer only sends ordinary switch commands, so `silent` and `off` modes and every agent-side check still apply; a revert refused by the mode is logged and the timer closes with that reason.
+- **Later, not now.** The deadline could also be handed to the agent, so it reverts while the hub is down; that needs a protocol change (`PROTOCOL_VERSION`) and is left for a later record.
+
+Owner answers (F-028-T05, 2026-12-05 in chat):
+
+1. When the time is up, the switch follows what its schedule says at that moment (owner: "to what its schedule says").
+2. A schedule start or end inside the timed period does not cancel the timer: the timer holds until its end (owner: "timer holds").
+3. Longest duration: 24 hours; a longer timer needs the owner's explicit confirmation (owner: "24 h, longer with confirmation"). The tool takes up to 1440 minutes; a request above 24 hours is refused with a message, and NERV asks the owner to confirm before it sends a longer one in parts or as a schedule change. The cap stops a forgotten or misheard timer ("per 2 giorni") holding a switch for days.
+4. A timed switch is possible from the dashboard and by asking NERV (owner: "both"; F-028-T03).
+
+## Safety
+
+Enforced on the agent ([`actuators.ts`](../apps/agent/src/actuators.ts)) whatever the hub sends, and checked again by the hub ([`commands.ts`](../apps/hub/src/commands.ts)) so refusals come back early with a reason:
+
+- Pumps only run bounded: a run is clamped to `maxRunMs`, which every pump must have (above 0; the schema and the agent both refuse a pump without one); a pump cannot be switched on.
+- One pump at a time (shared supply; a dose must not mix mid-measurement). Runs queue, but a pump that is already waiting or running cannot be queued again (B-005).
+- A watchdog on every tick forces off any pump past its cap, even if its timer was lost.
+- A switch-on that fails is switched off again at once; if that fails too, the actuator is treated like one that failed to switch off (reported on, stuck: no other pump runs, the watchdog retries off), since the failed write may have reached the relay (B-007).
+- Config change, `stop_all`, `off` mode, SIGINT/SIGTERM and uncaught errors turn everything off and drop every queued run, including one whose relay is still switching on: nothing starts after a stop. Drivers start with outputs off; MCP23017 pins stay inputs until claimed and are set to their off level (high for active-low relays) before they become outputs and again at shutdown; an L298N pump's IN1, IN2 and EN are all claimed low, and IN2 is never driven high.
+- A relay that fails to switch off stays reported on, the watchdog retries it on every tick, and no pump runs until it is off.
+- A feed that aborts stops the pumps only: lights, fans and recirculation keep their schedule. Scheduled pump runs wait while a feed runs. A window switch that fails is retried on the next tick.
+- No pump runs by hand while a feed runs (hub and agent both refuse).
+- `silent` keeps only lights; `off` refuses everything.
+- Window schedules act on edges only, so a manual switch holds until the next window boundary.
+- A feed runs one at a time per agent; every check failure, failed reading, Stop all, mode change away from normal or hardware settings change aborts it with everything off and the reason reported.
+
+## Who can reach the hub
+
+Installable (F-019): the client has a web app manifest and a service worker (`apps/client/public/sw.js`, registered in production builds only). The worker keeps the app's own files (the page, the scripts and styles it names, icons) so the installed app opens without the hub and shows the last snapshot the client cached; it never answers `/api` or `/mcp`, so data and commands always go to the hub. It serves the kept page when the hub cannot be reached or a proxy answers 5xx, never keeps a page as a script, and drops the old build's files when the page names new ones; the hub answers a missing file with 404, not the page. Install needs HTTPS, which `tailscale serve` gives. Notifications are NERV's (F-008), not the browser's.
+
+The hub listens on loopback; `tailscale serve` publishes it to the tailnet. On top of that it refuses requests whose Host is not loopback or in `GROVER_ALLOWED_HOSTS` (DNS rebinding), whose browser Origin is foreign (cross-site requests and WebSockets), and POST/PUT without a JSON body (cross-site forms). MQTT needs a per-agent token and confines each agent to its own topics.
+
+## Offline behaviour
+
+- **Agent without hub**: keeps its cached config (`<state>/config.json`), runs schedules and windows, queues events in `<state>/outbox.sqlite` (capped at 200 000 events) and sends them when the hub is back. No feeds: they are planned by the hub.
+- **Client without hub**: shows the last snapshot (browser storage) with an "Offline" badge; actions are disabled. Setup is not editable offline.
+- **Hub without agent**: commands answer 503 (agent offline); the dashboard shows when the agent was last seen. A feed stays open while the agent is offline or the hub restarts (the agent may still be running it); it is closed when a status from the agent, newer than its answer to the feed and with an empty outbox, says it is not running it.
+
+## Data retention
+
+- **Readings** of the last 30 days stay as they came (every 5 minutes or so). Older ones are downsampled to one per probe per clock hour (UTC), the hour's first reading with its own value ([`retention.ts`](../apps/hub/src/retention.ts), `Store.downsampleReadings`): the hub runs it when it starts and every hour. History charts and plant reports read the same table, so a range older than 30 days has hourly points. A reading the agent replays from its outbox after that is stored again and removed on the next run. Actuations, faults, doses and feeds are kept in full.
+
+## Setup rules
+
+- Deleting a probe or actuator deletes the schedules that target it; deleting a room deletes its pots, probes, actuators and their schedules (readings and actuations stay in history). A calendar a room uses cannot be deleted (409). An agent runs one room at most (409).
+- Issuing a token for an existing agent replaces it and drops the agent's MQTT connection; removing an agent revokes its token and leaves its room without one.
+
+## Feeds
+
+[`feeding.ts`](../packages/contracts/src/feeding.ts) (planner), [`feeder.ts`](../apps/hub/src/feeder.ts) (hub), [`feed.ts`](../apps/agent/src/feed.ts) (agent).
+
+- **Phase**: the pot's own (its plant's), see Domain, "Plant cycle".
+- **Plan** (hub, pure). With V0 the pot's volume now (level × litres per cm) and V1 = V0 + water:
+  - *Water*: top the pot up to the phase's maximum level, more when its EC is above range and needs diluting; never more than the pot can take or one batch (`feedLiters`). Without a level reading, only a small carrier batch.
+  - *Nutrients*: enough to take the pot's EC, after the tap water dilutes it, to the middle of the EC range (`ecPerMlL`), split in the phase's grow:micro:bloom:ripen ratio; none while flushing; at most twice the phase's full-strength dose for V1. Without a fresh EC, the phase dose for the water added.
+  - *pH down*: worked out last, on the pH expected after dilution and after the nutrients raise it (`phRisePerMlL`), down to the middle of the pH range (`phDownPerMlL`); none when that is already at or below it; at most 0.5 mL per litre in one feed (the next feed finishes the job).
+  - *Mixing order*: water in portions between the additives (water, grow, water, micro, …, pH down, water), at least 0.1 L with each, so concentrates never meet undiluted. Runs longer than a pump's cap are split.
+  - The tent's tap water EC and pH (`waterEc`, `waterPh`) enter every dilution. "Feed now" first takes new readings of the pot's level, EC and pH when they are older than 10 minutes. Refused with a reason when the pot is full, cannot take enough water to carry the additives, has no readings at all, or a pump is missing or uncalibrated.
+- **Run** (agent): check every level in the plan (supply tanks above their `alertBelow`, mixing tank at or below `mixEmptyLevel`, pot below its maximum); pump each supply into the mixing tank, re-checking that tank first; settle; run the pot's feed pump in slices of up to 5 s until the mixing tank is empty, the pot is full or the time allowed (1.5 × the expected time with a mixing-tank probe) is used. A pot filled before the mix is gone leaves the rest in the mixing tank, so the next feed is refused until it is emptied.
+- **Triggers**: "Feed now" (client), `grover_feed_pot` (NERV), or auto-feed (tent setting, off by default): after a reading, a pot whose level is below the phase minimum, EC below or pH above range, and that was not fed (or tried) within `feedCooldownMinutes`. One feed per tent at a time; only in normal mode with the agent online.
+- **Learning**: each finished feed records the pot's volume, EC and pH before it, what went in, what the model expected, and the first readings at least 10 minutes after. The per-tent model (`dosing.ts`) takes out the dilution and fits EC per mL of nutrient, the nutrients' pH rise and pH down's drop per mL per litre, by least squares shrunk towards priors (`DOSE_PRIORS`).
+- Supply pumps run by hand also fill the mixing tank.
+
+## Alerts
+
+[`alerts.ts`](../apps/hub/src/alerts.ts). Raised once and kept until the condition clears; listed on the dashboard, at `GET /api/alerts` and through `grover_alerts` (NERV delivers them).
+
+- A reading below a probe's `alertBelow` or above its `alertAbove` (a low supply tank says "refill it"). Once raised, a threshold alert holds until the reading moves back past the threshold by at least the probe kind's hysteresis margin ([`ALERT_HYSTERESIS`](../packages/contracts/src/domain.ts), [`alertMargin`](../packages/contracts/src/domain.ts): clamped to half the band when both thresholds are set), so a reading sitting at the threshold does not flap; while held inside the margin, its message states the current reading, the threshold and the clear point.
+- A feed that stopped partway, or an automatic feed that was refused (a refused manual feed answers with its reason instead).
+- An agent offline.
+
+### Alert contract
+
+What NERV reads from `grover_alerts` and classifies by (nerv:F-122, [grover-alert-delivery](https://github.com/voidbrain/nerv/blob/f71140b4/docs/decisions/grover-alert-delivery.md); the shared form is `alerts/1`, coordinator:F-018, "Alert contract" in its `docs/SOLUTION.md`). Pinned by `apps/hub/test/alert-contract.test.ts`. **A change to the shape, the key grammar, the level meanings or the lifecycle below names nerv:F-122 and coordinator:F-018 in its PR**, and updates the producer table in `SOLUTION.md` in the same coordination change.
+
+**Shape.** `grover_alerts` answers a JSON array of the open alerts, newest `since` first (empty when none), exactly these fields ([`Alert`](../packages/contracts/src/api.ts)):
+
+| Field | Meaning |
+|---|---|
+| `key` | Names the condition; stable while it lasts. Grammar below. |
+| `roomId` | The tent it happens in. Always set. |
+| `potId` | The pot, or `null` (agent alerts; a probe not tied to a pot). |
+| `level` | `warn` or `bad`. |
+| `message` | Plain English text for the owner. Free text: never parse it. |
+| `since` | Integer ms since the Unix epoch when this episode was raised; stored, so it survives a hub restart. |
+
+**Key grammar.** Ids are the contracts `Id` (`[a-z0-9][a-z0-9_-]*`, at most 64 characters), so a key has no whitespace and is well under 200 characters.
+
+| Key | Raised when | `level` |
+|---|---|---|
+| `probe:<probeId>:below` | a reading is below the probe's `alertBelow` | `warn` |
+| `probe:<probeId>:above` | a reading is above the probe's `alertAbove` | `warn` |
+| `feed:<potId>` | an automatic feed was refused (agent offline, tent not in normal mode, another feed running, a failed check, the agent refused it) | `warn` |
+| `feed:<potId>` | a feed stopped partway; everything was switched off | `bad` |
+| `agent:<agentId>` | a registered agent in a tent went offline | `bad` |
+| `timer:<actuatorId>` | a timed switch is due but the agent did not answer its revert; retried every minute, cleared when the revert lands or the timer closes (F-028) | `warn` |
+
+**Levels.** `warn`: something needs attention but nothing is running unsafely (a value left its range, or an automatic feed did not start). `bad`: something stopped that the owner must look at (a feed stopped partway with everything switched off, an agent offline so the tent runs on its own schedules). `level` is Grover's severity, not NERV's night class: NERV decides serious or minor from the key shape and the probe kind (nerv:F-122). A new key shape or a changed level changes that classification, hence the rule above.
+
+**Lifecycle.** An episode is `(key, since)`. Raise: the key appears with a new `since`. Refresh: the same key keeps its `since`; its `message` and `level` update (a refused feed followed by a stopped one under `feed:<potId>` rises from `warn` to `bad` in the same episode; a threshold alert's message tracks the latest reading while held). Clear: the row is deleted when the condition clears (a threshold alert only past its hysteresis margin; `feed:<potId>` when a feed for the pot finishes; `agent:<agentId>` when the agent is back online). There is no history: a clear is the key's absence, and the same key raised later is a new episode with a new `since`. A refused manual feed raises nothing (its reason is the answer).
+
+**Mapping onto `alerts/1`.** Today the tool answers the bare array above, which a consumer reads as the legacy form of `alerts/1` from producer `grover`: `roomId` becomes `scope`; `potId` becomes `subject` `{type: "pot", id}` when set, else `{type: "probe"}` or `{type: "agent"}` from the key; `roomId` and `potId` also go in `context`; `repeat` is never sent; `announceClear` is `true`. `key`, `since`, `level` and `message` are the same fields. Answering with the envelope (`contract`, `producer: "grover"`, `alerts`) is optional and not built; doing so is a change under the rule above.
+
+## NERV
+
+NERV drives Grover through the hub's MCP endpoint (`/mcp`, streamable HTTP, stateless) on the tailnet. Tools ([`mcp.ts`](../apps/hub/src/mcp.ts)):
+
+| Tool | Changes hardware |
+|---|---|
+| `grover_overview`: rooms, agents, phase, pots, probes with latest readings, actuators, alerts | no |
+| `grover_readings`, `grover_history`, `grover_alerts`, `grover_feeds`, `grover_feed_preview`, `grover_plants` (strain, ancestry, generation, mothers, pot), `grover_strains` (every strain with breeder, genetics, ancestry and its plants), `grover_plant_report` (a plant's phases, statistics, feeds and its pot's alerts) | no |
+| `grover_take_cuttings`, `grover_harvest`, `grover_place_plant`, `grover_switch_to_bloom`, `grover_start_flush` | no (records only; bloom can move a calendar-driven light) |
+| `grover_read_probe` | takes a reading |
+| `grover_run_pump`, `grover_switch` (optional `durationMinutes` 1–1440 for a timed switch that reverts automatically), `grover_feed_pot`, `grover_set_mode` | yes |
+| `grover_stop_all` | yes (always safe) |
+
+Tools that change hardware say so in their description and are annotated `readOnlyHint: false`, so NERV's gate can ask its owner first. They go through `Commands` like the UI, with source `mcp` in the log. Grover makes no model calls of its own: reasoning in language (explaining a trend, deciding whether to feed) happens in NERV with NERV's models, over these tools.
+
+## Hardware
+
+Bindings ([`hardware.ts`](../apps/agent/src/drivers/hardware.ts)): `ds18b20` (1-Wire, kernel w1-therm), `ads1115` (analog pH/EC/level over I²C; returns volts), `gpio` (via `pinctrl`), `mcp23017` (I²C expander outputs), `l298n` (a pump through an L298N bridge on MCP23017 pins, F-018: forward only, all pins claimed low, on is IN2 low then IN1 high then EN high, off is EN, IN1 and IN2 low; pumps only), `mock`. `hcsr04` is refused (Node cannot time microseconds). None of these has run on a device yet (F-003).
+
+**Calibration** ([`calibration.ts`](../packages/contracts/src/calibration.ts), F-004): a probe can carry calibration points (raw driver value → reference value, with the solution's temperature). Two or more points give the least-squares line; one point is a correction (EC scales through zero, anything else is an offset). Each kind has its compensations: pH 'ph' or none, EC always 'ec' (a line through zero for one point), others none. Refused: pH with fewer than two buffers (one point cannot fix the electrode slope), points whose raw values are closer than 0.05 or whose reference values are less than 1 pH or 0.1 mS/cm apart, a one-point EC through a zero reading. Compensation uses the latest value (at most 15 minutes old, between 0 and 50 °C) of a water temperature probe in the same pot or the tent's shared one: pH scales its distance from 7 with absolute temperature (Nernst), EC is referred to 25 °C at 2 %/°C; an EC point taken away from 25 °C is fitted to what the bottle's solution conducts at that temperature. Without a usable current temperature the solution is taken to be at the calibration temperature. Deleting or moving the temperature probe clears it from the calibrations it no longer fits. The hub stamps `calibratedAt` when the points change and drops the calibration when the probe's kind or wiring changes; feeds and alerts ignore readings older than `calibratedAt`, and every reading (event or read ack) names the `calibratedAt` the agent applied: the hub stores only readings made with the probe's current calibration. The maths is zod-free in `kinds.ts`, so the editor's preview runs the agent's code. The agent applies it, so stored readings are in units. Points are taken in the probe editor: *Read now* asks the agent for a raw read (`read` with `raw: true`, not stored), then the reference value is entered. An analog (ADS1115) pH or EC probe without calibration reads volts: feeds never use it, and the plan says so. Wiring notes and diagrams of the original build: [hardware/](hardware/).
+
+## Configuration
+
+Hub: `GROVER_DB`, `GROVER_HTTP_HOST` (default 127.0.0.1), `GROVER_ALLOWED_HOSTS` (host names besides loopback, e.g. the Pi's tailnet name), `GROVER_ALLOWED_ORIGINS`, `GROVER_HTTP_PORT` (8080), `GROVER_MQTT_HOST` (127.0.0.1), `GROVER_MQTT_PORT` (1883), `GROVER_CLIENT_DIR`, `GROVER_TZ`, `GROVER_COMMAND_TIMEOUT_MS` ([`config.ts`](../apps/hub/src/config.ts)). Agent: `GROVER_AGENT_ID`, `GROVER_AGENT_TOKEN`, `GROVER_HUB_MQTT`, `GROVER_AGENT_STATE`, `GROVER_DRIVERS` (`mock` or `hardware`) ([`config.ts`](../apps/agent/src/config.ts)).
+
+## Tests
+
+- `packages/contracts/test`: schedule rules and time zones, topics, config hash, model fitting, feed planning (batch, doses, EC/pH adjustments, ripen and flush, splitting at caps, refusals), feed reasons, phase lookup.
+- `apps/agent/test`: actuator safety (cap, one pump at a time, stop releases the queue, reload drops queued runs, watchdog); feed runs on the simulated rig (full feed, low tank, mixing tank not empty, pot full, cancel, unknown pump).
+- `apps/hub/test/e2e.test.ts`: a real hub and a real agent with mock drivers over MQTT: config delivery, reads, bounded runs, refusals, mode changes, topic and credential checks, setup pushes, a feed end to end, a low tank aborting a feed with alerts, auto-feed and its cooldown, one feed per tent, MCP listing and a tool call, outbox drain. `apps/hub/test/alerts.test.ts`: threshold alert raise, hold inside the hysteresis margin and clear. `apps/hub/test/alert-contract.test.ts`: the alert shape, key grammar and levels NERV reads. `apps/hub/test/setup.test.ts`: delete cascades and 409s, plants and strains through the API. `apps/hub/test/legacy.test.ts`: the old dump format and the import. `packages/contracts/test/plants.test.ts`: plant rules, labels, ancestry and lineage, phase per plant. `apps/hub/test/lights.test.ts`: the light window following a plant, bloom, staggered pots, picked plant, own schedules, dark phases. `packages/contracts/test/lighting.test.ts`: the choice and the window. `apps/hub/test/plant-cycle.test.ts`: cuttings, the generation warning, one plant per pot, harvest and placing, staggered pots fed for their own phase.
+- `apps/client`: shell rendering and the formatting helpers.
+- Not covered: real drivers on a Pi, browser tests of the client, accessibility checks with a tool, long outages and reboots on a device.

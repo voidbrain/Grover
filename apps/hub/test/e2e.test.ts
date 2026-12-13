@@ -1,0 +1,492 @@
+import assert from 'node:assert/strict';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, before, test } from 'node:test';
+import mqtt from 'mqtt';
+import { Agent } from '../../agent/src/agent.ts';
+import { MockDrivers } from '../../agent/src/drivers/mock.ts';
+import { loadConfig } from '../src/config.ts';
+import { startHub, type RunningHub } from '../src/hub.ts';
+import { seedDemo } from '../src/seed.ts';
+import { speedUpRig } from './fast-rig.ts';
+
+let hub: RunningHub;
+let agent: Agent;
+let drivers: MockDrivers;
+let base: string;
+let token: string;
+const dir = mkdtempSync(join(tmpdir(), 'grover-e2e-'));
+
+async function until(check: () => boolean | Promise<boolean>, what: string, ms = 5000): Promise<void> {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    if (await check()) return;
+    await new Promise((r) => setTimeout(r, 20));
+  }
+  assert.fail(`timed out waiting for ${what}`);
+}
+
+async function api(method: string, path: string, body?: unknown): Promise<{ status: number; json: any }> {
+  const res = await fetch(base + path, {
+    method,
+    // Like the client: every POST and PUT carries a JSON body (the hub refuses anything else, against cross-site forms).
+    headers: method === 'GET' || method === 'DELETE' ? {} : { 'content-type': 'application/json' },
+    body: method === 'GET' || method === 'DELETE' ? undefined : JSON.stringify(body ?? {}),
+  });
+  const text = await res.text();
+  return { status: res.status, json: text ? JSON.parse(text) : null };
+}
+
+before(async () => {
+  hub = await startHub(
+    loadConfig({
+      dbPath: ':memory:',
+      httpPort: 0,
+      mqttPort: 0,
+      clientDir: join(dir, 'no-client'),
+      timezone: 'UTC',
+      commandTimeoutMs: 3000,
+    }),
+  );
+  seedDemo(hub.store, 'pi-1');
+  speedUpRig(hub.store);
+  token = hub.store.issueAgentToken('pi-1');
+  base = `http://127.0.0.1:${hub.httpPort}`;
+  drivers = new MockDrivers();
+  agent = new Agent(
+    {
+      agentId: 'pi-1',
+      token,
+      hubUrl: `mqtt://127.0.0.1:${hub.mqttPort}`,
+      stateDir: join(dir, 'agent'),
+      drivers: 'mock',
+      version: 'test',
+    },
+    drivers,
+  );
+  await agent.start();
+  await until(() => hub.agents.view('pi-1').configCurrent, 'agent online with current config');
+});
+
+after(async () => {
+  await agent.stop();
+  await hub.close();
+});
+
+test('the agent gets its config and reports a matching hash', async () => {
+  const { json } = await api('GET', '/api/snapshot');
+  const view = json.agents.find((a: any) => a.agentId === 'pi-1');
+  assert.equal(view.online, true);
+  assert.equal(view.configCurrent, true);
+  assert.equal(agent.state.config?.actuators.length, 16);
+});
+
+test('reading a probe stores the value and returns it', async () => {
+  const { status, json } = await api('POST', '/api/probes/ec/read');
+  assert.equal(status, 200);
+  assert.equal(json.ok, true);
+  assert.equal(typeof json.value, 'number');
+  // Stored by the time the request answers (B-004). Scheduled reads can add newer ones meanwhile, so look for this
+  // value rather than at the latest; storing it once is covered by commands.test.ts.
+  const since = Date.now() - 5_000;
+  assert.ok(hub.store.readings('ec', since).some((r) => r.value === json.value));
+});
+
+test('a pump run is bounded and logged on both edges', async () => {
+  const { json } = await api('POST', '/api/actuators/pump-grow/run', { durationMs: 200 });
+  assert.equal(json.ok, true);
+  assert.equal(json.value, 200);
+  await until(() => hub.store.actuations(0, 'pump-grow').some((a) => a.state === 'off'), 'off actuation');
+  const off = hub.store.actuations(0, 'pump-grow').find((a) => a.state === 'off')!;
+  assert.equal(off.source, 'manual');
+  assert.ok(off.ranMs! >= 190);
+});
+
+test('the hub refuses what the room or the pump does not allow', async () => {
+  assert.equal((await api('POST', '/api/actuators/pump-grow/run', { durationMs: 60_000 })).status, 409, 'over the cap');
+  assert.equal(
+    (await api('POST', '/api/actuators/pump-grow/switch', { on: true })).status,
+    409,
+    'pumps cannot be held on',
+  );
+  assert.equal(
+    (await api('POST', '/api/actuators/light/run', { durationMs: 100 })).status,
+    409,
+    'lights are not pumps',
+  );
+  assert.equal(
+    (await api('POST', '/api/actuators/pump-grow/run', { durationMs: 1, ml: 1 })).status,
+    400,
+    'one of ml or durationMs',
+  );
+  assert.equal((await api('POST', '/api/actuators/nope/run', { durationMs: 1 })).status, 404);
+});
+
+test('mode off reaches the agent, stops everything and refuses commands', async () => {
+  await api('POST', '/api/actuators/fan/switch', { on: true });
+  await until(() => drivers.states.get('fan') === true, 'fan on');
+  const res = await api('PUT', '/api/rooms/grow-1/mode', { mode: 'off' });
+  assert.equal(res.json.mode, 'off');
+  await until(() => agent.state.config?.mode === 'off', 'agent off');
+  await until(() => drivers.states.get('fan') === false, 'fan forced off');
+  assert.equal((await api('POST', '/api/actuators/pump-grow/run', { durationMs: 100 })).status, 409);
+  await api('PUT', '/api/rooms/grow-1/mode', { mode: 'normal' });
+  await until(() => agent.state.config?.mode === 'normal', 'agent back to normal');
+});
+
+test('agents can only use their own topics', async () => {
+  const client = await mqtt
+    .connectAsync(`mqtt://127.0.0.1:${hub.mqttPort}`, {
+      clientId: 'pi-1-intruder',
+      username: 'pi-1',
+      password: token,
+      reconnectPeriod: 0,
+    })
+    .catch((e: Error) => e);
+  assert.ok(client instanceof Error, 'client id must equal the agent id');
+  const wrong = await mqtt
+    .connectAsync(`mqtt://127.0.0.1:${hub.mqttPort}`, {
+      clientId: 'pi-2',
+      username: 'pi-2',
+      password: token,
+      reconnectPeriod: 0,
+    })
+    .catch((e: Error) => e);
+  assert.ok(wrong instanceof Error, 'unknown agent / wrong token refused');
+});
+
+test('calibration: a raw read returns the driver value; once saved, the agent applies the calibration', async () => {
+  const raw = await api('POST', '/api/probes/ec/read-raw');
+  assert.equal(raw.status, 200);
+  assert.equal(typeof raw.json.raw, 'number');
+  assert.ok(raw.json.tempC === null || typeof raw.json.tempC === 'number');
+  const ec = hub.store.getProbe('ec');
+  // A deliberately steep line (×10) so the calibrated value cannot be mistaken for the mock's raw one.
+  const calibration = {
+    points: [
+      { raw: 0, value: 0, tempC: null, takenOn: '2026-11-24' },
+      { raw: 1, value: 10, tempC: null, takenOn: '2026-11-24' },
+    ],
+    compensation: 'ec', // EC is always referred to 25 °C; no temperature probe and no point temperatures: unchanged
+    tempProbeId: null,
+  };
+  assert.equal((await api('PUT', '/api/probes/ec', { ...ec, calibration })).status, 200);
+  await until(() => !!agent.state.config?.probes.find((p) => p.id === 'ec')?.calibration, 'agent has the calibration');
+  const read = await api('POST', '/api/probes/ec/read');
+  assert.equal(read.json.ok, true);
+  const again = await api('POST', '/api/probes/ec/read-raw');
+  assert.ok(Math.abs(read.json.value / again.json.raw - 10) < 3, `${read.json.value} vs raw ${again.json.raw}`);
+  await api('PUT', '/api/probes/ec', { ...ec, calibration: null });
+  await until(() => agent.state.config?.probes.find((p) => p.id === 'ec')?.calibration === null, 'calibration removed');
+  await api('POST', '/api/probes/ec/read'); // the tent's latest EC back in range for the feed tests below
+});
+
+test('setup changes are pushed to the agent', async () => {
+  const before = hub.agents.view('pi-1').status?.configHash;
+  const res = await api('PUT', '/api/actuators/fan', {
+    roomId: 'grow-1',
+    potId: null,
+    kind: 'fan',
+    name: 'Exhaust fan',
+    enabled: true,
+    binding: { driver: 'mock' },
+    maxRunMs: 0,
+    mlPerSecond: null,
+  });
+  assert.equal(res.status, 200);
+  await until(
+    () => agent.state.config?.actuators.find((a) => a.id === 'fan')?.name === 'Exhaust fan',
+    'agent sees rename',
+  );
+  await until(
+    () => hub.agents.view('pi-1').configCurrent && hub.agents.view('pi-1').status?.configHash !== before,
+    'hash updated',
+  );
+});
+
+test('a schedule limited to weekdays reaches the agent with its days (F-016)', async () => {
+  const res = await api('PUT', '/api/schedules/fan-weekdays', {
+    target: { type: 'actuator', actuatorId: 'fan' },
+    rule: { kind: 'window', from: '08:00', to: '20:00' },
+    enabled: false,
+    days: [1, 2, 3, 4, 5],
+  });
+  assert.equal(res.status, 200);
+  await until(
+    () => JSON.stringify(agent.state.config?.schedules.find((s) => s.id === 'fan-weekdays')?.days) === '[1,2,3,4,5]',
+    'agent has the days',
+  );
+  assert.equal((await api('PUT', '/api/schedules/fan-weekdays', { ...res.json, days: [] })).status, 400);
+  await api('DELETE', '/api/schedules/fan-weekdays');
+});
+
+test('a feed runs end to end: supply tanks into the mixing tank, then into the pot', async () => {
+  // A preview uses what is known; "Feed now" reads the pot first. Read it so the preview has numbers too.
+  for (const probe of ['pot-1-level', 'pot-1-ec', 'pot-1-ph']) await api('POST', `/api/probes/${probe}/read`);
+  const preview = (await api('GET', '/api/pots/pot-1/feed')).json;
+  assert.equal(preview.ok, true, JSON.stringify(preview));
+  assert.equal(preview.batchLiters, 2);
+  // The manual pump run earlier left liquid in the mixing tank: a feed would rightly refuse to start. Drain it.
+  Object.assign(drivers.world.mix, { liters: 0, nutrientMl: 0, phDownMl: 0 });
+  const potBefore = drivers.world.pot('pot-1').liters;
+  const waterBefore = drivers.world.supply.water;
+
+  const started = await api('POST', '/api/pots/pot-1/feed');
+  assert.equal(started.status, 200);
+  assert.ok(['planned', 'started'].includes(started.json.state), started.json.state);
+  const feedId = started.json.feedId as string;
+  await until(() => ['done', 'aborted'].includes(hub.store.getFeed(feedId)!.state), 'feed finished', 10_000);
+  const feed = hub.store.getFeed(feedId)!;
+  assert.equal(feed.state, 'done', feed.message);
+  assert.ok(drivers.world.pot('pot-1').liters > potBefore + 1.5, 'the batch reached the pot');
+  assert.ok(drivers.world.supply.water < waterBefore - 1.5, 'water came from the water tank');
+  assert.ok(drivers.world.mix.liters < 0.3, 'mixing tank emptied');
+  assert.ok(
+    hub.store.actuations(feed.requestedAt).some((a) => a.source === 'feed'),
+    'pump runs logged as feed',
+  );
+});
+
+test('a feed is refused with an alert when a supply tank is low', async () => {
+  drivers.world.supply.grow = 0.1; // 2 cm, alert below 3
+  const { json } = await api('POST', '/api/pots/pot-2/feed');
+  await until(() => hub.store.getFeed(json.feedId)!.state === 'aborted', 'feed aborted');
+  assert.match(hub.store.getFeed(json.feedId)!.message, /grow tank low/);
+  const alerts = (await api('GET', '/api/alerts')).json as { key: string; message: string }[];
+  assert.ok(
+    alerts.some((a) => a.key === 'feed:pot-2' && /grow tank low/.test(a.message)),
+    JSON.stringify(alerts),
+  );
+  assert.ok(
+    alerts.some((a) => a.key === 'probe:tank-grow:below' && /refill/.test(a.message)),
+    'the tank reading raised its own alert',
+  );
+  drivers.world.supply.grow = 1;
+});
+
+test('auto-feed: a pot below its phase minimum is fed after its next level reading', async () => {
+  hub.store.putRoom({ ...hub.store.getRoom('grow-1'), autoFeed: true });
+  drivers.world.pot('pot-3').liters = 4; // 8 cm, veg minimum is 10
+  Object.assign(drivers.world.mix, { liters: 0, nutrientMl: 0, phDownMl: 0 });
+  const since = Date.now();
+  await api('POST', '/api/probes/pot-3-level/read');
+  await until(() => hub.store.feeds(since, 'pot-3').some((f) => f.state === 'done'), 'auto feed done', 10_000);
+  const feed = hub.store.feeds(since, 'pot-3')[0]!;
+  assert.equal(feed.source, 'auto');
+  assert.ok(drivers.world.pot('pot-3').liters > 5.5);
+  // Within the cooldown a new low reading does not start another feed.
+  drivers.world.pot('pot-3').liters = 4;
+  await api('POST', '/api/probes/pot-3-level/read');
+  await new Promise((r) => setTimeout(r, 200));
+  assert.equal(hub.store.feeds(since, 'pot-3').length, 1);
+  hub.store.putRoom({ ...hub.store.getRoom('grow-1'), autoFeed: false });
+});
+
+test('pumps cannot be run by hand while a feed runs; Stop all ends the feed with everything off', async () => {
+  hub.store.putRoom({ ...hub.store.getRoom('grow-1'), mixSettleSeconds: 5 });
+  Object.assign(drivers.world.mix, { liters: 0, nutrientMl: 0, phDownMl: 0 });
+  const { json } = await api('POST', '/api/pots/pot-4/feed');
+  await until(() => agent.state.feed === json.feedId, 'feed running on the agent');
+  const manual = await api('POST', '/api/actuators/pump-water/run', { durationMs: 100 });
+  assert.equal(manual.status, 409);
+  assert.match(manual.json.error, /feed is running/);
+  await api('POST', '/api/rooms/grow-1/stop');
+  await until(() => hub.store.getFeed(json.feedId)!.state === 'aborted', 'feed aborted');
+  assert.match(hub.store.getFeed(json.feedId)!.message, /Stop all/);
+  // B-018: the banner and the pot card ("Last feed stopped …: <message>") say 'stopped' once.
+  assert.doesNotMatch(hub.store.getFeed(json.feedId)!.message, /stopped/);
+  const alerts = (await api('GET', '/api/alerts')).json as { key: string; message: string }[];
+  const alert = alerts.find((a) => a.key === 'feed:pot-4');
+  assert.match(alert?.message ?? '', /: feed stopped, Stop all was used\. Everything was switched off/);
+  assert.ok(![...drivers.states.entries()].some(([id, on]) => on && id.startsWith('pump')), 'no pump left on');
+  hub.store.putRoom({ ...hub.store.getRoom('grow-1'), mixSettleSeconds: 0 });
+  Object.assign(drivers.world.mix, { liters: 0, nutrientMl: 0, phDownMl: 0 });
+});
+
+test('Switch to bloom reaches the agent as a shorter light window (calendar-driven light)', async () => {
+  const lightRule = () =>
+    agent.state.config?.schedules.find((x) => x.target.type === 'actuator' && x.target.actuatorId === 'light')?.rule;
+  assert.deepEqual(lightRule(), { kind: 'window', from: '06:00', to: '00:00' });
+  const res = await api('POST', '/api/plants/nl5h-gen2/bloom');
+  assert.equal(res.status, 200);
+  await until(
+    () => JSON.stringify(lightRule()) === JSON.stringify({ kind: 'window', from: '06:00', to: '18:00' }),
+    'agent got the bloom window',
+  );
+  assert.equal((await api('POST', '/api/plants/nl5h-gen2/flush')).status, 200);
+});
+
+test('one feed per tent at a time, and none outside normal mode', async () => {
+  await api('PUT', '/api/rooms/grow-1/mode', { mode: 'silent' });
+  const refused = (await api('POST', '/api/pots/pot-3/feed')).json;
+  assert.equal(refused.state, 'refused');
+  assert.match(refused.message, /silent/);
+  const alerts = (await api('GET', '/api/alerts')).json as { key: string }[];
+  assert.ok(!alerts.some((a) => a.key === 'feed:pot-3'), 'a refused manual feed answers with its reason, no alert');
+  await api('PUT', '/api/rooms/grow-1/mode', { mode: 'normal' });
+  await until(() => agent.state.config?.mode === 'normal', 'agent back to normal');
+});
+
+test('MCP: tools are listed and a read-only tool answers', async () => {
+  const rpc = async (method: string, params: unknown, id: number) => {
+    const res = await fetch(`${base}/mcp`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      body: JSON.stringify({ jsonrpc: '2.0', id, method, params }),
+    });
+    return res.json() as Promise<any>;
+  };
+  await rpc(
+    'initialize',
+    { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '0' } },
+    1,
+  );
+  const tools = await rpc('tools/list', {}, 2);
+  const names = tools.result.tools.map((t: any) => t.name);
+  for (const n of [
+    'grover_overview',
+    'grover_run_pump',
+    'grover_stop_all',
+    'grover_feed_pot',
+    'grover_alerts',
+    'grover_switch_to_bloom',
+    'grover_start_flush',
+    'grover_plants',
+    'grover_strains',
+  ])
+    assert.ok(names.includes(n), n);
+  // NERV reads plants and strains (F-012-T03); the owner asks in Italian, so the descriptions carry his phrasings.
+  const described = (n: string) => tools.result.tools.find((t: any) => t.name === n).description as string;
+  assert.match(described('grover_plants'), /quali piante ho\?/);
+  assert.match(described('grover_plants'), /che genetica è nel vaso 3\?/);
+  assert.match(described('grover_strains'), /quali genetiche ho\?/);
+  const inPot3 = JSON.parse(
+    (await rpc('tools/call', { name: 'grover_plants', arguments: { potId: 'pot-3' } }, 5)).result.content[0].text,
+  );
+  assert.deepEqual(
+    inPot3.map((p: any) => [p.plant.id, p.strain.name, p.strain.breeder]),
+    [['nl5h-gen2', 'Northern Lights #5 x Haze', 'Sensi Seeds']],
+  );
+  const strains = JSON.parse(
+    (await rpc('tools/call', { name: 'grover_strains', arguments: {} }, 6)).result.content[0].text,
+  );
+  const haze = strains.find((x: any) => x.id === 'haze');
+  assert.equal(haze.plantIds, undefined, 'a strain no plant grows is still readable, with no plant ids');
+  const cross = strains.find((x: any) => x.id === 'northern-lights-5-x-haze');
+  assert.equal(cross.genetics, '70 % sativa / 30 % indica');
+  assert.deepEqual(
+    cross.ancestry.map((x: any) => x.id),
+    ['northern-lights-5', 'haze'],
+  );
+  const overview = await rpc('tools/call', { name: 'grover_overview', arguments: {} }, 3);
+  const rooms = JSON.parse(overview.result.content[0].text);
+  assert.equal(rooms[0].room.id, 'grow-1');
+  assert.equal(rooms[0].agent.online, true);
+  // The plant page's report (F-014), over MCP and HTTP: the same statistics, readings left out of the MCP one.
+  const viaMcp = await rpc('tools/call', { name: 'grover_plant_report', arguments: { plantId: 'nl5h-gen2' } }, 4);
+  const report = JSON.parse(viaMcp.result.content[0].text);
+  assert.equal(report.plantId, 'nl5h-gen2');
+  assert.equal(report.series, undefined);
+  const viaHttp = await api('GET', '/api/plants/nl5h-gen2/report?range=week');
+  assert.equal(viaHttp.status, 200);
+  // MCP leaves out null fields (absent means none).
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(viaHttp.json.stats, (_k, v) => (v === null ? undefined : v))),
+    report.stats,
+  );
+  assert.ok(Array.isArray(viaHttp.json.series.ec));
+});
+
+test('MCP: a list of 33 strains stays compact, so NERV can show all of them within its budget', async () => {
+  const call = async (name: string, id: number) => {
+    const res = await fetch(`${base}/mcp`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      body: JSON.stringify({ jsonrpc: '2.0', id, method: 'tools/call', params: { name, arguments: {} } }),
+    });
+    return (((await res.json()) as any).result.content[0].text as string) ?? '';
+  };
+  for (let i = 0; i < 33; i++)
+    hub.store.putStrain({
+      id: `bulk-${i}`,
+      name: `Bulk strain ${i}`,
+      parentIds: i % 3 === 2 ? [`bulk-${i - 1}`, `bulk-${i - 2}`] : [],
+      ...(i % 2 ? { sativaPercent: 60, floweringDays: 63 } : {}),
+    });
+  const raw = await call('grover_strains', 20);
+  const strains = JSON.parse(raw);
+  assert.ok(strains.length >= 33);
+  assert.equal(raw.includes('\n'), false, 'no indentation');
+  assert.equal(raw.includes('null'), false, 'no null fields');
+  assert.ok(raw.length <= 4096 * 2, `33 strains took ${raw.length} characters`);
+  const bulk = strains.filter((x: any) => x.id.startsWith('bulk-'));
+  assert.equal(bulk.length, 33);
+  assert.ok(JSON.stringify(bulk).length <= 4096, `the 33 strains took ${JSON.stringify(bulk).length} characters`);
+});
+
+test('events queued while the hub is unreachable arrive once after reconnect', async () => {
+  // Readings taken by the agent go to the durable outbox first; flush is idempotent on the hub.
+  await agent.read('air-temp');
+  await until(() => agent.state.queued === 0, 'outbox drained');
+  assert.ok(hub.store.latestReading('air-temp'));
+});
+
+test('F-031: POST /api/plants/:id/end closes a plant without harvest and removes it from MCP growingOnly and pot overview', async () => {
+  hub.store.putPlant({
+    id: 'ended-e2e',
+    name: 'Ended E2E',
+    generation: 0,
+    potId: 'pot-4',
+    startedOn: '2026-10-01',
+    placedOn: '2026-10-10',
+  });
+  const call = async (name: string, args: Record<string, unknown>, id: number) => {
+    const res = await fetch(`${base}/mcp`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      body: JSON.stringify({ jsonrpc: '2.0', id, method: 'tools/call', params: { name, arguments: args } }),
+    });
+    return JSON.parse(((await res.json()) as any).result.content[0].text as string);
+  };
+  const ended = await api('POST', '/api/plants/ended-e2e/end', {});
+  assert.equal(ended.status, 200);
+  assert.ok(ended.json.endedOn);
+  assert.equal(ended.json.harvestedOn, null);
+
+  const growing = (await call('grover_plants', { growingOnly: true }, 30)) as { plant: { id: string } }[];
+  assert.ok(!growing.some((x) => x.plant.id === 'ended-e2e'));
+
+  const all = (await call('grover_plants', {}, 31)) as { plant: { id: string; endedOn?: string } }[];
+  const found = all.find((x) => x.plant.id === 'ended-e2e');
+  assert.ok(found?.plant.endedOn);
+
+  const overview = (await call('grover_overview', {}, 32)) as { pots: { id: string; plants?: { id: string }[] }[] }[];
+  const pot4 = overview[0]!.pots.find((p) => p.id === 'pot-4');
+  assert.ok(!(pot4?.plants ?? []).some((p) => p.id === 'ended-e2e'));
+
+  // F-028-T03: MCP grover_switch accepts durationMinutes; snapshot exposes the open timer; REST cancels it.
+  const timed = (await call('grover_switch', { actuatorId: 'light', on: false, durationMinutes: 120 }, 33)) as {
+    ok: boolean;
+  };
+  assert.equal(timed.ok, true);
+  const snapWithTimer = await api('GET', '/api/snapshot');
+  assert.equal(snapWithTimer.status, 200);
+  assert.ok(snapWithTimer.json.timers.some((t: { actuatorId: string }) => t.actuatorId === 'light'));
+
+  const cancelled = await api('DELETE', '/api/actuators/light/timer');
+  assert.equal(cancelled.status, 200);
+  assert.equal(cancelled.json.cancelled, true);
+  const snapAfterCancel = await api('GET', '/api/snapshot');
+  assert.equal(
+    snapAfterCancel.json.timers.some((t: { actuatorId: string }) => t.actuatorId === 'light'),
+    false,
+  );
+
+  // REST switch route also takes durationMinutes
+  const restTimed = await api('POST', '/api/actuators/light/switch', { on: false, durationMinutes: 30 });
+  assert.equal(restTimed.status, 200);
+  assert.equal(restTimed.json.ok, true);
+  const snapRest = await api('GET', '/api/snapshot');
+  assert.ok(snapRest.json.timers.some((t: { actuatorId: string }) => t.actuatorId === 'light'));
+});

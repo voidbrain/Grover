@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-029",
+  "kind": "feature",
+  "title": "Use the 🧱 bricks charts: probe readings, feeds and doses, plant report",
+  "priority": "P3",
+  "opened": "2026-11-26",
+  "reviewed": "2026-11-27"
+}

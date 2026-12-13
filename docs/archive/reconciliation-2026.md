@@ -1,0 +1,49 @@
+# Reconciliation log — 2026
+
+Entries moved from the "Other changes" section of the [active backlog](../BACKLOG.md), newest first. Dated evidence, not current status.
+
+## 2026-11-25
+
+**Reconciliation, 2026-11-25 (main `911544e`).** PRs #33, #34 and #35 merged with green PR CI and green main runs after merge: F-008-T02 closed (#35). Harness reconciled from v10.9.0 to v10.20.0 (#36, owner-approved 2026-11-25; built backlog views not adopted), which sets `conventions.sourceDirs` to `apps/client/src`: B-002 closed.
+
+**Reconciliation, 2026-11-25 (main `b62a29b`).** PRs #30, #31 and #32 merged with green PR CI and green main runs after merge: B-007 closed (#32); F-019 stays Implemented until the owner installs the app. B-002-T01 closed on the owner's decision; B-002-T02 waits on project-harness:F-098-T01 (released).
+
+## 2026-11-24
+
+**Reconciliation and step plans, 2026-11-24 (main `8e5da72`).** PRs #18–#22 and #25–#29 merged with green PR CI (main ran green after each merge except #18, whose e2e read test raced scheduled reads until #19 fixed it): B-004 and B-005 closed; the F- records they carry stay Implemented until the owner tries them; B-006 (from #27) F-017 (from #28), F-018 and B-007 (from #29) moved to their sources. Records moved to source files (`docs/work/records`), and every active record now has its steps in `docs/work/tasks` (owner decision 2026-11-24: `workItems.featurePlans`). Review: independent fresh-context review of #30 by the coordinator, 2026-11-24: no blocker; 3 should-fix (external dependencies shown as ready, unverified green-after-merge claims, F-006 PR number checked: #16 is correct) and 4 minor wording points, all fixed in #30; the NERV waits point at nerv:F-122-T02 and nerv:F-123-T02 (NERV PR #730, owner-approved).
+
+## 2026-11-26 — main `07364a0`
+
+PR #55 reconciles the harness to v10.24.1 (from 10.21.4); the owner authorised it in chat on 2026-11-26 ("ok to all") although the template backlog is not empty. CI pending at this entry.
+
+## 2026-11-26 — harness v10.24.2
+
+PR #58 reconciles the harness to v10.24.2 (from 10.24.1; project-harness B-129). The owner approved on 2026-11-26 ("yep") that coordinator-only harness files are not copied into ordinary projects: the copies of the solution dashboard, refresh and gaps pages are deleted and dropped from `.harness.json` `copied`; the procedures table and `solution-profile.md` name them as coordinator paths; AGENTS.md's solution-profile row no longer says "(refresh inside)". CI pending at this entry.
+
+## 2026-11-27 — main `740b782`
+
+PRs #45–#72 merged on green CI. Closed B-006 (#44), B-008 (#38, >28 green CI runs), B-010 (#39), B-011 (#50) and F-010 (#46, #47), plus steps F-008-T04 (#53), F-009-T01 (#48) and F-022-T01/T02/T04 (#50, #51); #55, #58 harness reconciles (no record).
+
+## 2026-11-27 — main `f616a30`
+
+PR #75 merged on green CI: it closed and archived B-017 and F-012 on the owner's 2026-11-27 evidence (records only, so no active record names it).
+
+## 2026-12-01 — main `c7555eb`
+
+PRs #76 (F-029 bricks 0.5.0 charts) and #77 (relative harness template path) merged on green CI. Reconciling `project-harness v10.26.0` (from v10.24.2: optional step `runner` field, B-127, F-110).
+
+## 2026-12-03 — harness v10.27.0
+
+PR [#81](https://github.com/voidbrain/Grover/pull/81) reconciles `project-harness` to v10.27.0 (from v10.26.0: optional step `areas` field in work-items/parallel-work/steps). One-time owner exception (🚦 Coordinator:F-035-T01): reconciled although the harness backlog is not empty; 10.27.1 and 11.0.0 skipped.
+
+## 2026-12-03 — areas (🚦 Coordinator:F-035-T03)
+
+PR [#82](https://github.com/voidbrain/Grover/pull/82) adds `docs/areas.json` (this project's ordered area list) and tags every open step with its record's area. Owner decision 2026-12-03; the owner confirms the lists in 🚦 Coordinator:F-035-T04.
+
+## 2026-11-26 — main `2eceb42` (moved from Other changes)
+
+**Reconciliation, 2026-11-26 (main `2eceb42`).** PRs #37-#44 merged on green PR CI: B-008, B-009, B-010, F-020 and B-006 work as named in their records. Harness reconciled from v10.20.0 to v10.21.4 (#45): F-099 closed.
+
+## 2026-12-05 — main `87c13fe`
+
+PRs #76–#103 merged on green CI (#95, #96 Dependabot still open, B-023). Records named by each: #76 F-029; #79 F-030; #80 F-031; #83 F-006, F-007, F-011, F-013; #84 B-009; #85 F-011, B-018; #86 F-006, B-019; #87 F-007; #88 F-013; #89 F-016; #90 F-014, B-020, B-021; #91, #103 B-012; #92, #99 F-028; #93 F-025; #94, #98 B-022; #97 B-018; #100 B-019; #101 B-020; #102 B-021. No record: #77 (relative harness path), #78 (harness v10.26.0), #81 (harness v10.27.0), #82 (areas), already logged above. This PR (#104) closes F-006, F-007, F-011, F-013 (agent tries, T03), B-012, B-018, B-019, B-020, B-021, B-022 (merged fixes) and opens B-023.

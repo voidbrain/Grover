@@ -1,0 +1,285 @@
+<p><a routerLink="/setup">← Setup</a></p>
+<h1>Plants and strains</h1>
+
+@if (!snapshot()) {
+  <p role="status">Connecting to the hub…</p>
+} @else {
+  <section aria-labelledby="plants-title">
+    <div class="section-head">
+      <h2 id="plants-title">Plants</h2>
+      <button type="button" class="ghost" (click)="edit('plant', null)">Add plant</button>
+    </div>
+    <p class="muted">
+      Plants start elsewhere (from seed or a cutting), then go into a free pot. A pot holds one growing plant.
+    </p>
+    @if (isEditing('plant', null)) {
+      <gr-plant-editor
+        [plants]="plants()"
+        [strains]="strains()"
+        [breeders]="breeders()"
+        [pots]="pots()"
+        (done)="editing.set(null)"
+      />
+    }
+    @for (
+      group of [
+      { title: 'In the tent', rows: inTent(), empty: 'No plant in the tent.' },
+      { title: 'Growing elsewhere', rows: elsewhere(), empty: 'None: take cuttings from a plant in the tent, or add one from seed.' },
+      { title: 'Past plants', rows: past(), empty: '' }
+    ];
+      track group.title
+    ) {
+      @if (group.title !== 'Past plants' || showHarvested()) {
+        <h3>{{ group.title }}</h3>
+        @if (group.rows.length) {
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th scope="col">Plant</th>
+                  <th scope="col">Strain</th>
+                  <th scope="col">Origin</th>
+                  <th scope="col">Seed from</th>
+                  <th scope="col">
+                    {{ group.title === 'In the tent' ? 'Pot' : group.title === 'Past plants' ? 'Closed' : 'Age' }}
+                  </th>
+                  <th scope="col"><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of group.rows; track row.plant.id) {
+                  <tr [class.off]="row.plant.harvestedOn || row.plant.endedOn">
+                    <td>
+                      <a [routerLink]="['/plants', row.plant.id]">{{ row.plant.name }}</a>
+                    </td>
+                    <td>{{ row.strain }}</td>
+                    <td>
+                      {{ row.origin }}
+                      @if (row.mother) {
+                        <span class="muted"> of {{ row.mother }}</span>
+                      }
+                    </td>
+                    <td>{{ row.breeder }}</td>
+                    <td>
+                      @switch (row.where) {
+                        @case ('tent') {
+                          {{ row.pot }}
+                        }
+                        @case ('harvested') {
+                          Harvested {{ row.plant.harvestedOn }}
+                        }
+                        @case ('ended') {
+                          Ended {{ row.plant.endedOn }}
+                        }
+                        @default {
+                          {{ row.age === null ? '—' : row.age + ' days' }}
+                        }
+                      }
+                    </td>
+                    <td class="actions">
+                      @if (row.where === 'tent') {
+                        <button
+                          type="button"
+                          class="ghost small"
+                          [disabled]="busy('plant:' + row.plant.id)"
+                          (click)="cuttings(row.plant.id, row.plant.name)"
+                        >
+                          Take cuttings
+                        </button>
+                        <button
+                          type="button"
+                          class="ghost small"
+                          [disabled]="busy('plant:' + row.plant.id)"
+                          (click)="harvest(row.plant.id, row.plant.name)"
+                        >
+                          Harvest
+                        </button>
+                      }
+                      @if (row.where === 'elsewhere' && freePots().length) {
+                        <label class="sr-only" [for]="'pot-for-' + row.plant.id">Pot for {{ row.plant.name }}</label>
+                        <select
+                          [id]="'pot-for-' + row.plant.id"
+                          class="inline-select"
+                          (change)="choosePot(row.plant.id, $any($event.target).value)"
+                        >
+                          @for (pot of freePots(); track pot.id) {
+                            <option [value]="pot.id">{{ pot.name }}</option>
+                          }
+                        </select>
+                        <button type="button" class="ghost small" (click)="place(row.plant.id)">Place in pot</button>
+                      }
+                      @if (row.where === 'tent' || row.where === 'elsewhere') {
+                        <button
+                          type="button"
+                          class="ghost small"
+                          [disabled]="busy('plant:' + row.plant.id)"
+                          (click)="endPlant(row.plant.id, row.plant.name)"
+                        >
+                          End
+                        </button>
+                      }
+                      <button
+                        type="button"
+                        class="ghost small"
+                        (click)="edit('plant', row.plant.id)"
+                        [attr.aria-label]="'Edit ' + row.plant.name"
+                      >
+                        Edit
+                      </button>
+                    </td>
+                  </tr>
+                  @if (isEditing('plant', row.plant.id)) {
+                    <tr>
+                      <td colspan="6">
+                        <gr-plant-editor
+                          [plant]="editingPlant()"
+                          [plants]="plants()"
+                          [strains]="strains()"
+                          [breeders]="breeders()"
+                          [pots]="pots()"
+                          (done)="editing.set(null)"
+                        />
+                      </td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else if (group.empty) {
+          <p class="empty">{{ group.empty }}</p>
+        }
+      }
+    }
+    @if (pastCount()) {
+      <label class="show">
+        <input type="checkbox" [checked]="showHarvested()" (change)="showHarvested.set($any($event.target).checked)" />
+        Show harvested &amp; ended plants ({{ pastCount() }})
+      </label>
+    }
+  </section>
+
+  <section aria-labelledby="strains-title">
+    <div class="section-head">
+      <h2 id="strains-title">Strains</h2>
+      <button type="button" class="ghost" (click)="edit('strain', null)">Add strain</button>
+    </div>
+    @if (isEditing('strain', null)) {
+      <gr-strain-editor [strains]="strains()" [breeders]="breeders()" (done)="editing.set(null)" />
+    }
+    @if (strainRows().length) {
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Strain</th>
+              <th scope="col">Breeder</th>
+              <th scope="col">Bred from</th>
+              <th scope="col">Genetics</th>
+              <th scope="col">THC</th>
+              <th scope="col">Flowering</th>
+              <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of strainRows(); track row.strain.id) {
+              <tr>
+                <td>
+                  {{ row.strain.name }}
+                  @if (row.strain.autoflower) {
+                    (auto)
+                  }
+                </td>
+                <td>{{ row.breeder }}</td>
+                <td>{{ row.parents }}</td>
+                <td>{{ row.genetics }}</td>
+                <td>{{ row.strain.thcPercent !== null ? row.strain.thcPercent + ' %' : '—' }}</td>
+                <td>{{ row.strain.floweringDays !== null ? row.strain.floweringDays + ' days' : '—' }}</td>
+                <td class="actions">
+                  <button
+                    type="button"
+                    class="ghost small"
+                    (click)="edit('strain', row.strain.id)"
+                    [attr.aria-label]="'Edit ' + row.strain.name"
+                  >
+                    Edit
+                  </button>
+                </td>
+              </tr>
+              @if (isEditing('strain', row.strain.id)) {
+                <tr>
+                  <td colspan="7">
+                    <gr-strain-editor
+                      [strain]="editingStrain()"
+                      [strains]="strains()"
+                      [breeders]="breeders()"
+                      (done)="editing.set(null)"
+                    />
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="empty">
+        No strains yet. The old Grover's can be imported: <code>npm run hub -- import-legacy &lt;dump.sql&gt;</code>.
+      </p>
+    }
+  </section>
+
+  <section aria-labelledby="breeders-title">
+    <div class="section-head">
+      <h2 id="breeders-title">Breeders</h2>
+      <button type="button" class="ghost" (click)="edit('breeder', null)">Add breeder</button>
+    </div>
+    @if (isEditing('breeder', null)) {
+      <gr-breeder-editor [takenIds]="breederIds()" (done)="editing.set(null)" />
+    }
+    @if (breeders().length) {
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Breeder</th>
+              <th scope="col">Website</th>
+              <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (b of breeders(); track b.id) {
+              <tr>
+                <td>{{ b.name }}</td>
+                <td>
+                  @if (b.website) {
+                    <a [href]="b.website" rel="noopener noreferrer" target="_blank">{{ b.website }}</a>
+                  } @else {
+                    —
+                  }
+                </td>
+                <td class="actions">
+                  <button
+                    type="button"
+                    class="ghost small"
+                    (click)="edit('breeder', b.id)"
+                    [attr.aria-label]="'Edit ' + b.name"
+                  >
+                    Edit
+                  </button>
+                </td>
+              </tr>
+              @if (isEditing('breeder', b.id)) {
+                <tr>
+                  <td colspan="3"><gr-breeder-editor [breeder]="editingBreeder()" (done)="editing.set(null)" /></td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="empty">No breeders yet.</p>
+    }
+  </section>
+}

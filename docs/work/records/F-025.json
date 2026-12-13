@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-025",
+  "kind": "feature",
+  "title": "Second-platform CI: an arm64 job for the Pi agent",
+  "priority": "P3",
+  "opened": "2026-11-26",
+  "reviewed": "2026-11-27"
+}

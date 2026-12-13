@@ -1,0 +1,25 @@
+node_modules/
+dist/
+.angular/
+coverage/
+data/
+*.sqlite
+*.sqlite-*
+.env
+.DS_Store
+*.log
+# Harness: shared agents and commands in .claude/ are versioned; only local state is ignored.
+.claude/settings.local.json
+.claude/worktrees/
+playwright-report/
+test-results/
+.harness/friction.jsonl
+# Optional local agent-behaviour run counts (tools/behaviour.mjs); never automatic telemetry.
+.harness/behaviour.jsonl
+.harness/friction-session.json
+.harness/review-outcomes.json
+# The complete test report the quiet reporter pairs with (tools/quiet-reporter.mjs).
+.test-report.txt
+
+# Built backlog view: npm run work:build writes it; CI publishes it to the backlog-views branch
+docs/BACKLOG.md

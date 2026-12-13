@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "F-029-T01",
+  "parent": "F-029",
+  "title": "Upgrade bricks and replace plant-chart.ts with the bricks line chart",
+  "goal": "The plant page's readings chart comes from bricks",
+  "status": "closed",
+  "acceptance": [
+    "@voidbrain/bricks moves from 0.1.0 to 0.5.0, the chart release (bricks:F-014-T07); the token mapping in docs/STYLE-GUIDE.md is checked against it",
+    "The plant page shows readings with target bands and markers through the bricks line chart; plant-chart.ts and its now-unused code and tests are removed",
+    "e2e covers the chart's presence and its data-table alternative",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged on main, green main CI run 47691243965 (bricks line chart and client specs)."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "apps/client/package.json",
+    "apps/client/src/app/plant/**",
+    "docs/STYLE-GUIDE.md",
+    "e2e/**",
+    "docs/work/records/F-029.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm run test:client",
+    "npm run e2e",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Done 2026-11-27: bricks 0.5.0, Grover theme sets the 0.4.0 tokens, four bx-line-chart readings charts in local time (bricks labels UTC: workaround in plant-charts.ts, bricks:F-016 asks for an option), plant-chart.ts removed; unit and e2e tests.",
+    "reviewed": "2026-11-27",
+    "agentHours": 0,
+    "baselineAgentHours": 2,
+    "estimateAgentHours": 2,
+    "ownerHours": 0
+  },
+  "prs": [
+    {
+      "pr": 71,
+      "note": "plan"
+    }
+  ],
+  "areas": [
+    "bricks-adoption"
+  ]
+}

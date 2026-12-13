@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "F-032-T01",
+  "parent": "F-032",
+  "title": "Hold the timed state across a schedule edge, test first",
+  "goal": "A window edge inside an open timer leaves the actuator in its timed state",
+  "status": "planned",
+  "acceptance": [
+    "A failing test first: a window edge inside the timed period switches the actuator today",
+    "A short design note in docs/DESIGN.md, \"Timed switch\": how the agent learns not to act on that edge (a timer in the config, with PROTOCOL_VERSION bumped, or the window withheld from the config while the timer is open), and what happens while the hub is down",
+    "The revert still follows the schedule at its time; Stop all, a mode change and a later switch still cancel"
+  ],
+  "dependsOn": [
+    "F-028-T03"
+  ],
+  "resources": [
+    "apps/hub/src/**",
+    "apps/agent/src/**",
+    "packages/contracts/src/**",
+    "apps/hub/test/**",
+    "apps/agent/test/**",
+    "docs/DESIGN.md",
+    "docs/work/records/F-032.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript"
+  ],
+  "privacy": "Neutral invented data only; no secrets, tokens or personal data in Git.",
+  "validation": [
+    "npm test",
+    "npm run check:fast; final applicable CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption",
+    "A protocol change that needs the agents updated on the Pi is the owner's to schedule"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-06 at agent speed: a design note, one hub or agent change and tests. Not a measurement.",
+    "reviewed": "2026-12-06",
+    "agentHours": 1.5,
+    "baselineAgentHours": 1.5,
+    "estimateAgentHours": 1.5
+  },
+  "areas": [
+    "app"
+  ],
+  "prs": [
+    {
+      "pr": 108,
+      "note": "recorded"
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { AgentOffline } from '../src/agents.ts';
+import { Alerts } from '../src/alerts.ts';
+import { Commands, Refused } from '../src/commands.ts';
+import { openDb } from '../src/db.ts';
+import { Bus } from '../src/events.ts';
+import { seedDemo } from '../src/seed.ts';
+import { Store } from '../src/store.ts';
+import { Timers } from '../src/timers.ts';
+
+// F-028-T02: the hub's timed switches, with a fake clock and a fake agent. The demo fan has a window 06:00–00:00.
+
+const MIN = 60_000;
+
+function rig(dbPath = ':memory:', seed = true) {
+  const store = new Store(openDb(dbPath));
+  if (seed) seedDemo(store, 'pi-1');
+  const clock = { now: Date.parse('2026-12-07T10:00:00Z') };
+  const sent: { actuatorId: string; on: boolean; source: string }[] = [];
+  const agent = { online: true };
+  const agents = {
+    publishConfig: () => {},
+    isOnline: () => agent.online,
+    command: async (_id: string, body: { actuatorId: string; on: boolean; source: string }) => {
+      if (!agent.online) throw new AgentOffline('agent pi-1 is offline');
+      sent.push({ actuatorId: body.actuatorId, on: body.on, source: body.source });
+      return { id: 'c', ok: true, error: null, value: null, at: clock.now, calibratedAt: null };
+    },
+  };
+  const bus = new Bus();
+  const alerts = new Alerts(store, bus, () => clock.now);
+  const commands = new Commands(store, agents as never, bus, () => clock.now);
+  const timers = new Timers(store, commands, alerts, {
+    timezone: 'UTC',
+    schedules: (roomId) => store.roomSchedules(roomId),
+    now: () => clock.now,
+  });
+  const advance = (minutes: number) => (clock.now += minutes * MIN);
+  /** The fan without its window, on before the timer. */
+  const unscheduledFanOn = () => {
+    const fanDay = store.listSchedules().find((s) => s.id === 'fan-day')!;
+    store.putSchedule({ ...fanDay, enabled: false });
+    store.addActuation({
+      actuatorId: 'fan',
+      state: 'on',
+      at: clock.now - MIN,
+      ranMs: null,
+      source: 'manual',
+      commandId: null,
+    });
+  };
+  return { store, clock, sent, agent, alerts, commands, timers, advance, unscheduledFanOn };
+}
+
+test('a timed switch reverts on time, with no one asking (NERV absent)', async () => {
+  const r = rig();
+  r.unscheduledFanOn();
+  await r.commands.switch('fan', false, 'mcp', 120);
+  assert.deepEqual(r.sent, [{ actuatorId: 'fan', on: false, source: 'mcp' }]);
+  r.advance(119);
+  await r.timers.check();
+  assert.equal(r.sent.length, 1, 'not before it is due');
+  r.advance(1);
+  await r.timers.check();
+  assert.deepEqual(r.sent[1], { actuatorId: 'fan', on: true, source: 'timer' }, 'back to its state before');
+  assert.deepEqual(r.store.openTimers(), []);
+  assert.equal(r.store.getTimer(1).outcome, 'reverted: on');
+});
+
+test('the revert follows what the schedule says at that moment', async () => {
+  const r = rig();
+  // 10:00, inside the fan's window: off for two hours, back on at 12:00 because the window still holds.
+  await r.commands.switch('fan', false, 'mcp', 120);
+  r.advance(120);
+  await r.timers.check();
+  assert.deepEqual(r.sent.at(-1), { actuatorId: 'fan', on: true, source: 'timer' });
+  // 23:30: on for an hour; at 00:30 the window is over, so it goes off (not back to what it was).
+  r.advance(11 * 60 + 30);
+  await r.commands.switch('fan', true, 'mcp', 60);
+  r.advance(60);
+  await r.timers.check();
+  assert.deepEqual(r.sent.at(-1), { actuatorId: 'fan', on: false, source: 'timer' });
+});
+
+test('a revert that fell due while the hub was down runs at the first check after a restart', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'grover-timers-'));
+  try {
+    const before = rig(join(dir, 'hub.sqlite'));
+    before.unscheduledFanOn();
+    await before.commands.switch('fan', false, 'manual', 30);
+    before.store.db.close();
+    const after = rig(join(dir, 'hub.sqlite'), false);
+    after.clock.now = before.clock.now + 3 * 60 * MIN;
+    after.timers.start();
+    await after.timers.check();
+    after.timers.stop();
+    assert.deepEqual(after.sent, [{ actuatorId: 'fan', on: true, source: 'timer' }]);
+    assert.deepEqual(after.store.openTimers(), []);
+    after.store.db.close();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a later switch cancels the timer; a new timed switch replaces it', async () => {
+  const r = rig();
+  r.unscheduledFanOn();
+  await r.commands.switch('fan', false, 'mcp', 120);
+  await r.commands.switch('fan', false, 'mcp', 30);
+  const open = r.store.openTimers();
+  assert.equal(open.length, 1);
+  assert.equal(open[0]!.beforeOn, true, 'the replacing timer reverts to the state before the first');
+  assert.equal(r.store.getTimer(1).outcome, 'replaced by a new timer');
+  await r.commands.switch('fan', true, 'manual');
+  assert.deepEqual(r.store.openTimers(), []);
+  assert.equal(r.store.getTimer(2).outcome, 'cancelled: switched on (manual)');
+  r.advance(180);
+  await r.timers.check();
+  assert.equal(r.sent.filter((s) => s.source === 'timer').length, 0, 'a cancelled timer reverts nothing');
+});
+
+test('Stop all and a mode change cancel the timers of the room', async () => {
+  const r = rig();
+  await r.commands.switch('fan', false, 'mcp', 60);
+  await r.commands.stopAll('grow-1', 'manual');
+  assert.equal(r.store.getTimer(1).outcome, 'cancelled: Stop all');
+  await r.commands.switch('light', false, 'mcp', 60);
+  r.commands.setMode('grow-1', 'normal');
+  assert.equal(r.store.openTimers().length, 1, 'the same mode changes nothing');
+  r.commands.setMode('grow-1', 'silent');
+  assert.equal(r.store.getTimer(2).outcome, 'cancelled: mode changed to silent');
+  r.advance(120);
+  await r.timers.check();
+  assert.equal(r.sent.filter((s) => s.source === 'timer').length, 0);
+});
+
+test('an agent offline at revert time is retried every minute, with an alert until the revert lands', async () => {
+  const r = rig();
+  r.unscheduledFanOn();
+  await r.commands.switch('fan', false, 'mcp', 60);
+  r.advance(60);
+  r.agent.online = false;
+  await r.timers.check();
+  r.advance(1);
+  await r.timers.check();
+  const [timer] = r.store.openTimers();
+  assert.equal(timer!.failures, 2, 'still open, never dropped');
+  const alert = r.alerts.list().find((a) => a.key === 'timer:fan');
+  assert.equal(alert?.level, 'warn');
+  assert.match(alert!.message, /Fan should have switched on at 11:00/);
+  r.agent.online = true;
+  r.advance(1);
+  await r.timers.check();
+  assert.deepEqual(r.sent.at(-1), { actuatorId: 'fan', on: true, source: 'timer' });
+  assert.equal(
+    r.alerts.list().find((a) => a.key === 'timer:fan'),
+    undefined,
+    'cleared once it landed',
+  );
+  assert.deepEqual(r.store.openTimers(), []);
+});
+
+test('a revert the mode refuses closes the timer with the reason', async () => {
+  const r = rig();
+  r.unscheduledFanOn();
+  await r.commands.switch('fan', false, 'mcp', 60);
+  // Set behind the commands' back, as a restored backup could: the revert to on is refused.
+  r.store.putRoom({ ...r.store.getRoom('grow-1'), mode: 'off' });
+  r.advance(60);
+  await r.timers.check();
+  assert.deepEqual(r.store.openTimers(), []);
+  assert.equal(r.store.getTimer(1).outcome, 'not reverted: room is off');
+});
+
+test('a pump never takes a duration, and a timer lasts 1 minute to 24 hours', async () => {
+  const r = rig();
+  await assert.rejects(
+    r.commands.switch('pot-1-transfer', false, 'mcp', 10),
+    (e) => e instanceof Refused && /pump/.test(e.message),
+  );
+  await assert.rejects(r.commands.switch('fan', false, 'mcp', 1441), /at most 24 hours/);
+  await assert.rejects(r.commands.switch('fan', false, 'mcp', 0), /at least 1/);
+  await assert.rejects(r.commands.switch('fan', false, 'mcp', 1.5), /whole number/);
+  assert.deepEqual(r.sent, []);
+  assert.deepEqual(r.store.openTimers(), []);
+  await r.commands.switch('fan', false, 'mcp', 1440);
+  assert.equal(r.store.openTimers()[0]!.dueAt, r.clock.now + 1440 * MIN);
+});

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-012-T02",
+  "parent": "F-012",
+  "title": "Owner imports the old records on the Pi and enters the generation-2 plant",
+  "goal": "The real plants and strains are on the deployed hub",
+  "status": "closed",
+  "acceptance": [
+    "The import reports breeders, strains and plants",
+    "NL5xHaze generation 2 is in pot 3 with its mother",
+    "Needs only the hub on Calvary (F-005-T01); no agent"
+  ],
+  "dependsOn": [
+    "F-012-T01",
+    "F-005-T01"
+  ],
+  "resources": [
+    "README.md",
+    "docs/work/records/F-012.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral, invented test data only; no Tailscale names, IPs, agent tokens or personal data in Git.",
+  "validation": [
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "ownerLink": "README.md#deploying-on-a-raspberry-pi",
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Done 2026-11-26 on the Calvary hub by an agent over SSH with the owner's OK, then the owner added NL5xHaze in Setup (generation 0, no pot: deliberate). Not timed.",
+    "reviewed": "2026-11-26",
+    "agentHours": 0,
+    "ownerHours": 0,
+    "baselineAgentHours": 0,
+    "estimateAgentHours": 0,
+    "ownerKind": "procedure"
+  }
+}

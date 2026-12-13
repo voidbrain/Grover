@@ -1,0 +1,1201 @@
+# Backlog archive 2026
+
+Closed records, in closing-date order. History, not current status: see the [backlog](../BACKLOG.md).
+
+<!-- archive-recap:start -->
+## Weekly closure recaps
+
+Closed records in this archive, grouped by closing date (Monday–Sunday). Links open the first section for that week; current status stays in the active backlog.
+
+| Closing week | Features closed | Bugs closed |
+|---|---:|---:|
+| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 6 | 8 |
+| [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 5 | 15 |
+<!-- archive-recap:end -->
+
+<a id="archive-week-2026-11-23"></a>
+## Closed 2026-11-24
+
+### F-001
+
+**Rebuild v2: contracts, hub, agent and client**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-11-24: nothing left to do.
+
+| | |
+|---|---|
+| **Issue** | Grover rebuilt from scratch on Node 24 and Angular 22: shared contracts, a hub (SQLite, MQTT broker, HTTP, MCP, dosing) and an agent (drivers, safety, outbox) replace the PHP server and the old device app; the old code is at the `legacy-v1` tag. |
+| **Reproduce** | `npm install && npm test && npm run test:client && npm run build`, then `npm run dev` and open http://127.0.0.1:8080 (see [README](../README.md), "Run it"). |
+| **Check** | Backend suites (contracts, agent safety, hub+agent end to end over MQTT, MCP) and client tests pass in CI on the PR; the dev stack serves the dashboard and answers reads and pump runs. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Local on 2026-11-24: 25 backend tests and 3 client tests pass, typecheck, lint and build pass, `npm run dev` answered health, probe read, pump run, dose suggestion and served the client. Closes on the merged PR's green CI. Device checks are F-003, deployment F-005. Closed 2026-11-24: #15 merged to main and CI on main passed (runs for dd8ec87, 1f80ff5, a5cf6e3).
+
+**Estimates:** Small remaining effort. Initial estimate; revise from the scoped work and evidence. Estimated 2026-11-24; not acceptance evidence.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#15](https://github.com/voidbrain/Grover/pull/15) |
+| Opened | 2026-11-24 |
+| Verification | CI green on main after merge, 2026-11-24 |
+| Reviewed | 2026-11-24 |
+
+</details>
+
+---
+
+### F-002
+
+**Adopt the project harness (v10.9.0)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-11-24: nothing left to do.
+
+| | |
+|---|---|
+| **Issue** | Grover adopts the project harness: AGENTS, area notes, backlog and rules, style guide, design doc, copied tools, lint and format, CI. |
+| **Reproduce** | `npm run check:freshness`, `npm run check:backlog`, `npm run check:rules`, `npm run check:tooling`, `npm run lint`, `npm run format:check`. |
+| **Check** | All of them pass in the PR's CI; `check:freshness` ends with the harness on template v10.9.0. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Applied 2026-11-24 from template tag v10.9.0. Optional parts not adopted: parallel work, work items, scoped verification, work usage, solution profile, push guard. Maintenance enforcement is on as the template default. Closes on the merged PR's green CI. Closed 2026-11-24: #15 merged to main and CI on main passed (runs for dd8ec87, 1f80ff5, a5cf6e3).
+
+**Estimates:** Small remaining effort. Initial estimate; revise from the scoped work and evidence. Estimated 2026-11-24; not acceptance evidence.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#15](https://github.com/voidbrain/Grover/pull/15) |
+| Opened | 2026-11-24 |
+| Verification | CI green on main after merge, 2026-11-24 |
+| Reviewed | 2026-11-24 |
+
+</details>
+
+---
+
+### B-001
+
+**Default branch is `master`; the old GitHub Pages site may still be live**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-11-24: nothing left to do.
+
+| | |
+|---|---|
+| **Issue** | The harness assumes `main`; Grover uses `master` (configured through `defaultBranch`). The removed Pages workflow published a client that talks to the retired PHP endpoint. |
+| **Reproduce** | Read [the decision record](decisions/default-branch.md); `gh repo view voidbrain/Grover --json defaultBranchRef`; check Settings → Pages. |
+| **Check** | One option chosen; with a rename, `defaultBranch` and the AGENTS project line are removed and CI triggers on `main`. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Owner chose on 2026-11-24: rename to `main` and unpublish the old site. Done the same day with `gh`: `gh repo view voidbrain/Grover --json defaultBranchRef` prints `main`, open PRs #3–#14 retargeted to `main`, `gh api repos/voidbrain/Grover/pages` returns 404. In the rebuild change: `defaultBranch` removed from `.harness.json`, the AGENTS `master` project line removed, CI triggers on `main`. Closes when that PR's CI passes on `main`. Closed 2026-11-24: #15 merged to main and CI on main passed (runs for dd8ec87, 1f80ff5, a5cf6e3).
+
+**Estimates:** Small remaining effort. Initial estimate; revise from the scoped work and evidence. Estimated 2026-11-24; not acceptance evidence.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#15](https://github.com/voidbrain/Grover/pull/15) |
+| Opened | 2026-11-24 |
+| Verification | Repository settings checked with `gh` 2026-11-24; CI green on main after merge |
+| Reviewed | 2026-11-24 |
+
+</details>
+
+---
+
+### B-003
+
+**Safety and robustness findings from the review of #15 to #17**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-11-24: nothing left to do.
+
+| | |
+|---|---|
+| **Issue** | An independent review on 2026-11-24 found: queued pump runs starting after Stop all, mode change or shutdown; a stop lost while a relay was switching on; a feed starting its next pump after Stop all; pumps with `maxRunMs` 0 running uncapped; MCP23017 active-low relays switched on at init and shutdown; a feed left "running" after an agent power cut, a race between two feeds, manual pump runs mid-feed, a switch-off failure not retried, no Host/Origin check on the HTTP API, a deleted pot's probes becoming the tent's shared pair, migration 2 carrying auto-dose into auto-feed, negative pot levels, and a feed left unknown after a command timeout. A re-review of the fixes found: finished feeds recorded as aborted (status overtaking queued events, network drops, hub restarts), an aborted feed switching off lights for hours, a tent reservation leaking on a planning error, old uncapped pump rows breaking the hub, scheduled pump runs entering a feed, a stuck relay freezing the pump queue, IPv6 allowed hosts, and a cancelled feed reporting into a closed outbox at shutdown. |
+| **Reproduce** | The tests named in the Check row fail on the code before the fix (four of the safety bugs were reproduced by the reviewer with scripts). |
+| **Check** | `actuators.test.ts` (stop drops queued runs; stop while switching on; no cap no run; failed switch-off retried), `feed.test.ts` (Stop all during a re-check), `hardware.test.ts` (MCP23017 off levels), `feeder.test.ts` (race, agent offline, timeout, hub restart), `setup.test.ts` (pot delete cascade, Host/Origin/JSON guard, migration resets auto-feed), `e2e.test.ts` (no manual pumps during a feed; Stop all aborts it), `contracts.test.ts` (pump cap in the schema, negative level), `agent.test.ts` (scheduled pumps wait during a feed; failed window switch retried), and the re-review cases in `feeder.test.ts`, `feed.test.ts`, `actuators.test.ts` and `setup.test.ts` (migration 3) all pass. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Each finding started with a failing test, then the fix, on `feat/f011-feed-cycle` (2026-11-24). One test's expectation changed on purpose: "stop releases the queue so later runs still happen" became "stop drops queued runs" (Stop all is an emergency stop). The review found no issue in MQTT auth/ACL, token hashing or the SQL built from strings. The re-review (same day) confirmed the 15 findings fixed or partly fixed and found the second round listed in Issue, fixed the same way. Closes on #17's green CI after merge. Closed 2026-11-24: #17 merged to main and CI on main passed (runs for dd8ec87, 1f80ff5, a5cf6e3).
+
+**Estimates:** Small remaining effort. Initial estimate; revise from the scoped work and evidence. Estimated 2026-11-24; not acceptance evidence.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#17](https://github.com/voidbrain/Grover/pull/17) |
+| Opened | 2026-11-24 |
+| Verification | CI green on main after merge, 2026-11-24 |
+| Reviewed | 2026-11-24 |
+
+</details>
+
+---
+
+### B-004
+
+**A probe read was stored only when the agent's reading event arrived**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-11-24: fix merged in #18 with green PR CI; main green since bc36108 (#19).
+
+| | |
+|---|---|
+| **Issue** | `POST /api/probes/<id>/read` returned the value, but the hub stored it only when the agent's separate reading event came through the outbox. A feed planned right after a read (the e2e test on CI, 2026-11-24) saw no fresh readings and was refused. |
+| **Reproduce** | `apps/hub/test/commands.test.ts`: a fake agent that answers a read and never sends the event; before the fix nothing was stored. |
+| **Check** | The test passes: the read is stored and announced when the agent answers, and the agent's later event for the same reading (same time, which the ack now carries) is not stored twice. CI passes on #18. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-11-24: fix merged in #18 with green PR CI; main green since bc36108 (#19). Found by CI on #18 (run 45460424727). Fixed on `feat/f012-plants`: the agent's ack carries the reading's own time; `Commands.readProbe` and the Feeder's pre-feed readings store and announce the value from the ack. Closes on #18's green CI.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#18](https://github.com/voidbrain/Grover/pull/18) |
+| Opened | 2026-11-24 |
+| Verification | 2026-11-24: PR CI green on #18; the first main run after merge (448a499) failed in this record's e2e read test, which assumed the newest reading was the manual one while scheduled reads add others; #19 (789002c) made the test look for the read value; main green since bc36108. |
+| Reviewed | 2026-11-24 |
+
+</details>
+
+---
+
+### B-005
+
+**Run on a pump queued another run on each click while it ran**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-11-24: fix merged in #22 with green PR CI and a green main run after merge (7ca3266).
+
+| | |
+|---|---|
+| **Issue** | Reported by the owner on 2026-11-24: Run (Pumps, by hand) stayed enabled while the pump ran, because its request ends as soon as the Pi queues the run. Each extra click queued another run, so a pump could run several times in a row; NERV or a second browser could do the same. |
+| **Reproduce** | `apps/agent/test/actuators.test.ts`, "a pump that is running or waiting cannot be queued again": before the fix the second run was accepted. On the dashboard: click Run twice. |
+| **Check** | The agent refuses a run for a pump that is waiting or running ("already running / waiting"); the dashboard keeps Run disabled, showing "waiting" then "running", from the click until the Pi reports the pump off (or its cap plus a minute, if that report is lost); the test passes. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-11-24: fix merged in #22 with green PR CI and a green main run after merge (7ca3266). Fixed 2026-11-24 on `fix/b005-run-once`: `Actuators` tracks a busy state per pump (waiting / running) and refuses another run until the first settles; the client tracks pending runs until the "off" actuation. Other buttons checked: Feed now is disabled while a feed runs, switches and plant actions are disabled while their request is in flight and act once. Closes on the PR's green CI.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#22](https://github.com/voidbrain/Grover/pull/22) |
+| Opened | 2026-11-24 |
+| Verification | 2026-11-24: PR CI green on #22 and the main run after merge (7ca3266) green. |
+| Reviewed | 2026-11-24 |
+
+</details>
+
+---
+
+## Closed 2026-11-25
+
+### B-007
+
+**A pump whose switch-on fails is not treated as possibly running**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-11-25: fix merged in #32 with green PR CI and a green main run after merge (b62a29b).
+
+| | |
+|---|---|
+| **Issue** | When a driver's `set(true)` throws, `Actuators` settles the run as not started: the pump is neither on nor stuck, and the watchdog never retries switching it off. If the write reached the chip although it reported an error, and the driver's own roll-back also failed (a dead I²C bus), the pump could keep running with no cap. Found in the second review of #29 (F-018) on 2026-11-24. Changing `actuators.ts` needs the owner's approval (AGENTS.md safety rules). |
+| **Reproduce** | A driver whose `set(true)` writes the pin, then throws, and whose `set(false)` also throws: after `run()`, `isOn` is false and `stuckPump()` is null. |
+| **Check** | With approval: a failed switch-on tries `set(false)`; if that fails too, the pump is marked stuck (no other pump runs, the watchdog retries off). An actuators test shows it, and the existing limits still hold. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-11-25: fix merged in #32 with green PR CI and a green main run after merge (b62a29b). 2026-11-24: step plan adopted (owner decision, `workItems.featurePlans`): B-007-T01, B-007-T02. Found 2026-11-24. The owner approved the change on 2026-11-24 ("ok"). Fixed in #32: the failing actuators test is committed first; `Actuators.turnOn` now switches off again after a failed switch-on and, if that fails too, marks the actuator on and stuck. The other limits are unchanged (the existing actuators tests pass). The owner asked whether the Pi can tell a failure: it sees writes the expander does not acknowledge; reading the output register back and sensing the pump's current are not done. Review of #32 (no blocker), failing tests committed first: switching on a switch marked stuck answered without a write (now a real switch-on that clears the stuck mark); a light window could be lost while its switch was stuck (the schedule now switches a stuck switch on for real); the off after a failed switch-on reported a run time (now none), and the watchdog's fault now says the switch-off had failed rather than "ran past its cap". Closes when #32 merges on green CI.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#30](https://github.com/voidbrain/Grover/pull/30) (steps) |
+| Opened | 2026-11-24 |
+| Verification | 2026-11-25: PR CI green on #32 and the main run after merge (b62a29b) green; owner approved the safety change 2026-11-24 |
+| Reviewed | 2026-11-24 |
+
+</details>
+
+---
+
+### B-002
+
+**`check:conventions` does not see the client in this monorepo**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-11-25: check:conventions reads apps/client/src since the harness v10.20.0 reconcile (#36: tools/check-conventions.mjs copied, conventions.sourceDirs set); a planted standalone: true in apps/client/src/app/dashboard.ts made it exit 1 on 2026-11-25 and was removed before commit; closes with #36 green CI.
+
+| | |
+|---|---|
+| **Issue** | `tools/check-conventions.mjs` walks `src/`, `tools/` and `e2e/` under the repository root; Grover's Angular code is under `apps/client/src`, so the convention check passes without checking it. |
+| **Reproduce** | `npm run check:conventions` reports no problems even after adding `standalone: true` to a client component. |
+| **Check** | The check finds the planted problem in `apps/client/src`. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-11-25: check:conventions reads apps/client/src since the harness v10.20.0 reconcile (#36: tools/check-conventions.mjs copied, conventions.sourceDirs set); a planted standalone: true in apps/client/src/app/dashboard.ts made it exit 1 on 2026-11-25 and was removed before commit; closes with #36 green CI. 2026-11-25: correction: B-002-T02 waits on project-harness:F-098-T01 (released), the step where the setting and the check change land, plus the release that ships it (F-098 is on the template's main, PR #253); not F-098-T03. 2026-11-25: owner decision (B-002-T01 closed): agreed, the template makes the convention check's source folder configurable; recorded in project-harness as F-098 (template PR #253). B-002-T02 waits on project-harness:F-098-T03 (the release) and stays waiting until it, through B-002-T03; on harness v10.10.0 or later that wait can become a real `dependsOn` with `externalMet`. 2026-11-24: step plan adopted (owner decision, `workItems.featurePlans`): B-002-T01, B-002-T02. Depends on project-harness: a configurable source root for `check-conventions` (not yet recorded in the template's backlog). B-002-T01, an owner decision, stands for that dependency, so B-002-T02 waits until the template record exists. Template change (a configurable source root in `.harness.json`); this project then reconciles. Lint covers part of the same rules meanwhile.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#30](https://github.com/voidbrain/Grover/pull/30); [#33](https://github.com/voidbrain/Grover/pull/33); [#34](https://github.com/voidbrain/Grover/pull/34); [#36](https://github.com/voidbrain/Grover/pull/36) |
+| Opened | 2026-11-24 |
+| Verification | Verified 2026-11-25: planted-problem check, check:conventions exit 1 |
+| Reviewed | 2026-11-25 |
+
+</details>
+
+---
+
+## Closed 2026-11-26
+
+### F-099
+
+**Reconcile project-harness v10.20.0 → v10.21.4**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-11-26: Reconciled to v10.21.4 in #45: copied files from the tag, pull-requests.md refreshed, version bumped; check:freshness reports no harness update, check:fast green; the merge waits for green PR CI.
+
+| | |
+|---|---|
+| **Issue** | `.harness.json` names v10.20.0 while the template has released up to v10.21.4. Coordinator gap review 2026-11-26, proposal 14 ("Behind the harness"), accepted by the owner. |
+| **Reproduce** | `npm run check:freshness` on `main`: it reports the harness template v10.21.4 and the files to update or reconcile. |
+| **Check** | `.harness.json` names v10.21.4; `check:freshness` reports no harness update; `check:fast` and CI on the PR pass. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-11-26: Reconciled to v10.21.4 in #45: copied files from the tag, pull-requests.md refreshed, version bumped; check:freshness reports no harness update, check:fast green; the merge waits for green PR CI. Opened 2026-11-26 from the coordinator gap review (proposal 14, owner accepted all proposals). F-099-T01 does the reconcile in a session of this repository, under APPLY.md.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Opened in [#43](https://github.com/voidbrain/Grover/pull/43) |
+| Opened | 2026-11-26 |
+| Verification | check:freshness and check:harness clean 2026-11-26 |
+| Reviewed | 2026-11-26 |
+
+</details>
+
+---
+
+### B-014
+
+**User-facing text names backlog IDs: two calibration hints in Setup say "(backlog F-004)"**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-11-26: Merged in #66 on green CI (main d57d5c2 green; #66 PR checks green): the user-text-ids test, committed failing first, passes and guards new strings.
+
+| | |
+|---|---|
+| **Issue** | Reported by the owner through the coordinator, 2026-11-26: "this happened on nerv too many times". Backlog IDs are for the repository, not for the owner. The probe editor's hint (`apps/client/src/app/setup/probe-editor.ts`, "Analog probes report volts until calibration exists (backlog F-004).") and the room's auto-feed hint (`apps/client/src/app/setup/room-setup.html`, "Leave it off until the probes are calibrated (backlog F-004).") showed one. Nothing stopped a new one: 𖣂 nerv guards this with a test (nerv:B-102, `test/user-text-ids.test.ts`). |
+| **Reproduce** | Setup → a room → an analog pH or EC probe, and the room's auto-feed switch on: the hints end with "(backlog F-004)". |
+| **Check** | No string or template literal in `apps/*/src`, `packages/*/src` or the client's public scripts, and no Angular template, names a backlog ID (F- or B- and three digits) outside comments; a test fails on a new one and shows file and line; the two hints keep their meaning without the ID. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-11-26: Merged in #66 on green CI (main d57d5c2 green; #66 PR checks green): the user-text-ids test, committed failing first, passes and guards new strings. 2026-11-26: opened and fixed. `apps/hub/test/user-text-ids.test.ts` ports nerv:B-102's idea: it parses every TypeScript and JavaScript source with the TypeScript compiler and checks string and template literals (inline Angular templates included; HTML comments ignored), and checks every `.html` template with its comments stripped; code comments may name IDs. Committed failing first: it found exactly the two hints above (the sweep found no others: hub messages, alerts and MCP tool descriptions were already clean). The hints now read "…until they are calibrated." and "…until the probes are calibrated."
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Test first, then the fix, in one PR; [#66](https://github.com/voidbrain/Grover/pull/66) |
+| Opened | 2026-11-26 |
+| Verification | 2026-11-26: PR #66 CI green; the test fails on a backlog ID in a user-facing string or template and shows file and line |
+| Reviewed | 2026-11-26 |
+
+</details>
+
+---
+
+### B-013
+
+**Two imported old records on the Calvary hub need the owner's word: the placeholder strain '–' and Dos Si Dos 33's dates**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-11-26: #68 merged on green CI (importer fix with its failing-first test, B-013-T03); the owner's answer applied on the Calvary hub through its API after a backup and read back over MCP (B-013-T02).
+
+| | |
+|---|---|
+| **Issue** | Found by the owner's import on the Calvary hub, 2026-11-26 ([F-012](../work/records/F-012.md), F-012-T02). (1) The old dump has a strain named '–' (old id 20), a placeholder; it was imported as a strain with id `item` and name '–', and two old plants use it: legacy-1 and legacy-4 (both started 2021-10-01, bloom 2022-01-30), whose old breeder id 89 is unknown. The import now names such a strain `legacy-strain-20` (F-012-T03), but the hub already holds `item`. (2) Old plant legacy-8, Dos Si Dos 33, has bloom 2022-04-01 before its start 2022-06-04: the old record says so; nothing was invented. Nothing was changed on the hub. |
+| **Reproduce** | On the hub, Setup → Plants and strains: the strain '–' and the plants "– (old #1)" and "– (old #4)"; the plant "Dos Si Dos 33 (old #8)" with its dates. Or the MCP tool `grover_plants`. |
+| **Check** | The owner's choice for each question is recorded here; if it changes data, a backup of the hub database is taken first and the change is applied and read back (`grover_plants`). |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-11-26: #68 merged on green CI (importer fix with its failing-first test, B-013-T03); the owner's answer applied on the Calvary hub through its API after a backup and read back over MCP (B-013-T02). 2026-11-26, owner's answer (B-013-T01, in chat): 1 → (c) keep plants legacy-1 and legacy-4, rename the strain '–' (id `item`) to "Unknown (old record)" with id `legacy-strain-20`; 2 → leave legacy-8's dates as imported. B-013-T02, same day, on the Calvary hub by an agent over SSH with the owner's OK: backup first (`hub-before-b013-20261126-2214.sqlite`), then through the hub's own API: strain `legacy-strain-20` "Unknown (old record)" created with `item`'s fields, plants legacy-1 and legacy-4 moved to it, `item` deleted (no SQL, hub kept running). Finding (B-013-T03): 20 other strains (Acapulco, Hawaii 93, Mango 2001, KC36, White Gorilla Haze, Dos Si Dos 33 and 14 more) had parent `item`. Not an id collision: in the old dump their lineage is '20', the placeholder, which the old app used for "parents not known" (strains 21–40 were created right after it with lineage 20), so the import turned "unknown" into a fake parent. Fixed in the importer (failing test committed first): a placeholder strain is never a parent, and it is imported as "Unknown (old record)", so importing again after the rename adds nothing (dry run on the legacy-v1 dump: 6/33/16, then 0/0/0). On the hub the same 20 strains were saved with no parents through the API. Read back the same day with MCP `grover_strains` and `grover_plants`: 33 strains, 17 plants, no `item` anywhere; `legacy-strain-20` "Unknown (old record)" with plants legacy-1 and legacy-4; the only parents left are the real ones (Brain Damage, Cheese, Frosted Guava, Lava Cake, Runtz, Northern Lights lines, Skunk #1, Amnesia Haze); legacy-8 unchanged (start 2022-06-04, bloom 2022-04-01). The plant names "– (old #1)" and "– (old #4)" were left as they are (not part of the answer; the owner can rename them in Setup). Assumption, cheap to undo: the importer uses the owner's name for the placeholder too.
+
+2026-11-26: opened from F-012-T03. Questions for the owner, in plain words (B-013-T01):
+
+1. The two old plants #1 and #4 have no strain name in the old records (just a dash). What should they be? (a) leave them as they are; (b) you tell me which strain they were (and the breeder, if you know), I set it and remove the empty '–' strain; (c) keep them but call the strain "Unknown (old record)", and rename its id to `legacy-strain-20`.
+2. Old plant #8, Dos Si Dos 33, says it started flowering (2022-04-01) two months before it was started (2022-06-04). Do you remember the right dates? If not, I leave them as the old records say.
+
+Answer in chat, for example: "1b: Northern Lights, Sensi Seeds; 2 leave". You can also fix both yourself in Setup → Plants and strains.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Opened with the F-012-T03 fixes; [#65](https://github.com/voidbrain/Grover/pull/65); [#68](https://github.com/voidbrain/Grover/pull/68); closed in [#69](https://github.com/voidbrain/Grover/pull/69) |
+| Opened | 2026-11-26 |
+| Verification | Pending |
+| Reviewed | 2026-11-26 |
+
+</details>
+
+---
+
+## Closed 2026-11-27
+
+### B-015
+
+**The number fields of a grow calendar phase overlap each other (Setup → Default photoperiod, doses and ranges)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-11-27: Closed 2026-11-27: PR #70 merged (failing e2e test, fix); owner visual check B-015-T02 passed on the Calvary hub at 114188b with the client rebuilt, 'grover ok' ~00:05 CET.
+
+| | |
+|---|---|
+| **Issue** | Owner report 2026-11-26: in the hub client, Setup → the "Default photoperiod" calendar, the dose fields ("selects" in the report: number inputs with spinners) overlap each other. Cause: Grover's own layout, not a 🧱 bricks component (the page uses plain inputs and Grover's `.field` / `.ranges` grid in `apps/client/src/styles.scss` and `calendar-setup.ts`; bricks supplies only tokens here). A grid or flex item keeps `min-width: auto`, so a number input (intrinsic width about 20 characters, and no `width: 100%` unlike text inputs) stayed wider than its 9rem column and spilled into the next one; the same hit Days and Light hours in the 12rem form grid. |
+| **Reproduce** | `npm run e2e -- calendar-setup` on a `main` before the fix: `e2e/calendar-setup.spec.ts` finds overlapping input boxes in Phase 1. By hand: [owner check page](../acceptance/b-015-calendar-fields.md). |
+| **Check** | No two number inputs of a calendar phase overlap at desktop width (`e2e/calendar-setup.spec.ts`, committed failing first); the owner sees the dose fields and range pairs side by side without overlap, at desktop and phone width, on the hub. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-11-27: Closed 2026-11-27: PR #70 merged (failing e2e test, fix); owner visual check B-015-T02 passed on the Calvary hub at 114188b with the client rebuilt, 'grover ok' ~00:05 CET. 2026-11-26: B-015-T01 done: failing e2e test committed first (6 overlapping pairs on Phase 1), then `.field { min-width: 0 }` and `.field input[type='number'] { width: 100%; min-width: 0 }` in `apps/client/src/styles.scss`; `npm run e2e` passes locally. The e2e suite does not run in CI, so CI does not guard this test. 2026-11-27: B-015-T02 done: after the hub was updated to 114188b and the client rebuilt (`npm run build`), the owner checked the calendar on the Calvary hub at about 00:05 CET and answered "grover ok": no overlapping fields. Hub-side visual check passed (desktop width; phone width not separately reported).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#70](https://github.com/voidbrain/Grover/pull/70) (failing e2e test, fix, owner check page) |
+| Opened | 2026-11-26 |
+| Verification | Owner visual check on the Calvary hub, 2026-11-27 ("grover ok") |
+| Reviewed | 2026-11-26 |
+
+</details>
+
+---
+
+### B-016
+
+**README does not say how to update the hub on a Raspberry Pi: pulling code without `npm run build` keeps serving the old client**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-11-27: Closed 2026-11-27: README section added in this docs-only PR; green CI on it is the check.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-11-27 while updating the Calvary hub: the hub serves the prebuilt client in `apps/client/dist`, so two updates by pulling code without `npm run build` looked applied but kept serving the old screens. README had a deploy section and no update section. |
+| **Reproduce** | `grep -n "Updating the hub" README.md` finds nothing on a `main` before the fix. |
+| **Check** | README has an "Updating the hub on a Raspberry Pi" section next to "Deploying on a Raspberry Pi": backup, get the code (also by git bundle without DNS), `npm ci` only if the lockfile changed, `npm run build`, restart, check and force-refresh. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-11-27: Closed 2026-11-27: README section added in this docs-only PR; green CI on it is the check. 2026-11-27: B-016-T01 done: the README section is written. A documentation gap, not a rule.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#72](https://github.com/voidbrain/Grover/pull/72) (README section; also closes B-015) |
+| Opened | 2026-11-27 |
+| Verification | Pending |
+| Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### B-006
+
+**An upgraded agent drops its cached config until the hub answers**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-11-27: #44 merged at 2eceb42, CI 45769844330 green.
+
+| | |
+|---|---|
+| **Issue** | `AgentConfig.protocol` must equal `PROTOCOL_VERSION`. After an agent upgrade (each protocol bump: 4 for calibration, 5 for weekdays), the agent fails to parse its own cached `config.json` on start and runs nothing (lights, fans, loops, reads) until the hub reconnects and sends a new config. The agent must keep working without the hub (AGENTS.md). Found in the review of #27 on 2026-11-24. |
+| **Reproduce** | Start an agent with a cached config whose `protocol` is one lower and no hub: no schedule runs. |
+| **Check** | An agent test: a cached config of the previous protocol is used (its new fields at their defaults) and the agent's schedules run with no hub; a config of a newer or unknown protocol is still refused with a fault. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-11-27: #44 merged at 2eceb42, CI 45769844330 green. 2026-11-26: B-006-T01 implemented: the agent runs a cached config of the previous protocol (`parseCachedConfig`) and refuses a newer, unknown or unreadable one with a `config` fault. Test: `apps/agent/test/agent.test.ts` ("a cached config of the previous protocol runs its schedules with no hub (B-006)" and the two refusal tests), committed failing first; the fix did not edit them. Close on green CI with `npm run work:close`. 2026-11-24: step plan adopted (owner decision, `workItems.featurePlans`): B-006-T01. Found 2026-11-24 in the review of #27. Start with the failing agent test.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#30](https://github.com/voidbrain/Grover/pull/30); [#44](https://github.com/voidbrain/Grover/pull/44) |
+| Opened | 2026-11-24 |
+| Verification | Unit/integration · 2026-11-27 · Test: apps/agent/test/agent.test.ts passed in #44 CI 45769844330 |
+| Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### B-008
+
+**The feed end-to-end test fails now and then on CI: feed done, mixing tank not emptied**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-11-27: #38 merged at 14dfdff, CI 45609993978 green and >28 subsequent CI runs passed e2e.test.ts; independent review clean.
+
+| | |
+|---|---|
+| **Issue** | `apps/hub/test/e2e.test.ts`, "a feed runs end to end": the feed ends `done`, yet the simulated mixing tank still holds 0.3 L or more (`mixing tank emptied` fails). PR CI run 45487054804 failed on `a790c83`; run 45487113564 passed on `55c7c70`, a docs-only commit on the same code. Earlier failures of the feed tests (runs 45460424727, 45461154747) were on branches still changing. Not known: a race in the test or the simulated drivers, or a feed reported done before the transfer pump emptied the tank (a product defect). Found by the delivery audit of 2026-11-25. |
+| **Reproduce** | 10 serial local runs all passed. Under load it fails: 2026-11-25, `node --test apps/hub/test/e2e.test.ts` ten at a time with 12 CPU burners failed 3 to 11 of 30 runs, each ending `done (time allowed used)` with 0.35 to 3.7 L in the mixing tank. Deterministic: `apps/hub/test/fast-rig.test.ts`. |
+| **Check** | The cause is named with evidence; if it is the feed logic, a failing test shows it first and the fix makes it pass; the test passes in 30 repeated runs under CPU load (for example `stress` or several runs in parallel) and on the next 10 CI runs. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-11-27: #38 merged at 14dfdff, CI 45609993978 green and >28 subsequent CI runs passed e2e.test.ts; independent review clean. 2026-11-25: cause found, a test-rig race, not feed logic. The e2e rig ran every pump at 1000 times its flow. The simulated pumps deliver for as long as they are really on, and on a busy runner each pump goes off tens of ms late. A feed's water is five 20 ms runs, so about 50 ms of lateness per run added up to 4.7 L to a 2 L batch. The transfer's allowance (1.5 times the batch, one 120 ms slice) could not move that, so the feed ended `done` with the tank full. On the real rig a run lasts seconds and the same lateness is a few mL. Fix in [#38](https://github.com/voidbrain/Grover/pull/38): `apps/hub/test/fast-rig.ts` runs supply pumps at 100 times their flow and transfer pumps at 1000 times. No assertion or timeout changed. 60 of 60 runs passed under the same load. Next: Verified after the next 10 CI runs pass this test.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Test: `apps/hub/test/fast-rig.test.ts` (fails without the fix: 5.33 L left). [#38](https://github.com/voidbrain/Grover/pull/38) (CI 45609993978 green). Review: independent fresh-context subagent review of #38 (2026-11-27), no findings. CI runs [45487054804](https://github.com/voidbrain/Grover/actions/runs/45487054804) (fail) and [45487113564](https://github.com/voidbrain/Grover/actions/runs/45487113564) (pass, docs-only change); [#37](https://github.com/voidbrain/Grover/pull/37) |
+| Opened | 2026-11-25 |
+| Verification | Unit/integration · 2026-11-27 · Test: apps/hub/test/fast-rig.test.ts passed in #38 CI 45609993978, 60/60 local CPU-load runs, and >28 consecutive CI runs through #72 (45909002027) |
+| Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### B-010
+
+**Held threshold alerts read as if the value were still past the threshold, and threshold checks lack float tolerance**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-11-27: #39 merged at ec23d79, CI 45656882670 green.
+
+| | |
+|---|---|
+| **Issue** | While a threshold alert is held inside its hysteresis margin (`F-008-T02`), `Alerts` formats the same message as when the reading is past the threshold — for example `Grow tank low (3.4, alert below 3): refill it. Feeds that need it are refused until then.` when `tank-grow` is at `3.4` (`alertBelow: 3`, clear point `3.5`), or `Air temperature at 31.6, above 32.` when `air-temp` is at `31.6` (`alertAbove: 32`, clear point `31.5`). In addition, `r.value < probe.alertBelow` and `r.value > probe.alertAbove` used exact comparisons without floating-point tolerance (`0.7 - 0.4 < 0.3` and `0.1 + 0.2 > 0.3` in IEEE-754). |
+| **Reproduce** | Push `2.9` then `3.4` on `tank-grow` (`alertBelow: 3`, margin `0.5`), or push `0.7 - 0.4` on an EC probe with `alertBelow: 0.3` (`apps/hub/test/alerts.test.ts`). |
+| **Check** | While held inside the hysteresis margin, the alert message states the current value, the threshold, and that the alert is held until the value passes the clear point (`at least <clear>` for `alertBelow`, `at most <clear>` for `alertAbove`); threshold comparisons use a tolerance (`EPSILON`) so floating-point noise at the threshold neither trips nor misclassifies an alert; failing test committed first in `apps/hub/test/alerts.test.ts` and kept unchanged by the fix. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-11-27: #39 merged at ec23d79, CI 45656882670 green. 2026-11-25: B-010-T01 implemented in [#39](https://github.com/voidbrain/Grover/pull/39): failing tests committed first in `apps/hub/test/alerts.test.ts`, then `apps/hub/src/alerts.ts` updated to compare thresholds with `EPSILON` tolerance, strip IEEE-754 rounding noise from formatted numbers, and state the value, threshold and clear point while held inside the hysteresis margin (`docs/DESIGN.md` updated). Closes after [#39](https://github.com/voidbrain/Grover/pull/39) merges on green CI.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Test: `apps/hub/test/alerts.test.ts` (`B-010: held threshold alerts state the value, threshold and clear point…`, `B-010: threshold comparisons use a tolerance…`; committed failing first). [#39](https://github.com/voidbrain/Grover/pull/39) |
+| Opened | 2026-11-25 |
+| Verification | Unit/integration · 2026-11-27 · Test: apps/hub/test/alerts.test.ts passed in #39 CI 45656882670 |
+| Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### B-011
+
+**Client specs are type-checked; the hysteresis test reads the probe kinds from the contract**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-11-27: #50 merged at aeada6c, CI 45801466993 green.
+
+| | |
+|---|---|
+| **Issue** | Two dormant checks found by the coordinator's sweep, 2026-11-26: `typecheck` ran `apps/client/tsconfig.app.json`, which excludes `*.spec.ts`, so the client specs ran unchecked under Vitest (T5, proposal 9); and "threshold alerts have a positive hysteresis margin for every probe kind" iterated a hand-written list of five kinds, so a new probe kind was not checked (C5, proposal 15). |
+| **Reproduce** | On `main` `080194c`: `package.json` `typecheck` has no spec config; `apps/hub/test/alerts.test.ts:29-33` lists the kinds by hand. |
+| **Check** | `npm run typecheck` (CI) also runs `tsc -p apps/client/tsconfig.spec.json --noEmit` and passes (no error found when added); the hysteresis test iterates `PROBE_KIND_IDS` from `@grover/contracts` and asserts `ALERT_HYSTERESIS` has exactly those keys. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-11-27: #50 merged at aeada6c, CI 45801466993 green. 2026-11-26: owner accepted every fix of the dormant-checks sweep in chat ("Accept all fixes"). B-011-T01 implemented: spec config added to `typecheck` (10 spec files, no error); the test derives the kinds from the contract (passes; no defect found, the test was weak, not the code). Closes when the PR merges on green CI.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#50](https://github.com/voidbrain/Grover/pull/50) |
+| Opened | 2026-11-26 |
+| Verification | Unit/integration · 2026-11-27 · Test: apps/hub/test/alerts.test.ts and tsc -p apps/client/tsconfig.spec.json passed in #50 CI 45801466993 |
+| Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### F-010
+
+**Hub data retention and backups**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-11-27: #46 (CI 45783622309) and #47 (CI 45784283819) merged on green CI.
+
+| | |
+|---|---|
+| **Issue** | Readings every 5 minutes for 5 probes grow the SQLite file on the Pi's SD card without bound, and there is no backup. |
+| **Reproduce** | `npm run dev` for a while, then inspect `data/dev/hub.sqlite`. |
+| **Check** | Old readings are downsampled (for example hourly after 30 days), a `backup` command writes a consistent copy, and both are tested. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-11-27: #46 (CI 45783622309) and #47 (CI 45784283819) merged on green CI. 2026-11-26: F-010-T02 implemented: `npm run hub -- backup <file>` writes a consistent copy with `VACUUM INTO` and refuses an existing file or a missing database (`apps/hub/src/backup.ts`); `apps/hub/test/backup.test.ts` backs up a running hub, restores the copy and reads its rooms and readings, and runs the command itself; README "Backups" names it. Both steps implemented: close on green CI with `npm run work:close`. 2026-11-26: F-010-T01 implemented: readings older than 30 days keep the first of each clock hour per probe (`Store.downsampleReadings`, `apps/hub/src/retention.ts`), run when the hub starts and hourly; tested in `apps/hub/test/retention.test.ts` (invented readings, including the start-up run); DESIGN.md "Data retention" names the rule. 2026-11-24: step plan adopted (owner decision, `workItems.featurePlans`): F-010-T01, F-010-T02. Use SQLite `VACUUM INTO` for the backup.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#30](https://github.com/voidbrain/Grover/pull/30); [#46](https://github.com/voidbrain/Grover/pull/46); [#47](https://github.com/voidbrain/Grover/pull/47) |
+| Opened | 2026-11-24 |
+| Verification | Unit/integration · 2026-11-27 · apps/hub/test/retention.test.ts (#46 CI 45783622309) and apps/hub/test/backup.test.ts (#47 CI 45784283819) green |
+| Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### B-017
+
+**grover_strains and the other MCP read results are pretty-printed with every null field and repeated strain objects: NERV cuts them to fit its budget and shows only part of the list**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-11-27: Owner check passed 2026-11-27 about 09:30 CET on NERV-01 (runs 556b518a+; Calvary hub abaa053 after the compact-MCP fix and the removal, with a backup, of the repeated importer note from all 33 strains; grover_strains now 5,188 characters). nerv chat "quali genetiche ho?" called grover.grover_strains (grant, Sync Ratio 100%) and answered in Italian grouping 32 strains by sativa/indica/balanced (Haze, Amnesia Haze, Brain Damage, Skunk #1, Cheese; about 19 balanced incl. Northern Lights #5 x Haze; Acapulco, Afgani, Hawaii 93, KC36, Mango 2001, Northern Lights #5, Frosted Guava, Lava Cake); nothing cut off, no incomplete note, no refusal; the 33rd strain is the placeholder Unknown (old record), reasonably omitted. Sortie 606e811f-9650-4359-a6de-4cdf5843a0d1. Fix: #74 merged on green CI. Live note cleanup on Calvary via the hub API, backup ~/grover-backups/hub-before-notes-20261127-0924.sqlite.
+
+| | |
+|---|---|
+| **Issue** | Found by the owner 2026-11-27 08:38 (NERV sortie S-DFCA, "quali genetiche ho?"): `grover_strains` returned about 9 KB for 33 strains (2-space indentation, every null field, and an `ancestry` block repeating full strain objects). NERV shortens tool results to its model budget, so Misato saw 8 of 33 strains and said the list may be incomplete. |
+| **Reproduce** | Call `grover_strains` with 33 strains in the hub: the text is indented and several times larger than the information in it. Test: `apps/hub/test/e2e.test.ts`, "MCP: a list of 33 strains stays compact" (fails before the change). |
+| **Check** | MCP results are compact JSON (no indentation; null, empty text and empty lists left out; `ancestry` as nested ids and names; `parentIds` and `sativaPercent` left out of strain views because `ancestry` and `genetics` carry them); 33 strains stay within 4 KB; in `nerv chat "quali genetiche ho?"` lists all strains. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-11-27: Owner check passed 2026-11-27 about 09:30 CET on NERV-01 (runs 556b518a+; Calvary hub abaa053 after the compact-MCP fix and the removal, with a backup, of the repeated importer note from all 33 strains; grover_strains now 5,188 characters). nerv chat "quali genetiche ho?" called grover.grover_strains (grant, Sync Ratio 100%) and answered in Italian grouping 32 strains by sativa/indica/balanced (Haze, Amnesia Haze, Brain Damage, Skunk #1, Cheese; about 19 balanced incl. Northern Lights #5 x Haze; Acapulco, Afgani, Hawaii 93, KC36, Mango 2001, Northern Lights #5, Frosted Guava, Lava Cake); nothing cut off, no incomplete note, no refusal; the 33rd strain is the placeholder Unknown (old record), reasonably omitted. Sortie 606e811f-9650-4359-a6de-4cdf5843a0d1. Fix: #74 merged on green CI. Live note cleanup on Calvary via the hub API, backup ~/grover-backups/hub-before-notes-20261127-0924.sqlite. Owner check passed 2026-11-27; see the close command.
+
+**Live data change (2026-11-27, Calvary hub, via the hub API, with the owner's OK):** the importer had put the same note "Imported from the old Grover (sativa % as recorded there)." on all 33 strains, which cost bytes in every result; it was removed from all 33. Backup first: `~/grover-backups/hub-before-notes-20261127-0924.sqlite`. `grover_strains` is now 5,188 characters (compact-MCP fix in B-017-T01, hub at abaa053).
+
+**Done (B-017-T01):** one serializer (`text` in `apps/hub/src/mcp.ts`) for every MCP result, and one `strainView` for `grover_plants` and `grover_strains`.
+
+**Owner check (B-017-T02), after the hub is updated (bundle over SSH, `npm run build`, restart: README, "Updating the hub on a Raspberry Pi"):**
+```
+nerv chat "quali genetiche ho?"
+# expect: a reply listing all the strains, none cut off
+```
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Found by the owner 2026-11-27. [#74](https://github.com/voidbrain/Grover/pull/74). Code: `apps/hub/src/mcp.ts`. Related: 🪴 grover:F-012; 𖣂 nerv:B-176. |
+| Opened | 2026-11-27 |
+| Verification | Owner ran `nerv chat "quali genetiche ho?"` on NERV-01 (runs 556b518a+) 2026-11-27 about 09:30 CET: all strains listed, sortie 606e811f-9650-4359-a6de-4cdf5843a0d1. |
+| Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### F-012
+
+**Plants and strains: origin, generation, breeder, ancestry**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-11-27: The remaining closing check passed 2026-11-27: nerv chat "quali genetiche ho?" on NERV-01 (runs 556b518a+; Calvary hub abaa053) read the strains over MCP (grover.grover_strains, granted) and answered in Italian, 32 of 33 strains grouped by sativa/indica/balanced, nothing cut off (B-017, nerv:B-176), sortie 606e811f-9650-4359-a6de-4cdf5843a0d1. Pots stay unassigned until the owner sets up rooms and pots: setup, not part of this check. #65 and #67 merged on green CI.
+
+| | |
+|---|---|
+| **Issue** | The rebuild dropped the plant records of the old Grover (tables `grover_plants`, `grover_strains`, `grover_companies` at tag `legacy-v1`). The owner needs each plant's origin: strain, breeder, generation (0 from seed, 1 first cutting, 2 cutting of a cutting…) and the plant it was cut from, which pot it is in, its dates; and each strain's breeder, ancestry (parent strains), indica/sativa split, THC (and CBD) when known. Example from the owner, 2026-11-24: Northern Lights #5 x Haze, generation 2, in pot 3; legacy: Sensi Seeds, parents Northern Lights #5 and Haze, 50 % sativa. |
+| **Reproduce** | `git show legacy-v1:Documentation/MYSQL-DB/Sql_backup_2024_07_25.sql`, tables above; the new hub has no plants. |
+| **Check** | Breeders, strains (parents, sativa %, THC/CBD %, flowering days, notes) and plants (strain, breeder, generation, mother plant, pot, dates, yield, notes) can be added and edited in Setup; a pot card shows its plant; the legacy strains, breeders and plants import once (`npm run hub -- import-legacy`) without guessing pots; NERV can read them (MCP); tests cover the schemas, the import and the API. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-11-27: The remaining closing check passed 2026-11-27: nerv chat "quali genetiche ho?" on NERV-01 (runs 556b518a+; Calvary hub abaa053) read the strains over MCP (grover.grover_strains, granted) and answered in Italian, 32 of 33 strains grouped by sativa/indica/balanced, nothing cut off (B-017, nerv:B-176), sortie 606e811f-9650-4359-a6de-4cdf5843a0d1. Pots stay unassigned until the owner sets up rooms and pots: setup, not part of this check. #65 and #67 merged on green CI. 2026-11-26 (after #65 merged on green CI): the record stays Implemented until the hub on Calvary runs a build with `grover_strains` and NERV answers "quali genetiche ho?" through it. 2026-11-26: F-012-T02 done on the Calvary hub (`/var/lib/grover/hub.sqlite`, hub at 3ac705a), by an agent over SSH with the owner's OK: backup first (`hub-before-import-20261126-2140.sqlite`), then `npm run hub -- import-legacy` on the legacy-v1 dump: "6 breeders, 33 strains, 16 plants". The owner then added plant NL5xHaze in Setup: strain northern-lights-5-x-haze, Sensi Seeds, generation 0 (the owner's deliberate choice, not the generation 2 the step planned) and no pot, because the hub has no rooms or pots configured yet. A read-only MCP call of `grover_plants` on the hub the same day returned the 17 plants with strains and breeders. F-012-T03, findings: (1) old strain id 20, named '–' in the dump (a placeholder), was imported with id `item` (the slug fallback); plants legacy-1 and legacy-4 use it, with old breeder id 89 unknown. Fixed for future imports: a name with no letters or digits now gets `legacy-strain-<old id>` / `legacy-breeder-<old id>` (test committed failing first). The rows already on the hub: [B-013](#b-013). (2) legacy-8 (Dos Si Dos 33) has bloom 2022-04-01 before its start 2022-06-04: that is what the old record says; kept as imported, no dates invented; the owner's answer is asked in B-013. (3) NERV could read plants over MCP (`grover_plants`) but not strains no plant grows (27 of the 33 imported): new read-only tool `grover_strains` (breeder, genetics, ancestry, plant ids), and both descriptions carry the owner's Italian phrasings ("quali piante ho?", "che genetica è nel vaso 3?", "quali genetiche ho?"); the e2e MCP test pins both. `grover_strains` reaches Calvary with the next hub update. 2026-11-24: step plan adopted (owner decision, `workItems.featurePlans`): F-012-T01, F-012-T02, F-012-T03. Requested 2026-11-24; built the same day on `feat/f012-plants`. Breeders, strains (parents, sativa %, THC/CBD, flowering, autoflower, notes with sources) and plants (strain, breeder, generation, mother, pot, medium, dates, yield) in contracts, migration 4, store, API, MCP (`grover_plants`) and the client (Plants and strains page; the pot card names its plant). Importer: dry run on the real dump 2026-11-24 gave 6 breeders, 33 strains, 16 plants; Northern Lights #5 x Haze with parents Northern Lights #5 and Haze, its seed plant (Sensi Seeds, 2021-11-05 → 2022-04-01) as generation 0; no pots (old ids do not map). Strain figures checked online the same day: Sensi Seeds lists 70 % sativa / 30 % indica and 65-75 days flowering (the old record says 50 %); Sensi publishes no THC, retailers say about 20 % (Zamnesia, Cannapot; Leafly 19 %). The demo seed carries this example in pot 3 (generation 2, its mother, the seed plant). Checks: 11 new backend tests (plants, legacy incl. truncated dumps and id collisions, API incl. unknown references and ancestry loops), 2 client tests, build, lint; dev smoke of the page, snapshot and MCP tool. An independent review of #18 found nothing blocking; its seven minor points were fixed the same day (parser bounds, dumps without column lists, id collisions, a doc contradiction, 400 for unknown references, the import message, the mother list on strain change). Remaining: the owner imports the real records and enters the generation-2 plant in pot 3 on the deployed hub.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#18](https://github.com/voidbrain/Grover/pull/18); [#30](https://github.com/voidbrain/Grover/pull/30); owner's import 2026-11-26 (F-012-T02); [#65](https://github.com/voidbrain/Grover/pull/65) (CI 45894638239 green); [#67](https://github.com/voidbrain/Grover/pull/67) (CI 45895675518 green) |
+| Opened | 2026-11-24 |
+| Verification | 2026-11-24: PR CI green on #18; the first main run after merge (448a499) failed in the e2e read test (a race with scheduled reads, fixed in the test by #19, 789002c); main green since bc36108. 2026-11-26: the import on the Calvary hub (F-012-T02, see the closure evidence above), and a read-only `grover_plants` MCP call there returned its 17 plants; `grover_strains` (#65 CI 45894638239 green) awaits Calvary hub update and NERV check. 2026-11-27: the owner ran `nerv chat "quali genetiche ho?"` on NERV-01 (runs 556b518a+; Calvary hub abaa053): NERV read the strains over MCP (`grover.grover_strains`, granted) and answered in Italian, 32 of 33 strains grouped by sativa/indica/balanced (the 33rd is the placeholder "Unknown (old record)"), sortie 606e811f-9650-4359-a6de-4cdf5843a0d1; see B-017 and nerv:B-176. Pots are unassigned: the hub has no rooms or pots yet, the owner's later setup, not part of this check (the pot card showing its plant is covered by the client tests). |
+| Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+<a id="archive-week-2026-11-30"></a>
+## Closed 2026-12-05
+
+### B-009
+
+**Eight Dependabot PRs from 2021 to 2023 still open against the removed v1 tree**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: Owner approved 2026-12-05 in the NERV chat (PR #84). PRs #3 and #8 to #14 were closed on 2026-11-25 from the owner's account, each with a comment naming B-009; their two remaining branches were deleted on 2026-12-05; gh pr list shows no v1 Dependabot PR and no dependabot branch remains.
+
+| | |
+|---|---|
+| **Issue** | PRs #3, #8, #9, #10, #11, #12, #13 and #14 (Dependabot, 2021-08 to 2023-03) bump packages of the v1 app, whose files the v2 rebuild removed (`0762df1`). Each keeps a `dependabot/npm_and_yarn/*` branch. They cannot be merged meaningfully, show up in every open-PR listing and in `gh pr list`, and the last Dependabot security job (2026-11-24, run 45425982568) failed on the removed `/CLIENT-ANGULAR/redneck` directory. All 41 Dependabot alerts are fixed; Dependabot security updates stay enabled for the current tree. Found by the delivery audit of 2026-11-25. |
+| **Reproduce** | `gh pr list -R voidbrain/Grover --state open`: eight Dependabot PRs on the v1 paths. |
+| **Check** | The owner decided; if approved, the eight PRs are closed with a comment naming this record and their branches deleted; `gh pr list` shows no v1 Dependabot PR. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: Owner approved 2026-12-05 in the NERV chat (PR #84). PRs #3 and #8 to #14 were closed on 2026-11-25 from the owner's account, each with a comment naming B-009; their two remaining branches were deleted on 2026-12-05; gh pr list shows no v1 Dependabot PR and no dependabot branch remains. 2026-11-25: step plan proposed by the delivery audit ([report](../audits/2026-11-25-delivery.md)). Closing PRs and deleting branches the agent did not create is ask-first (AGENTS.md): B-009-T01 is the owner's decision.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#37](https://github.com/voidbrain/Grover/pull/37) |
+| Opened | 2026-11-25 |
+| Verification | Pending |
+| Reviewed | 2026-11-25 |
+
+</details>
+
+---
+
+### F-011
+
+**Feed cycle per pot: supply tanks, mixing tank, pot pumps**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: agent try F-011-T02 on the dev stack 2026-12-05 (#85); its finding B-018 fixed in #97, merged on green CI; F-011-T03 recorded the try (#104).
+
+| | |
+|---|---|
+| **Issue** | The owner's rig, confirmed 2026-11-24: per tent (room), lights, fan and air temperature on schedules. Six supply tanks (water, grow, micro, bloom, ripen, pH down), each with a level sensor and a pump into one mixing tank (with its own level). Per pot: a transfer pump from the mixing tank, a recirculation pump (closed loop), a level sensor, and pH/EC probes (to start, one pair may serve all pots). A feed mixes one pot's dose (by phase, adjusted by that pot's EC and pH) in the mixing tank and moves it to the pot. Before running: supply tanks must have enough, the mixing tank must be empty, the pot must be able to take the batch. Low tanks are notified. Ripen is used alone at the end, then a plain-water flush phase. Grover today doses into one reservoir and has no feed cycle. |
+| **Reproduce** | `npm run dev`: there is no way to feed a pot; the dose suggestion corrects a single reservoir. |
+| **Check** | A feed for a pot runs end to end on the simulated rig (water, nutrients, pH down into the mixing tank, settle, transfer until the mixing tank is empty or the pot is full); it is refused with a reason (and an alert) when a supply tank is low, the mixing tank is not empty or the pot cannot take the batch; a low pot level or out-of-range pot EC/pH starts one automatically when the tent's auto-feed is on; the agent aborts and switches everything off on stop, mode change or a failed check; tests cover the planner, the agent run and the hub-agent join. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: agent try F-011-T02 on the dev stack 2026-12-05 (#85); its finding B-018 fixed in #97, merged on green CI; F-011-T03 recorded the try (#104). 2026-12-05: F-011-T02 closed: the agent tried a feed on the simulated rig (preview, feed steps, supply level falling, second feed blocked, Stop all switching everything off); one wording finding, B-018. 2026-11-24: step plan adopted (owner decision, `workItems.featurePlans`): F-011-T01, F-011-T02, F-011-T03. Built 2026-11-24 on `feat/f011-feed-cycle` (stacked on #16). Contracts: tank roles on level probes, alert thresholds, pot volumes, tent feed and tap-water settings, `planFeed` (owner's rule, 2026-11-24: nutrients to reach the target EC after dilution, then pH down for the pH they cause; water by level and EC, in portions between additives) and `feedReason`, a dosing model that separates dilution, nutrient pH rise and pH down, protocol v2 with the `feed` command and event; the default calendar now has ripen alone and a Flush phase. Hub: `Feeder` (plan, start, one per tent, auto-feed with cooldown, learning from feeds) replaces the single-reservoir `Control`; `Alerts` (thresholds, feeds, agents); migration 2. Agent: `FeedRunner`; the mock driver simulates the whole rig. Client: dashboard per tent with alerts, tanks and pot cards (readings, last feed, preview, Feed now); setup fields for tank roles, alerts, pot volumes and feed settings. Checks: 46 backend tests (16 contracts incl. 7 planner cases and a model-recovery case, 6 agent feed runs on the simulated rig, e2e feed end to end, low-tank abort with alerts, auto-feed and cooldown, one feed per tent), 13 client tests, typecheck, lint, build; dev stack smoke on 2026-11-24: preview, feed started, a second feed refused, Stop all aborted the running feed. Not done: pages seen in a browser, anything on the real rig (F-003). Closes when CI passes and the owner has tried it.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#17](https://github.com/voidbrain/Grover/pull/17) (stacked on #16); [#30](https://github.com/voidbrain/Grover/pull/30); [#85](https://github.com/voidbrain/Grover/pull/85) |
+| Opened | 2026-11-24 |
+| Verification | Human (agent try in place of the owner's, #83): F-011-T02 on the dev stack (npm run dev, mock drivers, Chrome on 127.0.0.1) 2026-12-05: preview, feed steps, supply level falling, second feed prevented, Stop all switching everything off; finding B-018 fixed in #97. Unit/integration: PR CI green on #17 and on main after merge (a5cf6e3), 2026-11-24. Real rig: not run (F-003). |
+| Reviewed | 2026-11-24 |
+
+</details>
+
+---
+
+### F-006
+
+**Set-up screens in the client**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: agent try F-006-T02 on the dev stack 2026-12-05 (#86); its finding B-019 fixed in #100, merged on green CI; F-006-T03 recorded the try (#104).
+
+| | |
+|---|---|
+| **Issue** | Everything except daily operation is set up through the HTTP API with curl; the client has no way to add or edit a room, probe, actuator, schedule or calendar. |
+| **Reproduce** | Open the dashboard: there is no edit or add control. |
+| **Check** | Each entity can be created, edited and deleted from the client with validation messages from the contracts schemas; the owner has tried a full set-up in a browser. (A browser test is F-009.) |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: agent try F-006-T02 on the dev stack 2026-12-05 (#86); its finding B-019 fixed in #100, merged on green CI; F-006-T03 recorded the try (#104). 2026-12-05: F-006-T02 closed: the agent tried the Setup pages (probe add, rename, delete, empty-name message; calendar change saved and put back); the calendar's invalid-range message is raw schema text away from its field, B-019. 2026-11-24: step plan adopted (owner decision, `workItems.featurePlans`): F-006-T01, F-006-T02, F-006-T03. Built 2026-11-24 on `feat/f006-setup-screens` (stacked on #15): Setup overview (rooms, calendars, agent registration with a one-time token, rotate, remove), room page (room form, pots, probes, actuators, schedules with inline editors), calendar editor (phases, doses, ranges). Signal Forms with field messages, contracts schemas checked before sending. Hub: deleting a probe or actuator deletes its schedules; 409 for a calendar in use or an agent already running a room; token rotation drops the agent's connection; `DELETE /api/agents/<id>`. Checks: 5 hub tests (`apps/hub/test/setup.test.ts`), 8 client tests (draft round-trips for every binding and rule, the probe editor's PUT body and its refusal without a name), build, lint, and the dev stack served `/setup`, `/setup/rooms/grow-1`, `/setup/calendars/default`. Not done: looking at the pages in a browser (no browser here) and a browser test (F-009). Closes when CI passes and the owner has tried it.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#16](https://github.com/voidbrain/Grover/pull/16) (stacked on #15); [#30](https://github.com/voidbrain/Grover/pull/30); [#86](https://github.com/voidbrain/Grover/pull/86) |
+| Opened | 2026-11-24 |
+| Verification | Human (agent try in place of the owner's, #83): F-006-T02 on the dev stack (npm run dev, Chrome on 127.0.0.1) 2026-12-05: probe add, rename, delete, empty-name message, calendar change saved and put back; finding B-019 fixed in #100. Unit/integration: PR CI green on #16 and on main after merge (1f80ff5), 2026-11-24. Browser test: F-009. |
+| Reviewed | 2026-11-24 |
+
+</details>
+
+---
+
+### F-007
+
+**Lights follow the grow calendar; Switch to bloom**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: agent try F-007-T02 on the dev stack 2026-12-05 (#87), no finding; F-007-T03 recorded the try (#104).
+
+| | |
+|---|---|
+| **Issue** | Each phase has `lightHours` (18 in veg, 12 in bloom) but nothing reads them: the light runs on a fixed schedule edited by hand. Agreed with the owner on 2026-11-24: the light window follows the calendar from a chosen start time; with staggered pots the tent's one light follows the most advanced plant, or a plant the owner picks; a Switch to bloom button (and Start flush) records the date on the plant, which moves its phase and, when it is the one the light follows, the light. |
+| **Reproduce** | Seed the demo tent (`npm run dev`) and move `calendarStart` back past day 42: the phase reads "Early bloom" but the light window stays 06:00–00:00. |
+| **Check** | With the tent set to follow the calendar, the agent receives a light window of the followed phase's hours from the chosen start, and the window changes (without a manual edit) when that plant switches to bloom; the most advanced plant is followed by default, a picked plant when set; a phase with 0 light hours keeps the light off; with the tent on its own schedules nothing changes; Switch to bloom and Start flush record today's date; tests cover the choice, the window, the agent and the button. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: agent try F-007-T02 on the dev stack 2026-12-05 (#87), no finding; F-007-T03 recorded the try (#104). 2026-12-05: F-007-T02 closed: the agent tried Switch to bloom and Start flush: the light line moved from 18 h veg to 12 h Early bloom, then Flush, at once; no finding. 2026-11-24: step plan adopted (owner decision, `workItems.featurePlans`): F-007-T01, F-007-T02, F-007-T03. Built 2026-11-24 on `feat/f007-light-calendar`: tent settings `lightFrom`, `lightStart`, `lightPlantId` (migration 5), `chooseLightPhase` and `lightRule` (contracts), `Lights` on the hub rewriting the light's rule in the agent config, a `dark` schedule rule on the agent, configs re-sent every 10 minutes and after plant changes, Switch to bloom / Start flush (HTTP, MCP, pot card), the light line on the dashboard and the settings in the tent form. The demo tent follows the calendar. Also: the tent calendar's start date must be YYYY-MM-DD (migration 5 trims stored ones). Checks: 7 new tests (lighting, lights, agent dark rule), 94 backend and 15 client tests, build, lint; dev smoke: Switch to bloom moved the light from 06:00-00:00 to 06:00-18:00 and the agent received it within a second. An independent review (2026-11-24) found no blocker; fixed the same day with tests: dark is held on every tick (a light switched on by hand in a 0-hour phase went on staying on), protocol version 3 for the `dark` rule, an e2e case for Switch to bloom reaching the agent, distinct light schedule ids, the dashboard saying when the calendar has nothing to follow, `dark` kept when a schedule is edited, unreadable calendar dates cleared by migration 5. Closes when CI passes and the owner has tried it.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#20](https://github.com/voidbrain/Grover/pull/20); [#30](https://github.com/voidbrain/Grover/pull/30); [#87](https://github.com/voidbrain/Grover/pull/87) |
+| Opened | 2026-11-24 |
+| Verification | Human (agent try in place of the owner's, #83): F-007-T02 on the dev stack (npm run dev, Chrome on 127.0.0.1) 2026-12-05: Switch to bloom moved the light line from 18 h veg to 12 h Early bloom, then Start flush to Flush, at once; no finding. Unit/integration: PR CI green on #20 and on main after merge (9400372), 2026-11-24. Real rig: not run (F-003). |
+| Reviewed | 2026-11-24 |
+
+</details>
+
+---
+
+### F-013
+
+**Plant cycle: nursery, cuttings, harvest, a plant per pot, phase per plant**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: agent try F-013-T02 on the dev stack 2026-12-05 (#88), no finding; F-013-T03 recorded the try (#104).
+
+| | |
+|---|---|
+| **Issue** | The owner's cycle (2026-11-24): every plant (g0 from seed, or a cutting) starts elsewhere, not connected to the agent, then is placed in a free pot of the tent. When a plant in the tent is about to flower, cuttings are taken: they become the next generation, rooted elsewhere; when a plant in the tent is harvested, one of them takes its pot. A mother and its cuttings are never in the tent together. Pots can be staggered, so each pot's feed must follow its own plant's age and bloom date, not one tent calendar. Generations are finite: warn above 5. Today: no "take cuttings", "harvest" or "place in pot" actions, two growing plants can share a pot, and every pot is fed by the tent's calendar. |
+| **Reproduce** | `npm run dev`: recording cuttings or a harvest means editing plants one by one; feeding pot 3 uses the tent's day count whatever its plant's age. |
+| **Check** | Take cuttings creates N plants (next generation, that plant as mother, same strain and breeder, no pot, started today) and warns above generation 5; Harvest records the date (and yield) and frees the pot; Place in pot puts a nursery plant into a free pot and is refused for an occupied pot; a pot holds at most one growing plant; each pot's phase (and so its feed and target ranges) comes from its plant's start, bloom and flush dates, the tent calendar only when the pot has no growing plant or its plant has no (or a future) start date; the nursery is listed with age; tests cover the phase rule, the actions and the per-pot feed. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: agent try F-013-T02 on the dev stack 2026-12-05 (#88), no finding; F-013-T03 recorded the try (#104). 2026-12-05: F-013-T02 closed: the agent tried the plant cycle (two cuttings of the next generation, harvest freeing the pot, a cutting placed, a second plant refused in an occupied pot); no finding. 2026-11-24: step plan adopted (owner decision, `workItems.featurePlans`): F-013-T01, F-013-T02, F-013-T03. Requested 2026-11-24, built the same day on `feat/f013-plant-cycle`: `phaseForPlant` (contracts), `PlantCycle` (take cuttings, harvest, place) with HTTP and MCP, one growing plant per pot, the Feeder feeding each pot for its plant's phase (`potPhase`, also in the snapshot), the dashboard pot card (actions, its phase) and the plants page (In the tent, Growing elsewhere, Harvested). Checks: 5 new backend tests (phase per plant; cuttings, warning past 5, one per pot, harvest and place, staggered pots fed for their own phase), the existing test that put a second plant in pot 3 moved to pot 4 on purpose, 83 backend and 15 client tests, build, lint; dev smoke: cuttings, harvest, place, per-pot phases. The tent's light stays one schedule (F-007). An independent review (2026-11-24) found a hang in Take cuttings with long strain names (a blocker), duplicate cutting numbers, a wrong fallback when flushing without a flush phase, UTC instead of the grow's time zone, future harvest dates and doc gaps; all fixed the same day with tests (`plant-cycle.test.ts`, `plants.test.ts`). Before deploying on the real rig: record the bloom date of any plant already flowering. Closes when CI passes and the owner has tried it.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#19](https://github.com/voidbrain/Grover/pull/19); [#30](https://github.com/voidbrain/Grover/pull/30); [#88](https://github.com/voidbrain/Grover/pull/88) |
+| Opened | 2026-11-24 |
+| Verification | Human (agent try in place of the owner's, #83): F-013-T02 on the dev stack (npm run dev, Chrome on 127.0.0.1) 2026-12-05: two cuttings of the next generation, harvest freeing the pot, a cutting placed, a second plant refused in an occupied pot; no finding. Unit/integration: PR CI green on #19 and on main after merge (bc36108), 2026-11-24. |
+| Reviewed | 2026-11-24 |
+
+</details>
+
+---
+
+### B-018
+
+**A feed stopped with Stop all says 'feed stopped, stopped with Stop all'**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: fix #97 merged on green PR CI (58e93e0); Test: apps/hub/test/e2e.test.ts, Stop all ends the feed, committed first.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-05 by the agent's try F-011-T02 on the dev stack: after Stop all during a feed, the room banner reads 'Pot 1: feed stopped, stopped with Stop all. Everything was switched off; check the mixing tank.' and the pot card 'feed stopped 0s ago: stopped with Stop all'. The word 'stopped' is said twice. |
+| **Reproduce** | npm run dev, pot 1 Feed now, then Stop all: read the banner under the room header. |
+| **Check** | The banner says it once, for example 'Pot 1: feed stopped with Stop all. Everything was switched off; check the mixing tank.'; a client test pins the text. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: fix #97 merged on green PR CI (58e93e0); Test: apps/hub/test/e2e.test.ts, Stop all ends the feed, committed first. 2026-12-05: B-018-T01 implemented: the agent's Stop all reason is 'Stop all was used', so the banner reads 'Pot 1: feed stopped, Stop all was used. Everything was switched off; check the mixing tank.' Test: apps/hub/test/e2e.test.ts (Stop all ends the feed), committed first. Closes on merge with green CI. 2026-12-05: recorded from F-011-T02 (agent try on the dev stack); next B-018-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | F-011-T02 try, 2026-12-05; [#85](https://github.com/voidbrain/Grover/pull/85); Test: apps/hub/test/e2e.test.ts, 'Stop all ends the feed with everything off'; [#97](https://github.com/voidbrain/Grover/pull/97) |
+| Opened | 2026-12-05 |
+| Verification | Unit/integration 2026-12-05: hub+agent e2e test pins the Stop all feed message and the feed:pot-4 alert text (#97, PR CI green). Browser: not looked at; the client shows the hub text as is. |
+| Reviewed | 2026-12-05 |
+
+</details>
+
+---
+
+### B-019
+
+**The calendar editor shows an invalid range as raw schema text below the phases, not next to the field**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: fix #100 merged on green PR CI (c1d8f59); Test: apps/client/src/app/setup/calendar-setup.spec.ts, committed first.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-05 by the agent's try F-006-T02 on the dev stack: in Setup → Default photoperiod, an EC range whose minimum is above its maximum is refused (nothing saved) but the message is 'phases.0.ec: min must be <= max', in one box under the last phase. docs/acceptance/dev-stack.md expects a message next to the field, as the probe form does ('Give it a name'). |
+| **Reproduce** | npm run dev, Setup → Default photoperiod, set Seedling EC minimum to 2 (maximum 1.2), Save calendar. |
+| **Check** | The message sits next to the range it names, in plain words (for example 'EC: the lowest value is above the highest'), for every range (EC, pH, water temperature, level); a client test pins it. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: fix #100 merged on green PR CI (c1d8f59); Test: apps/client/src/app/setup/calendar-setup.spec.ts, committed first. 2026-12-05: B-019-T01 implemented: each target range is checked in the form and 'The minimum is above the maximum' shows under that range; nothing is saved. Test: apps/client/src/app/setup/calendar-setup.spec.ts, committed first. Closes on merge with green CI. 2026-12-05: recorded from F-006-T02 (agent try on the dev stack); next B-019-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | F-006-T02 try, 2026-12-05; [#86](https://github.com/voidbrain/Grover/pull/86); Test: apps/client/src/app/setup/calendar-setup.spec.ts; [#100](https://github.com/voidbrain/Grover/pull/100) |
+| Opened | 2026-12-05 |
+| Verification | Unit/integration 2026-12-05: calendar-setup.spec.ts, one case per range (EC, pH, water, level): message under that range, no schema text, no PUT (#100, PR CI green). Browser: not looked at. |
+| Reviewed | 2026-12-05 |
+
+</details>
+
+---
+
+### B-022
+
+**The agent test 'a feed mixes, settles and empties the mixing tank into the pot' failed once locally**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: fix #98 merged on green PR CI (2225d99); No test: the defect was in the test itself, reproduced on mocked time ('mix left: 0.20999999999999996').
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-05 by the agent during B-012-T01: one `npm test` run on this Mac (Node 24.19.0) failed apps/agent/test/feed.test.ts:89, 'a feed mixes, settles and empties the mixing tank into the pot' (322 ms); the next run passed with no change. The failure text was overwritten by the rerun, so the failing assertion is unknown. The test runs a real FeedRunner with timers on a simulated rig, so a timing margin is the likely cause. |
+| **Reproduce** | Run `node --test apps/agent/test/feed.test.ts` in a loop (for example 50 times) and keep the first failure's output. |
+| **Check** | The cause is found from a kept failure and fixed so the test is deterministic (fake timers or an awaited condition, not a longer wait); 50 runs in a row pass. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: fix #98 merged on green PR CI (2225d99); No test: the defect was in the test itself, reproduced on mocked time ('mix left: 0.20999999999999996'). 2026-12-05: B-022-T01 implemented: not reproduced in 220 wall-time runs (50 alone, 170 under load); cause found by reading and reproduced on mocked time: a slow transfer slice leaves 0.21 L, which the probe reads as 1.0 cm (empty), and the test wanted at most 0.2 L ('mix left: 0.20999999999999996'). The test now runs on mocked time, so pumps move exactly their planned volume; assertions unchanged; 130 runs after the fix, 0 failures. Closes on merge with green CI. 2026-12-05: recorded during B-012-T01 (a local npm test run); next B-022-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | B-012-T01 local test run, 2026-12-05; [#94](https://github.com/voidbrain/Grover/pull/94); No test: the defect is in the test itself; a deterministic reproduction on mocked time (151 ms water step, 28 ms slices) failed with 'mix left: 0.20999999999999996', and 130 runs after the fix passed; [#98](https://github.com/voidbrain/Grover/pull/98) |
+| Opened | 2026-12-05 |
+| Verification | Unit/integration 2026-12-05: feed.test.ts on mocked time, 130 runs after the fix (50 alone, 80 under load) with 0 failures; 220 wall-time runs before it did not reproduce; PR CI green on #98. |
+| Reviewed | 2026-12-05 |
+
+</details>
+
+---
+
+### B-020
+
+**The plant page log lists one day's events out of order**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: fix #101 merged on green PR CI (969c670); Test: apps/client/src/app/plant/plant-page.spec.ts, B-020 case, committed first.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-05 by the agent's try F-014-T02 on the dev stack: after Switch to bloom, Start flush and Harvest on the same day, the log of NL5xHaze gen 2 reads 'Phase: Flush', 'Switched to bloom', 'Flush started', 'Harvested' (all 2026-12-05), in neither time order: the newest event (Harvested) is last and the phase change comes before the action that caused it. |
+| **Reproduce** | npm run dev; on pot 3 press Switch to bloom, Start flush, then Harvest; open /plants/nl5h-gen2 and read the Log. |
+| **Check** | Log entries are in one time order (the page's chosen direction) within a day too, by the event's time, with a phase entry after the action that started it; a hub or client test pins it with invented events on one day. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: fix #101 merged on green PR CI (969c670); Test: apps/client/src/app/plant/plant-page.spec.ts, B-020 case, committed first. 2026-12-05: B-020-T01 implemented: entries of one day are ordered by when they happen (placed, bloom, flush, the phase they start, harvest), newest first like the rest of the log. Test: apps/client/src/app/plant/plant-page.spec.ts (B-020 case), committed first. Closes on merge with green CI. 2026-12-05: recorded from F-014-T02 (agent try on the dev stack); next B-020-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | F-014-T02 try, 2026-12-05; [#90](https://github.com/voidbrain/Grover/pull/90); Test: apps/client/src/app/plant/plant-page.spec.ts, B-020 case; [#101](https://github.com/voidbrain/Grover/pull/101) |
+| Opened | 2026-12-05 |
+| Verification | Unit/integration 2026-12-05: plant-page.spec.ts orders one day's entries Harvested, Phase: Flush, Flush started, Switched to bloom (#101, PR CI green). Browser: not looked at. |
+| Reviewed | 2026-12-05 |
+
+</details>
+
+---
+
+### B-021
+
+**The plant page's EC chart axis goes below zero**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: fix #102 merged on green PR CI (03ecf61); Test: apps/client/src/app/plant/plant-page.spec.ts, B-021 case, committed first.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-05 by the agent's try F-014-T02 on the dev stack: on /plants/nl5h-gen2 the EC chart's lowest axis value is -0.14 (From Start) or -0.10 (Last Month). EC cannot be negative; the padding around the phase band pushes the axis under zero. |
+| **Reproduce** | npm run dev; open /plants/nl5h-gen2 (with the flush phase, band 0–0.6) and read the EC axis on From Start. |
+| **Check** | An axis for a value that cannot be negative (EC, level, water temperature in this rig) starts at 0 or above; a client test pins it with a band starting at 0. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: fix #102 merged on green PR CI (03ecf61); Test: apps/client/src/app/plant/plant-page.spec.ts, B-021 case, committed first. 2026-12-05: B-021-T01 implemented: each plant chart's y axis keeps bricks' padding but starts no lower than the probe kind's lowest value (0 for level, EC, pH, water temperature). Test: apps/client/src/app/plant/plant-page.spec.ts (B-021 case), committed first. Closes on merge with green CI. 2026-12-05: recorded from F-014-T02 (agent try on the dev stack); next B-021-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | F-014-T02 try, 2026-12-05; [#90](https://github.com/voidbrain/Grover/pull/90); Test: apps/client/src/app/plant/plant-page.spec.ts, B-021 case; [#102](https://github.com/voidbrain/Grover/pull/102) |
+| Opened | 2026-12-05 |
+| Verification | Unit/integration 2026-12-05: plant-page.spec.ts, bands 0-0.6 on all four charts give no y label below 0 (#102, PR CI green). Browser: not looked at. |
+| Reviewed | 2026-12-05 |
+
+</details>
+
+---
+
+### B-012
+
+**The hub republishes every agent config every 10 minutes, and DESIGN.md says it does not; four API routes are documented nowhere**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: T01 #91 (config-refresh.test.ts pins the 10-minute resend) and T02 #103 (DESIGN Protocol and HTTP API) merged on green PR CI (87c13fe).
+
+| | |
+|---|---|
+| **Issue** | Found by the coordinator's hidden-code sweep, 2026-11-26 ([page](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-hidden-code.md)); owner decision in chat 2026-11-26: "2 ok". `apps/hub/src/hub.ts:63` runs `setInterval(() => agents.publishAllConfigs(), 10 * 60_000)`, while `docs/DESIGN.md:60` says the config topic is "Republished on every connect and setup change". The code comment says why: phases move with the days, so a light following the calendar changes on its own (F-007, commit `fed6e9f`, 2026-11-24; the F-007 record says "configs re-sent every 10 minutes and after plant changes"). So the job is deliberate and F-007 documents it; DESIGN.md was not updated. Open question: whether the 10-minute resend is also needed for recovery after a lost retained message or a restarted broker. Separately, `/api/actuations`, `/api/faults`, `/api/feeds` and `/api/health` (`apps/hub/src/http.ts`) are typed in `packages/contracts/src/api.ts` but listed in no document: DESIGN draws "HTTP /api" as one box. |
+| **Reproduce** | Read `apps/hub/src/hub.ts` lines 61-64 against `docs/DESIGN.md` line 60; `grep -n "/api/actuations\|/api/faults\|/api/feeds\|/api/health" docs/DESIGN.md` finds nothing. |
+| **Check** | The behaviour DESIGN states is the behaviour the code has, and a test pins it (the periodic resend, with fake timers, republishes every config once per interval and an unchanged config changes nothing on the agent; or, if the resend is dropped, the calendar-driven light change still reaches the agent by another path); DESIGN's Protocol section says when the config is republished and why; the four routes are listed in DESIGN with their query parameters and response types. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: T01 #91 (config-refresh.test.ts pins the 10-minute resend) and T02 #103 (DESIGN Protocol and HTTP API) merged on green PR CI (87c13fe). 2026-12-05: B-012-T02 implemented: DESIGN.md Protocol says when and why the config is republished (connect, setup or plant change, every 10 minutes for the calendar; recovery is the republish on connect), and a new HTTP API section lists every route in http.ts with query parameters and answer types. Closes on merge with green CI. 2026-12-05: B-012-T01 implemented: keep the 10-minute resend as the calendar tick (F-007, fed6e9f); recovery is the republish on connect, since the broker lives in the hub; apps/hub/test/config-refresh.test.ts pins the interval. Next B-012-T02 (DESIGN.md). 2026-11-26: opened, planning only (no code changed). First read for B-012-T01: `git log -S publishAllConfigs -- apps/hub/src/hub.ts` finds a single commit, `fed6e9f` (F-007), so the history is known; what remains is the decision (keep the resend as the calendar tick, and say whether it also serves as recovery) and its failing-first test.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#57](https://github.com/voidbrain/Grover/pull/57) (plan, green CI); owner decision 2026-11-26 "2 ok"; [#91](https://github.com/voidbrain/Grover/pull/91); [#103](https://github.com/voidbrain/Grover/pull/103) |
+| Opened | 2026-11-26 |
+| Verification | Unit/integration 2026-12-05: apps/hub/test/config-refresh.test.ts (#91). Documentation 2026-12-05: DESIGN.md Protocol and the HTTP API table checked route by route against apps/hub/src/http.ts (#103). |
+| Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### F-016
+
+**Schedules by day of week, weekends apart**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: agent try F-016-T02 on the dev stack 2026-12-05 (#89), no finding; F-016-T03 recorded the try.
+
+| | |
+|---|---|
+| **Issue** | Schedule rules (window, every, at, dark) repeat the same every day. The old app (tag `legacy-v1`, `detail-panel/schedule-panel`) had a schedule per weekday with weekends shown apart. Requested by the owner on 2026-11-24. |
+| **Reproduce** | `npm run dev`, Setup → a tent → Schedules: a rule cannot be limited to some days. |
+| **Check** | A schedule rule can name the weekdays it runs on (default every day); the agent applies it in the tent's time zone, also offline; the schedule editor picks days with a weekdays/weekend shortcut and shows the week with weekends apart; light rules from the grow calendar stay daily. `PROTOCOL_VERSION` bumped if the rule shape changes; tests in contracts (which days a rule is due) and the e2e test. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: agent try F-016-T02 on the dev stack 2026-12-05 (#89), no finding; F-016-T03 recorded the try. 2026-12-05: F-016-T02 closed: the agent tried weekday schedules (Weekend, Weekdays, Every day saved and named in the list; no day refused with a message); no finding. 2026-11-24: step plan adopted (owner decision, `workItems.featurePlans`): F-016-T01 (closed, #27 merged on green CI), F-016-T02. Requested 2026-11-24 ("Day-of-week schedules, weekends separately"). Built 2026-11-24 on `feat/f016-weekdays`: `days` on schedules (migration 8; null every day), `isoWeekday` and `scheduleOnDay` in contracts (a window past midnight belongs to the day it started), the agent's tick skips other days (window held off, dark not held, nothing fires), calendar light schedules stay daily, `PROTOCOL_VERSION` 5, the editor's Days fieldset with shortcuts and the days in the schedule list. Checks: 4 contract tests, an agent test (a weekday window does nothing on Saturday), an e2e case (days reach the agent; none refused), drafts and editor specs. Review of #27, first round (no blocker): a switch turned on by hand on a day its window does not run held until the next run day (up to a week); each such day now starts with an edge, so it holds until that day ends (agent test; test and fix in one commit); agent tests for a window past midnight in the tick, `dark` and timed runs on other days; the editor sends nothing with no day ticked. Second round, blocker: that day-start edge switched a light off in the middle of its other schedule's window (weekdays 06:00–20:00 and weekend 20:00–02:00: off at 00:00 Sunday); the failing agent test is committed on its own before the fix. Closes when CI passes and the owner has tried it.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#24](https://github.com/voidbrain/Grover/pull/24) (record), [#27](https://github.com/voidbrain/Grover/pull/27); [#30](https://github.com/voidbrain/Grover/pull/30); [#89](https://github.com/voidbrain/Grover/pull/89) |
+| Opened | 2026-11-24 |
+| Verification | 2026-12-05: agent try F-016-T02 on the dev stack (Weekend, Weekdays, Every day saved and named; no day refused), no finding; recorded in F-016-T03. |
+| Reviewed | 2026-11-24 |
+
+</details>
+
+---
+
+## Closed 2026-12-06
+
+### F-014
+
+**Plant page with statistics, as in the old app**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-06: F-014-T04 agent try on the dev stack 2026-12-06: feed markers on level, EC and pH charts, Given per day and log; no finding.
+
+| | |
+|---|---|
+| **Issue** | The old app's plant panel (tag `legacy-v1`, `components/plants/detail-panel/`) had a chart of the plant's probes with the phase's safe band and actuator events, ranges Today / Last week / Last month / From start, a doses bar, phase details, an event log and a table. The new app has only a chart per probe. Requested by the owner on 2026-11-24. |
+| **Reproduce** | `npm run dev`: there is no page for a plant; its readings, feeds and doses cannot be seen together. |
+| **Check** | A plant page (from the pot card and the plants page) shows: header (strain, generation and mother line, breeder, genetics, dates, days, current phase); charts of level, EC, pH and water temperature of its pot with the phase band and markers for feeds, bloom, flush and harvest, over Today / Last week / Last month / From start (from when it went into the pot); total water and nutrients given and the number of feeds; days in the tent, share of EC and pH readings in range, yield; a log of its feeds (EC/pH before and after), phase changes and its pot's alerts. Plants record when they are placed in a pot. Tests cover the statistics. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-06: F-014-T04 agent try on the dev stack 2026-12-06: feed markers on level, EC and pH charts, Given per day and log; no finding. 2026-12-05: F-014-T03 closed: B-020 and B-021 fixed and closed (#101, #102); the feed markers were not seen in the try, so F-014-T04 tries a plant with a feed; next F-014-T04. 2026-12-05: F-014-T02 closed: the agent tried the plant page (header, numbers, charts with bands, range switching, log); two findings: the same day's log events out of order, B-020, and an EC axis below zero, B-021. 2026-11-24: step plan adopted (owner decision, `workItems.featurePlans`): F-014-T01, F-014-T02, F-014-T03. Requested 2026-11-24 ("should also see stats, they were in the old"); scope taken from the legacy plant panel the same day. Built 2026-11-24 on `feat/f014-plant-page`: `placedOn` on plants (migration 7, set by Place in pot, editable), `phaseTimeline`, `plantStats` and `downsample` in contracts, `GET /api/plants/<id>/report?range=day|week|month|all` and the MCP tool `grover_plant_report`, the page at `/plants/<id>` (linked from the pot card and the plants page) with header, statistics, nutrient bars, four charts with phase bands and event markers, and a log. Checks: 3 contract tests, 2 hub tests, an e2e case (HTTP and MCP agree), 2 client specs. Review of #25 fixed test-first: a report over half a year of 5-minute readings took 12.5 s inside the hub (a date formatter per reading); now about 0.1 s (one formatter per zone, each probe read once between local midnights, days assigned in one pass), with a test bound; the report gives local midnights as instants, so a browser in another zone draws the grow's days; a harvested plant shows no alerts (they would be the next plant's) and keeps the history of probes switched off since; the page reloads when a feed of its pot changes state; the placing date must fall between start and harvest. Deviations from the check: the log shows the pot's open alerts only, because cleared alerts are not stored; on a day a plant is harvested and the next placed in the same pot, that day's readings and feeds count for both. Closes when CI passes and the owner has looked at a plant's page.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#25](https://github.com/voidbrain/Grover/pull/25); [#30](https://github.com/voidbrain/Grover/pull/30); [#90](https://github.com/voidbrain/Grover/pull/90); [#105](https://github.com/voidbrain/Grover/pull/105); [#107](https://github.com/voidbrain/Grover/pull/107) |
+| Opened | 2026-11-24 |
+| Verification | 2026-12-06: the agent's tries F-014-T02 (page, ranges, log) and F-014-T04 (feed markers) on the dev stack with invented demo data; findings B-020 and B-021 fixed (#101, #102). |
+| Reviewed | 2026-11-24 |
+
+</details>
+
+---
+
+### B-023
+
+**Four open Dependabot alerts on main: cross-spawn (1 critical, 2 high) and minimatch (1 low)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-06: #96 and #95 (Dependabot) merged on green CI, main green at bf5436b; alerts #62-#65 fixed, none dismissed; Test: none, lockfile only.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-05 (coordinator request, queue 2 batch 7): GitHub lists four open Dependabot alerts on `main`, all in `package-lock.json`. #62 critical, #63 high, #64 high: cross-spawn 7.0.6 (Windows-only command and argument injection; patched in 7.1.0 and 7.1.1), used by `@modelcontextprotocol/sdk` (hub) and eslint. #65 low: minimatch 11.0.9 (a proto key bypasses the shared matcher cache's weighting; patched in 11.0.10), used by `@fastify/static` (hub), eslint and typescript-eslint. The hub runs on Linux, so the cross-spawn paths are not reachable there, but the alerts stay open until the lockfile moves. Dependabot already opened [#96](https://github.com/voidbrain/Grover/pull/96) (cross-spawn 7.1.2) and [#95](https://github.com/voidbrain/Grover/pull/95) (minimatch 11.0.10), both green on 2026-12-05. |
+| **Reproduce** | `GH_REPO=voidbrain/Grover gh api repos/voidbrain/Grover/dependabot/alerts --jq '.[]\|select(.state=="open")\|.number'` lists 62–65; `npm ls cross-spawn minimatch` shows 7.0.6 and 11.0.9. |
+| **Check** | `npm ls` shows cross-spawn ≥ 7.1.1 and minimatch ≥ 11.0.10 on `main`; the full checks pass on the update (hub e2e incl. MCP and static files); the four alerts close on their own (none dismissed: dismissing is the owner's). |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-06: #96 and #95 (Dependabot) merged on green CI, main green at bf5436b; alerts #62-#65 fixed, none dismissed; Test: none, lockfile only. 2026-12-05: recorded; next B-023-T01 (land the lockfile updates).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Dependabot alerts #62–#65, 2026-12-05; [#95](https://github.com/voidbrain/Grover/pull/95), [#96](https://github.com/voidbrain/Grover/pull/96) (Dependabot); [#104](https://github.com/voidbrain/Grover/pull/104); [#107](https://github.com/voidbrain/Grover/pull/107) |
+| Opened | 2026-12-05 |
+| Verification | 2026-12-06: npm ls shows cross-spawn 7.1.2 and minimatch 11.0.10 on main; GitHub lists alerts #62-#65 as fixed. |
+| Reviewed | 2026-12-05 |
+
+</details>
+
+---

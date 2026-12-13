@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-018",
+  "kind": "feature",
+  "title": "Pumps through an L298N driver (two pins on the MCP23017)",
+  "priority": "P2",
+  "opened": "2026-11-24",
+  "reviewed": "2026-11-24"
+}

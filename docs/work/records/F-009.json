@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-009",
+  "kind": "feature",
+  "title": "Browser tests and accessibility checks for the client",
+  "priority": "P3",
+  "opened": "2026-11-24",
+  "reviewed": "2026-11-27"
+}

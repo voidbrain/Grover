@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "F-029-T02",
+  "parent": "F-029",
+  "title": "Feeds and doses per day as a bricks bar or stacked bar chart",
+  "goal": "The owner sees what each pump gave per day at a glance",
+  "status": "closed",
+  "acceptance": [
+    "The plant page shows mL per nutrient per day (stacked bar) from the finished feeds in the plant report's range (the feed history the hub already serves)",
+    "Empty state when there are no feeds; e2e checks the chart and its table",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged on main, green main CI run 47691243965 (bricks stacked bar chart and e2e checks)."
+  ],
+  "dependsOn": [
+    "F-029-T01"
+  ],
+  "resources": [
+    "apps/client/src/app/plant/**",
+    "apps/client/src/app/room/**",
+    "e2e/**",
+    "docs/work/records/F-029.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm run test:client",
+    "npm run e2e",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Done 2026-11-27: \"Given per day\" bx-stacked-bar-chart from dosesPerDay (finished feeds, local days, water left out), empty state; unit test with data, e2e on the empty state.",
+    "reviewed": "2026-11-27",
+    "agentHours": 0,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1,
+    "ownerHours": 0
+  },
+  "prs": [
+    {
+      "pr": 71,
+      "note": "plan"
+    }
+  ],
+  "areas": [
+    "bricks-adoption"
+  ]
+}

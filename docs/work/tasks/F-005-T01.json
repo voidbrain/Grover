@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "F-005-T01",
+  "parent": "F-005",
+  "title": "Owner installs the Grover hub on Calvary (NERV-03) behind Tailscale",
+  "goal": "The hub (no agent) runs on Calvary at boot and is reachable over MCP and HTTP only from the tailnet",
+  "status": "closed",
+  "acceptance": [
+    "Steps 1-7 of the page gave their expected result, or the difference was reported (steps 1-5 and 7 on 2026-11-26; step 6 via F-005-T02, same day)",
+    "Owner decision 2026-11-26: hub on Calvary now; the agent comes later on a small second Pi in the tent (F-005-T04)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/acceptance/hub-on-calvary.md",
+    "README.md",
+    "deploy/grover-hub.service",
+    "docs/work/records/F-005.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral, invented test data only; no Tailscale names, IPs, agent tokens or personal data in Git.",
+  "validation": [
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "ownerLink": "docs/acceptance/hub-on-calvary.md",
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Closed 2026-11-26: all 7 steps done (steps 1-5 about 19:30Z, 7 about 20:30Z by the agent over SSH with the owner's authorisation; step 6 via F-005-T02). Estimated 2026-11-26: about 1.25 h on Calvary, hub only. No actual: not timed.",
+    "reviewed": "2026-11-26",
+    "agentHours": 0,
+    "ownerHours": 0,
+    "baselineAgentHours": 0,
+    "estimateAgentHours": 0,
+    "ownerKind": "procedure"
+  }
+}

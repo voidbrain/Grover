@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "B-002-T03",
+  "parent": "B-002",
+  "title": "Template release with a configurable convention source is out (waits on project-harness:F-098-T01 (released))",
+  "goal": "A project-harness release makes the convention check's source folder configurable",
+  "status": "closed",
+  "acceptance": [
+    "Waits on project-harness:F-098-T01 (released): the step that adds `conventions.sourceDirs` and the check change, shipped in a template release",
+    "The owner or the coordinator confirms the release tag here, which makes B-002-T02 ready"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/archive/backlog-2026.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral, invented test data only; no Tailscale names, IPs, agent tokens or personal data in Git.",
+  "validation": [
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "ownerLink": "docs/archive/backlog-2026.md",
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Closed 2026-11-25 as superseded, as its basis planned: the release is out (project-harness v10.11.0 ships conventions.sourceDirs; owner approved reconciling to v10.20.0 on 2026-11-25) and Grover is now on a harness with cross-repository dependsOn. No actual: not timed.",
+    "reviewed": "2026-11-25",
+    "agentHours": 0,
+    "ownerHours": 0,
+    "ownerKind": "procedure"
+  }
+}
