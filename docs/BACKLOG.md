@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `bbe176d`. Health sweep #120: PRs #95–#118 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 46.5 h agent + 11 h owner across 50 open steps of 23 features and 1 other record. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 48.5 h agent + 11.5 h owner across 55 open steps of 24 features and 2 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -432,6 +432,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-24 |
 | Verification | Pending |
 | Reviewed | 2026-11-24 |
+
+</details>
+
+---
+
+### <a id="b-025"></a>[🐞 B-025](#top)
+
+**README's agent registration curl is refused with 415**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-025-T01 — Correct README step 4's registration command (Planned).
+
+| | |
+|---|---|
+| **Issue** | README, Deploying on a Raspberry Pi, step 4, registers the agent with curl -X POST localhost:8080/api/agents/pi-1/token, which sends no content-type; the hub refuses every POST without application/json with 415 (apps/hub/src/http.ts:95-99). Found 2026-12-13 while writing F-100's rotation commands |
+| **Reproduce** | On a running hub: curl -s -o /dev/null -w '%{http_code}' -X POST localhost:8080/api/agents/pi-1/token prints 415 |
+| **Check** | A failing test or command shows the README command refused, then README step 4 sends -H 'content-type: application/json' -d '{}' and the same command issues a token |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-025-t01"></a>B-025-T01 — Correct README step 4's registration command | — | 0 h | 0.25 h | Planned | maintenance | [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16 |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-025.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-025-T01: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
 
 </details>
 
@@ -904,9 +945,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟣 Very large | 14 h agent + 0.5 h owner | `bricks:F-003-T01`, `bricks:F-008-T03`, `bricks:F-003-T02`, `bricks:F-003-T04`, `bricks:F-003-T06`, `bricks:F-003-T05` | — | ⏳ | ⏳ 🧑‍🔧 | — |
+| 🔴 Open | 🔹 P3 | 🟣 Very large | 15.5 h agent + 0.5 h owner | `bricks:F-003-T02`, `bricks:F-003-T04`, `bricks:F-003-T06`, `bricks:F-003-T05` | — | 🤖 | ⏳ 🧑‍🔧 | — |
 
-💻 **→** Next: F-020-T03 — Primitives: buttons, inputs, selects, switch and badges (Planned).
+💻 **→** Next: F-020-T09 — Move the client from bricks 0.5.0 to the current release (Planned).
 
 | | |
 |---|---|
@@ -918,13 +959,14 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-020-t03"></a>F-020-T03 — Primitives: buttons, inputs, selects, switch and badges | 3 h | 0 h | 3 h | Planned | `bricks:F-003-T01`, `bricks:F-008-T03` | [F-020-T04](#f-020-t04) | bricks-adoption | ⏳ 🤖 | — |
+| 🟡 Medium | <a id="f-020-t09"></a>F-020-T09 — Move the client from bricks 0.5.0 to the current release | — | 0 h | 1.5 h | Planned | — | [F-020-T03](#f-020-t03) | bricks-adoption | 🤖 | [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16 |
+| 🟡 Medium | <a id="f-020-t03"></a>F-020-T03 — Primitives: buttons, inputs, selects, switch and badges | 3 h | 0 h | 3 h | Planned | [F-020-T09](#f-020-t09) | [F-020-T04](#f-020-t04) | bricks-adoption | ⏳ 🤖 | [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16 |
 | 🟡 Medium | <a id="f-020-t04"></a>F-020-T04 — Setup pages: form field, data table, card and confirm dialog | 3 h | 0 h | 3 h | Planned | [F-020-T03](#f-020-t03), `bricks:F-003-T02`, `bricks:F-003-T04`, `bricks:F-003-T06` | [F-020-T05](#f-020-t05) | bricks-adoption | ⏳ 🤖 | — |
 | 🟡 Medium | <a id="f-020-t05"></a>F-020-T05 — Dashboard and room card: card, status rows, empty state, dialog | 3 h | 0 h | 3 h | Planned | [F-020-T04](#f-020-t04), `bricks:F-003-T04`, `bricks:F-003-T05` | [F-020-T06](#f-020-t06) | bricks-adoption | ⏳ 🤖 | — |
 | 🟡 Medium | <a id="f-020-t06"></a>F-020-T06 — Plant page, probe page and rig map on bricks | 2 h | 0 h | 2 h | Planned | [F-020-T05](#f-020-t05) | [F-020-T07](#f-020-t07) | bricks-adoption | ⏳ 🤖 | — |
 | 🟡 Medium | <a id="f-020-t07"></a>F-020-T07 — Contribute segmented control and stat tile to bricks, then use them | 3 h | 0 h | 3 h | Planned | [F-020-T06](#f-020-t06) | [F-020-T08](#f-020-t08) | bricks-adoption | ⏳ 🤖 | — |
 | 🟢 Small | <a id="f-020-t08"></a>F-020-T08 — Owner: look at the client on bricks, phone and desktop | 0 h | 0 h | 0 h agent + 0.5 h owner | Planned | [F-020-T07](#f-020-t07) | — | bricks-adoption | ⏳ 🧑‍🔧 | — |
-| 🟣 Very large | **Total** | 17 h | 0 h (0 of 8 steps recorded) | 14 h agent + 0.5 h owner | 2 of 8 completed | | | | | |
+| 🟣 Very large | **Total** | 17 h (8 of 9 steps) | 0 h (0 of 9 steps recorded) | 15.5 h agent + 0.5 h owner | 2 of 9 completed | | | | | |
 
 <details><summary>Done steps (2)</summary>
 
@@ -942,7 +984,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-020-T01: [PR #41](https://github.com/voidbrain/Grover/pull/41) mapping check · F-020-T02: [PR #42](https://github.com/voidbrain/Grover/pull/42) tokens and Grover theme. — |
+| PR / evidence | Steps: F-020-T01: [PR #41](https://github.com/voidbrain/Grover/pull/41) mapping check · F-020-T02: [PR #42](https://github.com/voidbrain/Grover/pull/42) tokens and Grover theme · F-020-T03: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16 · F-020-T09: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-25 |
@@ -1147,6 +1189,49 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-02 |
 | Verification | Pending |
 | Reviewed | 2026-12-02 |
+
+</details>
+
+---
+
+### <a id="f-100"></a>[✨ F-100](#top)
+
+**Rotation date for the agent MQTT tokens**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h agent + 0.5 h owner | — | — | ⏳ | 🧑‍🔧 | — |
+
+🧑 **→** Next: [🧑‍🔧](work/records/F-100.md) F-100-T01 — Owner reads the issue dates and rotates the agent tokens (Planned).
+
+| | |
+|---|---|
+| **Issue** | Each agent authenticates to the hub's MQTT broker with a token the hub issues (POST /api/agents/<id>/token, only its hash stored); no file records when the tokens were issued or last rotated, and nothing reminds anyone to rotate them (coordinator CREDENTIALS: last rotation unknown; 2026-12-13 gap review proposal 16, repeats G4, accepted by the owner in chat, "accept all") |
+| **Reproduce** | git grep -n -i rotat -- docs README.md finds no rotation date; the hub's agents.created_at keeps only the first issue, because issuing again updates token_hash only (apps/hub/src/store.ts:678) |
+| **Check** | Each agent token's last rotation date is recorded in this record, and the next rotation is an owner step with notBefore 90 days after it, so check:freshness names it when it is due |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-100-t01"></a>F-100-T01 — Owner reads the issue dates and rotates the agent tokens | — | 0 h | 0 h agent + 0.25 h owner | Planned | — | [F-100-T02](#f-100-t02) | maintenance | [🧑‍🔧](work/records/F-100.md) | [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16 |
+| 🟢 Small | <a id="f-100-t02"></a>F-100-T02 — Record the rotation date and move the next reminder | — | 0 h | 0.25 h | Planned | [F-100-T01](#f-100-t01) | [F-100-T03](#f-100-t03) | maintenance | ⏳ 🤖 | [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16 |
+| 🟢 Small | <a id="f-100-t03"></a>F-100-T03 — Owner rotates the agent tokens again (90-day reminder) | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-100-T02](#f-100-t02), not before 2027-03-13 | — | maintenance | ⏳ 🧑‍🔧 | [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16 |
+| 🟢 Small | **Total** | — | 0 h (0 of 3 steps recorded) | 0.25 h agent + 0.5 h owner | 0 of 3 completed | | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-100.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-100-T01: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16 · F-100-T02: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16 · F-100-T03: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
 
 </details>
 
