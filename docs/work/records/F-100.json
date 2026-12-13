@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-100",
+  "kind": "feature",
+  "title": "Rotation date for the agent MQTT tokens",
+  "priority": "P3",
+  "opened": "2026-12-13",
+  "reviewed": "2026-12-13"
+}

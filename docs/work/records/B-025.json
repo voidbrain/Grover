@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-025",
+  "kind": "bug",
+  "title": "README's agent registration curl is refused with 415",
+  "priority": "P3",
+  "opened": "2026-12-13",
+  "reviewed": "2026-12-13"
+}

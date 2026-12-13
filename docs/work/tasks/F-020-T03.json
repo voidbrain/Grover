@@ -8,10 +8,16 @@
   "acceptance": [
     "Primary, ghost, danger and small buttons use the bricks button; inputs and selects use bricks input and select; switches use the bricks toggle with role=switch kept; status dots use badge",
     "The global rules for these in styles.scss are removed; no local override of a bricks component",
-    "Client specs pass; disabled states, focus and aria-invalid still shown"
+    "Client specs pass; disabled states, focus and aria-invalid still shown",
+    "2026-12-13: bricks:F-003-T01 and bricks:F-008-T03 met (externalMet): both closed and published in @voidbrain/bricks (0.32.0 current); the client moves to that release in F-020-T09 first (2026-12-13 gap review proposal 6, coordinator:F-039-T03, accepted by the owner in chat (\"accept all\"))"
   ],
   "dependsOn": [
     "F-020-T02",
+    "F-020-T09",
+    "bricks:F-003-T01",
+    "bricks:F-008-T03"
+  ],
+  "externalMet": [
     "bricks:F-003-T01",
     "bricks:F-008-T03"
   ],
