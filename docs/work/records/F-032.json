@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-032",
+  "kind": "feature",
+  "title": "Timed switch holds across a schedule edge",
+  "priority": "P3",
+  "opened": "2026-12-06",
+  "reviewed": "2026-12-06"
+}

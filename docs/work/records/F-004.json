@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-004",
+  "kind": "feature",
+  "title": "Calibrate analog probes (volts to pH and EC)",
+  "priority": "P1",
+  "opened": "2026-11-24",
+  "reviewed": "2026-11-24"
+}
