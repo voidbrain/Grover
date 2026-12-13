@@ -34,7 +34,12 @@
     "ownerHours": 0.25,
     "ownerKind": "procedure"
   },
-  "prs": [],
+  "prs": [
+    {
+      "pr": 122,
+      "note": "2026-12-13 gap review proposals 6, 16"
+    }
+  ],
   "areas": [
     "maintenance"
   ],

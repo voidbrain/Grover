@@ -56,5 +56,11 @@
   },
   "areas": [
     "bricks-adoption"
+  ],
+  "prs": [
+    {
+      "pr": 122,
+      "note": "2026-12-13 gap review proposals 6, 16"
+    }
   ]
 }
