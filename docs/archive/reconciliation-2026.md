@@ -47,3 +47,13 @@ PR [#82](https://github.com/voidbrain/Grover/pull/82) adds `docs/areas.json` (th
 ## 2026-12-05 — main `87c13fe`
 
 PRs #76–#103 merged on green CI (#95, #96 Dependabot still open, B-023). Records named by each: #76 F-029; #79 F-030; #80 F-031; #83 F-006, F-007, F-011, F-013; #84 B-009; #85 F-011, B-018; #86 F-006, B-019; #87 F-007; #88 F-013; #89 F-016; #90 F-014, B-020, B-021; #91, #103 B-012; #92, #99 F-028; #93 F-025; #94, #98 B-022; #97 B-018; #100 B-019; #101 B-020; #102 B-021. No record: #77 (relative harness path), #78 (harness v10.26.0), #81 (harness v10.27.0), #82 (areas), already logged above. This PR (#104) closes F-006, F-007, F-011, F-013 (agent tries, T03), B-012, B-018, B-019, B-020, B-021, B-022 (merged fixes) and opens B-023.
+
+## 2026-12-13 — main `bbe176d`
+
+Health sweep #119: PRs #95–#118 (17) merged with no failing check. Harness reconcile not done here.
+
+[#119](https://github.com/voidbrain/Grover/pull/119), records only, solution health sweep of 2026-12-13 on main `bbe176d`: the CI of every PR merged since the previous entry was read (none failed); PRs named by no record until this entry, all records-only sweeps, reconciles, releases or dependency bumps: #113, #114 (closing and verify sweeps).
+
+Kept implemented: F-030-T02 (the live Calvary hub visual check).
+
+Conversion check: the backlog built at 221853b and at bbe176d (after #118) compared per record: all 23 records present, no step lost its status, PRs or dependencies, every record PR reference is still in the JSON and prose sources.
