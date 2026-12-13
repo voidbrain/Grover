@@ -4,10 +4,11 @@
   "parent": "F-022",
   "title": "First token and skills reviews",
   "goal": "docs/reviews/token/<date>.md and docs/reviews/skills/<date>.md",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Token review per rule-review \"Periodic token review\"",
-    "Skills review per skills \"Skill discovery review\""
+    "Skills review per skills \"Skill discovery review\"",
+    "2026-12-13, implemented in #121: docs/reviews/token/2026-12-13.md and docs/reviews/skills/2026-12-13.md; no rule, tool or skill change."
   ],
   "dependsOn": [],
   "resources": [

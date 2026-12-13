@@ -325,7 +325,7 @@
     "featurePlans": true,
     "order": "queue",
     "estimation": {
-      "since": "2026-11-24"
+      "since": "2026-12-13"
     },
     "repository": "voidbrain/Grover"
   },
