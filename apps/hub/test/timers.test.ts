@@ -186,18 +186,28 @@ function configRig() {
   const bus = new Bus();
   const link = new AgentLink(store, bus, { timezone: 'UTC', commandTimeoutMs: 1000 });
   const log: string[] = [];
-  const published: { timers: { actuatorId: string; until: number }[]; schedules: unknown[] }[] = [];
-  (link as unknown as { broker: unknown }).broker = {
-    publish: (p: { payload: Buffer }, done: () => void) => {
-      log.push('config');
-      published.push(JSON.parse(p.payload.toString()));
-      done();
+  const published: { timers: { actuatorId: string; on: boolean; until: number }[]; schedules: unknown[] }[] = [];
+  // A fake broker: the agent acks every command at once. Commands go through the link's real ordering.
+  const inner = link as unknown as {
+    broker: unknown;
+    online: Set<string>;
+    handle(agentId: string, topic: string, payload: string): void;
+  };
+  inner.online.add('pi-1');
+  inner.broker = {
+    publish: (p: { topic: string; payload: Buffer }, done: () => void) => {
+      const body = JSON.parse(p.payload.toString());
+      if (p.topic.endsWith('/config')) {
+        log.push('config');
+        published.push(body);
+      } else {
+        log.push('command');
+        const ack = { id: body.id, ok: true, error: null, value: null, at: clock.now, calibratedAt: null };
+        queueMicrotask(() => inner.handle('pi-1', 'grover/agents/pi-1/acks', JSON.stringify(ack)));
+      }
+      setImmediate(done); // aedes answers later, as a retained publish does
     },
   };
-  link.command = (async () => {
-    log.push('command');
-    return { id: 'c', ok: true, error: null, value: null, at: clock.now, calibratedAt: null };
-  }) as never;
   const alerts = new Alerts(store, bus, () => clock.now);
   const commands = new Commands(store, link, bus, () => clock.now);
   const timers = new Timers(store, commands, alerts, {
@@ -206,19 +216,23 @@ function configRig() {
     now: () => clock.now,
   });
   const sent = () => published.at(-1)!.timers;
-  return { store, clock, log, published, commands, timers, sent };
+  // Configs reach the fake broker a step later (queued behind what was sent before).
+  const settle = () => new Promise((res) => setImmediate(res));
+  return { store, clock, log, published, commands, timers, sent, settle };
 }
 
 test('the config carries an open timer with its due time, and drops it once the timer is closed', async () => {
   const r = configRig();
   r.commands.setMode('grow-1', 'normal'); // publishes the plain config
+  await r.settle();
   const schedules = r.published.at(-1)!.schedules.length;
   await r.commands.switch('fan', false, 'mcp', 120);
-  assert.deepEqual(r.sent(), [{ actuatorId: 'fan', until: r.clock.now + 120 * MIN }]);
+  assert.deepEqual(r.sent(), [{ actuatorId: 'fan', on: false, until: r.clock.now + 120 * MIN }]);
   assert.equal(r.published.at(-1)!.schedules.length, schedules, 'every schedule is still sent');
   assert.deepEqual(r.log.slice(-2), ['config', 'command'], 'the agent hears of the timer before the switch');
   r.clock.now += 120 * MIN;
   await r.timers.check();
+  await r.settle();
   assert.deepEqual(r.sent(), [], 'gone once reverted');
   assert.equal(r.store.getTimer(1).outcome, 'reverted: on');
 });
@@ -226,6 +240,7 @@ test('the config carries an open timer with its due time, and drops it once the 
 test('Stop all, a mode change and a later switch drop the timer from the config before they act', async () => {
   const r = configRig();
   r.commands.setMode('grow-1', 'normal');
+  await r.settle();
   await r.commands.switch('fan', false, 'mcp', 120);
   await r.commands.switch('fan', true, 'manual');
   assert.deepEqual(r.sent(), [], 'a later switch cancels the timer');
@@ -236,6 +251,7 @@ test('Stop all, a mode change and a later switch drop the timer from the config 
   assert.deepEqual(r.log.slice(-2), ['config', 'command']);
   await r.commands.switch('fan', false, 'mcp', 120);
   r.commands.setMode('grow-1', 'silent');
+  await r.settle();
   assert.deepEqual(r.sent(), [], 'a mode change cancels it');
 });
 

@@ -546,7 +546,7 @@ function timerRig() {
     target: { type: 'actuator' as const, actuatorId },
     rule: { kind: 'window' as const, from: '08:00', to: '20:00' },
   });
-  const config = (timers: { actuatorId: string; until: number }[] = []) =>
+  const config = (timers: { actuatorId: string; on: boolean; until: number }[] = []) =>
     AgentConfig.parse({
       protocol: PROTOCOL_VERSION,
       agentId: 'pi-1',
@@ -584,14 +584,12 @@ test('an open timer holds its switch across a window edge, and the timer config 
   try {
     assert.equal(drivers.states.get('light'), true, 'the light window is on');
     await r.deliver(agent, 'commands', r.command({ kind: 'switch', actuatorId: 'light', on: false }));
-    await r.deliver(agent, 'commands', r.command({ kind: 'switch', actuatorId: 'fan', on: false }));
-    await r.deliver(agent, 'config', r.config([{ actuatorId: 'fan', until: r.at('21:00') }]));
+    // As the hub sends it: the config with the timer, then the switch that opens it.
+    await r.deliver(agent, 'config', r.config([{ actuatorId: 'fan', on: true, until: r.at('21:00') }]));
+    await r.deliver(agent, 'commands', r.command({ kind: 'switch', actuatorId: 'fan', on: true, source: 'mcp' }));
     assert.equal(drivers.states.get('light'), false, 'opening the fan timer did not switch the light back on');
-    assert.equal(drivers.states.get('fan'), false, 'nor the fan');
+    assert.equal(drivers.states.get('fan'), true);
     r.clock.t = r.at('20:00');
-    await agent.tick();
-    r.clock.t = r.at('20:30');
-    await r.deliver(agent, 'commands', r.command({ kind: 'switch', actuatorId: 'fan', on: true }));
     await agent.tick();
     assert.equal(drivers.states.get('fan'), true, 'the 20:00 edge did not act on the timed fan');
     await r.deliver(agent, 'config', r.config()); // the hub closed it (cancelled)
@@ -613,7 +611,7 @@ for (const [name, body] of [
     const agent = await timerAgent(r, drivers);
     try {
       // Timed off from 07:00 to 09:00, across the 08:00 edge; at 08:30 the owner cancels it.
-      await r.deliver(agent, 'config', r.config([{ actuatorId: 'fan', until: r.at('09:00') }]));
+      await r.deliver(agent, 'config', r.config([{ actuatorId: 'fan', on: false, until: r.at('09:00') }]));
       r.clock.t = r.at('08:30');
       await agent.tick();
       assert.equal(drivers.states.get('fan'), false, 'held off across the edge');
@@ -635,7 +633,7 @@ test('past its due time with no hub to revert it, the timed switch catches up to
   const drivers = new MockDrivers();
   const agent = await timerAgent(r, drivers);
   try {
-    await r.deliver(agent, 'config', r.config([{ actuatorId: 'fan', until: r.at('09:00') }]));
+    await r.deliver(agent, 'config', r.config([{ actuatorId: 'fan', on: false, until: r.at('09:00') }]));
     r.clock.t = r.at('08:30');
     await agent.tick();
     assert.equal(drivers.states.get('fan'), false, 'held');
@@ -662,6 +660,80 @@ test('a command right after a config runs after that config is applied: its wind
       r.deliver(agent, 'commands', r.command({ kind: 'switch', actuatorId: 'fan', on: false })),
     ]);
     assert.equal(drivers.states.get('fan'), false, 'the edited window caught up first, then the switch');
+  } finally {
+    await agent.stop();
+  }
+});
+
+test('after a restart with a timed switch open, the agent puts the switch back in its timed state (F-032)', async () => {
+  const r = timerRig();
+  r.clock.t = r.at('09:00');
+  const drivers = new MockDrivers();
+  // The cached config: fan timed on until 21:00, its window (22:00 to 23:00) wants it off.
+  const cached = r.config([{ actuatorId: 'fan', on: true, until: r.at('21:00') }]);
+  cached.schedules[0]!.rule = { kind: 'window', from: '22:00', to: '23:00' };
+  const agent = await agentWith(cached, drivers, () => r.clock.t);
+  try {
+    assert.equal(drivers.states.get('fan'), true, 'on again after the restart, though its window wants it off');
+  } finally {
+    await agent.stop();
+  }
+});
+
+test('a timer does not override a dark rule: the light stays off (F-032)', async () => {
+  const r = timerRig();
+  r.clock.t = r.at('09:00');
+  const drivers = new MockDrivers();
+  const dark = r.config([]);
+  dark.schedules[1]!.rule = { kind: 'dark' };
+  const agent = await agentWith(dark, drivers, () => r.clock.t);
+  try {
+    await r.deliver(agent, 'config', { ...dark, timers: [{ actuatorId: 'light', on: true, until: r.at('21:00') }] });
+    await r.deliver(agent, 'commands', r.command({ kind: 'switch', actuatorId: 'light', on: true }));
+    await agent.tick();
+    assert.equal(drivers.states.get('light'), false, 'dark holds the light off');
+  } finally {
+    await agent.stop();
+  }
+});
+
+test('two ticks at once run one after the other (F-032)', async () => {
+  const r = timerRig();
+  r.clock.t = r.at('09:00');
+  const drivers = new MockDrivers();
+  const agent = await agentWith(r.config(), drivers, () => r.clock.t);
+  try {
+    const order: string[] = [];
+    const tick = (agent as unknown as { runTick(): Promise<void> }).runTick?.bind(agent);
+    assert.ok(tick, 'the tick body is runTick, behind a queue');
+    (agent as unknown as { runTick(): Promise<void> }).runTick = async () => {
+      order.push('start');
+      await new Promise((res) => setTimeout(res, 20));
+      order.push('end');
+    };
+    await Promise.all([agent.tick(), agent.tick()]);
+    assert.deepEqual(order, ['start', 'end', 'start', 'end']);
+  } finally {
+    await agent.stop();
+  }
+});
+
+test('the hub revert ends the hold even when the agent clock is behind the due time (F-032)', async () => {
+  const r = timerRig();
+  r.clock.t = r.at('09:00');
+  const drivers = new MockDrivers();
+  const agent = await timerAgent(r, drivers);
+  try {
+    await r.deliver(agent, 'config', r.config([{ actuatorId: 'fan', on: false, until: r.at('09:30') }]));
+    await agent.tick();
+    assert.equal(drivers.states.get('fan'), false);
+    r.clock.t = r.at('09:29'); // the hub's clock says 09:30: it reverts
+    await r.deliver(agent, 'commands', r.command({ kind: 'switch', actuatorId: 'fan', on: true, source: 'timer' }));
+    await agent.tick();
+    assert.equal(drivers.states.get('fan'), true, 'the hold did not switch it off again');
+    await r.deliver(agent, 'config', r.config()); // then the hub closes the timer
+    await agent.tick();
+    assert.equal(drivers.states.get('fan'), true);
   } finally {
     await agent.stop();
   }

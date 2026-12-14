@@ -503,6 +503,15 @@ test('F-031: POST /api/plants/:id/end closes a plant without harvest and removes
 
 test('F-032: a timer reaches the agent in its config; a later switch and Stop all are the last word on the Pi', async () => {
   await api('PUT', '/api/rooms/grow-1/mode', { mode: 'normal' });
+  // The fan's window on now, whatever the time of the run, so a window catch-up would show (UTC, as the hub here).
+  const fanDay = hub.store.listSchedules().find((s) => s.id === 'fan-day')!;
+  const hhmm = (ms: number) => new Date(ms).toISOString().slice(11, 16);
+  hub.store.putSchedule({
+    ...fanDay,
+    rule: { kind: 'window', from: hhmm(Date.now() - 3_600_000), to: hhmm(Date.now() + 3_600_000) },
+  });
+  void hub.agents.publishConfig('pi-1');
+  await until(() => hub.agents.view('pi-1').configCurrent, 'the agent runs the wide window');
   const agentTimers = () => agent.state.config?.timers.map((t) => t.actuatorId) ?? [];
   assert.equal((await api('POST', '/api/actuators/fan/switch', { on: false, durationMinutes: 60 })).json.ok, true);
   await until(() => agentTimers().includes('fan'), 'the timer in the agent config');
@@ -521,4 +530,6 @@ test('F-032: a timer reaches the agent in its config; a later switch and Stop al
   await agent.tick();
   assert.equal(drivers.states.get('fan'), false, 'Stop all holds: no window catch-up switched it back on');
   assert.equal(hub.store.openTimers({ actuatorId: 'fan' }).length, 0);
+  hub.store.putSchedule(fanDay);
+  void hub.agents.publishConfig('pi-1');
 });
