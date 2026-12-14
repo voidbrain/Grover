@@ -7,7 +7,7 @@ import { issueLines } from './drafts';
 export type Entity =
   'rooms' | 'pots' | 'probes' | 'actuators' | 'schedules' | 'calendars' | 'breeders' | 'strains' | 'plants';
 
-/** A save or delete that the hub refused, as lines to show next to the form. */
+/** A save or delete that the hub refused, as lines to show next to the form (a line may be a message key). */
 export class SetupError extends Error {
   readonly lines: string[];
   constructor(lines: string[]) {
@@ -21,7 +21,7 @@ function toSetupError(err: unknown): SetupError {
   const body = e.error as { error?: string; issues?: { path: PropertyKey[]; message: string }[] } | null;
   if (body?.issues?.length) return new SetupError(issueLines(body.issues));
   if (body?.error) return new SetupError([body.error]);
-  if (e.status === 0) return new SetupError(['Hub unreachable: nothing was saved.']);
+  if (e.status === 0) return new SetupError(['form.hubUnreachable']);
   return new SetupError([e.message]);
 }
 

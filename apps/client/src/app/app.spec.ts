@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
-import { ago, health, targetRange } from './format';
+import { health, targetRange } from './format';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -54,11 +54,6 @@ describe('format', () => {
     expect(health(2.0, r, 1000, 2000)).toBe('high');
     expect(health(1.5, r, 0, 2 * 3_600_000)).toBe('stale');
     expect(targetRange('air_temperature', phase)).toBeNull();
-  });
-
-  it('formats relative times', () => {
-    expect(ago(null, 0)).toBe('never');
-    expect(ago(0, 90_000)).toBe('2 min ago');
   });
 });
 

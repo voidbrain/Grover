@@ -1,4 +1,5 @@
 import type { ActuatorKindId, ProbeKindId } from '@grover/contracts/kinds';
+import type { MessageKey } from '../i18n';
 import {
   ACTUATOR_KIND_IDS,
   PROBE_KIND_IDS,
@@ -8,38 +9,39 @@ import {
   isPump,
 } from '@grover/contracts/kinds';
 
-export const ACTUATOR_LABELS: Record<ActuatorKindId, string> = {
-  light: 'Light',
-  fan: 'Fan',
-  water_loop: 'Pot recirculation',
-  pump_water: 'Water pump (into the mixing tank)',
-  pump_ph_down: 'pH-down pump',
-  pump_grow: 'Grow nutrient pump',
-  pump_micro: 'Micro nutrient pump',
-  pump_bloom: 'Bloom nutrient pump',
-  pump_ripen: 'Ripen nutrient pump',
-  pump_transfer: 'Pot feed pump (from the mixing tank)',
+/** The message key of each actuator kind's name. */
+export const ACTUATOR_LABELS: Record<ActuatorKindId, MessageKey> = {
+  light: 'actuator.light',
+  fan: 'actuator.fan',
+  water_loop: 'actuator.water_loop',
+  pump_water: 'actuator.pump_water',
+  pump_ph_down: 'actuator.pump_ph_down',
+  pump_grow: 'actuator.pump_grow',
+  pump_micro: 'actuator.pump_micro',
+  pump_bloom: 'actuator.pump_bloom',
+  pump_ripen: 'actuator.pump_ripen',
+  pump_transfer: 'actuator.pump_transfer',
 };
 
 export const actuatorKinds = ACTUATOR_KIND_IDS.map((id) => ({ id, label: ACTUATOR_LABELS[id], pump: isPump(id) }));
 export const probeKinds = PROBE_KIND_IDS.map((id: ProbeKindId) => ({
   id,
-  label: PROBE_KINDS[id].title,
+  label: `probeKind.${id}` as const,
   unit: PROBE_KINDS[id].unit,
 }));
 
 export const PROBE_DRIVERS = [
-  { id: 'mock', label: 'Simulated' },
-  { id: 'ds18b20', label: 'DS18B20 (1-Wire temperature)' },
-  { id: 'ads1115', label: 'ADS1115 (analog over I²C)' },
-  { id: 'hcsr04', label: 'HC-SR04 (not supported on the Pi)' },
-] as const;
+  { id: 'mock', label: 'pdriver.mock' },
+  { id: 'ds18b20', label: 'pdriver.ds18b20' },
+  { id: 'ads1115', label: 'pdriver.ads1115' },
+  { id: 'hcsr04', label: 'pdriver.hcsr04' },
+] as const satisfies readonly { id: string; label: MessageKey }[];
 
 export const ACTUATOR_DRIVERS = [
-  { id: 'mock', label: 'Simulated' },
-  { id: 'gpio', label: 'GPIO pin' },
-  { id: 'mcp23017', label: 'MCP23017 expander pin' },
-  { id: 'l298n', label: 'L298N motor driver (pumps)' },
-] as const;
+  { id: 'mock', label: 'driver.mock' },
+  { id: 'gpio', label: 'driver.gpio' },
+  { id: 'mcp23017', label: 'driver.mcp23017' },
+  { id: 'l298n', label: 'driver.l298n' },
+] as const satisfies readonly { id: string; label: MessageKey }[];
 
 export const tankRoles = TANK_ROLES.map((id) => ({ id, label: TANK_TITLES[id].replace(' tank', '') }));

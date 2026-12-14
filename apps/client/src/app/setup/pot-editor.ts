@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { FormField, form, min, required, submit } from '@angular/forms/signals';
 import { Pot } from '@grover/contracts';
+import { Language } from '../language';
 import { FieldError } from './field-error';
 import { issueLines, potDraft, slugify, toPot, uniqueId } from './drafts';
 import { EditorRun } from './editor-run';
@@ -11,28 +12,28 @@ import { SetupApi } from './setup-api';
   imports: [FormField, FieldError],
   template: `
     <form class="editor" (submit)="save($event)" novalidate>
-      <h3>{{ isNew() ? 'New pot' : 'Edit pot: ' + pot()!.name }}</h3>
+      <h3>{{ isNew() ? lang.t('pe.new') : lang.t('pe.edit', { name: pot()!.name }) }}</h3>
       <div class="form-grid">
         <label class="field">
-          Name
+          {{ lang.t('setup.name') }}
           <input type="text" [formField]="f.name" />
           <gr-field-error [state]="f.name()" />
         </label>
         <label class="field">
-          Holds (litres, full)
+          {{ lang.t('pe.holds') }}
           <input type="number" step="0.5" [formField]="f.liters" />
           <gr-field-error [state]="f.liters()" />
         </label>
         <label class="field">
-          Largest feed (litres)
+          {{ lang.t('pe.feedLiters') }}
           <input type="number" step="0.1" [formField]="f.feedLiters" />
-          <span class="hint">One batch mixed in the mixing tank.</span>
+          <span class="hint">{{ lang.t('pe.feedHint') }}</span>
           <gr-field-error [state]="f.feedLiters()" />
         </label>
         <label class="field">
-          Litres per cm of level
+          {{ lang.t('pe.perCm') }}
           <input type="number" step="0.01" [formField]="f.litersPerCm" />
-          <span class="hint">To tell whether a batch fits; 0 if unknown.</span>
+          <span class="hint">{{ lang.t('pe.perCmHint') }}</span>
           <gr-field-error [state]="f.litersPerCm()" />
         </label>
       </div>
@@ -44,11 +45,11 @@ import { SetupApi } from './setup-api';
         </ul>
       }
       <div class="form-actions">
-        <button type="submit" [disabled]="busy()">Save</button>
-        <button type="button" class="ghost" (click)="done.emit()">Cancel</button>
+        <button type="submit" [disabled]="busy()">{{ lang.t('setup.save') }}</button>
+        <button type="button" class="ghost" (click)="done.emit()">{{ lang.t('setup.cancel') }}</button>
         <span class="spacer"></span>
         @if (!isNew()) {
-          <button type="button" class="danger" [disabled]="busy()" (click)="remove()">Delete</button>
+          <button type="button" class="danger" [disabled]="busy()" (click)="remove()">{{ lang.t('setup.delete') }}</button>
         }
       </div>
     </form>
@@ -56,6 +57,7 @@ import { SetupApi } from './setup-api';
 })
 export class PotEditor {
   private readonly api = inject(SetupApi);
+  protected readonly lang = inject(Language);
   readonly roomId = input.required<string>();
   readonly pot = input<Pot | null>(null);
   readonly takenIds = input<readonly string[]>([]);
@@ -64,10 +66,10 @@ export class PotEditor {
   protected readonly isNew = computed(() => !this.pot());
   protected readonly model = linkedSignal(() => potDraft(this.pot() ?? undefined));
   protected readonly f = form(this.model, (p) => {
-    required(p.name, { message: 'Give it a name' });
-    min(p.liters, 0.1, { message: 'More than 0' });
-    min(p.feedLiters, 0.1, { message: 'More than 0' });
-    min(p.litersPerCm, 0, { message: 'Not negative' });
+    required(p.name, { message: 'pe.vName' });
+    min(p.liters, 0.1, { message: 'pe.vMore0' });
+    min(p.feedLiters, 0.1, { message: 'pe.vMore0' });
+    min(p.litersPerCm, 0, { message: 'pe.vNotNegative' });
   });
   protected readonly state = new EditorRun();
   protected readonly errors = this.state.errors;
@@ -88,7 +90,7 @@ export class PotEditor {
 
   protected async remove(): Promise<void> {
     const p = this.pot();
-    if (p && confirm(`Delete pot "${p.name}"? Its probes and pumps stay, attached to the tent.`))
+    if (p && confirm(this.lang.t('pe.deleteAsk', { name: p.name })))
       await this.state.run(
         () => this.api.remove('pots', p.id),
         () => this.done.emit(),

@@ -1,8 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { generationLabel, geneticsLabel, isPlantClosed } from '@grover/contracts/kinds';
+import { isPlantClosed } from '@grover/contracts/kinds';
 import { Clock } from '../clock';
 import { Hub } from '../hub';
+import { Language } from '../language';
 import { BreederEditor, PlantEditor, StrainEditor } from './plant-editors';
 
 type Editing = { kind: 'breeder' | 'strain' | 'plant'; id: string | null } | null;
@@ -62,6 +63,7 @@ type Editing = { kind: 'breeder' | 'strain' | 'plant'; id: string | null } | nul
 })
 export class PlantsSetup {
   protected readonly hub = inject(Hub);
+  protected readonly lang = inject(Language);
   protected readonly snapshot = this.hub.snapshot;
   protected readonly breeders = computed(() => this.snapshot()?.breeders ?? []);
   protected readonly strains = computed(() => this.snapshot()?.strains ?? []);
@@ -94,7 +96,7 @@ export class PlantsSetup {
         plant: p,
         strain: p.strainId ? (this.names().strain.get(p.strainId) ?? p.strainId) : '—',
         breeder: p.breederId ? (this.names().breeder.get(p.breederId) ?? p.breederId) : '—',
-        origin: generationLabel(p.generation),
+        origin: this.lang.generation(p.generation),
         mother: p.motherId ? (this.names().plant.get(p.motherId) ?? p.motherId) : null,
         pot: p.potId ? (this.names().pot.get(p.potId) ?? p.potId) : null,
       })),
@@ -111,21 +113,20 @@ export class PlantsSetup {
   protected readonly placeChoice = signal<Record<string, string>>({});
 
   protected async cuttings(plantId: string, name: string): Promise<void> {
-    const answer = prompt(`How many cuttings from ${name}?`, '4');
+    const answer = prompt(this.lang.t('room.cuttingsAsk', { name }), '4');
     if (answer === null) return;
     const count = Number(answer);
     if (!Number.isInteger(count) || count < 1 || count > 20) {
-      this.hub.lastError.set('Cuttings: give a whole number from 1 to 20.');
+      this.hub.lastError.set(this.lang.t('room.cuttingsError'));
       return;
     }
     await this.hub.takeCuttings(plantId, count);
   }
   protected async harvest(plantId: string, name: string): Promise<void> {
-    if (confirm(`Record ${name} as harvested today? Its pot becomes free.`)) await this.hub.harvest(plantId);
+    if (confirm(this.lang.t('room.harvestAsk', { name }))) await this.hub.harvest(plantId);
   }
   protected async endPlant(plantId: string, name: string): Promise<void> {
-    if (confirm(`Record ${name} as ended today (without harvest)? Its history stays and any pot becomes free.`))
-      await this.hub.endPlant(plantId);
+    if (confirm(this.lang.t('room.endAsk', { name }))) await this.hub.endPlant(plantId);
   }
   protected async place(plantId: string): Promise<void> {
     const wanted = this.placeChoice()[plantId];
@@ -150,7 +151,10 @@ export class PlantsSetup {
       strain: s,
       breeder: s.breederId ? (this.names().breeder.get(s.breederId) ?? s.breederId) : '—',
       parents: s.parentIds.map((id) => this.names().strain.get(id) ?? id).join(' × ') || '—',
-      genetics: geneticsLabel(s.sativaPercent) ?? '—',
+      genetics:
+        s.sativaPercent === null
+          ? '—'
+          : this.lang.t('gen.sativa', { s: Math.round(s.sativaPercent), i: 100 - Math.round(s.sativaPercent) }),
     })),
   );
 

@@ -1,32 +1,36 @@
-<p><a routerLink="/setup">← Setup</a></p>
+<p>
+  <a routerLink="/setup">{{ lang.t('setup.back') }}</a>
+</p>
 
 @if (!snapshot()) {
-  <p role="status">Connecting to the hub…</p>
+  <p role="status">{{ lang.t('dashboard.connecting') }}</p>
 } @else if (!isNew() && !room()) {
-  <p>There is no room "{{ id() }}". <a routerLink="/setup">Back to setup</a></p>
+  <p>
+    {{ lang.t('rs.noRoom', { id: id() }) }} <a routerLink="/setup">{{ lang.t('setup.backLink') }}</a>
+  </p>
 } @else {
-  <h1>{{ isNew() ? 'New room' : room()!.name }}</h1>
+  <h1>{{ isNew() ? lang.t('rs.newRoom') : room()!.name }}</h1>
 
-  <form class="card" (submit)="saveRoom($event)" novalidate aria-label="Room">
+  <form class="card" (submit)="saveRoom($event)" novalidate [attr.aria-label]="lang.t('setup.colRoom')">
     <div class="form-grid">
       <label class="field">
-        Name
+        {{ lang.t('setup.name') }}
         <input type="text" [formField]="f.name" />
         <gr-field-error [state]="f.name()" />
       </label>
       <label class="field">
-        Agent (Raspberry Pi)
+        {{ lang.t('rs.agent') }}
         <select [formField]="f.agentId">
-          <option value="">None</option>
+          <option value="">{{ lang.t('setup.noneOpt') }}</option>
           @for (a of freeAgents(); track a.agentId) {
-            <option [value]="a.agentId">{{ a.agentId }}{{ a.online ? '' : ' (offline)' }}</option>
+            <option [value]="a.agentId">{{ a.agentId }}{{ a.online ? '' : lang.t('rs.offline') }}</option>
           }
         </select>
       </label>
       <label class="field">
-        Grow calendar
+        {{ lang.t('rs.calendar') }}
         <select [formField]="f.calendarId">
-          <option value="">None</option>
+          <option value="">{{ lang.t('setup.noneOpt') }}</option>
           @for (c of calendars(); track c.id) {
             <option [value]="c.id">{{ c.name }}</option>
           }
@@ -34,39 +38,39 @@
       </label>
       @if (model().calendarId) {
         <label class="field">
-          Day 1 of the grow
+          {{ lang.t('rs.day1') }}
           <input type="date" [formField]="f.calendarStart" />
           <gr-field-error [state]="f.calendarStart()" />
         </label>
       }
       <label class="field">
-        Mixing tank counts as empty at
+        {{ lang.t('rs.mixEmpty') }}
         <input type="number" step="0.1" [formField]="f.mixEmptyLevel" />
-        <span class="hint">Level reading (cm) at or below which it is empty.</span>
+        <span class="hint">{{ lang.t('rs.mixEmptyHint') }}</span>
         <gr-field-error [state]="f.mixEmptyLevel()" />
       </label>
       <label class="field">
-        Let the batch settle (seconds)
+        {{ lang.t('rs.settle') }}
         <input type="number" step="5" [formField]="f.mixSettleSeconds" />
         <gr-field-error [state]="f.mixSettleSeconds()" />
       </label>
       <label class="field">
-        Light follows
+        {{ lang.t('rs.lightFollows') }}
         <select [formField]="f.lightFrom">
-          <option value="schedule">Its own schedules</option>
-          <option value="calendar">The grow calendar</option>
+          <option value="schedule">{{ lang.t('rs.lightSchedules') }}</option>
+          <option value="calendar">{{ lang.t('rs.lightCalendar') }}</option>
         </select>
       </label>
       @if (model().lightFrom === 'calendar') {
         <label class="field">
-          Lights on at
+          {{ lang.t('rs.lightsOn') }}
           <input type="time" [formField]="f.lightStart" />
           <gr-field-error [state]="f.lightStart()" />
         </label>
         <label class="field">
-          With staggered pots, follow
+          {{ lang.t('rs.staggered') }}
           <select [formField]="f.lightPlantId">
-            <option value="">The most advanced plant</option>
+            <option value="">{{ lang.t('rs.mostAdvanced') }}</option>
             @for (p of tentPlants(); track p.id) {
               <option [value]="p.id">{{ p.name }}</option>
             }
@@ -74,28 +78,28 @@
         </label>
       }
       <label class="field">
-        Tap water EC
+        {{ lang.t('rs.waterEc') }}
         <input type="number" step="0.05" [formField]="f.waterEc" />
-        <span class="hint">Measure it once: feeds count its dilution.</span>
+        <span class="hint">{{ lang.t('rs.waterEcHint') }}</span>
         <gr-field-error [state]="f.waterEc()" />
       </label>
       <label class="field">
-        Tap water pH
+        {{ lang.t('rs.waterPh') }}
         <input type="number" step="0.1" [formField]="f.waterPh" />
         <gr-field-error [state]="f.waterPh()" />
       </label>
       <label class="field">
-        Least time between auto-feeds of a pot (minutes)
+        {{ lang.t('rs.cooldown') }}
         <input type="number" step="5" [formField]="f.feedCooldownMinutes" />
         <gr-field-error [state]="f.feedCooldownMinutes()" />
       </label>
       <label class="field check">
         <input type="checkbox" [formField]="f.autoFeed" />
-        Feed pots by themselves
+        {{ lang.t('rs.autoFeed') }}
       </label>
       <fieldset class="field colours">
-        <legend>Nutrient colours</legend>
-        <span class="hint">Like the real bottles: shown on the tanks, their pumps and the doses.</span>
+        <legend>{{ lang.t('rs.colours') }}</legend>
+        <span class="hint">{{ lang.t('rs.coloursHint') }}</span>
         <div class="colour-grid">
           @for (t of supplyTanks; track t) {
             <label class="colour">
@@ -105,7 +109,7 @@
                 [value]="model().tankColours[t]"
                 (input)="setTankColour(t, $any($event.target).value)"
               />
-              {{ tankTitles[t] }}
+              {{ lang.tank(t) }}
             </label>
           }
         </div>
@@ -117,10 +121,7 @@
       </fieldset>
     </div>
     @if (model().autoFeed) {
-      <p class="hint">
-        A pot is fed when its level drops below the phase minimum, its EC below or its pH above the phase range, at most
-        once per the time above. Leave it off until the probes are calibrated.
-      </p>
+      <p class="hint">{{ lang.t('rs.autoFeedHint') }}</p>
     }
     @if (roomRun.errors().length) {
       <ul class="form-errors" role="alert">
@@ -130,10 +131,12 @@
       </ul>
     }
     <div class="form-actions">
-      <button type="submit" [disabled]="roomRun.busy()">{{ isNew() ? 'Create room' : 'Save room' }}</button>
+      <button type="submit" [disabled]="roomRun.busy()">{{ lang.t(isNew() ? 'rs.create' : 'rs.saveRoom') }}</button>
       <span class="spacer"></span>
       @if (!isNew()) {
-        <button type="button" class="danger" [disabled]="roomRun.busy()" (click)="deleteRoom()">Delete room</button>
+        <button type="button" class="danger" [disabled]="roomRun.busy()" (click)="deleteRoom()">
+          {{ lang.t('rs.deleteRoom') }}
+        </button>
       }
     </div>
   </form>
@@ -142,8 +145,8 @@
     <!-- Pots -->
     <section aria-labelledby="pots-title">
       <div class="section-head">
-        <h2 id="pots-title">Pots</h2>
-        <button type="button" class="ghost" (click)="edit('pot', null)">Add pot</button>
+        <h2 id="pots-title">{{ lang.t('room.pots') }}</h2>
+        <button type="button" class="ghost" (click)="edit('pot', null)">{{ lang.t('rs.addPot') }}</button>
       </div>
       @if (isEditing('pot', null)) {
         <gr-pot-editor [roomId]="id()" [takenIds]="potIds()" (done)="editing.set(null)" />
@@ -153,8 +156,10 @@
           <table class="table">
             <thead>
               <tr>
-                <th scope="col">Name</th>
-                <th scope="col"><span class="sr-only">Actions</span></th>
+                <th scope="col">{{ lang.t('setup.name') }}</th>
+                <th scope="col">
+                  <span class="sr-only">{{ lang.t('setup.actions') }}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -166,9 +171,9 @@
                       type="button"
                       class="ghost small"
                       (click)="edit('pot', p.id)"
-                      [attr.aria-label]="'Edit ' + p.name"
+                      [attr.aria-label]="lang.t('setup.editName', { name: p.name })"
                     >
-                      Edit
+                      {{ lang.t('setup.edit') }}
                     </button>
                   </td>
                 </tr>
@@ -184,15 +189,15 @@
           </table>
         </div>
       } @else {
-        <p class="empty">No pots yet. Each pot needs a feed pump from the mixing tank and, ideally, a level probe.</p>
+        <p class="empty">{{ lang.t('rs.noPots') }}</p>
       }
     </section>
 
     <!-- Probes -->
     <section aria-labelledby="probes-title">
       <div class="section-head">
-        <h2 id="probes-title">Probes</h2>
-        <button type="button" class="ghost" (click)="edit('probe', null)">Add probe</button>
+        <h2 id="probes-title">{{ lang.t('setup.colProbes') }}</h2>
+        <button type="button" class="ghost" (click)="edit('probe', null)">{{ lang.t('rs.addProbe') }}</button>
       </div>
       @if (isEditing('probe', null)) {
         <gr-probe-editor [roomId]="id()" [pots]="pots()" [takenIds]="probeIds()" (done)="editing.set(null)" />
@@ -202,11 +207,13 @@
           <table class="table">
             <thead>
               <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Measures</th>
-                <th scope="col">Where</th>
-                <th scope="col">Wiring</th>
-                <th scope="col"><span class="sr-only">Actions</span></th>
+                <th scope="col">{{ lang.t('setup.name') }}</th>
+                <th scope="col">{{ lang.t('rs.colMeasures') }}</th>
+                <th scope="col">{{ lang.t('rs.colWhere') }}</th>
+                <th scope="col">{{ lang.t('rs.colWiring') }}</th>
+                <th scope="col">
+                  <span class="sr-only">{{ lang.t('setup.actions') }}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -215,7 +222,7 @@
                   <td>
                     {{ p.name }}
                     @if (!p.enabled) {
-                      (disabled)
+                      {{ lang.t('setup.disabled') }}
                     }
                   </td>
                   <td>{{ probeKindTitle(p.kind) }}</td>
@@ -226,9 +233,9 @@
                       type="button"
                       class="ghost small"
                       (click)="edit('probe', p.id)"
-                      [attr.aria-label]="'Edit ' + p.name"
+                      [attr.aria-label]="lang.t('setup.editName', { name: p.name })"
                     >
-                      Edit
+                      {{ lang.t('setup.edit') }}
                     </button>
                   </td>
                 </tr>
@@ -250,15 +257,15 @@
           </table>
         </div>
       } @else {
-        <p class="empty">No probes yet.</p>
+        <p class="empty">{{ lang.t('rs.noProbes') }}</p>
       }
     </section>
 
     <!-- Actuators -->
     <section aria-labelledby="actuators-title">
       <div class="section-head">
-        <h2 id="actuators-title">Pumps and switches</h2>
-        <button type="button" class="ghost" (click)="edit('actuator', null)">Add actuator</button>
+        <h2 id="actuators-title">{{ lang.t('setup.colPumps') }}</h2>
+        <button type="button" class="ghost" (click)="edit('actuator', null)">{{ lang.t('rs.addActuator') }}</button>
       </div>
       @if (isEditing('actuator', null)) {
         <gr-actuator-editor [roomId]="id()" [pots]="pots()" [takenIds]="actuatorIds()" (done)="editing.set(null)" />
@@ -268,12 +275,14 @@
           <table class="table">
             <thead>
               <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Kind</th>
-                <th scope="col">Wiring</th>
-                <th scope="col">Flow</th>
-                <th scope="col">Longest run</th>
-                <th scope="col"><span class="sr-only">Actions</span></th>
+                <th scope="col">{{ lang.t('setup.name') }}</th>
+                <th scope="col">{{ lang.t('rs.colKind') }}</th>
+                <th scope="col">{{ lang.t('rs.colWiring') }}</th>
+                <th scope="col">{{ lang.t('rs.colFlow') }}</th>
+                <th scope="col">{{ lang.t('rs.colLongest') }}</th>
+                <th scope="col">
+                  <span class="sr-only">{{ lang.t('setup.actions') }}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -282,21 +291,23 @@
                   <td>
                     {{ a.name }}
                     @if (!a.enabled) {
-                      (disabled)
+                      {{ lang.t('setup.disabled') }}
                     }
                   </td>
-                  <td>{{ actuatorLabels[a.kind] }}</td>
+                  <td>{{ lang.t(actuatorLabels[a.kind]) }}</td>
                   <td>{{ actuatorWiring(a.binding) }}</td>
-                  <td>{{ isPump(a.kind) ? (a.mlPerSecond ? a.mlPerSecond + ' mL/s' : 'not calibrated') : '—' }}</td>
-                  <td>{{ isPump(a.kind) ? a.maxRunMs / 1000 + ' s' : '—' }}</td>
+                  <td>
+                    {{ isPump(a.kind) ? (a.mlPerSecond ? lang.num(a.mlPerSecond) + ' mL/s' : lang.t('rs.notCalibrated')) : '—' }}
+                  </td>
+                  <td>{{ isPump(a.kind) ? lang.num(a.maxRunMs / 1000) + ' s' : '—' }}</td>
                   <td class="actions">
                     <button
                       type="button"
                       class="ghost small"
                       (click)="edit('actuator', a.id)"
-                      [attr.aria-label]="'Edit ' + a.name"
+                      [attr.aria-label]="lang.t('setup.editName', { name: a.name })"
                     >
-                      Edit
+                      {{ lang.t('setup.edit') }}
                     </button>
                   </td>
                 </tr>
@@ -317,21 +328,21 @@
           </table>
         </div>
       } @else {
-        <p class="empty">No pumps or switches yet.</p>
+        <p class="empty">{{ lang.t('rs.noActuators') }}</p>
       }
     </section>
 
     <!-- Schedules -->
     <section aria-labelledby="schedules-title">
       <div class="section-head">
-        <h2 id="schedules-title">Schedules</h2>
+        <h2 id="schedules-title">{{ lang.t('rs.schedules') }}</h2>
         <button
           type="button"
           class="ghost"
           [disabled]="!probes().length && !actuators().length"
           (click)="edit('schedule', null)"
         >
-          Add schedule
+          {{ lang.t('rs.addSchedule') }}
         </button>
       </div>
       @if (isEditing('schedule', null)) {
@@ -347,9 +358,11 @@
           <table class="table">
             <thead>
               <tr>
-                <th scope="col">For</th>
-                <th scope="col">When</th>
-                <th scope="col"><span class="sr-only">Actions</span></th>
+                <th scope="col">{{ lang.t('rs.colFor') }}</th>
+                <th scope="col">{{ lang.t('rs.colWhen') }}</th>
+                <th scope="col">
+                  <span class="sr-only">{{ lang.t('setup.actions') }}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -358,7 +371,7 @@
                   <td>
                     {{ row.target }}
                     @if (!row.schedule.enabled) {
-                      (disabled)
+                      {{ lang.t('setup.disabled') }}
                     }
                   </td>
                   <td>{{ row.rule }}</td>
@@ -367,9 +380,9 @@
                       type="button"
                       class="ghost small"
                       (click)="edit('schedule', row.schedule.id)"
-                      [attr.aria-label]="'Edit schedule for ' + row.target"
+                      [attr.aria-label]="lang.t('rs.editSchedule', { target: row.target ?? '' })"
                     >
-                      Edit
+                      {{ lang.t('setup.edit') }}
                     </button>
                   </td>
                 </tr>
@@ -390,7 +403,7 @@
           </table>
         </div>
       } @else {
-        <p class="empty">Nothing scheduled. Without schedules the agent only acts when told.</p>
+        <p class="empty">{{ lang.t('rs.noSchedules') }}</p>
       }
     </section>
   }

@@ -1,10 +1,12 @@
-import { NUTRIENT_PALETTE, SUPPLY_TANKS, TANK_TITLES, type SupplyTankId } from '@grover/contracts/kinds';
+import { NUTRIENT_PALETTE, SUPPLY_TANKS, type SupplyTankId } from '@grover/contracts/kinds';
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { FormField, form, max, min, pattern, required, submit } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { Room } from '@grover/contracts';
 import { isPump } from '@grover/contracts/kinds';
 import { Hub } from '../hub';
+import type { MessageKey } from '../i18n';
+import { Language } from '../language';
 import { ActuatorEditor } from './actuator-editor';
 import {
   actuatorWiring,
@@ -93,6 +95,7 @@ type Editing = { kind: 'pot' | 'probe' | 'actuator' | 'schedule'; id: string | n
 })
 export class RoomSetup {
   private readonly hub = inject(Hub);
+  protected readonly lang = inject(Language);
   private readonly api = inject(SetupApi);
   private readonly router = inject(Router);
   /** Route parameter; "new" for a room not saved yet. */
@@ -125,13 +128,14 @@ export class RoomSetup {
     (this.snapshot()?.actuators ?? []).filter((a) => a.roomId === this.id()),
   );
   protected readonly schedules = computed(() => {
+    const t = (key: MessageKey, params?: Record<string, string | number>) => this.lang.t(key, params);
     const probes = new Map(this.probes().map((p) => [p.id, p.name]));
     const actuators = new Map(this.actuators().map((a) => [a.id, a.name]));
     return (this.snapshot()?.schedules ?? [])
       .map((s) => ({
         schedule: s,
         target: s.target.type === 'probe' ? probes.get(s.target.probeId) : actuators.get(s.target.actuatorId),
-        rule: describeRule(s.rule) + (s.days ? `, ${describeDays(s.days)}` : ''),
+        rule: describeRule(s.rule, t) + (s.days ? `, ${describeDays(s.days, t)}` : ''),
       }))
       .filter((row) => row.target !== undefined);
   });
@@ -154,31 +158,34 @@ export class RoomSetup {
     this.snapshot()?.probeKinds[kind].title ?? kind;
   protected readonly actuatorLabels = ACTUATOR_LABELS;
   protected readonly isPump = isPump;
-  protected readonly probeWiring = probeWiring;
-  protected readonly actuatorWiring = actuatorWiring;
+  protected probeWiring(b: Parameters<typeof probeWiring>[0]): string {
+    return probeWiring(b, (key, params) => this.lang.t(key, params));
+  }
+  protected actuatorWiring(b: Parameters<typeof actuatorWiring>[0]): string {
+    return actuatorWiring(b, (key, params) => this.lang.t(key, params));
+  }
 
   // ── room form ────────────────────────────────────────────────────────────
   protected readonly model = linkedSignal(() => roomDraft(this.room() ?? undefined));
   protected readonly supplyTanks = SUPPLY_TANKS;
-  protected readonly tankTitles = TANK_TITLES;
   protected readonly palette = NUTRIENT_PALETTE;
   protected setTankColour(tank: SupplyTankId, hex: string): void {
     if (/^#[0-9a-f]{6}$/.test(hex))
       this.model.update((d) => ({ ...d, tankColours: { ...d.tankColours, [tank]: hex } }));
   }
   protected readonly f = form(this.model, (p) => {
-    required(p.name, { message: 'Give the room a name' });
-    min(p.mixEmptyLevel, 0, { message: 'Not negative' });
-    min(p.mixSettleSeconds, 0, { message: 'Not negative' });
-    max(p.mixSettleSeconds, 3600, { message: 'At most an hour' });
-    min(p.feedCooldownMinutes, 1, { message: 'At least a minute' });
-    pattern(p.lightStart, /^([01]\d|2[0-3]):[0-5]\d$/, { message: 'HH:MM' });
-    min(p.waterEc, 0, { message: '0 to 5' });
-    max(p.waterEc, 5, { message: '0 to 5' });
-    min(p.waterPh, 0, { message: '0 to 14' });
-    max(p.waterPh, 14, { message: '0 to 14' });
+    required(p.name, { message: 'rs.vName' });
+    min(p.mixEmptyLevel, 0, { message: 'rs.vNotNegative' });
+    min(p.mixSettleSeconds, 0, { message: 'rs.vNotNegative' });
+    max(p.mixSettleSeconds, 3600, { message: 'rs.vAtMostHour' });
+    min(p.feedCooldownMinutes, 1, { message: 'rs.vAtLeastMinute' });
+    pattern(p.lightStart, /^([01]\d|2[0-3]):[0-5]\d$/, { message: 'rs.vHhmm' });
+    min(p.waterEc, 0, { message: 'rs.vEc' });
+    max(p.waterEc, 5, { message: 'rs.vEc' });
+    min(p.waterPh, 0, { message: 'rs.vPh' });
+    max(p.waterPh, 14, { message: 'rs.vPh' });
     required(p.calendarStart, {
-      message: 'Day 1 of the grow',
+      message: 'rs.day1',
       when: ({ valueOf }) => valueOf(p.calendarId) !== '',
     });
   });
@@ -202,11 +209,7 @@ export class RoomSetup {
 
   protected async deleteRoom(): Promise<void> {
     const r = this.room();
-    if (
-      !r ||
-      !confirm(`Delete room "${r.name}" with its pots, probes, actuators and schedules? History stays in the database.`)
-    )
-      return;
+    if (!r || !confirm(this.lang.t('rs.deleteRoomAsk', { name: r.name }))) return;
     await this.roomRun.run(
       () => this.api.remove('rooms', r.id),
       () => void this.router.navigate(['/setup']),
@@ -236,6 +239,6 @@ export class RoomSetup {
     return e?.kind === kind && e.id ? (list.find((x) => x.id === e.id) ?? null) : null;
   }
   protected potName(id: string | null): string {
-    return id ? (this.pots().find((p) => p.id === id)?.name ?? id) : 'Tent';
+    return id ? (this.pots().find((p) => p.id === id)?.name ?? id) : this.lang.t('room.tent');
   }
 }
