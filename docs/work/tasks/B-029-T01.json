@@ -4,9 +4,10 @@
   "parent": "B-029",
   "title": "Failing test, then an error state on the probe page",
   "goal": "Failing test, then an error state on the probe page",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A failing test first (probe-page.spec.ts with a hub mock that rejects): the page shows an error message and stays usable"
+    "A failing test first (probe-page.spec.ts with a hub mock that rejects): the page shows an error message and stays usable",
+    "2026-12-14, implemented: reproduced (a rejecting readings or stats request threw ResourceValueError while rendering); tests in probe-page.spec.ts committed first; the page reads both resources through hasValue() and shows a Bricks bx-alert (danger, role alert) in English (the client has no translations), keeping the heading and range selector; STYLE-GUIDE.md's Bricks table names BxAlert."
   ],
   "dependsOn": [],
   "resources": [
@@ -34,6 +35,10 @@
     {
       "pr": 133,
       "note": "recorded"
+    },
+    {
+      "pr": 134,
+      "note": "fix"
     }
   ],
   "areas": [
