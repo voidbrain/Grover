@@ -50,5 +50,11 @@
   "category": "code",
   "areas": [
     "maintenance"
+  ],
+  "prs": [
+    {
+      "pr": 144,
+      "note": "browser scenarios and axe scan"
+    }
   ]
 }
