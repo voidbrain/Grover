@@ -1,8 +1,11 @@
-import { signal } from '@angular/core';
+import { inject, signal } from '@angular/core';
+import { isMessageKey } from '../i18n';
+import { Language } from '../language';
 import { SetupError } from './setup-api';
 
 /** Busy flag and error lines for one form: every editor saves and deletes through this. */
 export class EditorRun {
+  private readonly lang = inject(Language);
   readonly errors = signal<string[]>([]);
   readonly busy = signal(false);
 
@@ -14,7 +17,8 @@ export class EditorRun {
       await action();
       then();
     } catch (err) {
-      this.errors.set(err instanceof SetupError ? err.lines : [(err as Error).message]);
+      const lines = err instanceof SetupError ? err.lines : [(err as Error).message];
+      this.errors.set(lines.map((l) => (isMessageKey(l) ? this.lang.t(l) : l)));
     } finally {
       this.busy.set(false);
     }

@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { FormField, form, max, min, pattern, required, submit } from '@angular/forms/signals';
 import { Breeder, Plant, Strain, type Pot } from '@grover/contracts';
-import { generationLabel } from '@grover/contracts/kinds';
+import { Language } from '../language';
 import { NUMBER_TEXT, issueLines, slugify, uniqueId } from './drafts';
 import { EditorRun } from './editor-run';
 import { FieldError } from './field-error';
@@ -13,19 +13,19 @@ import { SetupApi } from './setup-api';
   imports: [FormField, FieldError],
   template: `
     <form class="editor" (submit)="save($event)" novalidate>
-      <h3>{{ isNew() ? 'New breeder' : 'Edit breeder: ' + breeder()!.name }}</h3>
+      <h3>{{ isNew() ? lang.t('be.new') : lang.t('be.edit', { name: breeder()!.name }) }}</h3>
       <div class="form-grid">
         <label class="field">
-          Name
+          {{ lang.t('ed.name') }}
           <input type="text" [formField]="f.name" />
           <gr-field-error [state]="f.name()" />
         </label>
         <label class="field">
-          Website
+          {{ lang.t('be.website') }}
           <input type="text" inputmode="url" [formField]="f.website" placeholder="https://" />
         </label>
         <label class="field wide">
-          Notes
+          {{ lang.t('ed.notes') }}
           <input type="text" [formField]="f.notes" />
         </label>
       </div>
@@ -37,11 +37,11 @@ import { SetupApi } from './setup-api';
         </ul>
       }
       <div class="form-actions">
-        <button type="submit" [disabled]="run.busy()">Save</button>
-        <button type="button" class="ghost" (click)="done.emit()">Cancel</button>
+        <button type="submit" [disabled]="run.busy()">{{ lang.t('ed.save') }}</button>
+        <button type="button" class="ghost" (click)="done.emit()">{{ lang.t('ed.cancel') }}</button>
         <span class="spacer"></span>
         @if (!isNew()) {
-          <button type="button" class="danger" [disabled]="run.busy()" (click)="remove()">Delete breeder</button>
+          <button type="button" class="danger" [disabled]="run.busy()" (click)="remove()">{{ lang.t('be.delete') }}</button>
         }
       </div>
     </form>
@@ -49,12 +49,13 @@ import { SetupApi } from './setup-api';
 })
 export class BreederEditor {
   private readonly api = inject(SetupApi);
+  protected readonly lang = inject(Language);
   readonly breeder = input<Breeder | null>(null);
   readonly takenIds = input<readonly string[]>([]);
   readonly done = output<void>();
   protected readonly isNew = computed(() => !this.breeder());
   protected readonly model = linkedSignal(() => breederDraft(this.breeder() ?? undefined));
-  protected readonly f = form(this.model, (p) => required(p.name, { message: 'Give it a name' }));
+  protected readonly f = form(this.model, (p) => required(p.name, { message: 'ed.vName' }));
   protected readonly run = new EditorRun();
 
   protected async save(event: Event): Promise<void> {
@@ -71,7 +72,7 @@ export class BreederEditor {
   }
   protected async remove(): Promise<void> {
     const b = this.breeder();
-    if (b && confirm(`Delete breeder "${b.name}"?`))
+    if (b && confirm(this.lang.t('be.deleteAsk', { name: b.name })))
       await this.run.run(
         () => this.api.remove('breeders', b.id),
         () => this.done.emit(),
@@ -84,57 +85,57 @@ export class BreederEditor {
   imports: [FormField, FieldError],
   template: `
     <form class="editor" (submit)="save($event)" novalidate>
-      <h3>{{ isNew() ? 'New strain' : 'Edit strain: ' + strain()!.name }}</h3>
+      <h3>{{ isNew() ? lang.t('st.new') : lang.t('st.edit', { name: strain()!.name }) }}</h3>
       <div class="form-grid">
         <label class="field">
-          Name
+          {{ lang.t('ed.name') }}
           <input type="text" [formField]="f.name" />
           <gr-field-error [state]="f.name()" />
         </label>
         <label class="field">
-          Breeder
+          {{ lang.t('st.breeder') }}
           <select [formField]="f.breederId">
-            <option value="">Unknown</option>
+            <option value="">{{ lang.t('ed.unknown') }}</option>
             @for (b of breeders(); track b.id) {
               <option [value]="b.id">{{ b.name }}</option>
             }
           </select>
         </label>
         <label class="field">
-          Sativa %
+          {{ lang.t('st.sativa') }}
           <input type="text" inputmode="decimal" [formField]="f.sativaPercent" />
           <span class="hint">{{ indica() }}</span>
           <gr-field-error [state]="f.sativaPercent()" />
         </label>
         <label class="field">
-          THC %
+          {{ lang.t('st.thc') }}
           <input type="text" inputmode="decimal" [formField]="f.thcPercent" />
           <gr-field-error [state]="f.thcPercent()" />
         </label>
         <label class="field">
-          CBD %
+          {{ lang.t('st.cbd') }}
           <input type="text" inputmode="decimal" [formField]="f.cbdPercent" />
           <gr-field-error [state]="f.cbdPercent()" />
         </label>
         <label class="field">
-          Flowering (days)
+          {{ lang.t('st.flowering') }}
           <input type="text" inputmode="numeric" [formField]="f.floweringDays" />
           <gr-field-error [state]="f.floweringDays()" />
         </label>
-        <label class="field check"><input type="checkbox" [formField]="f.autoflower" /> Autoflowering</label>
+        <label class="field check"><input type="checkbox" [formField]="f.autoflower" /> {{ lang.t('st.auto') }}</label>
         <fieldset class="field wide parents">
-          <legend>Bred from (ancestry)</legend>
+          <legend>{{ lang.t('st.parents') }}</legend>
           @for (s of otherStrains(); track s.id) {
             <label class="check-inline">
               <input type="checkbox" [checked]="model().parentIds.includes(s.id)" (change)="toggleParent(s.id, $any($event.target).checked)" />
               {{ s.name }}
             </label>
           } @empty {
-            <span class="hint">Add the parent strains first.</span>
+            <span class="hint">{{ lang.t('st.addParents') }}</span>
           }
         </fieldset>
         <label class="field wide">
-          Notes (where the numbers come from)
+          {{ lang.t('st.notes') }}
           <input type="text" [formField]="f.notes" />
         </label>
       </div>
@@ -146,11 +147,11 @@ export class BreederEditor {
         </ul>
       }
       <div class="form-actions">
-        <button type="submit" [disabled]="run.busy()">Save</button>
-        <button type="button" class="ghost" (click)="done.emit()">Cancel</button>
+        <button type="submit" [disabled]="run.busy()">{{ lang.t('ed.save') }}</button>
+        <button type="button" class="ghost" (click)="done.emit()">{{ lang.t('ed.cancel') }}</button>
         <span class="spacer"></span>
         @if (!isNew()) {
-          <button type="button" class="danger" [disabled]="run.busy()" (click)="remove()">Delete strain</button>
+          <button type="button" class="danger" [disabled]="run.busy()" (click)="remove()">{{ lang.t('st.delete') }}</button>
         }
       </div>
     </form>
@@ -179,6 +180,7 @@ export class BreederEditor {
 })
 export class StrainEditor {
   private readonly api = inject(SetupApi);
+  protected readonly lang = inject(Language);
   readonly strain = input<Strain | null>(null);
   readonly strains = input<readonly Strain[]>([]);
   readonly breeders = input<readonly Breeder[]>([]);
@@ -189,13 +191,13 @@ export class StrainEditor {
   protected readonly indica = computed(() => {
     const n = Number(this.model().sativaPercent);
     return this.model().sativaPercent.trim() !== '' && n >= 0 && n <= 100
-      ? `${100 - n} % indica`
-      : 'Indica is the rest.';
+      ? this.lang.t('st.indica', { n: this.lang.num(100 - n) })
+      : this.lang.t('st.indicaRest');
   });
   protected readonly f = form(this.model, (p) => {
-    required(p.name, { message: 'Give it a name' });
+    required(p.name, { message: 'ed.vName' });
     for (const k of [p.sativaPercent, p.thcPercent, p.cbdPercent, p.floweringDays])
-      pattern(k, NUMBER_TEXT, { message: 'A number, or empty' });
+      pattern(k, NUMBER_TEXT, { message: 'ed.vNumber' });
   });
   protected readonly run = new EditorRun();
 
@@ -225,7 +227,7 @@ export class StrainEditor {
   }
   protected async remove(): Promise<void> {
     const s = this.strain();
-    if (s && confirm(`Delete strain "${s.name}"?`))
+    if (s && confirm(this.lang.t('st.deleteAsk', { name: s.name })))
       await this.run.run(
         () => this.api.remove('strains', s.id),
         () => this.done.emit(),
@@ -238,80 +240,80 @@ export class StrainEditor {
   imports: [FormField, FieldError],
   template: `
     <form class="editor" (submit)="save($event)" novalidate>
-      <h3>{{ isNew() ? 'New plant' : 'Edit plant: ' + plant()!.name }}</h3>
+      <h3>{{ isNew() ? lang.t('pl.new') : lang.t('pl.edit', { name: plant()!.name }) }}</h3>
       <div class="form-grid">
         <label class="field">
-          Name
+          {{ lang.t('ed.name') }}
           <input type="text" [formField]="f.name" />
           <gr-field-error [state]="f.name()" />
         </label>
         <label class="field">
-          Strain
+          {{ lang.t('pl.strain') }}
           <select [formField]="f.strainId" (change)="strainChosen()">
-            <option value="">Unknown</option>
+            <option value="">{{ lang.t('ed.unknown') }}</option>
             @for (s of strains(); track s.id) {
               <option [value]="s.id">{{ s.name }}</option>
             }
           </select>
         </label>
         <label class="field">
-          Seed from (breeder)
+          {{ lang.t('pl.seedFrom') }}
           <select [formField]="f.breederId">
-            <option value="">Unknown</option>
+            <option value="">{{ lang.t('ed.unknown') }}</option>
             @for (b of breeders(); track b.id) {
               <option [value]="b.id">{{ b.name }}</option>
             }
           </select>
         </label>
         <label class="field">
-          Generation
+          {{ lang.t('pl.generation') }}
           <input type="number" [formField]="f.generation" />
           <span class="hint">{{ genLabel() }}</span>
           <gr-field-error [state]="f.generation()" />
         </label>
         @if (model().generation > 0) {
           <label class="field">
-            Cut from (mother plant)
+            {{ lang.t('pl.mother') }}
             <select [formField]="f.motherId">
-              <option value="">Not recorded</option>
+              <option value="">{{ lang.t('pl.notRecorded') }}</option>
               @for (m of mothers(); track m.id) {
-                <option [value]="m.id">{{ m.name }} ({{ label(m.generation) }})</option>
+                <option [value]="m.id">{{ m.name }} ({{ lang.generation(m.generation) }})</option>
               }
             </select>
           </label>
         }
         <label class="field">
-          Pot
+          {{ lang.t('pl.pot') }}
           <select [formField]="f.potId">
-            <option value="">Not in a pot</option>
+            <option value="">{{ lang.t('pl.noPot') }}</option>
             @for (p of pots(); track p.id) {
               <option [value]="p.id">{{ p.name }}</option>
             }
           </select>
         </label>
         <label class="field">
-          Medium
+          {{ lang.t('pl.medium') }}
           <select [formField]="f.medium">
-            <option value="">Unknown</option>
-            <option value="hydro">Hydro</option>
-            <option value="coco">Coco</option>
-            <option value="soil">Soil</option>
+            <option value="">{{ lang.t('ed.unknown') }}</option>
+            <option value="hydro">{{ lang.t('pl.hydro') }}</option>
+            <option value="coco">{{ lang.t('pl.coco') }}</option>
+            <option value="soil">{{ lang.t('pl.soil') }}</option>
           </select>
         </label>
-        <label class="field">Started <input type="date" [formField]="f.startedOn" /></label>
-        <label class="field">Into the tent <input type="date" [formField]="f.placedOn" /></label>
-        <label class="field">Trimmed <input type="date" [formField]="f.trimmedOn" /></label>
-        <label class="field">Bloom from <input type="date" [formField]="f.bloomOn" /></label>
-        <label class="field">Flush from <input type="date" [formField]="f.flushOn" /></label>
-        <label class="field">Harvested <input type="date" [formField]="f.harvestedOn" /></label>
-        <label class="field">Ended (no harvest) <input type="date" [formField]="f.endedOn" /></label>
+        <label class="field">{{ lang.t('pl.started') }} <input type="date" [formField]="f.startedOn" /></label>
+        <label class="field">{{ lang.t('pl.placed') }} <input type="date" [formField]="f.placedOn" /></label>
+        <label class="field">{{ lang.t('pl.trimmed') }} <input type="date" [formField]="f.trimmedOn" /></label>
+        <label class="field">{{ lang.t('pl.bloom') }} <input type="date" [formField]="f.bloomOn" /></label>
+        <label class="field">{{ lang.t('pl.flush') }} <input type="date" [formField]="f.flushOn" /></label>
+        <label class="field">{{ lang.t('pl.harvested') }} <input type="date" [formField]="f.harvestedOn" /></label>
+        <label class="field">{{ lang.t('pl.ended') }} <input type="date" [formField]="f.endedOn" /></label>
         <label class="field">
-          Yield (g)
+          {{ lang.t('pl.yield') }}
           <input type="text" inputmode="decimal" [formField]="f.yieldGrams" />
           <gr-field-error [state]="f.yieldGrams()" />
         </label>
         <label class="field wide">
-          Notes
+          {{ lang.t('ed.notes') }}
           <input type="text" [formField]="f.notes" />
         </label>
       </div>
@@ -323,11 +325,11 @@ export class StrainEditor {
         </ul>
       }
       <div class="form-actions">
-        <button type="submit" [disabled]="run.busy()">Save</button>
-        <button type="button" class="ghost" (click)="done.emit()">Cancel</button>
+        <button type="submit" [disabled]="run.busy()">{{ lang.t('ed.save') }}</button>
+        <button type="button" class="ghost" (click)="done.emit()">{{ lang.t('ed.cancel') }}</button>
         <span class="spacer"></span>
         @if (!isNew()) {
-          <button type="button" class="danger" [disabled]="run.busy()" (click)="remove()">Delete plant</button>
+          <button type="button" class="danger" [disabled]="run.busy()" (click)="remove()">{{ lang.t('pl.delete') }}</button>
         }
       </div>
     </form>
@@ -335,6 +337,7 @@ export class StrainEditor {
 })
 export class PlantEditor {
   private readonly api = inject(SetupApi);
+  protected readonly lang = inject(Language);
   readonly plant = input<Plant | null>(null);
   readonly plants = input<readonly Plant[]>([]);
   readonly strains = input<readonly Strain[]>([]);
@@ -349,13 +352,14 @@ export class PlantEditor {
       (p) => p.id !== this.plant()?.id && (!this.model().strainId || p.strainId === this.model().strainId),
     ),
   );
-  protected readonly genLabel = computed(() => generationLabel(Math.max(0, Math.round(this.model().generation || 0))));
-  protected readonly label = generationLabel;
+  protected readonly genLabel = computed(() =>
+    this.lang.generation(Math.max(0, Math.round(this.model().generation || 0))),
+  );
   protected readonly f = form(this.model, (p) => {
-    required(p.name, { message: 'Give it a name' });
-    min(p.generation, 0, { message: '0 (from seed) or more' });
-    max(p.generation, 99, { message: 'At most 99' });
-    pattern(p.yieldGrams, NUMBER_TEXT, { message: 'A number, or empty' });
+    required(p.name, { message: 'ed.vName' });
+    min(p.generation, 0, { message: 'pl.vGen' });
+    max(p.generation, 99, { message: 'pl.vGenMax' });
+    pattern(p.yieldGrams, NUMBER_TEXT, { message: 'ed.vNumber' });
   });
   protected readonly run = new EditorRun();
 
@@ -385,7 +389,7 @@ export class PlantEditor {
   }
   protected async remove(): Promise<void> {
     const p = this.plant();
-    if (p && confirm(`Delete plant "${p.name}"? Cuttings taken from it keep their record, without a mother.`))
+    if (p && confirm(this.lang.t('pl.deleteAsk', { name: p.name })))
       await this.run.run(
         () => this.api.remove('plants', p.id),
         () => this.done.emit(),

@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { FormField, form, max, min, pattern, required, submit } from '@angular/forms/signals';
 import { Probe, type Pot } from '@grover/contracts';
+import { Language } from '../language';
 import { FieldError } from './field-error';
 import { ProbeCalibration } from './probe-calibration';
 import { NUMBER_TEXT, issueLines, probeDraft, slugify, toProbe, uniqueId } from './drafts';
@@ -14,95 +15,95 @@ import { Hub } from '../hub';
   imports: [FormField, FieldError, ProbeCalibration],
   template: `
     <form class="editor" (submit)="save($event)" novalidate>
-      <h3>{{ isNew() ? 'New probe' : 'Edit probe: ' + probe()!.name }}</h3>
+      <h3>{{ isNew() ? lang.t('pr.new') : lang.t('pr.edit', { name: probe()!.name }) }}</h3>
       <div class="form-grid">
         <label class="field">
-          Name
+          {{ lang.t('pr.name') }}
           <input type="text" [formField]="f.name" />
           <gr-field-error [state]="f.name()" />
         </label>
         <label class="field">
-          Measures
+          {{ lang.t('pr.measures') }}
           <select [formField]="f.kind">
             @for (k of kinds; track k.id) {
-              <option [value]="k.id">{{ k.label }} ({{ k.unit }})</option>
+              <option [value]="k.id">{{ lang.t(k.label) }} ({{ k.unit }})</option>
             }
           </select>
         </label>
         @if (model().kind === 'water_level') {
           <label class="field">
-            Measures the level of
+            {{ lang.t('pr.levelOf') }}
             <select [formField]="f.tank">
-              <option value="">Its pot (or the tent)</option>
-              @for (t of tanks; track t.id) {
-                <option [value]="t.id">{{ t.label }} tank</option>
+              <option value="">{{ lang.t('pr.itsPot') }}</option>
+              @for (t of tanks; track t) {
+                <option [value]="t">{{ tankOption(t) }}</option>
               }
             </select>
           </label>
         }
         <label class="field">
-          Where
+          {{ lang.t('pr.where') }}
           <select [formField]="f.potId">
-            <option value="">The tent (shared)</option>
+            <option value="">{{ lang.t('pr.tentShared') }}</option>
             @for (p of pots(); track p.id) {
               <option [value]="p.id">{{ p.name }}</option>
             }
           </select>
         </label>
-        <label class="field check"><input type="checkbox" [formField]="f.enabled" /> Enabled</label>
+        <label class="field check"><input type="checkbox" [formField]="f.enabled" /> {{ lang.t('pr.enabled') }}</label>
         <label class="field">
-          Alert below
+          {{ lang.t('pr.alertBelow') }}
           <input type="text" inputmode="decimal" [formField]="f.alertBelow" />
-          <span class="hint">{{ model().tank && model().tank !== 'mix' ? 'Refill warning, and feeds that need this tank are refused.' : 'Leave empty for no alert.' }}</span>
+          <span class="hint">{{ lang.t(model().tank && model().tank !== 'mix' ? 'pr.alertBelowTank' : 'pr.alertNone') }}</span>
           <gr-field-error [state]="f.alertBelow()" />
         </label>
         <label class="field">
-          Alert above
+          {{ lang.t('pr.alertAbove') }}
           <input type="text" inputmode="decimal" [formField]="f.alertAbove" />
           <gr-field-error [state]="f.alertAbove()" />
         </label>
 
         <label class="field">
-          Wiring
+          {{ lang.t('pr.wiring') }}
           <select [formField]="f.driver">
             @for (d of drivers; track d.id) {
-              <option [value]="d.id">{{ d.label }}</option>
+              <option [value]="d.id">{{ lang.t(d.label) }}</option>
             }
           </select>
         </label>
         @switch (model().driver) {
           @case ('ds18b20') {
             <label class="field">
-              1-Wire address
+              {{ lang.t('pr.w1Address') }}
               <input type="text" [formField]="f.address" placeholder="28-0123456789ab" />
-              <span class="hint">The folder name in /sys/bus/w1/devices on the Pi.</span>
+              <span class="hint">{{ lang.t('pr.w1Hint') }}</span>
               <gr-field-error [state]="f.address()" />
             </label>
           }
           @case ('ads1115') {
             <label class="field">
-              I²C bus
+              {{ lang.t('pr.i2cBus') }}
               <input type="number" [formField]="f.i2cBus" />
             </label>
             <label class="field">
-              I²C address
+              {{ lang.t('pr.i2cAddress') }}
               <input type="text" [formField]="f.i2cAddress" />
               <gr-field-error [state]="f.i2cAddress()" />
             </label>
             <label class="field">
-              Channel (0–3)
+              {{ lang.t('pr.channel') }}
               <input type="number" [formField]="f.channel" />
               <gr-field-error [state]="f.channel()" />
             </label>
-            <p class="hint field wide">Analog probes report volts until they are calibrated.</p>
+            <p class="hint field wide">{{ lang.t('pr.analogHint') }}</p>
           }
           @case ('hcsr04') {
-            <p class="hint field wide">The agent refuses this sensor: Node cannot time its echo. Use an analog or I²C level sensor.</p>
+            <p class="hint field wide">{{ lang.t('pr.hcsr04Hint') }}</p>
           }
         }
       </div>
       @if (!isNew() && rewired()) {
-        <p class="hint">Kind or wiring changed: save first, then calibrate again (the old calibration is dropped).</p>
+        <p class="hint">{{ lang.t('pr.rewired') }}</p>
       } @else if (!isNew()) {
         <gr-probe-calibration
           [probeId]="probe()!.id"
@@ -114,7 +115,7 @@ import { Hub } from '../hub';
         />
       }
       @if (isNew() && model().name) {
-        <p class="hint">Id: {{ newId() }}</p>
+        <p class="hint">{{ lang.t('pr.id', { id: newId() }) }}</p>
       }
       @if (errors().length) {
         <ul class="form-errors" role="alert">
@@ -124,11 +125,11 @@ import { Hub } from '../hub';
         </ul>
       }
       <div class="form-actions">
-        <button type="submit" [disabled]="busy()">Save</button>
-        <button type="button" class="ghost" (click)="done.emit()">Cancel</button>
+        <button type="submit" [disabled]="busy()">{{ lang.t('pr.save') }}</button>
+        <button type="button" class="ghost" (click)="done.emit()">{{ lang.t('pr.cancel') }}</button>
         <span class="spacer"></span>
         @if (!isNew()) {
-          <button type="button" class="danger" [disabled]="busy()" (click)="remove()">Delete</button>
+          <button type="button" class="danger" [disabled]="busy()" (click)="remove()">{{ lang.t('pr.delete') }}</button>
         }
       </div>
     </form>
@@ -136,6 +137,7 @@ import { Hub } from '../hub';
 })
 export class ProbeEditor {
   private readonly api = inject(SetupApi);
+  protected readonly lang = inject(Language);
   readonly roomId = input.required<string>();
   /** null: a new probe */
   readonly probe = input<Probe | null>(null);
@@ -151,17 +153,17 @@ export class ProbeEditor {
   protected readonly isNew = computed(() => !this.probe());
   protected readonly model = linkedSignal(() => probeDraft(this.probe() ?? undefined));
   protected readonly f = form(this.model, (p) => {
-    required(p.name, { message: 'Give it a name' });
+    required(p.name, { message: 'pr.vName' });
     required(p.address, {
-      message: 'The 1-Wire address is needed',
+      message: 'pr.vAddress',
       when: ({ valueOf }) => valueOf(p.driver) === 'ds18b20',
     });
-    pattern(p.i2cAddress, /^(0x[0-9a-fA-F]{1,2}|\d{1,3})$/, { message: 'Like 0x48' });
-    pattern(p.alertBelow, NUMBER_TEXT, { message: 'A number, or empty' });
-    pattern(p.alertAbove, NUMBER_TEXT, { message: 'A number, or empty' });
-    min(p.i2cBus, 0, { message: 'Bus 0 or more' });
-    min(p.channel, 0, { message: '0 to 3' });
-    max(p.channel, 3, { message: '0 to 3' });
+    pattern(p.i2cAddress, /^(0x[0-9a-fA-F]{1,2}|\d{1,3})$/, { message: 'pr.vI2c' });
+    pattern(p.alertBelow, NUMBER_TEXT, { message: 'pr.vNumber' });
+    pattern(p.alertAbove, NUMBER_TEXT, { message: 'pr.vNumber' });
+    min(p.i2cBus, 0, { message: 'pr.vBus' });
+    min(p.channel, 0, { message: 'pr.vChannel' });
+    max(p.channel, 3, { message: 'pr.vChannel' });
   });
   protected readonly newId = computed(() => uniqueId(slugify(this.model().name), this.takenIds()));
   protected readonly state = new EditorRun();
@@ -190,6 +192,12 @@ export class ProbeEditor {
     return !!room && !!this.hub.agentFor(room)?.online;
   });
 
+  /** "Grow tank" for a supply tank, "Mixing tank" for the mixing one. */
+  protected tankOption(role: (typeof tankRoles)[number]): string {
+    const name = this.lang.tank(role);
+    return role === 'mix' ? name : this.lang.t('pr.supplyTank', { name });
+  }
+
   protected setCalibration(calibration: Probe['calibration']): void {
     this.model.update((d) => ({ ...d, calibration }));
   }
@@ -209,7 +217,7 @@ export class ProbeEditor {
 
   protected async remove(): Promise<void> {
     const p = this.probe();
-    if (p && confirm(`Delete probe "${p.name}"? Its schedules are deleted too.`))
+    if (p && confirm(this.lang.t('pr.deleteAsk', { name: p.name })))
       await this.state.run(
         () => this.api.remove('probes', p.id),
         () => this.done.emit(),

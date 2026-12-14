@@ -1,12 +1,6 @@
 import type { ActuatorKindId, ProbeKindId } from '@grover/contracts/kinds';
-import {
-  ACTUATOR_KIND_IDS,
-  PROBE_KIND_IDS,
-  PROBE_KINDS,
-  TANK_ROLES,
-  TANK_TITLES,
-  isPump,
-} from '@grover/contracts/kinds';
+import type { MessageKey } from '../i18n';
+import { ACTUATOR_KIND_IDS, PROBE_KIND_IDS, PROBE_KINDS, TANK_ROLES, isPump } from '@grover/contracts/kinds';
 
 export const ACTUATOR_LABELS: Record<ActuatorKindId, string> = {
   light: 'Light',
@@ -24,16 +18,16 @@ export const ACTUATOR_LABELS: Record<ActuatorKindId, string> = {
 export const actuatorKinds = ACTUATOR_KIND_IDS.map((id) => ({ id, label: ACTUATOR_LABELS[id], pump: isPump(id) }));
 export const probeKinds = PROBE_KIND_IDS.map((id: ProbeKindId) => ({
   id,
-  label: PROBE_KINDS[id].title,
+  label: `probeKind.${id}` as const,
   unit: PROBE_KINDS[id].unit,
 }));
 
 export const PROBE_DRIVERS = [
-  { id: 'mock', label: 'Simulated' },
-  { id: 'ds18b20', label: 'DS18B20 (1-Wire temperature)' },
-  { id: 'ads1115', label: 'ADS1115 (analog over I²C)' },
-  { id: 'hcsr04', label: 'HC-SR04 (not supported on the Pi)' },
-] as const;
+  { id: 'mock', label: 'pdriver.mock' },
+  { id: 'ds18b20', label: 'pdriver.ds18b20' },
+  { id: 'ads1115', label: 'pdriver.ads1115' },
+  { id: 'hcsr04', label: 'pdriver.hcsr04' },
+] as const satisfies readonly { id: string; label: MessageKey }[];
 
 export const ACTUATOR_DRIVERS = [
   { id: 'mock', label: 'Simulated' },
@@ -42,4 +36,4 @@ export const ACTUATOR_DRIVERS = [
   { id: 'l298n', label: 'L298N motor driver (pumps)' },
 ] as const;
 
-export const tankRoles = TANK_ROLES.map((id) => ({ id, label: TANK_TITLES[id].replace(' tank', '') }));
+export const tankRoles = TANK_ROLES;
