@@ -1,6 +1,8 @@
 import {
   COMPENSATION_TEMP_MAX_AGE_MS,
   isPump,
+  localTime,
+  scheduleOnDay,
   TIMER_PROTOCOL,
   usableTemp,
   type ActuationSource,
@@ -132,6 +134,23 @@ export class Commands {
         throw new Refused(
           `the agent on the Pi is too old for a timed switch (protocol ${status.protocol}, needs ${TIMER_PROTOCOL}): update it`,
         );
+      // Dark wins over a timer, never over a direct command (owner 2026-12-14, F-032): the agent would keep it off.
+      if (on && room.agentId) {
+        const config = this.agents.buildConfig(room.agentId);
+        const { day, minuteOfDay } = localTime(new Date(this.now()), config?.timezone ?? 'UTC');
+        const dark = config?.schedules.some(
+          (s) =>
+            s.enabled &&
+            s.rule.kind === 'dark' &&
+            s.target.type === 'actuator' &&
+            s.target.actuatorId === actuatorId &&
+            scheduleOnDay(s, day, minuteOfDay),
+        );
+        if (dark)
+          throw new Refused(
+            `${a.id} is in a dark period: a timer cannot switch it on; switch it on without a duration`,
+          );
+      }
     }
     if (isPump(a.kind) && on) throw new Refused(`${a.id} is a pump: use a bounded run`);
     if (on && room.mode === 'off') throw new Refused('room is off');

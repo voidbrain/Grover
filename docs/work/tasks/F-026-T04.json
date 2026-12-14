@@ -2,13 +2,17 @@
   "version": 1,
   "id": "F-026-T04",
   "parent": "F-026",
-  "title": "Off-host copy of the backup",
+  "title": "Encrypted off-host copy of the backup into iCloud Drive (NERV-backups/grover), pulled by the Mac",
   "goal": "Each backup is copied to the chosen destination",
   "status": "planned",
   "acceptance": [
-    "After each backup the copy is sent to the destination chosen in F-026-T03; a failed copy raises a hub alert and the next run retries",
-    "A test with a fake destination covers success and failure",
-    "Failing test committed first: the failed-destination case expects an alert against the current scheduler; the change never edits that test to pass"
+    "Owner 2026-12-14 in chat, asked where the off-host backup copies go: \"iCloud Drive\"",
+    "Owner 2026-12-14 in chat, asked whether the Mac can reach the Pi over SSH or Tailscale: \"yes\". The Mac pull stands",
+    "iCloud Drive exists only on the Mac, not on the Pi: a launchd job on the Mac (the agent writes ~/Library/LaunchAgents/io.voidbrain.grover-backup-pull.plist, `plutil -lint` OK, not loaded) fetches the newest daily copy from the hub over the tailnet into `~/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/grover/`, keeping the newest 7",
+    "Encrypted before it leaves the Pi, with a public key (as NERV's backups, nerv:F-062); the private key is never on the Pi, in iCloud or in Git. Reason: the database names strains, breeders and plants and holds agent token hashes, and Apple holds the keys to iCloud Drive unless Advanced Data Protection is on",
+    "A copy not fetched for more than 36 h raises a hub alert, and the next run retries (assumption, cheap to undo: the hub sees the fetch); a test with a fake destination covers success and failure",
+    "Failing test committed first: the failed-destination case expects an alert against the current scheduler; the change never edits that test to pass",
+    "README names the folder, the key and the restore with decryption; the owner's one-time setup is F-026-T06"
   ],
   "dependsOn": [
     "F-026-T03"
@@ -31,18 +35,22 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
-    "basis": "Depends on the chosen destination; size assumes a simple file copy or upload. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement.",
-    "reviewed": "2026-11-26",
-    "agentHours": 1.5,
+    "estimate": "2.5 h agent",
+    "basis": "Estimated 2026-11-26 at agent speed from the report's effort column. Re-estimated 2026-12-14 for iCloud Drive (owner's answer): encryption and a Mac pull job added. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 2.5,
     "baselineAgentHours": 1.5,
-    "estimateAgentHours": 1.5
+    "estimateAgentHours": 2.5
   },
   "category": "code",
   "prs": [
     {
       "pr": 52,
       "note": "plan"
+    },
+    {
+      "pr": 161,
+      "note": "owner answer 2026-12-14 recorded"
     }
   ],
   "areas": [
