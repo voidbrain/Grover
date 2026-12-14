@@ -4,7 +4,7 @@
   "parent": "F-009",
   "title": "Browser scenarios: run a pump, switch the mode, axe scan",
   "goal": "The main controls work in a real browser and pass an accessibility scan",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A pump run shows waiting/running and ends off",
     "A mode switch reaches the agent",
@@ -40,7 +40,7 @@
   "effort": {
     "size": "medium",
     "estimate": "0 remaining",
-    "basis": "Done 2026-12-14 at agent speed, about 1 h.",
+    "basis": "Done 2026-12-14 at agent speed, about 1 h. Closed 2026-12-14.",
     "reviewed": "2026-12-14",
     "agentHours": 0,
     "ownerHours": 0,

@@ -4,7 +4,7 @@ import { BxAlert, BxLineChart, type LineChartBand } from '@voidbrain/bricks/comp
 import { targetRange } from './format';
 import { Hub } from './hub';
 import { Language } from './language';
-import { localAxis, localStamp } from './plant/plant-charts';
+import { localStamp } from './plant/plant-charts';
 
 const RANGES = [
   { label: 'probe.range24h', ms: 86_400_000 },
@@ -54,6 +54,7 @@ const RANGES = [
           [label]="p.name"
           [unit]="unit()"
           axisMode="time"
+          timeZone="local"
           [series]="c.series"
           [bands]="c.bands"
           [domainX]="c.domain"
@@ -141,14 +142,14 @@ export class ProbePage {
     const spanMs = RANGES[this.range()].ms;
     const to = Math.max(Date.now(), rs.at(-1)?.at ?? 0);
     const from = Math.min(to - spanMs, rs[0]?.at ?? to - spanMs);
-    const domain: [number, number] = [localAxis(from), localAxis(to)];
+    const domain: [number, number] = [from, to];
     const band = this.target();
     const bands: LineChartBand[] = band ? [{ from: domain[0], to: domain[1], min: band.min, max: band.max }] : [];
     return {
       series: [
         {
           name: p.name,
-          points: rs.map((r) => ({ x: localAxis(r.at), y: r.value, label: localStamp(r.at) })),
+          points: rs.map((r) => ({ x: r.at, y: r.value, label: localStamp(r.at) })),
         },
       ],
       bands,

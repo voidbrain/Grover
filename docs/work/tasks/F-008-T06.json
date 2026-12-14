@@ -4,7 +4,7 @@
   "parent": "F-008",
   "title": "Probe alerts carry context.probeKind",
   "goal": "NERV reads a probe alert's kind from the alert itself, not from grover_overview",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Proposal 8 of 🚦 Coordinator:F-018-T03 (docs/proposals/alert-contract-side-changes.md), accepted by the owner 2026-12-14 in chat: \"8 yes\". Issue: NERV reads a probe alert's kind (pH, EC, temperature, level) from grover_overview; NERV keeps grover_overview as the fallback, so nothing breaks before this lands.",
     "Check: every probe alert grover_alerts answers carries context.probeKind (the probe's kind as grover_overview names it); non-probe alerts carry none; docs/DESIGN.md \"Alert contract\" names the field and apps/hub/test/alert-contract.test.ts pins it"
@@ -26,7 +26,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Implemented 2026-12-14 in #140: Alerts.list() adds context.probeKind; docs/contracts/grover-alerts.json checked against the real MCP answer by alert-contract.test.ts; nerv:F-122-T07 (nerv#1649), coordinator:F-006-T03 (coordinator#400). No actual: agent session without job timing.",
+    "basis": "Implemented 2026-12-14 in #140: Alerts.list() adds context.probeKind; docs/contracts/grover-alerts.json checked against the real MCP answer by alert-contract.test.ts; nerv:F-122-T07 (nerv#1649), coordinator:F-006-T03 (coordinator#400). No actual: agent session without job timing. Closed 2026-12-14.",
     "reviewed": "2026-12-14",
     "agentHours": 0,
     "estimateAgentHours": 0.5

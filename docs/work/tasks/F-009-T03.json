@@ -4,7 +4,7 @@
   "parent": "F-009",
   "title": "Run the browser suite in CI",
   "goal": "CI runs the browser tests on every PR",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A CI job installs the browser and runs the suite",
     "docs/agents/coverage-guide.md or the README names the command",
@@ -33,7 +33,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Done 2026-12-14 at agent speed, about 1 h.",
+    "basis": "Done 2026-12-14 at agent speed, about 1 h. Closed 2026-12-14.",
     "reviewed": "2026-12-14",
     "agentHours": 0,
     "ownerHours": 0,
