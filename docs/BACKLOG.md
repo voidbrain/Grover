@@ -528,13 +528,13 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-029-T01 — Failing test, then an error state on the probe page (Planned).
+💻 **→** Next: B-029-T01 — Failing test, then an error state on the probe page (Implemented; verification pending).
 
 | | |
 |---|---|
-| **Issue** | apps/client/src/app/probe-page.ts reads `readings.value()` and `stats.value()` with no error guard; an Angular resource in error state throws on `value()`, so a failed `/api/probes/<id>/readings` or `/stats` request may break the page instead of showing an error. Not yet reproduced. Found by the design review of B-028 (PR #133) |
+| **Issue** | apps/client/src/app/probe-page.ts reads `readings.value()` and `stats.value()` with no error guard; an Angular resource in error state throws on `value()`, so a failed `/api/probes/<id>/readings` or `/stats` request may break the page instead of showing an error. Reproduced 2026-12-14 in probe-page.spec.ts: ResourceValueError while rendering. Found by the design review of B-028 (PR #133) |
 | **Reproduce** | Open a probe page while the hub answers 500 for `/api/probes/<id>/stats` (or `/readings`): check whether the page renders or throws |
 | **Check** | A failing test first (probe-page.spec.ts with a hub mock that rejects): the page shows an error message and stays usable |
 
@@ -542,7 +542,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-029-t01"></a>B-029-T01 — Failing test, then an error state on the probe page | — | 0 h | 1 h | Planned | app | [PR #133](https://github.com/voidbrain/Grover/pull/133) recorded |
+| 🟢 Small | <a id="b-029-t01"></a>B-029-T01 — Failing test, then an error state on the probe page | — | 0 h | 1 h | Implemented; verification pending | app | [PR #133](https://github.com/voidbrain/Grover/pull/133) recorded; [PR #134](https://github.com/voidbrain/Grover/pull/134) fix |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -552,7 +552,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-029-T01: [PR #133](https://github.com/voidbrain/Grover/pull/133) recorded. — |
+| PR / evidence | Steps: B-029-T01: [PR #133](https://github.com/voidbrain/Grover/pull/133) recorded; [PR #134](https://github.com/voidbrain/Grover/pull/134) fix. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |

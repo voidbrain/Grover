@@ -110,6 +110,7 @@ The client is moving to 🧱 bricks (`@voidbrain/bricks`, [F-020](BACKLOG.md#f-0
 | `confirm()` before harvest, bloom, flush and delete | none | bricks F-003-T04 (dialog) |
 | Setup `.table`, `.table-wrap` | none | bricks F-003-T06 (data table) |
 | Alert lines (left border `--warn`/`--bad`) | none | bricks F-003-T05 (status row) |
+| Probe page load error | `BxAlert` `bx-alert` (`tone="danger"`, `announce="assertive"`: `role="alert"`) | Adopted (B-029); the app-wide `.alert` banner stays Grover's |
 | `.empty` | none | bricks F-003-T05 (empty state) |
 | `.segmented` (mode, chart range) | none | Not planned in bricks: contributed in F-020-T07 |
 | Probe and tank tiles (value, unit, label, tone) | none | Not planned in bricks: contributed in F-020-T07 |
