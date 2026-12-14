@@ -500,3 +500,58 @@ test('F-031: POST /api/plants/:id/end closes a plant without harvest and removes
   const snapRest = await api('GET', '/api/snapshot');
   assert.ok(snapRest.json.timers.some((t: { actuatorId: string }) => t.actuatorId === 'light'));
 });
+
+test('B-031 across the join: a paired dashboard runs a pump on the agent and hears it live; a read-only model client cannot', async () => {
+  const issued = hub.store.issueApiToken('phone', 'full');
+  const nerv = hub.store.issueApiToken('nerv', 'read');
+  // The dashboard pairs once (the link's token goes to /api/session) and from then on only its cookie travels.
+  const paired = await fetch(`${base}/api/session`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ token: issued }),
+  });
+  assert.equal(paired.status, 200);
+  const cookie = paired.headers.get('set-cookie')!.split(';')[0]!;
+  const ws = new WebSocket(`ws://127.0.0.1:${hub.httpPort}/api/live`, { headers: { cookie } } as never);
+  const heard: any[] = [];
+  ws.onmessage = (m) => heard.push(JSON.parse(String(m.data)));
+  await new Promise((resolve, reject) => {
+    ws.onopen = resolve;
+    ws.onerror = reject;
+  });
+  // A socket with no cookie is refused before the upgrade.
+  const stranger = new WebSocket(`ws://127.0.0.1:${hub.httpPort}/api/live`);
+  await new Promise<void>((resolve) => (stranger.onclose = () => resolve()));
+  assert.equal(stranger.readyState, WebSocket.CLOSED);
+
+  const since = Date.now();
+  const rpc = async (method: string, params: unknown) =>
+    (await (
+      await fetch(`${base}/mcp`, {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${nerv}`,
+          'content-type': 'application/json',
+          accept: 'application/json, text/event-stream',
+        },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+      })
+    ).json()) as any;
+  const tools = (await rpc('tools/list', {})).result.tools.map((t: any) => t.name);
+  assert.ok(tools.includes('grover_overview') && !tools.includes('grover_run_pump'));
+  const refused = await rpc('tools/call', { name: 'grover_run_pump', arguments: { actuatorId: 'pump-grow', durationMs: 100 } });
+  assert.ok(refused.error || refused.result?.isError);
+
+  const run = await fetch(`${base}/api/actuators/pump-grow/run`, {
+    method: 'POST',
+    headers: { cookie, 'content-type': 'application/json' },
+    body: JSON.stringify({ durationMs: 150 }),
+  });
+  assert.equal(run.status, 200);
+  await until(
+    () => heard.some((e) => e.type === 'actuation' && e.actuation.actuatorId === 'pump-grow' && e.actuation.state === 'off'),
+    'the dashboard hears the run end',
+  );
+  ws.close();
+  assert.ok(hub.store.actuations(since, 'pump-grow').every((a) => a.source === 'manual'), 'nothing ran over MCP');
+});
