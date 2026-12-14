@@ -576,9 +576,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-021-T02 — Turn audit.enforce on (Planned).
+💻 **→** Next: F-021-T02 — Turn audit.enforce on (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -590,7 +590,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-021-t02"></a>F-021-T02 — Turn audit.enforce on | 0.5 h | 0 h | 0.5 h | Planned | maintenance | — |
+| 🟢 Small | <a id="f-021-t02"></a>F-021-T02 — Turn audit.enforce on | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | maintenance | [PR #129](https://github.com/voidbrain/Grover/pull/129) audit.enforce on |
 | 🟢 Small | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 0.5 h | 1 of 2 completed | | |
 
 <details><summary>Done steps (1)</summary>
@@ -608,7 +608,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-021-T01: [PR #125](https://github.com/voidbrain/Grover/pull/125) full audit. — |
+| PR / evidence | Steps: F-021-T01: [PR #125](https://github.com/voidbrain/Grover/pull/125) full audit · F-021-T02: [PR #129](https://github.com/voidbrain/Grover/pull/129) audit.enforce on. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-26 |
