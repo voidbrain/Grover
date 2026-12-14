@@ -89,6 +89,9 @@ jobs:
       - name: No merge conflict markers in tracked files
         run: npm run check:conflict-markers
 
+      - name: Threat map rows cite a test or an open gap record (F-024)
+        run: npm run check:threat-map
+
       - name: Archive blocks and closure index (F-135, B-160)
         run: npm run check:archive-recap
 
@@ -120,6 +123,9 @@ jobs:
 
       - name: Type check (backend and client)
         run: npm run typecheck
+
+      - name: Gauntlet pack validates against the pinned gauntlet-protocol (F-027-T01)
+        run: npm run check:gauntlet
 
       - name: Backend tests, with coverage (includes hub + agent end to end over MQTT)
         run: npm run test:coverage
