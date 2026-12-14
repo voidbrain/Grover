@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import type { Calibration } from '@grover/contracts';
+import { Language } from '../language';
 import { ProbeCalibration } from './probe-calibration';
 
 /** Taking calibration points against the hub's raw read (F-004). */
@@ -11,6 +12,7 @@ describe('ProbeCalibration', () => {
   let el: HTMLElement;
 
   beforeEach(async () => {
+    localStorage.setItem('grover.lang', 'en');
     await TestBed.configureTestingModule({
       imports: [ProbeCalibration],
       providers: [provideHttpClient(), provideHttpClientTesting()],
@@ -65,5 +67,45 @@ describe('ProbeCalibration', () => {
     const c = fixture.componentInstance.calibration() as Calibration;
     expect(c.compensation).toBe('none');
     expect(c.points[0]!.tempC).toBeNull();
+  });
+
+  it('reads Italian: guide, buttons, points and the offline note (F-104-T05)', async () => {
+    TestBed.inject(Language).set('it');
+    fixture.componentRef.setInput('online', false);
+    await fixture.whenStable();
+    const text = () => el.textContent!.replace(/\s+/g, ' ');
+    for (const word of [
+      'Calibrazione',
+      'Sciacqua la sonda, mettila nel tampone pH 7',
+      'Non calibrata: le letture sono usate come le dà la sonda.',
+      'Leggi ora',
+      'L’agente è offline: niente da leggere.',
+      'Compensazione',
+      'Temperatura dell’acqua da',
+      'Non compensata',
+    ])
+      expect(text(), word).toContain(word);
+    for (const word of ['Calibration', 'Read now', 'Compensation', 'offline: nothing'])
+      expect(text(), word).not.toContain(word);
+  });
+
+  it('shows the points with Italian numbers and removes one by a labelled button', async () => {
+    TestBed.inject(Language).set('it');
+    fixture.componentRef.setInput('online', true);
+    await fixture.whenStable();
+    button('Leggi ora').click();
+    http.expectOne('/api/probes/pot-1-ph/read-raw').flush({ raw: 2.0312, tempC: 21.5 });
+    await fixture.whenStable();
+    const input = el.querySelector<HTMLInputElement>('input[inputmode=decimal]')!;
+    input.value = '7';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    button('Aggiungi punto').click();
+    await fixture.whenStable();
+    const li = el.querySelector('.points li')!;
+    expect(li.textContent!.replace(/\s+/g, ' ')).toContain('grezzo 2,0312 → 7');
+    expect(li.textContent).toContain('a 21,5 °C');
+    expect(li.querySelector('button')!.getAttribute('aria-label')).toBe('Rimuovi il punto 1');
+    expect(el.querySelector('[role=alert]')!.textContent).toContain('Non salvabile così:');
   });
 });

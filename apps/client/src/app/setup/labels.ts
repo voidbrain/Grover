@@ -26,16 +26,16 @@ export const ACTUATOR_LABELS: Record<ActuatorKindId, MessageKey> = {
 export const actuatorKinds = ACTUATOR_KIND_IDS.map((id) => ({ id, label: ACTUATOR_LABELS[id], pump: isPump(id) }));
 export const probeKinds = PROBE_KIND_IDS.map((id: ProbeKindId) => ({
   id,
-  label: PROBE_KINDS[id].title,
+  label: `probeKind.${id}` as const,
   unit: PROBE_KINDS[id].unit,
 }));
 
 export const PROBE_DRIVERS = [
-  { id: 'mock', label: 'Simulated' },
-  { id: 'ds18b20', label: 'DS18B20 (1-Wire temperature)' },
-  { id: 'ads1115', label: 'ADS1115 (analog over I²C)' },
-  { id: 'hcsr04', label: 'HC-SR04 (not supported on the Pi)' },
-] as const;
+  { id: 'mock', label: 'pdriver.mock' },
+  { id: 'ds18b20', label: 'pdriver.ds18b20' },
+  { id: 'ads1115', label: 'pdriver.ads1115' },
+  { id: 'hcsr04', label: 'pdriver.hcsr04' },
+] as const satisfies readonly { id: string; label: MessageKey }[];
 
 export const ACTUATOR_DRIVERS = [
   { id: 'mock', label: 'driver.mock' },
