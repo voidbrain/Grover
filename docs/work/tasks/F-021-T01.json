@@ -42,5 +42,11 @@
   },
   "areas": [
     "maintenance"
+  ],
+  "prs": [
+    {
+      "pr": 125,
+      "note": "full audit"
+    }
   ]
 }
