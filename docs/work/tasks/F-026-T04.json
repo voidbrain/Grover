@@ -7,6 +7,7 @@
   "status": "planned",
   "acceptance": [
     "Owner 2026-12-14 in chat, asked where the off-host backup copies go: \"iCloud Drive\"",
+    "Owner 2026-12-14 in chat, asked whether the Mac can reach the Pi over SSH or Tailscale: \"yes\". The Mac pull stands",
     "iCloud Drive exists only on the Mac, not on the Pi: a launchd job on the Mac (the agent writes ~/Library/LaunchAgents/io.voidbrain.grover-backup-pull.plist, `plutil -lint` OK, not loaded) fetches the newest daily copy from the hub over the tailnet into `~/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/grover/`, keeping the newest 7",
     "Encrypted before it leaves the Pi, with a public key (as NERV's backups, nerv:F-062); the private key is never on the Pi, in iCloud or in Git. Reason: the database names strains, breeders and plants and holds agent token hashes, and Apple holds the keys to iCloud Drive unless Advanced Data Protection is on",
     "A copy not fetched for more than 36 h raises a hub alert, and the next run retries (assumption, cheap to undo: the hub sees the fetch); a test with a fake destination covers success and failure",
