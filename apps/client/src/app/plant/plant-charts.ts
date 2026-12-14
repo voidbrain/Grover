@@ -2,19 +2,6 @@ import type { FeedView } from '@grover/contracts';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/**
- * 🧱 bricks labels a time axis in UTC (bricks 0.5.0 has no option for local time). Moving each instant by the
- * browser's offset at that instant makes those labels read the local wall clock; apply it to every x (points,
- * bands, markers, domain) of one chart.
- */
-export const localAxis = (ms: number): number => ms - new Date(ms).getTimezoneOffset() * 60_000;
-
-/** A point's own label (readout, data table): local `yyyy-MM-dd HH:mm`. */
-export function localStamp(ms: number): string {
-  const d = new Date(ms);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
-
 /** The feed mL keys a dose chart shows, in order: nutrients and pH down; water is the "L given" tile. */
 const DOSE_KEYS = ['grow', 'micro', 'bloom', 'ripen', 'phDown'] as const;
 
