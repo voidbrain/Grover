@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-104-T04",
+  "parent": "F-104",
+  "title": "Setup page, rooms, calendars, schedules, pots and actuators in Italian and English",
+  "goal": "Setup page, rooms, calendars, schedules, pots and actuators in Italian and English",
+  "status": "planned",
+  "acceptance": [
+    "Every string of setup-page, room-setup, calendar-setup, schedule-editor (weekday names too), pot-editor and actuator-editor comes from the messages; specs check both"
+  ],
+  "dependsOn": [
+    "F-104-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "4 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 4
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "app"
+  ]
+}
