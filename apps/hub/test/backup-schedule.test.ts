@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
-import { chmodSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { chmodSync, existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { Alerts } from '../src/alerts.ts';
 import { BackupSchedule } from '../src/backup-schedule.ts';
+import { loadConfig } from '../src/config.ts';
 import { openDb } from '../src/db.ts';
 import { Bus } from '../src/events.ts';
 import { seedDemo } from '../src/seed.ts';
@@ -23,7 +24,7 @@ function rig(keep: number) {
   const alerts = new Alerts(store, new Bus(), () => clock.now);
   const dir = join(folder, 'backups');
   const schedule = new BackupSchedule(alerts, { dbPath, dir, keep, timezone: 'UTC', now: () => clock.now });
-  const copies = () => readdirSync(dir).sort();
+  const copies = () => (existsSync(dir) ? readdirSync(dir).sort() : []);
   const done = () => {
     store.db.close();
     rmSync(folder, { recursive: true, force: true });
@@ -83,4 +84,21 @@ test('a failed backup is logged, raises an alert, and clears when a later one wo
     chmodSync(r.dir, 0o700);
     r.done();
   }
+});
+
+test('building the schedule creates no folder; the first backup does', () => {
+  const r = rig(7);
+  try {
+    assert.equal(existsSync(r.dir), false);
+    r.schedule.check();
+    assert.deepEqual(r.copies(), ['hub-2026-12-07.sqlite']);
+  } finally {
+    r.done();
+  }
+});
+
+test('GROVER_BACKUP_KEEP must be a whole number of at least 1', () => {
+  for (const backupKeep of [0, -1, 1.5, Number.NaN])
+    assert.throws(() => loadConfig({ backupKeep }), /GROVER_BACKUP_KEEP/, String(backupKeep));
+  assert.equal(loadConfig({ backupKeep: 1 }).backupKeep, 1);
 });

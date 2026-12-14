@@ -36,11 +36,6 @@ export class BackupSchedule {
     this.keep = opts.keep;
     this.timezone = opts.timezone;
     this.now = opts.now ?? Date.now;
-    try {
-      mkdirSync(this.dir, { recursive: true });
-    } catch {
-      // The first backup tries again and raises the alert.
-    }
   }
 
   /** Checks at once (a backup missed while the hub was down) and then every minute. */
@@ -63,13 +58,15 @@ export class BackupSchedule {
     const file = join(this.dir, `hub-${date}.sqlite`);
     if (existsSync(file)) return;
     try {
+      mkdirSync(this.dir, { recursive: true });
       backupDb(this.dbPath, file);
-      const old = readdirSync(this.dir)
-        .filter((f) => NAME.test(f))
-        .sort();
-      for (const f of old.slice(0, Math.max(0, old.length - this.keep))) rmSync(join(this.dir, f), { force: true });
-      this.alerts.clear('backup');
     } catch (err) {
+      // A part-written copy would stop today's retries and count as a kept copy.
+      try {
+        rmSync(file, { force: true });
+      } catch {
+        // Unwritable folder: nothing was written there either.
+      }
       const reason = (err as Error).message;
       console.error(`grover hub: backup to ${file} failed: ${reason}`);
       this.alerts.raise({
@@ -79,6 +76,17 @@ export class BackupSchedule {
         level: 'bad',
         message: `The daily backup failed: ${reason}. The hub tries again every minute; the last good copy is in ${this.dir}.`,
       });
+      return;
+    }
+    this.alerts.clear('backup');
+    // Pruning after a good copy: a failure here leaves an extra copy, not a failed backup.
+    try {
+      const old = readdirSync(this.dir)
+        .filter((f) => NAME.test(f))
+        .sort();
+      for (const f of old.slice(0, Math.max(0, old.length - this.keep))) rmSync(join(this.dir, f), { force: true });
+    } catch (err) {
+      console.error(`grover hub: pruning old backups in ${this.dir} failed: ${(err as Error).message}`);
     }
   }
 }

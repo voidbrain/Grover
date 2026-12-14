@@ -49,6 +49,8 @@ export function loadConfig(overrides: Partial<HubConfig> = {}): HubConfig {
     backupKeep: Number(env('GROVER_BACKUP_KEEP') ?? 7),
     ...overrides,
   };
+  if (!Number.isInteger(config.backupKeep) || config.backupKeep < 1)
+    throw new Error(`GROVER_BACKUP_KEEP must be a whole number of at least 1, not ${String(config.backupKeep)}`);
   // Unset: `backups` next to the database.
   return { ...config, backupDir: config.backupDir || join(dirname(config.dbPath), 'backups') };
 }
