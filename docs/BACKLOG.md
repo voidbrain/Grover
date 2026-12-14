@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `bda4259`. Reconciliation sweep: PRs #126–#129 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 73 h agent + 11.5 h owner across 70 open steps of 26 features and 5 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 72 h agent + 11.5 h owner across 70 open steps of 26 features and 5 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -714,7 +714,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-009-T02 — Browser scenarios: run a pump, switch the mode, axe scan (Implemented; verification pending).
 
@@ -729,8 +729,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-009-t02"></a>F-009-T02 — Browser scenarios: run a pump, switch the mode, axe scan | 2 h | 0 h | 0 h | Implemented; verification pending | — | [F-009-T03](#f-009-t03) | maintenance | [PR #144](https://github.com/voidbrain/Grover/pull/144) browser scenarios and axe scan |
-| 🟢 Small | <a id="f-009-t03"></a>F-009-T03 — Run the browser suite in CI | 1 h | 0 h | 1 h | Planned | [F-009-T02](#f-009-t02) | — | maintenance | — |
-| 🟢 Small | **Total** | 5 h | 0 h (0 of 3 steps recorded) | 1 h | 1 of 3 completed | | | | |
+| 🟢 Small | <a id="f-009-t03"></a>F-009-T03 — Run the browser suite in CI | 1 h | 0 h | 0 h | Implemented; verification pending | [F-009-T02](#f-009-t02) | — | maintenance | [PR #148](https://github.com/voidbrain/Grover/pull/148) e2e job in CI; [PR #147](https://github.com/voidbrain/Grover/pull/147) throwaway: deliberate failure proves the job fails, closed unmerged |
+| 🟢 Small | **Total** | 5 h | 0 h (0 of 3 steps recorded) | 0 h | 1 of 3 completed | | | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -747,7 +747,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-009-T01: [PR #48](https://github.com/voidbrain/Grover/pull/48) npm run e2e and the dashboard test · F-009-T02: [PR #144](https://github.com/voidbrain/Grover/pull/144) browser scenarios and axe scan. — |
+| PR / evidence | Steps: F-009-T01: [PR #48](https://github.com/voidbrain/Grover/pull/48) npm run e2e and the dashboard test · F-009-T02: [PR #144](https://github.com/voidbrain/Grover/pull/144) browser scenarios and axe scan · F-009-T03: [PR #148](https://github.com/voidbrain/Grover/pull/148) e2e job in CI; [PR #147](https://github.com/voidbrain/Grover/pull/147) throwaway: deliberate failure proves the job fails, closed unmerged. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-24 |
