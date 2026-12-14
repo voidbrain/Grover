@@ -31,7 +31,12 @@
     "agentHours": 3
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 126,
+      "note": "record"
+    }
+  ],
   "areas": [
     "alerts"
   ]
