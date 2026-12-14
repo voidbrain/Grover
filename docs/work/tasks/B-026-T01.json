@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-026-T01",
+  "parent": "B-026",
+  "title": "Failing test for a range past the limit, then return the whole range (downsample or newest window) and update DESIGN.md's API table",
+  "goal": "Failing test for a range past the limit, then return the whole range (downsample or newest window) and update DESIGN.md's API table",
+  "status": "planned",
+  "acceptance": [
+    "A test with more readings than the limit fails on main and passes after the fix: a 30-day request at 1-minute and 5-minute cadence returns the newest readings (downsampled or newest-first, the fix chooses and DESIGN.md's API table says which); the probe page's 30-day stats cover the whole range"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 125,
+      "note": "recorded by the full audit"
+    }
+  ],
+  "areas": [
+    "app"
+  ]
+}

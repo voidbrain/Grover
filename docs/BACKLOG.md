@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `bbe176d`. Health sweep #120: PRs #95–#118 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 49.5 h agent + 11.5 h owner across 57 open steps of 26 features and 2 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 51.75 h agent + 11.5 h owner across 59 open steps of 26 features and 4 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -373,6 +373,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="b-026"></a>[🐞 B-026](#top)
+
+**Probe readings past 5000 return the oldest ones: the 7- and 30-day charts and grover_readings miss the newest days**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-026-T01 — Failing test for a range past the limit, then return the whole range (downsample or newest window) and update DESIGN.md's API table (Planned).
+
+| | |
+|---|---|
+| **Issue** | store.readings orders by time ascending with LIMIT 5000 (apps/hub/src/store.ts:728). A probe read every 5 minutes (the schedule editor's default) stores 8,640 readings in 30 days, so GET /api/probes/<id>/readings for 30 days returns the oldest 5,000 and drops the newest 12.6 days; at every minute the 7-day view is cut too. The probe page (F-030, 7 days and 30 days) and the MCP tool grover_readings (up to 90 days) show an old window as if it were current, with min, max and average computed on it. Found by the full audit of 2026-12-14 |
+| **Reproduce** | Insert one reading every 5 minutes for 30 days into an in-memory store and call store.readings(probe, now - 30 days): 5000 rows come back and the newest is 12.6 days old (audit script, docs/audits/2026-12-14-full.md, finding 1) |
+| **Check** | A test with more readings than the limit fails on main and passes after the fix: a 30-day request at 1-minute and 5-minute cadence returns the newest readings (downsampled or newest-first, the fix chooses and DESIGN.md's API table says which); the probe page's 30-day stats cover the whole range |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-026-t01"></a>B-026-T01 — Failing test for a range past the limit, then return the whole range (downsample or newest window) and update DESIGN.md's API table | — | 0 h | 2 h | Planned | app | [PR #125](https://github.com/voidbrain/Grover/pull/125) recorded by the full audit |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-026.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-026-T01: [PR #125](https://github.com/voidbrain/Grover/pull/125) recorded by the full audit. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
 ### <a id="f-026"></a>[✨ F-026](#top)
 
 **Hub backup schedule, off-host copy and restore drill**
@@ -555,6 +596,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-13 |
 | Verification | Pending |
 | Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### <a id="b-027"></a>[🐞 B-027](#top)
+
+**A real tailnet host name is committed in an acceptance page of this public repository**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-027-T01 — Replace the tailnet name with a placeholder; ask the owner whether history should be rewritten (Planned).
+
+| | |
+|---|---|
+| **Issue** | docs/acceptance/b-015-calendar-fields.md:32 names the owner's tailnet host (the Pi's MagicDNS name under ts.net), committed 2026-11-26 in 3f4a0aa; the repository is public and the other acceptance pages write <calvary>.ts.net so the real name stays out of Git (docs/acceptance/hub-on-calvary.md). Not a secret (the tailnet still needs a login), but network metadata the privacy rule keeps out. Found by the full audit of 2026-12-14 |
+| **Reproduce** | git grep -n 'ts.net' docs/acceptance lists one line with a real tailnet name rather than a placeholder |
+| **Check** | The page uses a placeholder such as <pi-name>.<tailnet>.ts.net; git grep for the real tailnet label finds nothing on main. Rewriting published history to remove it from older commits is the owner's decision (asks first), recorded on the step |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-027-t01"></a>B-027-T01 — Replace the tailnet name with a placeholder; ask the owner whether history should be rewritten | — | 0 h | 0.25 h | Planned | maintenance | [PR #125](https://github.com/voidbrain/Grover/pull/125) recorded by the full audit |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-027.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-027-T01: [PR #125](https://github.com/voidbrain/Grover/pull/125) recorded by the full audit. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
 
 </details>
 
@@ -821,7 +903,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟡 Medium | 3.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-021-T01 — Next audit as kind full (Planned).
+💻 **→** Next: F-021-T01 — Next audit as kind full (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -831,11 +913,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
-|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-021-t01"></a>F-021-T01 — Next audit as kind full | 3 h | 0 h | 3 h | Planned | — | [F-021-T02](#f-021-t02) | maintenance |
-| 🟢 Small | <a id="f-021-t02"></a>F-021-T02 — Turn audit.enforce on | 0.5 h | 0 h | 0.5 h | Planned | [F-021-T01](#f-021-t01) | — | maintenance |
-| 🟡 Medium | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 3.5 h | 0 of 2 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-021-t01"></a>F-021-T01 — Next audit as kind full | 3 h | 0 h | 3 h | Implemented; verification pending | — | [F-021-T02](#f-021-t02) | maintenance | [PR #125](https://github.com/voidbrain/Grover/pull/125) full audit |
+| 🟢 Small | <a id="f-021-t02"></a>F-021-T02 — Turn audit.enforce on | 0.5 h | 0 h | 0.5 h | Planned | [F-021-T01](#f-021-t01) | — | maintenance | — |
+| 🟡 Medium | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 3.5 h | 0 of 2 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -844,7 +926,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: F-021-T01: [PR #125](https://github.com/voidbrain/Grover/pull/125) full audit. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-26 |
