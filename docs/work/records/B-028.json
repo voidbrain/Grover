@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-028",
-  "kind": "bug",
-  "title": "Probe page min and max can miss a spike inside a downsampled bucket",
-  "priority": "P3",
-  "opened": "2026-12-14",
-  "reviewed": "2026-12-14"
-}
