@@ -43,5 +43,15 @@
   "category": "code",
   "areas": [
     "maintenance"
+  ],
+  "prs": [
+    {
+      "pr": 148,
+      "note": "e2e job in CI"
+    },
+    {
+      "pr": 147,
+      "note": "throwaway: deliberate failure proves the job fails, closed unmerged"
+    }
   ]
 }
