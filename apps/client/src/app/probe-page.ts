@@ -37,7 +37,7 @@ const RANGES = [
       </div>
       @if (readings.error() || stats.error()) {
         <bx-alert tone="danger" announce="assertive">
-          Could not load this probe's readings from the hub. Reload the page to retry.
+          Could not load this probe's readings from the hub. Choose another range to try again.
         </bx-alert>
       }
       @if (readings.isLoading()) {
