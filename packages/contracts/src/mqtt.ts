@@ -112,10 +112,11 @@ export const AgentConfig = z
     actuators: z.array(Actuator),
     schedules: z.array(Schedule),
     /**
-     * Open timed switches (F-032): until `until`, no schedule of that actuator switches it. Past `until` with the
+     * Open timed switches (F-032): until `until`, the agent holds the actuator `on` or off (also after a restart) and
+     * none of its schedules switches it, except a dark rule, which still keeps a light off. Past `until` with the
      * timer still here (the hub is away), the actuator catches up to its schedules. The hub sends the revert.
      */
-    timers: z.array(z.object({ actuatorId: Id, until: z.number().int() })).default([]),
+    timers: z.array(z.object({ actuatorId: Id, on: z.boolean(), until: z.number().int() })).default([]),
     /** IANA zone for schedule times. */
     timezone: z.string(),
     issuedAt: z.number().int(),

@@ -164,7 +164,7 @@ export class Commands {
     }
     // The agent hears about the timer (or its end) before the switch, and runs a command only after the config before
     // it is applied: the switch is the last word (F-032).
-    if (timersChanged) await this.publishRoomConfig(a.roomId);
+    if (timersChanged) this.publishRoomConfig(a.roomId);
     let ack;
     try {
       ack = await this.agents.command(this.agentFor(a.roomId), { kind: 'switch', actuatorId, on, source });
@@ -182,19 +182,20 @@ export class Commands {
     const open = this.store.openTimers({ actuatorId });
     if (!open.length) return false;
     this.cancelTimers({ actuatorId }, `cancelled (${source})`);
-    void this.publishRoomConfig(open[0]!.roomId);
+    this.publishRoomConfig(open[0]!.roomId);
     return true;
   }
 
   /** Closes a timer and drops it from the agent's config (F-032). */
   closeTimer(timerId: number, roomId: string, outcome: string): void {
     this.store.closeTimer(timerId, this.now(), outcome);
-    void this.publishRoomConfig(roomId);
+    this.publishRoomConfig(roomId);
   }
 
-  private async publishRoomConfig(roomId: string): Promise<void> {
+  /** Queued before any command sent after it (`AgentLink.send`), so the agent applies it first. */
+  private publishRoomConfig(roomId: string): void {
     const agentId = this.store.getRoom(roomId).agentId;
-    if (agentId) await this.agents.publishConfig(agentId);
+    if (agentId) void this.agents.publishConfig(agentId);
   }
 
   /** True when a timer was open: the config must be republished. */
@@ -206,7 +207,7 @@ export class Commands {
 
   /** Emergency stop: everything in the room off now. */
   async stopAll(roomId: string, source: ActuationSource): Promise<CommandResult> {
-    if (this.cancelTimers({ roomId }, 'cancelled: Stop all')) await this.publishRoomConfig(roomId);
+    if (this.cancelTimers({ roomId }, 'cancelled: Stop all')) this.publishRoomConfig(roomId);
     const ack = await this.agents.command(this.agentFor(roomId), { kind: 'stop_all', source });
     return { commandId: ack.id, ok: ack.ok, error: ack.error, value: ack.value };
   }

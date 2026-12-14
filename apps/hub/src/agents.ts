@@ -151,7 +151,9 @@ export class AgentLink {
       probes: this.store.listProbes(room.id),
       actuators: this.store.listActuators(room.id),
       schedules: this.store.roomSchedules(room.id),
-      timers: this.store.openTimers({ roomId: room.id }).map((t) => ({ actuatorId: t.actuatorId, until: t.dueAt })),
+      timers: this.store
+        .openTimers({ roomId: room.id })
+        .map((t) => ({ actuatorId: t.actuatorId, on: t.onDuring, until: t.dueAt })),
       timezone: this.opts.timezone,
       issuedAt: Date.now(),
     });
@@ -172,27 +174,34 @@ export class AgentLink {
     return this.adjust(parsed.data);
   }
 
-  /**
-   * Publishes (retained) the current config. Call after anything an agent runs on changes. Resolves once the broker
-   * has queued it: a command sent right after must wait for that (F-032), or aedes drops the agent ("no such packet").
-   */
+  /** Publishes (retained) the current config. Call after anything an agent runs on changes. */
   publishConfig(agentId: string): Promise<void> {
     const config = this.buildConfig(agentId);
     if (!config) return Promise.resolve();
     this.configHashes.set(agentId, configHash(config));
-    return new Promise((resolve) =>
-      this.broker.publish(
-        {
-          cmd: 'publish',
-          topic: topics.config(agentId),
-          payload: Buffer.from(JSON.stringify(config)),
-          qos: 1,
-          retain: true,
-          dup: false,
-        },
-        () => resolve(),
-      ),
+    return this.send(agentId, topics.config(agentId), JSON.stringify(config), true);
+  }
+
+  /** Per agent, the last config or command handed to the broker. */
+  private readonly outbound = new Map<string, Promise<void>>();
+
+  /**
+   * Hands a config or command to the broker once the one before it is queued (F-032): a retained publish takes an
+   * extra async step in aedes, so a command published right after it overtook it and aedes dropped the agent ("no
+   * such packet"). In this order the agent also applies a config before the command that follows it.
+   */
+  private send(agentId: string, topic: string, payload: string, retain: boolean): Promise<void> {
+    const sent = (this.outbound.get(agentId) ?? Promise.resolve()).then(
+      () =>
+        new Promise<void>((resolve) =>
+          this.broker.publish(
+            { cmd: 'publish', topic, payload: Buffer.from(payload), qos: 1, retain, dup: false },
+            () => resolve(),
+          ),
+        ),
     );
+    this.outbound.set(agentId, sent);
+    return sent;
   }
 
   publishAllConfigs(): void {
@@ -210,17 +219,7 @@ export class AgentLink {
       }, this.opts.commandTimeoutMs);
       this.pending.set(cmd.id, { resolve, timer });
     });
-    this.broker.publish(
-      {
-        cmd: 'publish',
-        topic: topics.commands(agentId),
-        payload: Buffer.from(JSON.stringify(cmd)),
-        qos: 1,
-        retain: false,
-        dup: false,
-      },
-      () => {},
-    );
+    void this.send(agentId, topics.commands(agentId), JSON.stringify(cmd), false);
     return ack;
   }
 

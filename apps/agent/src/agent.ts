@@ -51,12 +51,20 @@ export class Agent {
    * hub's, so the next tick records their window edges without switching them.
    */
   private readonly quiet = new Set<string>();
+  /**
+   * Actuators the hub reverted since the last config: their timer holds no more, though the config still has it until
+   * the hub closes it, and the agent's clock may be short of the due time (F-032).
+   */
+  private readonly released = new Set<string>();
   private ticker: NodeJS.Timeout | null = null;
   private flushing = false;
   private readonly env: AgentEnv;
   private readonly drivers: DriverFactory;
   private readonly now: () => number;
   private applying: Promise<void> = Promise.resolve();
+  /** Ticks run one at a time (F-032): a tick on an old config must not resume after a newer one ran. */
+  private ticks: Promise<void> = Promise.resolve();
+  private ticking = 0;
 
   constructor(env: AgentEnv, drivers: DriverFactory, now: () => number = Date.now) {
     this.env = env;
@@ -79,7 +87,10 @@ export class Agent {
 
   async start(): Promise<void> {
     await this.loadCachedConfig();
-    this.ticker = setInterval(() => void this.tick(), 1000);
+    // A tick still running (a slow relay) is not queued behind: the next second tries again.
+    this.ticker = setInterval(() => {
+      if (!this.ticking) void this.tick();
+    }, 1000);
 
     const will = this.statusPayload('offline');
     this.client = mqtt.connect(this.env.hubUrl, {
@@ -215,6 +226,7 @@ export class Agent {
       this.lastWindow.clear();
       this.lastMinute = '';
     }
+    this.released.clear();
     this.publishStatus();
     await this.tick();
     this.quiet.clear();
@@ -227,7 +239,14 @@ export class Agent {
   }
 
   // ── schedule ─────────────────────────────────────────────────────────────
-  async tick(): Promise<void> {
+  tick(): Promise<void> {
+    this.ticking++;
+    const run = this.ticks.then(() => this.runTick()).finally(() => this.ticking--);
+    this.ticks = run.catch(() => {});
+    return run;
+  }
+
+  private async runTick(): Promise<void> {
     const stuck = new Set(this.actuators.active().filter((id) => this.actuators.isStuck(id)));
     for (const id of await this.actuators.watchdog())
       this.fault(
@@ -240,10 +259,19 @@ export class Agent {
     if (!config || config.mode === 'off') return;
     const { day, minuteOfDay } = localTime(new Date(this.now()), config.timezone);
     const minuteKey = `${day} ${minuteOfDay}`;
-    // An open timer holds its actuator (F-032): none of its schedules acts until the timer is due. Its edges are
-    // forgotten meanwhile, so past the due time, with the hub away to revert it, the actuator catches up to them.
+    // An open timer holds its actuator in its timed state (F-032), also after a restart; none of its schedules acts
+    // until the timer is due, except a dark rule. Its edges are forgotten meanwhile, so past the due time, with the
+    // hub away to revert it, the actuator catches up to them.
     const now = this.now();
-    const timed = new Set(config.timers.filter((t) => t.until > now).map((t) => t.actuatorId));
+    const timed = new Map(
+      config.timers.filter((t) => t.until > now && !this.released.has(t.actuatorId)).map((t) => [t.actuatorId, t.on]),
+    );
+    const dark = new Set(
+      config.schedules
+        .filter((s) => s.enabled && s.rule.kind === 'dark' && s.target.type === 'actuator')
+        .filter((s) => scheduleOnDay(s, day, minuteOfDay))
+        .map((s) => (s.target.type === 'actuator' ? s.target.actuatorId : '')),
+    );
     const newMinute = minuteKey !== this.lastMinute;
     this.lastMinute = minuteKey;
 
@@ -267,7 +295,7 @@ export class Agent {
       }
       const actuator = this.actuators.get(s.target.actuatorId);
       if (!actuator || !actuator.enabled) continue;
-      if (timed.has(actuator.id)) {
+      if (timed.has(actuator.id) && s.rule.kind !== 'dark') {
         this.lastWindow.delete(s.id);
         continue;
       }
@@ -321,6 +349,13 @@ export class Agent {
           );
         }
       }
+    }
+
+    for (const [id, on] of timed) {
+      const actuator = this.actuators.get(id);
+      if (!actuator || !actuator.enabled || this.actuators.isOn(id) === on) continue;
+      if (on && (dark.has(id) || !(config.mode === 'normal' || actuator.kind === 'light'))) continue;
+      await this.actuators.switch(id, on, 'timer').catch((err) => this.fault(`actuator ${id}`, err.message));
     }
   }
 
@@ -386,8 +421,9 @@ export class Agent {
 
   async execute(cmd: AgentCommand): Promise<CommandAck> {
     // A config delivered before this command is applied first (F-032): the hub publishes a closed timer before the
-    // command that closed it, and the window catch-up of that config must not undo the command.
-    await this.applying.catch(() => {});
+    // command that closed it, and the window catch-up of that config must not undo the command. Stop all does not
+    // wait: it acts at once, and again once that config is applied.
+    if (cmd.kind !== 'stop_all') await this.applying.catch(() => {});
     const ack = (
       ok: boolean,
       error: string | null,
@@ -415,10 +451,13 @@ export class Agent {
           if (cmd.on && (mode === 'off' || (mode === 'silent' && a?.kind !== 'light')))
             return ack(false, `agent is ${mode}`);
           await this.actuators.switch(cmd.actuatorId, cmd.on, cmd.source, cmd.id);
+          if (cmd.source === 'timer') this.released.add(cmd.actuatorId);
           return ack(true, null, cmd.on ? 1 : 0);
         }
         case 'stop_all':
           this.feeds.cancel('Stop all was used');
+          await this.actuators.allOff(cmd.source);
+          await this.applying.catch(() => {});
           await this.actuators.allOff(cmd.source);
           return ack(true, null);
         case 'feed': {
