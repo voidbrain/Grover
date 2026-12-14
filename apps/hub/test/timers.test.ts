@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { AgentOffline } from '../src/agents.ts';
+import { AgentLink, AgentOffline } from '../src/agents.ts';
 import { Alerts } from '../src/alerts.ts';
 import { Commands, Refused } from '../src/commands.ts';
 import { openDb } from '../src/db.ts';
@@ -174,6 +174,70 @@ test('a revert the mode refuses closes the timer with the reason', async () => {
   await r.timers.check();
   assert.deepEqual(r.store.openTimers(), []);
   assert.equal(r.store.getTimer(1).outcome, 'not reverted: room is off');
+});
+
+// F-032-T01: the agent acts on window edges and knows nothing of timers, so while a timer is open the hub withholds
+// that actuator's schedules from the config it publishes. The real AgentLink, a fake broker and a fake command path.
+function configRig() {
+  const store = new Store(openDb(':memory:'));
+  seedDemo(store, 'pi-1');
+  const clock = { now: Date.parse('2026-12-07T10:00:00Z') };
+  const bus = new Bus();
+  const link = new AgentLink(store, bus, { timezone: 'UTC', commandTimeoutMs: 1000 });
+  const log: string[] = [];
+  const published: { schedules: { id: string; target: { type: string; actuatorId?: string } }[] }[] = [];
+  (link as unknown as { broker: unknown }).broker = {
+    publish: (p: { payload: Buffer }) => {
+      log.push('config');
+      published.push(JSON.parse(p.payload.toString()));
+    },
+  };
+  link.command = (async () => {
+    log.push('command');
+    return { id: 'c', ok: true, error: null, value: null, at: clock.now, calibratedAt: null };
+  }) as never;
+  const alerts = new Alerts(store, bus, () => clock.now);
+  const commands = new Commands(store, link, bus, () => clock.now);
+  const timers = new Timers(store, commands, alerts, {
+    timezone: 'UTC',
+    schedules: (roomId) => store.roomSchedules(roomId),
+    now: () => clock.now,
+  });
+  const fanSchedules = () =>
+    published.at(-1)!.schedules.filter((s) => s.target.type === 'actuator' && s.target.actuatorId === 'fan').length;
+  return { store, clock, log, published, commands, timers, fanSchedules };
+}
+
+test('while a timer is open the agent gets no schedule for that actuator, and the schedule returns when it closes', async () => {
+  const r = configRig();
+  r.commands.setMode('grow-1', 'normal'); // publishes the plain config
+  const others = r.published.at(-1)!.schedules.filter((s) => !(s.target.actuatorId === 'fan')).length;
+  assert.equal(r.fanSchedules(), 1, 'the demo fan has its window');
+  await r.commands.switch('fan', false, 'mcp', 120);
+  assert.equal(r.fanSchedules(), 0, 'withheld: the window edge inside the timed period cannot switch it');
+  assert.equal(r.published.at(-1)!.schedules.length, others, 'every other schedule is kept');
+  assert.deepEqual(r.log.slice(-2), ['config', 'command'], 'the agent hears it before the switch');
+  // The revert still follows the schedule: the hub reads the full schedules, not the withheld ones.
+  r.clock.now += 120 * MIN;
+  await r.timers.check();
+  assert.equal(r.fanSchedules(), 1, 'back once the timer is closed');
+  assert.equal(r.store.getTimer(1).outcome, 'reverted: on');
+});
+
+test('Stop all, a mode change and a later switch give the schedule back before they act', async () => {
+  const r = configRig();
+  r.commands.setMode('grow-1', 'normal');
+  await r.commands.switch('fan', false, 'mcp', 120);
+  assert.equal(r.fanSchedules(), 0);
+  await r.commands.switch('fan', true, 'manual');
+  assert.equal(r.fanSchedules(), 1, 'a later switch cancels the timer');
+  assert.deepEqual(r.log.slice(-2), ['config', 'command'], 'the schedule comes back before the manual switch');
+  await r.commands.switch('fan', false, 'mcp', 120);
+  await r.commands.stopAll('grow-1', 'manual');
+  assert.equal(r.fanSchedules(), 1, 'Stop all cancels it');
+  await r.commands.switch('fan', false, 'mcp', 120);
+  r.commands.setMode('grow-1', 'silent');
+  assert.equal(r.fanSchedules(), 1, 'a mode change cancels it');
 });
 
 test('a pump never takes a duration, and a timer lasts 1 minute to 24 hours', async () => {
