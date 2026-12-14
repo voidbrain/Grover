@@ -88,3 +88,22 @@ test('a restore never overwrites a database that exists', () => {
   writeFileSync(target, 'keep me');
   assert.throws(() => restoreDb(dbPath, target), /already exists/);
 });
+
+test('a restore refuses a folder that still holds WAL side files, and a copy from no or a newer schema', () => {
+  const folder = dir();
+  const copy = join(folder, 'copy.sqlite');
+  new Store(openDb(copy)).db.close();
+  for (const side of ['-wal', '-shm']) {
+    const data = join(dir(), 'hub.sqlite');
+    writeFileSync(data + side, 'left by a crashed hub');
+    assert.throws(() => restoreDb(copy, data), /move it aside/, side);
+    assert.equal(existsSync(data), false);
+  }
+  for (const version of [0, 999]) {
+    const odd = join(folder, `v${version}.sqlite`);
+    const db = openDb(odd);
+    db.exec(`UPDATE schema_version SET version = ${version}`);
+    db.close();
+    assert.throws(() => restoreDb(odd, join(dir(), 'hub.sqlite')), /not a valid Grover database/, `version ${version}`);
+  }
+});
