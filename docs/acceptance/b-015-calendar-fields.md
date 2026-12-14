@@ -29,6 +29,6 @@ cd ~/Grover && git pull --ff-only /tmp/grover.bundle main && npm ci && npm run b
 systemctl is-active grover-hub
 ```
 
-Expected: `active`. Then open https://raspberrypi.taildea7a.ts.net → **Setup** → **Grow calendars** → **Default photoperiod** and check the same as in A: the dose fields and the range pairs do not overlap at desktop or phone width.
+Expected: `active`. Then open https://<calvary>.ts.net → **Setup** → **Grow calendars** → **Default photoperiod** and check the same as in A: the dose fields and the range pairs do not overlap at desktop or phone width.
 
 If anything still overlaps: take a screenshot, note the browser and window width, and add it to B-015.

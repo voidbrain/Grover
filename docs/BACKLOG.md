@@ -1,9 +1,9 @@
 # <a id="top"></a>Grover backlog
 
-Current work ledger, reviewed 14 December 2026 against main `1d5ff26`. Reconciliation sweep: PRs #120–#125 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
+Current work ledger, reviewed 14 December 2026 against main `bda4259`. Reconciliation sweep: PRs #126–#129 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 52.75 h agent + 11.75 h owner across 60 open steps of 24 features and 5 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 52.75 h agent + 11.5 h owner across 59 open steps of 24 features and 4 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -380,55 +380,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="b-024"></a>[🐞 B-024](#top)
-
-**Open code-scanning and Dependabot alerts of 2026-12-13**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.25 h owner | — | — | — | — | 🤔 |
-
-🧑 **→** Next: [🤔](work/records/B-024.md#decision-alert-3) B-024-T02 — Owner decides whether to dismiss code-scanning alert #3 as a false positive (Planned).
-
-| | |
-|---|---|
-| **Issue** | The coordinator's security-alerts entry on 2026-12-13 reads 4 open code-scanning alerts and 1 Dependabot alert: #1 js/polynomial-redos packages/contracts/src/kinds.ts:109, #2 js/regex-injection tools/work-usage.mjs:975 (copied harness tool, project-harness:B-142), #3 js/insufficient-password-hash apps/hub/src/store.ts:50, #4 js/incomplete-multi-character-sanitization apps/hub/test/user-text-ids.test.ts:12; Dependabot #68 css-what < 8.1.0 (transitive, dev). |
-| **Reproduce** | gh api repos/voidbrain/Grover/code-scanning/alerts?state=open and gh api repos/voidbrain/Grover/dependabot/alerts?state=open |
-| **Check** | After the fix PR merges and CodeQL runs on main, #1, #4 and Dependabot #68 read fixed; #2 closes when the harness release with project-harness:B-142 is reconciled; #3 needs the owner's dismissal decision (false positive). |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
-|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="b-024-t02"></a>B-024-T02 — Owner decides whether to dismiss code-scanning alert #3 as a false positive | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | maintenance | [🤔](work/records/B-024.md#decision-alert-3) | — |
-| 🟢 Small | **Total** | 0 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0.25 h owner | 1 of 2 completed | | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-024-t01"></a>B-024-T01 — Fix the fixable alerts and bump css-what; list the rest for the owner | — | 0 h | Completed | [PR #121](https://github.com/voidbrain/Grover/pull/121) fix |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-024.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-024-T01: [PR #121](https://github.com/voidbrain/Grover/pull/121) fix. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-13 |
-| Verification | Pending |
-| Reviewed | 2026-12-13 |
-
-</details>
-
----
-
 ### <a id="f-015"></a>[✨ F-015](#top)
 
 **Rig map: the tent as a live diagram, with its controls**
@@ -577,9 +528,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-027-T01 — Replace the tailnet name with a placeholder; ask the owner whether history should be rewritten (Planned).
+💻 **→** Next: B-027-T01 — Replace the tailnet name with a placeholder; ask the owner whether history should be rewritten (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -591,7 +542,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-027-t01"></a>B-027-T01 — Replace the tailnet name with a placeholder; ask the owner whether history should be rewritten | — | 0 h | 0.25 h | Planned | maintenance | [PR #125](https://github.com/voidbrain/Grover/pull/125) recorded by the full audit |
+| 🟢 Small | <a id="b-027-t01"></a>B-027-T01 — Replace the tailnet name with a placeholder; ask the owner whether history should be rewritten | — | 0 h | 0.25 h | Implemented; verification pending | maintenance | [PR #125](https://github.com/voidbrain/Grover/pull/125) recorded by the full audit; [PR #131](https://github.com/voidbrain/Grover/pull/131) placeholder; owner decision |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
 
 <details>
@@ -601,7 +552,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-027-T01: [PR #125](https://github.com/voidbrain/Grover/pull/125) recorded by the full audit. — |
+| PR / evidence | Steps: B-027-T01: [PR #125](https://github.com/voidbrain/Grover/pull/125) recorded by the full audit; [PR #131](https://github.com/voidbrain/Grover/pull/131) placeholder; owner decision. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
