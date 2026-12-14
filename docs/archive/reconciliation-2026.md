@@ -63,3 +63,9 @@ Conversion check: the backlog built at 221853b and at bbe176d (after #118) compa
 PRs #120–#125 merged on green CI. #120: records-only health sweep, no record; #121: B-024, F-022; #122: B-025, F-020, F-100; #123: B-024, F-033, F-101; #124: F-033, F-102; #125: B-026, B-027, F-021.
 
 Records-only reconciliation sweep [#128](https://github.com/voidbrain/Grover/pull/128): closed F-021-T01, F-022-T03, F-101-T01, F-102-T01 and B-024-T01 on their merged PRs and green CI; F-022, F-101 and F-102 close. B-024 stays open on B-024-T02, the owner's dismissal decision for code-scanning #3 (#1, #2, #4 and Dependabot #66–#68 read fixed). F-033-T01 moves from planned to implemented on #118, #123 and #124; the UI baseline waits on project-harness:F-139-T04 and audit.enforce is F-021-T02. Kept implemented: F-030-T02, its check is on the Calvary hub, which F-029-T03 has not updated yet.
+
+## 2026-12-14 — main `bda4259`
+
+PRs #126, #127, #128, #129 merged on green CI. #126: F-008; #127: B-026, B-028; #128: B-024, F-033; #129: F-021.
+
+Owner decisions of 2026-12-14, records PR: B-024-T02 closed (code-scanning #3 dismissed as false positive by the owner) and B-024 closes; B-027-T01 implemented ("remove only": the real tailnet host replaced with a placeholder, history not rewritten).
