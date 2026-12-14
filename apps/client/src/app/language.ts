@@ -1,5 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, inject, signal } from '@angular/core';
+import type { OperatingMode } from '@grover/contracts';
+import type { TankRoleId } from '@grover/contracts/kinds';
 import { type Lang, type MessageKey, messages } from './i18n';
 
 const KEY = 'grover.lang';
@@ -36,6 +38,45 @@ export class Language {
   /** The text for `key` in the chosen language, with `{name}` placeholders filled. Reads the signal, so templates update. */
   t(key: MessageKey, params: Record<string, string | number> = {}): string {
     return messages[this.lang()][key].replace(/\{(\w+)\}/g, (_, k: string) => String(params[k] ?? `{${k}}`));
+  }
+
+  /** How long ago `at` was, "2 min ago" / "2 min fa"; "never" for no time at all. */
+  ago(at: number | undefined | null, now: number): string {
+    if (at == null) return this.t('ago.never');
+    const s = Math.max(0, Math.round((now - at) / 1000));
+    if (s < 60) return this.t('ago.s', { n: s });
+    if (s < 3600) return this.t('ago.min', { n: Math.round(s / 60) });
+    if (s < 86_400) return this.t('ago.h', { n: Math.round(s / 3600) });
+    return this.t('ago.d', { n: Math.round(s / 86_400) });
+  }
+
+  /** A probe name that already says "shared", in either language (a hub-named "pH (shared)" stays once). */
+  saysShared(title: string): boolean {
+    const t = title.toLowerCase();
+    return t.includes(messages.it['tile.sharedWord']) || t.includes(messages.en['tile.sharedWord']);
+  }
+
+  /** An operating mode's name: normal, silent, off. */
+  mode(m: OperatingMode): string {
+    return this.t(`mode.${m}`);
+  }
+
+  /** A reading's state worth a word: low, high, stale. */
+  health(h: 'low' | 'high' | 'stale'): string {
+    return this.t(`health.${h}`);
+  }
+
+  /** The name of a tank (supply tanks and the mixing tank). */
+  tank(role: TankRoleId): string {
+    return this.t(`tank.${role}`);
+  }
+
+  /** "from seed", "1st cutting" / "da seme", "1ª talea". */
+  generation(n: number): string {
+    if (n === 0) return this.t('gen.seed');
+    const v = n % 100;
+    const en = v >= 11 && v <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
+    return this.t('gen.cutting', { ord: this.lang() === 'en' ? `${n}${en}` : `${n}ª` });
   }
 
   /** A number in the chosen language's format (1,5 in Italian, 1.5 in English). */
