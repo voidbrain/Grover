@@ -25,6 +25,7 @@
   --bx-series-green: #166534;
   --bx-series-orange: #9a4708;
   --bx-series-blue: #1d4ed8;
+  --bx-series-violet: #6d28d9;
   --bx-font: 'Inter', var(--bx-font-sans);
   --bx-radius: 10px;
   --bx-radius-badge: 999px;
@@ -52,5 +53,6 @@
     --bx-series-green: #4ade80;
     --bx-series-orange: #f59e0b;
     --bx-series-blue: #60a5fa;
+    --bx-series-violet: #a78bfa;
   }
 }

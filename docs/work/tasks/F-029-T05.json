@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-029-T05",
+  "parent": "F-029",
+  "title": "Drop the local-time shift: bx-line-chart timeZone local",
+  "goal": "The plant and probe charts use bricks' bx-line-chart timeZone=\"local\" (bricks 0.7.0) instead of shifting every instant by the browser offset",
+  "status": "planned",
+  "acceptance": [
+    "plant-page.ts and probe-page.ts pass timeZone=\"local\" to bx-line-chart with real instants; localAxis and localStamp in plant-charts.ts go with their tests, and STYLE-GUIDE's local-time note is updated",
+    "Client specs and e2e show the same local axis labels and point readouts as before, including across a DST change in a spec",
+    "Recorded 2026-12-14 by F-020-T09 (bricks 0.33.0 ships the option F-029's note waited for); estimated, not built"
+  ],
+  "dependsOn": [
+    "F-020-T09"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 142,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "bricks-adoption"
+  ]
+}
