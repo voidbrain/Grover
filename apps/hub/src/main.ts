@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { backupDb } from './backup.ts';
+import { backupDb, restoreDb } from './backup.ts';
 import { loadConfig } from './config.ts';
 import { openDb } from './db.ts';
 import { startHub } from './hub.ts';
@@ -26,6 +26,15 @@ if (process.argv[2] === 'backup') {
   if (!file) throw new Error('usage: npm run hub -- backup <file>');
   const config = loadConfig();
   console.log(`backed up ${config.dbPath} to ${backupDb(config.dbPath, file)}`);
+  process.exit(0);
+}
+
+// `npm run hub -- restore <copy>`: puts a backup copy at GROVER_DB, which must not exist yet.
+if (process.argv[2] === 'restore') {
+  const copy = process.argv[3];
+  if (!copy) throw new Error('usage: npm run hub -- restore <copy>');
+  const config = loadConfig();
+  console.log(`restored ${copy} to ${restoreDb(copy, config.dbPath)}`);
   process.exit(0);
 }
 

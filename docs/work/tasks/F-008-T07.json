@@ -8,10 +8,12 @@
   "acceptance": [
     "Follow-up of F-008-T05 (2026-12-14): its notices show as system notifications only while the client runs (an open tab or the installed app), and the permission is asked from the NERV banner. Issue: with the app closed, a night outage with a serious alert reaches nobody.",
     "Check: the client subscribes to Web Push from a Setup control (permission asked there, not only from the banner); the hub keeps the subscriptions and sends each nerv_notices row as a push (VAPID keys made on first start and kept in the data folder, never in Git); a test with a fake push service receives one push per notice; owner check: with the app closed on the phone, a stopped NERV gives one notification within 31 minutes",
-    "Owner decides before the build: add the web-push dependency, or sign and encrypt with node:crypto"
+    "Owner decision 2026-12-14 (chat, decided): \"Built-in node:crypto, porting 𖣂 NERV's own code. evaluate if blocks, shared code.\" No web-push dependency: the build ports NERV's `src/push.ts` (VAPID signing and aes128gcm with node:crypto), in the form F-008-T08 decides (shared 🧊 Blocks package, or a copy with an equality test)"
   ],
   "dependsOn": [
-    "F-008-T05"
+    "F-008-T05",
+    "F-008-T08",
+    "F-008-T09"
   ],
   "resources": [
     "AGENTS.md"
@@ -37,6 +39,10 @@
   "prs": [
     {
       "pr": 140,
+      "note": "record"
+    },
+    {
+      "pr": 154,
       "note": "record"
     }
   ],

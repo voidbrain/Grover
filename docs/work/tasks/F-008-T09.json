@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "F-008-T09",
+  "parent": "F-008",
+  "title": "Owner chooses: Web Push as the first 🧊 Blocks package (A) or a copy in Grover (B)",
+  "goal": "F-008-T07 knows whether it imports `@voidbrain/web-push` or ports a copy with an equality test",
+  "status": "ready",
+  "acceptance": [
+    "The owner answers A or B from docs/decisions/web-push-shared-code.md",
+    "On A: the owner creates the `voidbrain/blocks` repository and the npm trusted publisher for `@voidbrain/web-push`; the agent then opens the package record in Blocks, the migration step in 𖣂 NERV and the DOMAINS.md row in 🚦 Coordinator, and names their IDs here",
+    "On B: F-008-T07's acceptance names the copy and its equality test against a pinned NERV commit"
+  ],
+  "dependsOn": [
+    "F-008-T08"
+  ],
+  "resources": [
+    "docs/decisions/web-push-shared-code.md",
+    "docs/work/records/F-008.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, VAPID keys, tokens or personal data in Git.",
+  "validation": [
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "ownerLink": "docs/decisions/web-push-shared-code.md",
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner (A adds about 0.5 h: repository and npm publisher)",
+    "basis": "Estimated 2026-12-14: reading a one-page note and answering; on A, creating a repository and an npm trusted publisher as for 🧱 Bricks. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "baselineAgentHours": 0,
+    "estimateAgentHours": 0,
+    "ownerKind": "decision"
+  },
+  "category": "owner-check",
+  "areas": [
+    "alerts"
+  ],
+  "prs": [
+    {
+      "pr": 155,
+      "note": "record"
+    }
+  ]
+}
