@@ -95,6 +95,18 @@ test('rotating a token drops the connected agent; deleting the agent detaches it
   assert.equal((await api('DELETE', '/api/agents/pi-1')).status, 404);
 });
 
+test('an agent token is returned once and only its hash is stored (threat map LLM02, MCP01)', async () => {
+  const issued = await api('POST', '/api/agents/pi-9/token');
+  const token = issued.json.token as string;
+  assert.ok(token.length >= 24);
+  const row = hub.store.db.prepare('SELECT * FROM agents WHERE id = ?').get('pi-9') as Record<string, unknown>;
+  assert.ok(!Object.values(row).some((v) => String(v).includes(token)), 'the token itself is not stored');
+  assert.match(String(row['token_hash']), /^[0-9a-f]{64}$/);
+  const snapshot = await api('GET', '/api/snapshot');
+  assert.ok(!JSON.stringify(snapshot.json).includes(token), 'the snapshot does not return the token');
+  assert.equal(hub.store.checkAgentToken('pi-9', token), true);
+});
+
 test("deleting a pot deletes its probes, pumps and their schedules (they must not become the tent's)", async () => {
   assert.equal((await api('DELETE', '/api/pots/pot-2')).status, 204);
   const ids = [...hub.store.listProbes(), ...hub.store.listActuators()].map((x) => x.id);
