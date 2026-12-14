@@ -298,3 +298,23 @@ test('a pump never takes a duration, and a timer lasts 1 minute to 24 hours', as
   await r.commands.switch('fan', false, 'mcp', 1440);
   assert.equal(r.store.openTimers()[0]!.dueAt, r.clock.now + 1440 * MIN);
 });
+
+// Owner 2026-12-14 (F-032): "Dark wins (today): the light stays off but a command (not a timer) can still light up".
+test('a timed switch-on is refused during dark; a direct command is not', async () => {
+  const r = configRig();
+  r.store.putSchedule({
+    id: 'light-dark',
+    name: 'Dark',
+    enabled: true,
+    target: { type: 'actuator', actuatorId: 'light' },
+    rule: { kind: 'dark' },
+  });
+  await assert.rejects(r.commands.switch('light', true, 'mcp', 60), (e: Error) => {
+    assert.ok(e instanceof Refused);
+    assert.match(e.message, /dark/);
+    return true;
+  });
+  assert.equal(r.store.openTimers().length, 0);
+  assert.equal((await r.commands.switch('light', true, 'mcp')).ok, true, 'a direct command still lights it');
+  assert.equal((await r.commands.switch('light', false, 'mcp', 60)).ok, true, 'a timed switch-off is fine');
+});

@@ -178,11 +178,43 @@ test('a dark rule keeps the light off', async () => {
     drivers,
     () => t,
   );
+  // Dark is re-asserted on every tick (review of #20): a light the schedule or a timer left on goes off.
+  await agent.tick();
+  assert.equal(drivers.states.get('light'), false);
+  // Requirement changed by the owner, 2026-12-14 (F-032): "Dark wins (today): the light stays off but a command (not
+  // a timer) can still light up". A light switched on by hand stays on until it is switched off.
   await agent.execute({ id: 'c', kind: 'switch', actuatorId: 'light', on: true, source: 'manual' });
   assert.equal(drivers.states.get('light'), true, 'switched on by hand');
-  // Dark is re-asserted on every tick (review of #20): a light switched on by hand goes off again.
   await agent.tick();
-  assert.equal(drivers.states.get('light'), false, 'off before the agent stops');
+  assert.equal(drivers.states.get('light'), true, 'a direct command overrides dark');
+  await agent.execute({ id: 'c2', kind: 'switch', actuatorId: 'light', on: false, source: 'mcp' });
+  await agent.execute({ id: 'c3', kind: 'switch', actuatorId: 'light', on: true, source: 'timer' });
+  await agent.tick();
+  assert.equal(drivers.states.get('light'), false, 'once off, dark holds again, also against a timer revert');
+  await agent.stop();
+});
+
+test('a light switched on by hand during dark goes off when the next dark day starts (F-032)', async () => {
+  let t = Date.parse('2026-06-01T22:00:00Z');
+  const drivers = new MockDrivers();
+  const agent = await agentWith(
+    {
+      mode: 'normal',
+      probes: [],
+      actuators: [{ ...pump('light', 'light'), maxRunMs: 0, mlPerSecond: null }],
+      schedules: [
+        { id: 'd', target: { type: 'actuator', actuatorId: 'light' }, rule: { kind: 'dark' }, enabled: true },
+      ],
+    },
+    drivers,
+    () => t,
+  );
+  await agent.execute({ id: 'c', kind: 'switch', actuatorId: 'light', on: true, source: 'mcp' });
+  await agent.tick();
+  assert.equal(drivers.states.get('light'), true);
+  t = Date.parse('2026-06-02T00:01:00Z');
+  await agent.tick();
+  assert.equal(drivers.states.get('light'), false, 'the override lasts the day it was given');
   await agent.stop();
 });
 
