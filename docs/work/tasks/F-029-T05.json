@@ -8,7 +8,8 @@
   "acceptance": [
     "plant-page.ts and probe-page.ts pass timeZone=\"local\" to bx-line-chart with real instants; localAxis and localStamp in plant-charts.ts go with their tests, and STYLE-GUIDE's local-time note is updated",
     "Client specs and e2e show the same local axis labels and point readouts as before, including across a DST change in a spec",
-    "Recorded 2026-12-14 by F-020-T09 (bricks 0.33.0 ships the option F-029's note waited for); estimated, not built"
+    "Recorded 2026-12-14 by F-020-T09 (bricks 0.33.0 ships the option F-029's note waited for); estimated, not built",
+    "2026-12-14 (𖣂 NERV closing sweep): the first line's \"localStamp goes\" conflicts with the second line and with the decision in F-029's Notes: localAxis is gone (#151), but localStamp is now only each point's readout label (yyyy-MM-dd HH:mm, local), not a time shift; bricks 0.33.0 bx-line-chart has no replacement, its own readout is formatChartTime (HH:mm within 48 h, otherwise MM-DD only), so dropping it would lose the time of day in readouts and data tables beyond 48 h, which plant-page.spec.ts, probe-page.spec.ts and the owner check (F-029-T04 step 3) require. Not removed; the owner decides: keep localStamp and close this step, or ask 🧱 Bricks for a full-timestamp readout option first and then drop it"
   ],
   "dependsOn": [
     "F-020-T09"
@@ -41,6 +42,10 @@
     },
     {
       "pr": 151
+    },
+    {
+      "pr": 165,
+      "note": "localStamp kept, owner decides"
     }
   ],
   "areas": [
