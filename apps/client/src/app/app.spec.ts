@@ -20,6 +20,23 @@ describe('App', () => {
     expect(el.querySelector('.brand')?.textContent).toContain('Grover');
     expect(el.querySelector('.conn')?.textContent).toContain('Offline');
   });
+
+  it('switches the header to English with a control and keeps the choice', async () => {
+    localStorage.removeItem('grover.lang');
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('nav a:last-child')?.textContent).toContain('Impostazioni');
+    el.querySelector<HTMLButtonElement>('.lang button[lang="en"]')!.click();
+    fixture.detectChanges();
+    expect(el.querySelector('nav a:last-child')?.textContent).toContain('Setup');
+    expect(localStorage.getItem('grover.lang')).toBe('en');
+    expect(document.documentElement.lang).toBe('en');
+    expect(el.querySelector('.lang button[lang="en"]')?.getAttribute('aria-pressed')).toBe('true');
+    expect(el.querySelector('.lang button[lang="it"]')?.getAttribute('aria-pressed')).toBe('false');
+    expect(el.querySelector('fieldset.lang legend')).not.toBeNull();
+    localStorage.removeItem('grover.lang');
+  });
 });
 
 describe('format', () => {

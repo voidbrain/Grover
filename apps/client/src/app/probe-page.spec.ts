@@ -67,17 +67,17 @@ describe('ProbePage', () => {
 
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('h1')?.textContent).toContain('EC');
-    expect(el.querySelector('.stats')?.textContent).toContain('2 readings');
+    expect(el.querySelector('.stats')?.textContent).toContain('2 letture');
     const figure = el.querySelector('bx-line-chart figure');
     expect(figure).not.toBeNull();
-    expect(el.querySelector('bx-line-chart .hint, .hint')?.textContent).toContain("phase's target range");
+    expect(el.querySelector('bx-line-chart .hint, .hint')?.textContent).toContain('intervallo obiettivo della fase');
 
     const pointButtons = el.querySelectorAll('bx-line-chart [role="button"][aria-label]');
     expect(pointButtons.length).toBe(2);
     expect(pointButtons[1]!.getAttribute('aria-label')).toMatch(/^EC, 2026-11-27 14:00: 1\.6 mS\/cm/);
 
     const details = el.querySelector('bx-line-chart details');
-    expect(details?.textContent).toContain('Data table');
+    expect(details?.textContent).toContain('Tabella dei dati');
   });
 
   it("shows the hub's stats over every stored reading, not the downsampled points (B-028)", async () => {
@@ -93,9 +93,9 @@ describe('ProbePage', () => {
     fixture.detectChanges();
 
     const text = (fixture.nativeElement as HTMLElement).querySelector('.stats')?.textContent ?? '';
-    expect(text).toContain('min 0.2');
-    expect(text).toContain('max 3.9');
-    expect(text).toContain('8641 readings');
+    expect(text).toContain('min 0,2');
+    expect(text).toContain('max 3,9');
+    expect(text).toContain('8641 letture');
   });
 
   for (const failing of ['readings', 'readingStats'] as const) {
@@ -113,7 +113,7 @@ describe('ProbePage', () => {
 
       const el = fixture.nativeElement as HTMLElement;
       expect(el.querySelector('h1')?.textContent).toContain('EC');
-      expect(el.querySelector('bx-alert')?.textContent).toContain('Could not load');
+      expect(el.querySelector('bx-alert')?.textContent).toContain('Impossibile caricare');
     });
   }
 
@@ -123,15 +123,15 @@ describe('ProbePage', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('bx-line-chart')?.textContent).toContain('No readings in this range.');
+    expect(el.querySelector('bx-line-chart')?.textContent).toContain('Nessuna lettura in questo intervallo.');
   });
 
-  it('shows Unknown probe when the probe id is missing', async () => {
+  it('shows the unknown-probe text when the probe id is missing', async () => {
     const fixture = setup([], false);
     await fixture.whenStable();
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.textContent).toContain('Unknown probe.');
+    expect(el.textContent).toContain('Sonda sconosciuta.');
   });
 });
