@@ -68,4 +68,4 @@ Records-only reconciliation sweep [#128](https://github.com/voidbrain/Grover/pul
 
 PRs #126, #127, #128, #129 merged on green CI. #126: F-008; #127: B-026, B-028; #128: B-024, F-033; #129: F-021.
 
-Owner decisions of 2026-12-14, records PR: B-024-T02 closed (code-scanning #3 dismissed as false positive by the owner) and B-024 closes; B-027-T01 implemented ("remove only": the real tailnet host replaced with a placeholder, history not rewritten).
+Owner decisions of 2026-12-14, records PR [#131](https://github.com/voidbrain/Grover/pull/131): B-024-T02 closed (code-scanning #3 dismissed as false positive by the owner) and B-024 closes; B-027-T01 implemented ("remove only": the real tailnet host replaced with a placeholder, history not rewritten).

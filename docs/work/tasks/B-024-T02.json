@@ -36,7 +36,12 @@
     "estimateAgentHours": 0
   },
   "category": "owner-check",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 131,
+      "note": "owner decision recorded"
+    }
+  ],
   "ownerLink": "docs/archive/backlog-2026.md#b-024",
   "areas": [
     "maintenance"
