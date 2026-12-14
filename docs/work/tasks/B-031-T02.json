@@ -6,24 +6,18 @@
   "goal": "A caller of /mcp and the API is identified, and a model client can be limited to read tools",
   "status": "planned",
   "acceptance": [
-    "Owner 2026-12-14: \"ok token if it is save and forget\"",
-    "Failing tests first: a call to `/mcp` or the API without a token is refused; the read-only token cannot call a write tool (pumps, switches, mode, feeds) or a write route; the full token can",
-    "Set and forget: on its first start the hub generates a full token and a read-only token in its data folder (file mode 0600, never in Git, never logged); a restart keeps them; no rotation chores",
-    "The dashboard keeps working with no owner step (it is served by the hub; for example a same-origin cookie), and the Pi agent's MQTT token is unchanged",
-    "A security design review (fresh context) before the PR; the threat map rows ASI03, LLM06, MCP02 and MCP07 cite the tests instead of B-031",
-    "Writes the exact NERV-side command into B-031-T03 once it has checked how NERV's MCP connection sends a header (a NERV record if it cannot)"
+    "Only if B-031-T01 chose A",
+    "A failing test first: a call to `/mcp` or the API without the token is refused; a read-only token cannot call a write tool",
+    "The client and NERV's connection get the token from a setting kept out of Git; the threat map rows ASI03, LLM06, MCP02 and MCP07 then cite the test instead of B-031"
   ],
   "dependsOn": [
     "B-031-T01"
   ],
   "resources": [
-    "apps/hub/src/**",
-    "apps/hub/test/**",
-    "docs/security/threats.md",
-    "docs/work/records/B-031.md"
+    "AGENTS.md"
   ],
   "capabilities": [
-    "typescript"
+    "bounded-edit"
   ],
   "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
   "validation": [
@@ -44,10 +38,6 @@
     {
       "pr": 156,
       "note": "record"
-    },
-    {
-      "pr": 167,
-      "note": "recorded"
     }
   ],
   "areas": [
