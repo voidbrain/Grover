@@ -4,7 +4,7 @@
   "parent": "F-032",
   "title": "Hold the timed state across a schedule edge, test first",
   "goal": "A window edge inside an open timer leaves the actuator in its timed state",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A failing test first: a window edge inside the timed period switches the actuator today",
     "A short design note in docs/DESIGN.md, \"Timed switch\": the timer in the config, PROTOCOL_VERSION bumped (owner 2026-12-14, \"2 yes\"), and what happens while the hub is down",
@@ -53,6 +53,10 @@
     {
       "pr": 108,
       "note": "recorded"
+    },
+    {
+      "pr": 159,
+      "note": "timer in the config, protocol 7"
     }
   ]
 }

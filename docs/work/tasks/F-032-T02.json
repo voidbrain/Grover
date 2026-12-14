@@ -37,7 +37,12 @@
     "ownerKind": "procedure"
   },
   "category": "owner-check",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 159,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "app"
   ],
