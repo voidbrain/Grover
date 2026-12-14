@@ -1,6 +1,13 @@
 import type { ActuatorKindId, ProbeKindId } from '@grover/contracts/kinds';
 import type { MessageKey } from '../i18n';
-import { ACTUATOR_KIND_IDS, PROBE_KIND_IDS, PROBE_KINDS, TANK_ROLES, isPump } from '@grover/contracts/kinds';
+import {
+  ACTUATOR_KIND_IDS,
+  PROBE_KIND_IDS,
+  PROBE_KINDS,
+  TANK_ROLES,
+  TANK_TITLES,
+  isPump,
+} from '@grover/contracts/kinds';
 
 export const ACTUATOR_LABELS: Record<ActuatorKindId, string> = {
   light: 'Light',
@@ -36,4 +43,4 @@ export const ACTUATOR_DRIVERS = [
   { id: 'l298n', label: 'L298N motor driver (pumps)' },
 ] as const;
 
-export const tankRoles = TANK_ROLES;
+export const tankRoles = TANK_ROLES.map((id) => ({ id, label: TANK_TITLES[id].replace(' tank', '') }));

@@ -35,8 +35,8 @@ import { Hub } from '../hub';
             {{ lang.t('pr.levelOf') }}
             <select [formField]="f.tank">
               <option value="">{{ lang.t('pr.itsPot') }}</option>
-              @for (t of tanks; track t) {
-                <option [value]="t">{{ tankOption(t) }}</option>
+              @for (t of tanks; track t.id) {
+                <option [value]="t.id">{{ tankOption(t.id) }}</option>
               }
             </select>
           </label>
@@ -193,7 +193,7 @@ export class ProbeEditor {
   });
 
   /** "Grow tank" for a supply tank, "Mixing tank" for the mixing one. */
-  protected tankOption(role: (typeof tankRoles)[number]): string {
+  protected tankOption(role: (typeof tankRoles)[number]['id']): string {
     const name = this.lang.tank(role);
     return role === 'mix' ? name : this.lang.t('pr.supplyTank', { name });
   }
