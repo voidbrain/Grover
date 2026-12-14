@@ -39,6 +39,11 @@
   "areas": [
     "app"
   ],
-  "prs": [],
+  "prs": [
+    {
+      "pr": 167,
+      "note": "recorded"
+    }
+  ],
   "ownerLink": "docs/work/records/B-031.md"
 }
