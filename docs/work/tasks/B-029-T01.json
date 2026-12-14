@@ -39,6 +39,10 @@
     {
       "pr": 134,
       "note": "fix"
+    },
+    {
+      "pr": 150,
+      "note": "closure"
     }
   ],
   "areas": [
