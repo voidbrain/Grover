@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `bda4259`. Reconciliation sweep: PRs #126–#129 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 61 h agent + 11.75 h owner across 57 open steps of 24 features and 1 other record. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 63 h agent + 12.5 h owner across 61 open steps of 24 features and 3 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -164,7 +164,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟡 Medium | 2.5 h | — | [F-028-T04](#f-028-t04) | 🤖 | — | — |
 
-💻 **→** Next: F-027-T02 — Tool-choice, approval and argument cases, Italian and English (Planned).
+💻 **→** Next: F-027-T02 — Tool-choice, approval and argument cases, Italian and English (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -176,7 +176,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-027-t02"></a>F-027-T02 — Tool-choice, approval and argument cases, Italian and English | 1.5 h | 0 h | 1.5 h | Planned | — | [F-027-T03](#f-027-t03), [F-028-T04](#f-028-t04) | maintenance | [PR #54](https://github.com/voidbrain/Grover/pull/54) plan; [PR #56](https://github.com/voidbrain/Grover/pull/56) timed-switch case note |
+| 🟡 Medium | <a id="f-027-t02"></a>F-027-T02 — Tool-choice, approval and argument cases, Italian and English | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | [F-027-T03](#f-027-t03), [F-028-T04](#f-028-t04) | maintenance | [PR #54](https://github.com/voidbrain/Grover/pull/54) plan; [PR #56](https://github.com/voidbrain/Grover/pull/56) timed-switch case note; [PR #158](https://github.com/voidbrain/Grover/pull/158) implemented; awaiting CI |
 | 🟢 Small | <a id="f-027-t03"></a>F-027-T03 — Answer-from-result cases on overview and alerts payloads, Italian and English | 1 h | 0 h | 1 h | Planned | [F-027-T02](#f-027-t02) | — | maintenance | [PR #54](https://github.com/voidbrain/Grover/pull/54) plan |
 | 🟡 Medium | **Total** | 3.25 h | 0 h (0 of 3 steps recorded) | 2.5 h | 1 of 3 completed | | | | |
 
@@ -195,7 +195,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-027-T01: [PR #54](https://github.com/voidbrain/Grover/pull/54) plan; [PR #143](https://github.com/voidbrain/Grover/pull/143) implemented; awaiting CI · F-027-T02: [PR #54](https://github.com/voidbrain/Grover/pull/54) plan; [PR #56](https://github.com/voidbrain/Grover/pull/56) timed-switch case note · F-027-T03: [PR #54](https://github.com/voidbrain/Grover/pull/54) plan. — |
+| PR / evidence | Steps: F-027-T01: [PR #54](https://github.com/voidbrain/Grover/pull/54) plan; [PR #143](https://github.com/voidbrain/Grover/pull/143) implemented; awaiting CI · F-027-T02: [PR #54](https://github.com/voidbrain/Grover/pull/54) plan; [PR #56](https://github.com/voidbrain/Grover/pull/56) timed-switch case note; [PR #158](https://github.com/voidbrain/Grover/pull/158) implemented; awaiting CI · F-027-T03: [PR #54](https://github.com/voidbrain/Grover/pull/54) plan. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-26 |
@@ -319,7 +319,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟡 Medium | 3 h agent + 0.75 h owner | — | — | 🤖 | ⏳ 🧑‍🔧 | 🤔 |
 
-💻 **→** Next: F-026-T02 — Restore drill as an automated test (Planned).
+💻 **→** Next: F-026-T02 — Restore drill as an automated test (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -331,7 +331,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-026-t02"></a>F-026-T02 — Restore drill as an automated test | 1.5 h | 0 h | 1.5 h | Planned | — | [F-026-T05](#f-026-t05) | maintenance | 🤖 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
+| 🟡 Medium | <a id="f-026-t02"></a>F-026-T02 — Restore drill as an automated test | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | [F-026-T05](#f-026-t05) | maintenance | 🤖 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #157](https://github.com/voidbrain/Grover/pull/157) implemented; awaiting CI |
 | 🟢 Small | <a id="f-026-t03"></a>F-026-T03 — Owner: choose where the off-host copy goes | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | — | [F-026-T04](#f-026-t04) | maintenance | [🤔](decisions/off-host-backup.md) | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
 | 🟡 Medium | <a id="f-026-t04"></a>F-026-T04 — Off-host copy of the backup | 1.5 h | 0 h | 1.5 h | Planned | [F-026-T03](#f-026-t03) | [F-026-T05](#f-026-t05) | maintenance | ⏳ 🤖 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
 | 🟢 Small | <a id="f-026-t05"></a>F-026-T05 — Owner: restore once on the Pi from the off-host copy | 0 h | 0 h | 0 h agent + 0.5 h owner | Planned | [F-026-T02](#f-026-t02), [F-026-T04](#f-026-t04) | — | maintenance | ⏳ 🧑‍🔧 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
@@ -352,7 +352,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-026-T01: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #141](https://github.com/voidbrain/Grover/pull/141) implemented; awaiting CI · F-026-T02: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan · F-026-T03: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan · F-026-T04: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan · F-026-T05: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan. — |
+| PR / evidence | Steps: F-026-T01: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #141](https://github.com/voidbrain/Grover/pull/141) implemented; awaiting CI · F-026-T02: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #157](https://github.com/voidbrain/Grover/pull/157) implemented; awaiting CI · F-026-T03: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan · F-026-T04: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan · F-026-T05: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-26 |
@@ -749,9 +749,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-024-T02 — Write the threat map (Planned).
+💻 **→** Next: F-024-T02 — Write the threat map (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -763,7 +763,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-024-t02"></a>F-024-T02 — Write the threat map | 1.5 h | 0 h | 1.5 h | Planned | maintenance | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
+| 🟡 Medium | <a id="f-024-t02"></a>F-024-T02 — Write the threat map | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | maintenance | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #156](https://github.com/voidbrain/Grover/pull/156) implementation |
 | 🟡 Medium | **Total** | 2.5 h | 0 h (0 of 2 steps recorded) | 1.5 h | 1 of 2 completed | | |
 
 <details><summary>Done steps (1)</summary>
@@ -781,7 +781,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-024-T01: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #145](https://github.com/voidbrain/Grover/pull/145) implemented; awaiting CI · F-024-T02: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan. — |
+| PR / evidence | Steps: F-024-T01: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #145](https://github.com/voidbrain/Grover/pull/145) implemented; awaiting CI · F-024-T02: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #156](https://github.com/voidbrain/Grover/pull/156) implementation. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-26 |
@@ -850,9 +850,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h agent + 0.25 h owner | — | — | 🤖 | ⏳ 🧑‍🔧 | — |
 
-💻 **→** Next: F-032-T01 — Hold the timed state across a schedule edge, test first (Planned).
+💻 **→** Next: F-032-T01 — Hold the timed state across a schedule edge, test first (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -862,10 +862,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-032-t01"></a>F-032-T01 — Hold the timed state across a schedule edge, test first | 1.5 h | 0 h | 1.5 h | Planned | app | [PR #108](https://github.com/voidbrain/Grover/pull/108) recorded |
-| 🟡 Medium | **Total** | 1.5 h | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟡 Medium | <a id="f-032-t01"></a>F-032-T01 — Hold the timed state across a schedule edge, test first | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | [F-032-T02](#f-032-t02) | app | 🤖 | [PR #108](https://github.com/voidbrain/Grover/pull/108) recorded; [PR #159](https://github.com/voidbrain/Grover/pull/159) timer in the config, protocol 7 |
+| 🟢 Small | <a id="f-032-t02"></a>F-032-T02 — Owner updates the hub and the tent Pi agent to protocol 7 | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-032-T01](#f-032-t01) | — | app | ⏳ 🧑‍🔧 | [PR #159](https://github.com/voidbrain/Grover/pull/159) recorded |
+| 🟡 Medium | **Total** | 1.5 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 1.5 h agent + 0.25 h owner | 0 of 2 completed | | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -874,7 +875,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-032-T01: [PR #108](https://github.com/voidbrain/Grover/pull/108) recorded. — |
+| PR / evidence | Steps: F-032-T01: [PR #108](https://github.com/voidbrain/Grover/pull/108) recorded; [PR #159](https://github.com/voidbrain/Grover/pull/159) timer in the config, protocol 7 · F-032-T02: [PR #159](https://github.com/voidbrain/Grover/pull/159) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-06 |
@@ -977,6 +978,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-25 |
 | Verification | Pending |
 | Reviewed | 2026-12-06 |
+
+</details>
+
+---
+
+### <a id="b-032"></a>[🐞 B-032](#top)
+
+**A known vulnerability in a production dependency only warns in CI**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h owner | — | — | — | — | 🤔 |
+
+🧑 **→** Next: [🤔](work/records/B-032.md) B-032-T01 — Owner decides whether the dependency audit fails CI (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found while writing the threat map (F-024-T02, rows ASI04, LLM03 and MCP04): `npm run deps:audit` runs in CI but `audit.dependencies` in `.harness.json` is `warn` (the default), so a high or critical advisory in a production dependency of the hub or the agent (the MCP SDK, the MQTT broker, Fastify) never fails the build. |
+| **Reproduce** | Read `tools/dependency-audit.mjs` (exit 0 on `warn`) and `.harness.json` (`audit`). |
+| **Check** | The owner decides `enforce` or keeps `warn` as an accepted risk (B-032-T01, a harness setting for this project only); with `enforce`, a CI run fails on a high or critical production advisory. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
+|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="b-032-t01"></a>B-032-T01 — Owner decides whether the dependency audit fails CI | — | 0 h | 0 h agent + 0.25 h owner | Planned | maintenance | [🤔](work/records/B-032.md) | [PR #156](https://github.com/voidbrain/Grover/pull/156) record |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h owner | 0 of 1 completed | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-032.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-032-T01: [PR #156](https://github.com/voidbrain/Grover/pull/156) record. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
 
 </details>
 
@@ -1219,6 +1261,48 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-13 |
 | Verification | Pending |
 | Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### <a id="b-031"></a>[🐞 B-031](#top)
+
+**The hub's /mcp endpoint has no caller authentication of its own**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h agent + 0.25 h owner | — | — | ⏳ | — | 🤔 |
+
+🧑 **→** Next: [🤔](work/records/B-031.md) B-031-T01 — Owner decides caller authentication for /mcp and the API (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found while writing the threat map (F-024-T02): `/mcp` and the HTTP API accept any caller that passes the host and origin allowlist (`hostAllowed` in `apps/hub/src/http.ts`). The only other barrier is that the hub is reached through Tailscale. Every MCP tool, including `grover_run_pump`, `grover_switch`, `grover_feed_pot` and `grover_set_mode`, is open to whoever reaches the hub, with no token, no per-tool scope and no read-only mode for a model client. The agent-side limits still hold (pump cap, one pump at a time), so the effect is bounded, but a caller is not identified. |
+| **Reproduce** | Read `apps/hub/src/http.ts` (`/mcp` route) and `apps/hub/src/mcp.ts`: no credential is checked. |
+| **Check** | A decision, recorded here: either the hub accepts a token for `/mcp` and the API (and a read-only scope for a model client), or the owner accepts Tailscale as the only barrier and says so. A failing test first for whichever is chosen. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="b-031-t01"></a>B-031-T01 — Owner decides caller authentication for /mcp and the API | — | 0 h | 0 h agent + 0.25 h owner | Planned | — | [B-031-T02](#b-031-t02) | app | [🤔](work/records/B-031.md) | [PR #156](https://github.com/voidbrain/Grover/pull/156) record |
+| 🟡 Medium | <a id="b-031-t02"></a>B-031-T02 — Require a token for /mcp and the API, read-only scope for a model client | — | 0 h | 2 h | Planned | [B-031-T01](#b-031-t01) | — | app | ⏳ 🤖 | [PR #156](https://github.com/voidbrain/Grover/pull/156) record |
+| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 2 h agent + 0.25 h owner | 0 of 2 completed | | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-031.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-031-T01: [PR #156](https://github.com/voidbrain/Grover/pull/156) record · B-031-T02: [PR #156](https://github.com/voidbrain/Grover/pull/156) record. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
 
 </details>
 

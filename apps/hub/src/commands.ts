@@ -1,6 +1,7 @@
 import {
   COMPENSATION_TEMP_MAX_AGE_MS,
   isPump,
+  TIMER_PROTOCOL,
   usableTemp,
   type ActuationSource,
   type CommandResult,
@@ -125,15 +126,22 @@ export class Commands {
         throw new Refused(
           `a timed switch lasts at most 24 hours (${MAX_TIMER_MINUTES} minutes); a longer one needs the owner's confirmation`,
         );
+      // An older agent would not get the timer (it refuses the newer config), so its schedules would undo it (F-032).
+      const status = room.agentId ? this.store.listAgents().find((x) => x.id === room.agentId)?.status : null;
+      if (status && status.protocol < TIMER_PROTOCOL)
+        throw new Refused(
+          `the agent on the Pi is too old for a timed switch (protocol ${status.protocol}, needs ${TIMER_PROTOCOL}): update it`,
+        );
     }
     if (isPump(a.kind) && on) throw new Refused(`${a.id} is a pump: use a bounded run`);
     if (on && room.mode === 'off') throw new Refused('room is off');
     if (on && room.mode === 'silent' && a.kind !== 'light')
       throw new Refused('room is silent: only lights can switch on');
     let timerId: number | null = null;
+    let timersChanged = false;
     if (source !== 'timer') {
       const replaced = this.store.openTimers({ actuatorId })[0];
-      this.cancelTimers(
+      timersChanged = this.cancelTimers(
         { actuatorId },
         durationMinutes === undefined
           ? `cancelled: switched ${on ? 'on' : 'off'} (${source})`
@@ -151,16 +159,20 @@ export class Commands {
           source,
           createdAt: now,
         }).id;
+        timersChanged = true;
       }
     }
+    // The agent hears about the timer (or its end) before the switch, and runs a command only after the config before
+    // it is applied: the switch is the last word (F-032).
+    if (timersChanged) this.publishRoomConfig(a.roomId);
     let ack;
     try {
       ack = await this.agents.command(this.agentFor(a.roomId), { kind: 'switch', actuatorId, on, source });
     } catch (err) {
-      if (timerId !== null) this.store.closeTimer(timerId, this.now(), `not switched: ${(err as Error).message}`);
+      if (timerId !== null) this.closeTimer(timerId, a.roomId, `not switched: ${(err as Error).message}`);
       throw err;
     }
-    if (timerId !== null && !ack.ok) this.store.closeTimer(timerId, this.now(), `not switched: ${ack.error}`);
+    if (timerId !== null && !ack.ok) this.closeTimer(timerId, a.roomId, `not switched: ${ack.error}`);
     return { commandId: ack.id, ok: ack.ok, error: ack.error, value: ack.value };
   }
 
@@ -170,16 +182,32 @@ export class Commands {
     const open = this.store.openTimers({ actuatorId });
     if (!open.length) return false;
     this.cancelTimers({ actuatorId }, `cancelled (${source})`);
+    this.publishRoomConfig(open[0]!.roomId);
     return true;
   }
 
-  private cancelTimers(filter: { roomId?: string; actuatorId?: string }, outcome: string): void {
-    for (const t of this.store.openTimers(filter)) this.store.closeTimer(t.id, this.now(), outcome);
+  /** Closes a timer and drops it from the agent's config (F-032). */
+  closeTimer(timerId: number, roomId: string, outcome: string): void {
+    this.store.closeTimer(timerId, this.now(), outcome);
+    this.publishRoomConfig(roomId);
+  }
+
+  /** Queued before any command sent after it (`AgentLink.send`), so the agent applies it first. */
+  private publishRoomConfig(roomId: string): void {
+    const agentId = this.store.getRoom(roomId).agentId;
+    if (agentId) void this.agents.publishConfig(agentId);
+  }
+
+  /** True when a timer was open: the config must be republished. */
+  private cancelTimers(filter: { roomId?: string; actuatorId?: string }, outcome: string): boolean {
+    const open = this.store.openTimers(filter);
+    for (const t of open) this.store.closeTimer(t.id, this.now(), outcome);
+    return open.length > 0;
   }
 
   /** Emergency stop: everything in the room off now. */
   async stopAll(roomId: string, source: ActuationSource): Promise<CommandResult> {
-    this.cancelTimers({ roomId }, 'cancelled: Stop all');
+    if (this.cancelTimers({ roomId }, 'cancelled: Stop all')) this.publishRoomConfig(roomId);
     const ack = await this.agents.command(this.agentFor(roomId), { kind: 'stop_all', source });
     return { commandId: ack.id, ok: ack.ok, error: ack.error, value: ack.value };
   }
@@ -189,7 +217,7 @@ export class Commands {
     const room = this.store.getRoom(roomId);
     if (mode !== room.mode) this.cancelTimers({ roomId }, `cancelled: mode changed to ${mode}`);
     this.store.putRoom({ ...room, mode });
-    if (room.agentId) this.agents.publishConfig(room.agentId);
+    if (room.agentId) void this.agents.publishConfig(room.agentId);
     this.bus.emit({ type: 'room', roomId, mode });
   }
 }

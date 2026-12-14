@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-032",
+  "kind": "bug",
+  "title": "A known vulnerability in a production dependency only warns in CI",
+  "priority": "P3",
+  "opened": "2026-12-14",
+  "reviewed": "2026-12-14"
+}
