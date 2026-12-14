@@ -57,3 +57,9 @@ Health sweep #120: PRs #95–#118 (17) merged with no failing check. Harness rec
 Kept implemented: F-030-T02 (the live Calvary hub visual check).
 
 Conversion check: the backlog built at 221853b and at bbe176d (after #118) compared per record: all 23 records present, no step lost its status, PRs or dependencies, every record PR reference is still in the JSON and prose sources.
+
+## 2026-12-14 — main `1d5ff26`
+
+PRs #120–#125 merged on green CI. #120: records-only health sweep, no record; #121: B-024, F-022; #122: B-025, F-020, F-100; #123: B-024, F-033, F-101; #124: F-033, F-102; #125: B-026, B-027, F-021.
+
+Records-only reconciliation sweep (this PR): closed F-021-T01, F-022-T03, F-101-T01, F-102-T01 and B-024-T01 on their merged PRs and green CI; F-022, F-101 and F-102 close. B-024 stays open on B-024-T02, the owner's dismissal decision for code-scanning #3 (#1, #2, #4 and Dependabot #66–#68 read fixed). F-033-T01 moves from planned to implemented on #118, #123 and #124; the UI baseline waits on project-harness:F-139-T04 and audit.enforce is F-021-T02. Kept implemented: F-030-T02, its check is on the Calvary hub, which F-029-T03 has not updated yet.

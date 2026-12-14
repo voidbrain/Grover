@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "B-024-T02",
+  "parent": "B-024",
+  "title": "Owner decides whether to dismiss code-scanning alert #3 as a false positive",
+  "goal": "Alert #3 is dismissed with its reason, or a change is recorded",
+  "status": "planned",
+  "acceptance": [
+    "The owner decides on js/insufficient-password-hash #3 (apps/hub/src/store.ts:50: SHA-256 of a 192-bit random agent token, not a password): dismiss it as a false positive on GitHub, or ask for a code change",
+    "The decision and the alert's state are recorded on B-024"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/work/records/B-024.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Alert metadata only; no secrets, tokens or personal data.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner",
+    "basis": "Estimated 2026-12-14: one look at the alert and one choice on GitHub.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "decision",
+    "baselineAgentHours": 0,
+    "estimateAgentHours": 0
+  },
+  "category": "owner-check",
+  "prs": [],
+  "ownerLink": "docs/work/records/B-024.md#decision-alert-3",
+  "areas": [
+    "maintenance"
+  ]
+}

@@ -4,11 +4,12 @@
   "parent": "F-022",
   "title": "First token and skills reviews",
   "goal": "docs/reviews/token/<date>.md and docs/reviews/skills/<date>.md",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Token review per rule-review \"Periodic token review\"",
     "Skills review per skills \"Skill discovery review\"",
-    "2026-12-13, implemented in #121: docs/reviews/token/2026-12-13.md and docs/reviews/skills/2026-12-13.md; no rule, tool or skill change."
+    "2026-12-13, implemented in #121: docs/reviews/token/2026-12-13.md and docs/reviews/skills/2026-12-13.md; no rule, tool or skill change.",
+    "Closed 2026-12-14 (reconciliation sweep): merged in #121 on green CI; docs/reviews/token/2026-12-13.md and docs/reviews/skills/2026-12-13.md on main."
   ],
   "dependsOn": [],
   "resources": [
@@ -29,7 +30,7 @@
     "estimate": "1 h agent",
     "basis": "Two short reviews like those of nerv and gauntlet-protocol. Estimate, not a measurement.",
     "reviewed": "2026-11-26",
-    "agentHours": 1,
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1,

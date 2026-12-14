@@ -4,7 +4,7 @@
   "parent": "F-033",
   "title": "Reconcile to the current Harness release, with built backlog views",
   "goal": "The project is on the current harness and stops committing its ledger",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "NERV owner 2026-12-10: \"yes\" to built backlog views in every project (project-harness F-140)",
     "Reconciled to the release that ships project-harness:F-140-T01 (APPLY.md, Reconciling): copied files updated, adapted files reconciled by hand, .harness.json version moved",
@@ -12,7 +12,8 @@
     "NERV owner 2026-12-10 \"yes\" to the optional harness parts below, adopted in this reconcile: Records as JSON plus prose (Harness 12.4.0, node tools/work-items.mjs migrate), so the live index and NERV read them without parsing Markdown; CI actions pinned by commit (ciActionPins in .harness.json, as nerv); audit.enforce on: CI fails when the audit is overdue, as in the other projects",
     "The UI baseline (project-harness:F-139-T04, owner 2026-12-10 \"all projects! force in next reconcile, again and again!\"): docs/ui-baseline.json adopted at the counts of 2026-12-10 (78 buttons, 79 inputs, 3 Bricks elements); its check runs in CI, the counts can only go down, and every later reconcile lowers them",
     "Bricks adopted where it is missing: hand-built buttons, inputs, selects, tabs and token maps move to @voidbrain/bricks parts as each screen is touched (bricks-first); new UI uses Bricks only",
-    "The lander lands in trains by default (project-harness:B-152, 12.7.0); the reconcile targets 12.7.0 or later"
+    "The lander lands in trains by default (project-harness:B-152, 12.7.0); the reconcile targets 12.7.0 or later",
+    "2026-12-14, implemented in part (reconciliation sweep): #118 reconciled to 13.1.1 with records as JSON, built views (docs/BACKLOG.md untracked) and CI action pins; #123 and #124 moved it to 14.0.0, which ships merge trains; checks green. Remaining: the UI baseline waits on project-harness:F-139-T04 (planned on 2026-12-14), audit.enforce is F-021-T02, and Bricks adoption continues per screen (F-020)."
   ],
   "dependsOn": [
     "project-harness:F-139-T04",
@@ -61,6 +62,14 @@
     {
       "pr": 118,
       "note": "reconciled to 13.1.1: records as JSON, built views, required checks; UI baseline waits on project-harness:F-139-T04; audit.enforce stays off (audit overdue)"
+    },
+    {
+      "pr": 123,
+      "note": "Harness 13.2.0"
+    },
+    {
+      "pr": 124,
+      "note": "Harness 14.0.0"
     }
   ]
 }
