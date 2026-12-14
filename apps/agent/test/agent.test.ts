@@ -738,3 +738,20 @@ test('the hub revert ends the hold even when the agent clock is behind the due t
     await agent.stop();
   }
 });
+
+test('Stop all ends every timer hold, even with no config after it (F-032)', async () => {
+  const r = timerRig();
+  r.clock.t = r.at('07:00');
+  const drivers = new MockDrivers();
+  const agent = await timerAgent(r, drivers);
+  try {
+    await r.deliver(agent, 'config', r.config([{ actuatorId: 'fan', on: true, until: r.at('09:00') }]));
+    await agent.tick();
+    assert.equal(drivers.states.get('fan'), true);
+    await r.deliver(agent, 'commands', r.command({ kind: 'stop_all' }));
+    await agent.tick();
+    assert.equal(drivers.states.get('fan'), false, 'the hold did not switch it on again');
+  } finally {
+    await agent.stop();
+  }
+});
