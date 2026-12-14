@@ -98,6 +98,25 @@ describe('ProbePage', () => {
     expect(text).toContain('8641 readings');
   });
 
+  for (const failing of ['readings', 'readingStats'] as const) {
+    it(`shows an error in plain words, not a broken page, when the ${failing} request fails (B-029)`, async () => {
+      const fixture = setup([{ at: now, value: 1.6 }]);
+      const hub = TestBed.inject(Hub) as unknown as Record<string, () => Promise<unknown>>;
+      hub[failing] = async () => {
+        throw new Error('hub unreachable');
+      };
+      fixture.componentRef.setInput('id', 'ec');
+      (fixture.componentInstance as unknown as { range: { set(i: number): void } }).range.set(1);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('h1')?.textContent).toContain('EC');
+      expect(el.querySelector('bx-alert')?.textContent).toContain('Could not load');
+    });
+  }
+
   it('shows the empty message inside bx-line-chart when no readings exist in the range', async () => {
     const fixture = setup([]);
     await fixture.whenStable();
