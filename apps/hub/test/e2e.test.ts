@@ -414,7 +414,7 @@ test('MCP: hardware tools are marked destructive; invalid or over-cap arguments 
   const rpc = async (method: string, params: unknown, id: number) => {
     const res = await fetch(`${base}/mcp`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      headers: { ...auth, 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
       body: JSON.stringify({ jsonrpc: '2.0', id, method, params }),
     });
     return res.json() as Promise<any>;
@@ -441,7 +441,7 @@ test('MCP: a run started over MCP is logged with source mcp (threat map MCP08)',
   const since = Date.now();
   const res = await fetch(`${base}/mcp`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+    headers: { ...auth, 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
     body: JSON.stringify({
       jsonrpc: '2.0',
       id: 40,
@@ -463,7 +463,7 @@ test('MCP: stored text that reads like an instruction comes back as data and run
   hub.store.putStrain({ id: 'injected', name: injected, parentIds: [] });
   const res = await fetch(`${base}/mcp`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+    headers: { ...auth, 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
     body: JSON.stringify({
       jsonrpc: '2.0',
       id: 41,

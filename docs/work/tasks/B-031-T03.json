@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "B-031-T03",
+  "parent": "B-031",
+  "title": "Owner: make the tokens on the hub and pair each device once",
+  "goal": "The dashboard on each of the owner's devices and NERV reach the updated hub with their tokens",
+  "status": "planned",
+  "acceptance": [
+    "After the hub runs a build with B-031-T02 (#164), and after 𖣂 NERV:F-229 (NERV sends a bearer token) is deployed, so NERV's Grover reads do not stop in between",
+    "On the hub machine, one paste: `cd ~/Grover && set -a && . /etc/grover/hub.env && set +a && npm run --silent hub -- token phone && npm run --silent hub -- token nerv --read-only`. Expected: two lines `phone (full) token: …` and `nerv (read-only) token: …`, each followed by a `https://<hub>.ts.net/#token=…` link. Never paste a token into chat or Git",
+    "Open the `phone` link once on each phone and computer. Expected: the dashboard opens with live data, the address bar shows no token, and it stays paired after closing and reopening the browser. In the installed app, paste the `phone` token into the red pairing box and press Pair: same result",
+    "Give NERV the `nerv` token as F-229 says. Expected: `nerv chat \"ci sono allarmi Grover?\"` answers from Grover, and the dashboard shows no \"NERV silent\" notice",
+    "Check from the Mac: `curl -s -o /dev/null -w \"%{http_code}\\n\" https://<hub>.ts.net/api/snapshot`. Expected: `401`"
+  ],
+  "dependsOn": [
+    "B-031-T02"
+  ],
+  "resources": [
+    "README.md",
+    "docs/DESIGN.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The owner reports each expected result; no token in the report"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner",
+    "basis": "One command and opening a link per device. Estimated 2026-12-14. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "procedure"
+  },
+  "category": "owner-check",
+  "prs": [
+    {
+      "pr": 164,
+      "note": "owner step"
+    }
+  ],
+  "areas": [
+    "app"
+  ],
+  "ownerLink": "docs/work/records/B-031.md"
+}
