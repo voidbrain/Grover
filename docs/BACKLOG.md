@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `bbe176d`. Health sweep #120: PRs #95–#118 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 55.25 h agent + 11.5 h owner across 61 open steps of 26 features and 4 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 57.25 h agent + 11.5 h owner across 62 open steps of 26 features and 5 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -328,9 +328,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-026-T01 — Failing test for a range past the limit, then return the whole range (downsample or newest window) and update DESIGN.md's API table (Planned).
+💻 **→** Next: B-026-T01 — Failing test for a range past the limit, then return the whole range (downsample or newest window) and update DESIGN.md's API table (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -342,7 +342,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-026-t01"></a>B-026-T01 — Failing test for a range past the limit, then return the whole range (downsample or newest window) and update DESIGN.md's API table | — | 0 h | 2 h | Planned | app | [PR #125](https://github.com/voidbrain/Grover/pull/125) recorded by the full audit |
+| 🟡 Medium | <a id="b-026-t01"></a>B-026-T01 — Failing test for a range past the limit, then return the whole range (downsample or newest window) and update DESIGN.md's API table | — | 0 h | 2 h | Implemented; verification pending | app | [PR #125](https://github.com/voidbrain/Grover/pull/125) recorded by the full audit; [PR #127](https://github.com/voidbrain/Grover/pull/127) recorded |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>
@@ -352,7 +352,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-026-T01: [PR #125](https://github.com/voidbrain/Grover/pull/125) recorded by the full audit. — |
+| PR / evidence | Steps: B-026-T01: [PR #125](https://github.com/voidbrain/Grover/pull/125) recorded by the full audit; [PR #127](https://github.com/voidbrain/Grover/pull/127) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
@@ -842,6 +842,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-01 |
 | Verification | Pending |
 | Reviewed | 2026-12-01 |
+
+</details>
+
+---
+
+### <a id="b-028"></a>[🐞 B-028](#top)
+
+**Probe page min and max can miss a spike inside a downsampled bucket**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-028-T01 — Failing test, then exact 30-day stats on the probe page (Planned).
+
+| | |
+|---|---|
+| **Issue** | Since B-026 a readings range past 5000 is downsampled to the newest reading of each time bucket, and the probe page (apps/client/src/app/probe-page.ts, stats) computes min, avg and max on those kept readings, so over 30 days at 5-minute cadence a short spike or dip inside a bucket is not in min or max. Found by the design review of B-026 |
+| **Reproduce** | Store 30 days of 5-minute readings with one spike between two kept readings; GET /api/probes/<id>/readings for 30 days: the spike is not in the answer, so the page's max misses it |
+| **Check** | A failing test first: the probe page's 30-day min, max and average equal those of every stored reading in the range (for example a hub stats query or per-bucket min and max), with DESIGN.md's API table updated |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-028-t01"></a>B-028-T01 — Failing test, then exact 30-day stats on the probe page | — | 0 h | 2 h | Planned | app | [PR #127](https://github.com/voidbrain/Grover/pull/127) recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-028.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-028-T01: [PR #127](https://github.com/voidbrain/Grover/pull/127) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
 
 </details>
 

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-028-T01",
+  "parent": "B-028",
+  "title": "Failing test, then exact 30-day stats on the probe page",
+  "goal": "Failing test, then exact 30-day stats on the probe page",
+  "status": "planned",
+  "acceptance": [
+    "A failing test first: the probe page's 30-day min, max and average equal those of every stored reading in the range (for example a hub stats query or per-bucket min and max), with DESIGN.md's API table updated"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 127,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "app"
+  ]
+}

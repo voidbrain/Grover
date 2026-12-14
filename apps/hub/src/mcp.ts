@@ -228,7 +228,8 @@ export function createMcpServer(hub: Hub): McpServer {
   server.registerTool(
     'grover_readings',
     {
-      description: 'Readings of one probe over the last N hours (default 24).',
+      description:
+        'Readings of one probe over the last N hours (default 24), oldest first; past 5000 readings, the newest of each of at most 5000 equal time buckets.',
       inputSchema: {
         probeId: z.string(),
         hours: z
