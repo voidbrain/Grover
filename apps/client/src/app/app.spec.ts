@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
@@ -59,5 +59,56 @@ describe('format', () => {
   it('formats relative times', () => {
     expect(ago(null, 0)).toBe('never');
     expect(ago(0, 90_000)).toBe('2 min ago');
+  });
+});
+
+describe('pairing with the hub (B-031)', () => {
+  let http: HttpTestingController;
+  beforeEach(async () => {
+    localStorage.setItem('grover.lang', 'en');
+    await TestBed.configureTestingModule({
+      imports: [App],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    }).compileComponents();
+    http = TestBed.inject(HttpTestingController);
+  });
+  afterEach(() => localStorage.removeItem('grover.lang'));
+
+  const unauthorized = (reason: 'missing' | 'wrong') => ({ status: 401, statusText: 'Unauthorized', reason });
+
+  it('tells a device with no token how to pair, and pairs with a pasted token', async () => {
+    const fixture = TestBed.createComponent(App);
+    const { status, statusText, reason } = unauthorized('missing');
+    http.expectOne('/api/snapshot').flush({ error: 'a token is needed', reason }, { status, statusText });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.pair')?.textContent).toContain('npm run hub -- token');
+    const input = el.querySelector<HTMLInputElement>('.pair input')!;
+    input.value = 'invented-test-token';
+    input.dispatchEvent(new Event('input'));
+    el.querySelector<HTMLFormElement>('.pair form')!.dispatchEvent(new Event('submit'));
+    http.expectOne({ method: 'GET', url: '/api/session' }); // each visit renews the cookie
+    const pair = http.expectOne({ method: 'POST', url: '/api/session' });
+    expect(pair.request.body).toEqual({ token: 'invented-test-token' });
+    pair.flush({ name: 'phone', scope: 'full' });
+    await fixture.whenStable();
+    http.expectOne('/api/snapshot').flush({ error: 'not in this test' }, { status: 503, statusText: 'Unavailable' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el.querySelector('.pair')).toBeNull();
+  });
+
+  it('pairs from the link, removes the token from the address, and says so when the link is not valid', async () => {
+    history.replaceState(null, '', '/#token=invented-link-token');
+    const fixture = TestBed.createComponent(App);
+    const pair = http.expectOne('/api/session');
+    expect(pair.request.body).toEqual({ token: 'invented-link-token' });
+    expect(location.hash).toBe('');
+    const { status, statusText, reason } = unauthorized('wrong');
+    pair.flush({ error: 'not known', reason }, { status, statusText });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.pair')?.textContent).toContain('not valid');
   });
 });

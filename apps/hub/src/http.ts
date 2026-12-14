@@ -1,10 +1,11 @@
 import { existsSync } from 'node:fs';
-import Fastify, { type FastifyInstance, type FastifyReply } from 'fastify';
+import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import fastifyStatic from '@fastify/static';
 import fastifyWebsocket from '@fastify/websocket';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { ZodError } from 'zod';
 import {
+  type ApiClient,
   CuttingsRequest,
   EndPlantRequest,
   HarvestRequest,
@@ -14,6 +15,7 @@ import {
   PlaceRequest,
   PlantReportRange,
   RunRequest,
+  SessionRequest,
   SwitchRequest,
 } from '@grover/contracts';
 import { AgentOffline, CommandTimeout } from './agents.ts';
@@ -21,6 +23,18 @@ import { Refused } from './commands.ts';
 import type { Hub } from './hub.ts';
 import { createMcpServer } from './mcp.ts';
 import { BadReference, InUse, NotFound } from './store.ts';
+
+declare module 'fastify' {
+  interface FastifyRequest {
+    /** The API client the request's token belongs to (B-031); set on every /api and /mcp route. */
+    apiClient: ApiClient | null;
+  }
+}
+
+/** The browser keeps its token in this cookie: HttpOnly, so no script reads it, and sent by the live socket too. */
+const COOKIE = 'grover_token';
+/** 400 days, the longest a browser keeps a cookie; each visit renews it (`GET /api/session`), so it never runs out. */
+const COOKIE_MAX_AGE = 400 * 86_400;
 
 type Entity = 'rooms' | 'pots' | 'probes' | 'actuators' | 'schedules' | 'calendars' | 'breeders' | 'strains' | 'plants';
 
@@ -31,8 +45,9 @@ type Entity = 'rooms' | 'pots' | 'probes' | 'actuators' | 'schedules' | 'calenda
  *   /mcp        MCP (streamable HTTP, stateless) for NERV
  *   /           the Angular client
  *
- * There is no login: the hub listens on loopback and is published to the tailnet with `tailscale serve`,
- * so only devices on your tailnet reach it.
+ * The hub listens on loopback and is published to the tailnet with `tailscale serve`, so only devices on your tailnet
+ * reach it; besides that, every /api and /mcp call shows a token (B-031), made with `npm run hub -- token <name>`:
+ * a bearer header for NERV and scripts, a cookie for the dashboard, which pairs once with `POST /api/session`.
  */
 export async function createHttp(hub: Hub): Promise<FastifyInstance> {
   const { store, agents, commands, feeder, alerts, bus, config, plants, lights, reports } = hub;
@@ -97,6 +112,50 @@ export async function createHttp(hub: Hub): Promise<FastifyInstance> {
       !/^application\/json\b/i.test(req.headers['content-type'] ?? '')
     )
       return reply.code(415).send({ error: 'send JSON (content-type: application/json)' });
+  });
+
+  // ── which client is calling (B-031) ─────────────────────────────────────
+  // Decided by the matched route, not the raw URL, so an encoded path cannot slip past it. The client build and the
+  // not-found page need no token; `POST /api/session` checks the token it is given itself.
+  const cookieToken = (req: FastifyRequest): string | null =>
+    new RegExp(`(?:^|;\\s*)${COOKIE}=([^;]+)`).exec(req.headers.cookie ?? '')?.[1] ?? null;
+  const bearer = (req: FastifyRequest): string | null =>
+    /^Bearer (\S+)$/i.exec(req.headers.authorization ?? '')?.[1] ?? null;
+  // Secure whenever the hub is published (`tailscale serve` gives the browser https); decided by the configuration,
+  // not by the request's Host, which a caller chooses. Plain http stays only for local development.
+  const secure = config.allowedHosts.length > 0 ? '; Secure' : '';
+  const sessionCookie = (token: string): string =>
+    `${COOKIE}=${token}; Path=/; Max-Age=${COOKIE_MAX_AGE}; HttpOnly; SameSite=Strict${secure}`;
+  app.decorateRequest('apiClient', null);
+  app.addHook('onRequest', async (req, reply) => {
+    const route = req.routeOptions.url ?? '';
+    if (!(route.startsWith('/api/') || route === '/mcp')) return;
+    if (route === '/api/session' && req.method === 'POST') return;
+    const token = bearer(req) ?? cookieToken(req);
+    req.apiClient = token ? store.apiClient(token) : null;
+    if (!req.apiClient)
+      return reply.code(401).send({
+        error: token
+          ? 'this token is not known to the hub: run `npm run hub -- token <name>` on the hub for a new one'
+          : 'a Grover token is needed: run `npm run hub -- token <name>` on the hub',
+        reason: token ? 'wrong' : 'missing',
+      });
+    // A read-only client reads; over /mcp it is offered only the read tools (createMcpServer).
+    if (req.apiClient.scope === 'read' && route !== '/mcp' && req.method !== 'GET' && req.method !== 'HEAD')
+      return reply.code(403).send({ error: `the token of ${req.apiClient.name} is read-only` });
+  });
+  /** Pairs a browser: the token from the dashboard link becomes its cookie. */
+  app.post('/api/session', async (req, reply) => {
+    const { token } = SessionRequest.parse(req.body);
+    const client = store.apiClient(token);
+    if (!client) return reply.code(401).send({ error: 'this token is not known to the hub', reason: 'wrong' });
+    return reply.header('set-cookie', sessionCookie(token)).send(client);
+  });
+  /** Who is calling; a browser's cookie is renewed for another 400 days. */
+  app.get('/api/session', async (req, reply) => {
+    const fromCookie = bearer(req) ? null : cookieToken(req);
+    if (fromCookie) reply.header('set-cookie', sessionCookie(fromCookie));
+    return req.apiClient;
   });
 
   // ── read ─────────────────────────────────────────────────────────────────
@@ -263,7 +322,7 @@ export async function createHttp(hub: Hub): Promise<FastifyInstance> {
 
   // ── MCP ──────────────────────────────────────────────────────────────────
   app.all('/mcp', async (req, reply) => {
-    const server = createMcpServer(hub);
+    const server = createMcpServer(hub, req.apiClient!.scope);
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     reply.raw.on('close', () => {
       void transport.close();

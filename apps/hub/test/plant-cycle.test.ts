@@ -6,11 +6,12 @@ import { seedDemo } from '../src/seed.ts';
 
 let hub: RunningHub;
 let base: string;
+let auth: Record<string, string>;
 
 async function api(method: string, path: string, body?: unknown): Promise<{ status: number; json: any }> {
   const res = await fetch(base + path, {
     method,
-    headers: method === 'GET' || method === 'DELETE' ? {} : { 'content-type': 'application/json' },
+    headers: { ...auth, ...(method === 'GET' || method === 'DELETE' ? {} : { 'content-type': 'application/json' }) },
     body: method === 'GET' || method === 'DELETE' ? undefined : JSON.stringify(body ?? {}),
   });
   const text = await res.text();
@@ -25,6 +26,7 @@ before(async () => {
   );
   seedDemo(hub.store, 'pi-1');
   base = `http://127.0.0.1:${hub.httpPort}`;
+  auth = { authorization: `Bearer ${hub.store.issueApiToken('test', 'full')}` };
 });
 after(() => hub.close());
 

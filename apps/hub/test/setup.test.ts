@@ -15,12 +15,13 @@ import { seedDemo } from '../src/seed.ts';
 
 let hub: RunningHub;
 let base: string;
+let auth: Record<string, string>;
 
 async function api(method: string, path: string, body?: unknown): Promise<{ status: number; json: any }> {
   const res = await fetch(base + path, {
     method,
     // Like the client: every POST and PUT carries a JSON body (the hub refuses anything else, against cross-site forms).
-    headers: method === 'GET' || method === 'DELETE' ? {} : { 'content-type': 'application/json' },
+    headers: { ...auth, ...(method === 'GET' || method === 'DELETE' ? {} : { 'content-type': 'application/json' }) },
     body: method === 'GET' || method === 'DELETE' ? undefined : JSON.stringify(body ?? {}),
   });
   const text = await res.text();
@@ -33,6 +34,7 @@ before(async () => {
   );
   seedDemo(hub.store, 'pi-1');
   base = `http://127.0.0.1:${hub.httpPort}`;
+  auth = { authorization: `Bearer ${hub.store.issueApiToken('test', 'full')}` };
 });
 
 after(() => hub.close());
@@ -121,7 +123,7 @@ test('requests from other sites or other host names are refused', async () => {
           port: hub.httpPort,
           path,
           method,
-          headers: { 'content-type': 'application/json', ...headers },
+          headers: { ...auth, 'content-type': 'application/json', ...headers },
         },
         (res) => {
           res.resume();

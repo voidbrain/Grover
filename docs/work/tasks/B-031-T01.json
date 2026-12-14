@@ -4,11 +4,12 @@
   "parent": "B-031",
   "title": "Owner decides caller authentication for /mcp and the API",
   "goal": "The owner's decision on caller authentication is recorded in B-031",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "The owner picks one, recorded in B-031 with his words: (A) the hub accepts a token for `/mcp` and the API, with a read-only scope for a model client; or (B) Tailscale and the host allowlist stay the only barrier, accepted as a risk",
     "Recommendation: A. Every MCP write tool (pumps, switches, mode) is open to any device on the tailnet today; the agent's caps bound the effect but do not identify the caller",
-    "If A: B-031-T02 builds it. If B: B-031-T02 is dropped and the threat map rows ASI03, LLM06, MCP02 and MCP07 cite the accepted decision instead of the gap"
+    "If A: B-031-T02 builds it. If B: B-031-T02 is dropped and the threat map rows ASI03, LLM06, MCP02 and MCP07 cite the accepted decision instead of the gap",
+    "Owner 2026-12-14 in chat: \"ok token if it is save and forget\". Recorded 2026-12-14: option A, a token for `/mcp` and the API with a read-only scope for a model client, set once and never re-entered (B-031-T02 builds it)"
   ],
   "dependsOn": [],
   "resources": [
@@ -19,18 +20,18 @@
   ],
   "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
   "validation": [
-    "npm run check:work"
+    "Decision recorded 2026-12-14 on B-031"
   ],
   "escalation": [
     "Material scope growth or effort increase goes to the owner before adoption"
   ],
   "effort": {
     "size": "small",
-    "estimate": "15 min owner",
-    "basis": "A choice between two options. Estimated 2026-12-14.",
+    "estimate": "0 remaining",
+    "basis": "A choice between two options. Estimated 2026-12-14. Closed 2026-12-14: the owner chose A.",
     "reviewed": "2026-12-14",
     "agentHours": 0,
-    "ownerHours": 0.25,
+    "ownerHours": 0,
     "ownerKind": "decision"
   },
   "category": "owner-check",
@@ -38,6 +39,10 @@
     {
       "pr": 156,
       "note": "record"
+    },
+    {
+      "pr": 164,
+      "note": "owner answer 2026-12-14 recorded"
     }
   ],
   "areas": [
