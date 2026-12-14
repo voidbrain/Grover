@@ -4,10 +4,11 @@
   "parent": "F-009",
   "title": "Run the browser suite in CI",
   "goal": "CI runs the browser tests on every PR",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A CI job installs the browser and runs the suite",
-    "docs/agents/coverage-guide.md or the README names the command"
+    "docs/agents/coverage-guide.md or the README names the command",
+    "2026-12-14, implemented: the e2e job in .github/workflows/ci.yml runs `npm run e2e` (build, dev stack with agent pi-1 on simulated drivers, all e2e/ specs: pump run, mode switch, axe in light and dark, en and it) on every PR and push to main, in Chromium headless shell only; ~/.cache/ms-playwright is cached by Playwright version, and traces of failed tests are uploaded. The README names the command and the CI job. A throwaway branch with a deliberate failure proved the job fails."
   ],
   "dependsOn": [
     "F-009-T02"
@@ -31,10 +32,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-11-24: 1 h agent including one CI round.",
-    "reviewed": "2026-11-24",
-    "agentHours": 1,
+    "estimate": "0 remaining",
+    "basis": "Done 2026-12-14 at agent speed, about 1 h.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1
@@ -42,5 +43,15 @@
   "category": "code",
   "areas": [
     "maintenance"
+  ],
+  "prs": [
+    {
+      "pr": 148,
+      "note": "e2e job in CI"
+    },
+    {
+      "pr": 147,
+      "note": "throwaway: deliberate failure proves the job fails, closed unmerged"
+    }
   ]
 }

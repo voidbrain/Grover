@@ -113,7 +113,15 @@ export class Agent {
     await this.apply(parsed.data, false);
   }
 
-  async stop(): Promise<void> {
+  private stopping: Promise<void> | null = null;
+
+  /** Stops once: a second call (a repeated SIGINT) waits for the first instead of closing everything again. */
+  stop(): Promise<void> {
+    this.stopping ??= this.doStop();
+    return this.stopping;
+  }
+
+  private async doStop(): Promise<void> {
     if (this.ticker) clearInterval(this.ticker);
     this.feeds.cancel('the agent is stopping');
     await this.actuators.allOff('safety');

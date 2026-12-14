@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 3 | 2 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 3 | 5 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 6 | 8 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 5 | 15 |
 <!-- archive-recap:end -->
@@ -1368,6 +1368,114 @@ nerv chat "quali genetiche ho?"
 <summary>Next action, estimates and evidence</summary>
 
 **Next action / closure evidence:** Closed 2026-12-14: PR #131 merged 2026-12-14; git grep finds no real tailnet host on main; owner decision remove only. 2026-12-14: opened by the full audit (docs/audits/2026-12-14-full.md), PR #125; first step B-027-T01. 2026-12-14: owner decision "remove only": B-027-T01 replaces the real tailnet host with the `<calvary>.ts.net` placeholder; published history is not rewritten.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### B-026
+
+**Probe readings past 5000 return the oldest ones: the 7- and 30-day charts and grover_readings miss the newest days**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: 2026-12-14 closed: fix merged (B-026 PR #127, B-028 PR #133, B-029 PR #134), failing tests committed first, CI green on main.
+
+| | |
+|---|---|
+| **Issue** | store.readings orders by time ascending with LIMIT 5000 (apps/hub/src/store.ts:728). A probe read every 5 minutes (the schedule editor's default) stores 8,640 readings in 30 days, so GET /api/probes/<id>/readings for 30 days returns the oldest 5,000 and drops the newest 12.6 days; at every minute the 7-day view is cut too. The probe page (F-030, 7 days and 30 days) and the MCP tool grover_readings (up to 90 days) show an old window as if it were current, with min, max and average computed on it. Found by the full audit of 2026-12-14 |
+| **Reproduce** | Insert one reading every 5 minutes for 30 days into an in-memory store and call store.readings(probe, now - 30 days): 5000 rows come back and the newest is 12.6 days old (audit script, docs/audits/2026-12-14-full.md, finding 1) |
+| **Check** | A test with more readings than the limit fails on main and passes after the fix: a 30-day request at 1-minute and 5-minute cadence returns the newest readings (downsampled or newest-first, the fix chooses and DESIGN.md's API table says which); the probe page's 30-day stats cover the whole range |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: 2026-12-14 closed: fix merged (B-026 PR #127, B-028 PR #133, B-029 PR #134), failing tests committed first, CI green on main. 2026-12-14: opened by the full audit (docs/audits/2026-12-14-full.md), PR #125; first step B-026-T01. 2026-12-14: B-026-T01 implemented: downsample across the whole range (newest reading per time bucket). The probe page's 30-day stats span the whole range but come from the kept readings, so min and max can miss a spike inside a bucket: follow-up B-028.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### B-028
+
+**Probe page min and max can miss a spike inside a downsampled bucket**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: 2026-12-14 closed: fix merged (B-026 PR #127, B-028 PR #133, B-029 PR #134), failing tests committed first, CI green on main.
+
+| | |
+|---|---|
+| **Issue** | Since B-026 a readings range past 5000 is downsampled to the newest reading of each time bucket, and the probe page (apps/client/src/app/probe-page.ts, stats) computes min, avg and max on those kept readings, so over 30 days at 5-minute cadence a short spike or dip inside a bucket is not in min or max. Found by the design review of B-026 |
+| **Reproduce** | Store 30 days of 5-minute readings with one spike between two kept readings; GET /api/probes/<id>/readings for 30 days: the spike is not in the answer, so the page's max misses it |
+| **Check** | A failing test first: the probe page's 30-day min, max and average equal those of every stored reading in the range (for example a hub stats query or per-bucket min and max), with DESIGN.md's API table updated |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: 2026-12-14 closed: fix merged (B-026 PR #127, B-028 PR #133, B-029 PR #134), failing tests committed first, CI green on main. 2026-12-14: opened; first step B-028-T01. 2026-12-14: B-028-T01 implemented in PR #133: the probe page's stats come from a hub stats query over every stored reading. 2026-12-14: follow-up from the design review: B-029 (the probe page's readings and stats resources have no error state).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### B-029
+
+**Probe page may break when its readings or stats request fails**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: 2026-12-14 closed: fix merged (B-026 PR #127, B-028 PR #133, B-029 PR #134), failing tests committed first, CI green on main.
+
+| | |
+|---|---|
+| **Issue** | apps/client/src/app/probe-page.ts reads `readings.value()` and `stats.value()` with no error guard; an Angular resource in error state throws on `value()`, so a failed `/api/probes/<id>/readings` or `/stats` request may break the page instead of showing an error. Reproduced 2026-12-14 in probe-page.spec.ts: ResourceValueError while rendering. Found by the design review of B-028 (PR #133) |
+| **Reproduce** | Open a probe page while the hub answers 500 for `/api/probes/<id>/stats` (or `/readings`): check whether the page renders or throws |
+| **Check** | A failing test first (probe-page.spec.ts with a hub mock that rejects): the page shows an error message and stays usable |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: 2026-12-14 closed: fix merged (B-026 PR #127, B-028 PR #133, B-029 PR #134), failing tests committed first, CI green on main. 2026-12-14: opened from the design review of PR #133; first step B-029-T01. 2026-12-14: B-029-T01 implemented in PR #134: a bx-alert error state instead of a broken page.
 
 **Estimates:** No remaining effort.
 
