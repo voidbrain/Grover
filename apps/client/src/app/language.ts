@@ -1,8 +1,12 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, registerLocaleData } from '@angular/common';
+import localeIt from '@angular/common/locales/it';
 import { Injectable, inject, signal } from '@angular/core';
 import type { OperatingMode } from '@grover/contracts';
 import type { TankRoleId } from '@grover/contracts/kinds';
-import { type Lang, type MessageKey, messages } from './i18n';
+import { type Lang, type MessageKey, messages, translate } from './i18n';
+
+// DecimalPipe, PercentPipe and DatePipe read this when a template passes the chosen language as their locale.
+registerLocaleData(localeIt, 'it');
 
 const KEY = 'grover.lang';
 
@@ -37,7 +41,7 @@ export class Language {
 
   /** The text for `key` in the chosen language, with `{name}` placeholders filled. Reads the signal, so templates update. */
   t(key: MessageKey, params: Record<string, string | number> = {}): string {
-    return messages[this.lang()][key].replace(/\{(\w+)\}/g, (_, k: string) => String(params[k] ?? `{${k}}`));
+    return translate(this.lang(), key, params);
   }
 
   /** How long ago `at` was, "2 min ago" / "2 min fa"; "never" for no time at all. */
@@ -92,5 +96,19 @@ export class Language {
       second: '2-digit',
       hourCycle: 'h23',
     }).format(ms);
+  }
+
+  /** A calendar day the hub names `YYYY-MM-DD`, as written in the chosen language: 20/11/2026, 2026-11-20. */
+  day(iso: string): string {
+    const [y, m, d] = iso.split('-');
+    return this.lang() === 'it' ? `${d}/${m}/${y}` : iso;
+  }
+
+  /** An instant as local date and time, `HH:mm` with the date as `day` writes it. */
+  stamp(ms: number): string {
+    const d = new Date(ms);
+    const p = (n: number) => String(n).padStart(2, '0');
+    const day = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    return `${this.day(day)} ${p(d.getHours())}:${p(d.getMinutes())}`;
   }
 }

@@ -19,6 +19,10 @@ import {
   toSchedule,
   uniqueId,
 } from './drafts';
+import { type Translate, translate } from '../i18n';
+
+const en: Translate = (key, params) => translate('en', key, params);
+const it_: Translate = (key, params) => translate('it', key, params);
 
 describe('setup drafts', () => {
   it('makes ids from names and keeps them unique', () => {
@@ -77,7 +81,8 @@ describe('setup drafts', () => {
       },
     ];
     for (const p of probes) expect(Probe.parse(toProbe(probeDraft(p), 'r'))).toEqual(p);
-    expect(probeWiring(probes[1]!.binding)).toBe('ADS1115 0x48 ch 2');
+    expect(probeWiring(probes[1]!.binding, en)).toBe('ADS1115 0x48 ch 2');
+    expect(probeWiring(probes[1]!.binding, it_)).toBe('ADS1115 0x48 can. 2');
   });
 
   it('keeps tanks off pots and reads optional alert numbers', () => {
@@ -118,7 +123,7 @@ describe('setup drafts', () => {
       mlPerSecond: 1.5,
     };
     expect(Actuator.parse(toActuator(actuatorDraft(pump), 'r', true))).toEqual(pump);
-    expect(actuatorWiring(pump.binding)).toBe('MCP23017 0x20 pin 3');
+    expect(actuatorWiring(pump.binding, en)).toBe('MCP23017 0x20 pin 3');
 
     const light = toActuator(
       { ...actuatorDraft(), kind: 'light', name: 'Light', id: 'l', driver: 'gpio', pin: 17, mlPerSecond: 2 },
@@ -148,8 +153,11 @@ describe('setup drafts', () => {
     expect(Actuator.parse(toActuator(actuatorDraft(pump), 'r', true))).toEqual(pump);
     const jumpered = toActuator({ ...actuatorDraft(pump), enable: '' }, 'r', true);
     expect(jumpered.binding).toEqual({ driver: 'l298n', i2cBus: 1, i2cAddress: 0x21, in1: 4, in2: 5, enable: null });
-    expect(actuatorWiring(pump.binding)).toBe('L298N on MCP23017 0x21: IN1 4, IN2 5, EN 6');
-    expect(actuatorWiring(jumpered.binding)).toBe('L298N on MCP23017 0x21: IN1 4, IN2 5');
+    expect(actuatorWiring(pump.binding, en)).toBe('L298N on MCP23017 0x21: IN1 4, IN2 5, EN 6');
+    expect(actuatorWiring(jumpered.binding, en)).toBe('L298N on MCP23017 0x21: IN1 4, IN2 5');
+    expect(actuatorWiring(pump.binding, it_)).toBe('L298N su MCP23017 0x21: IN1 4, IN2 5, EN 6');
+    expect(actuatorWiring({ driver: 'gpio', pin: 17, activeLow: true }, it_)).toBe('GPIO 17 (attivo basso)');
+    expect(actuatorWiring({ driver: 'mock' }, it_)).toBe('Simulato');
   });
 
   it('round-trips schedules and reads a list of times', () => {
@@ -190,7 +198,11 @@ describe('setup drafts', () => {
       times: ['07:00', '19:30', '21:00'],
       durationMs: 2000,
     });
-    expect(describeRule(schedules[1]!.rule)).toBe('at 08:00, 20:00 for 2 s');
+    expect(describeRule(schedules[1]!.rule, en)).toBe('at 08:00, 20:00 for 2 s');
+    expect(describeRule(schedules[1]!.rule, it_)).toBe('alle 08:00, 20:00 per 2 s');
+    expect(describeRule({ kind: 'window', from: '06:00', to: '00:00' }, it_)).toBe('acceso 06:00–00:00');
+    expect(describeRule({ kind: 'every', everyMinutes: 5, durationMs: 0 }, it_)).toBe('ogni 5 min');
+    expect(describeRule({ kind: 'dark' }, en)).toBe('off all day');
   });
 
   it('weekdays (F-016): all seven ticked is every day; none is refused; the list words weekdays and weekend apart', () => {
@@ -199,10 +211,13 @@ describe('setup drafts', () => {
     expect(toSchedule({ ...d, id: 'x', targetId: 'light', days: [1, 2, 3, 4, 5, 6, 7] }).days).toBeNull();
     expect(toSchedule({ ...d, id: 'x', targetId: 'light', days: [7, 6] }).days).toEqual([6, 7]);
     expect(Schedule.safeParse(toSchedule({ ...d, id: 'x', targetId: 'light', days: [] })).success).toBe(false);
-    expect(describeDays(null)).toBe('every day');
-    expect(describeDays([1, 2, 3, 4, 5])).toBe('Mon–Fri');
-    expect(describeDays([6, 7])).toBe('Sat, Sun');
-    expect(describeDays([1, 3, 6])).toBe('Mon, Wed · Sat');
+    expect(describeDays(null, en)).toBe('every day');
+    expect(describeDays([1, 2, 3, 4, 5], en)).toBe('Mon–Fri');
+    expect(describeDays([6, 7], en)).toBe('Sat, Sun');
+    expect(describeDays([1, 3, 6], en)).toBe('Mon, Wed · Sat');
+    expect(describeDays(null, it_)).toBe('ogni giorno');
+    expect(describeDays([1, 2, 3, 4, 5], it_)).toBe('Lun–Ven');
+    expect(describeDays([1, 3, 6], it_)).toBe('Lun, Mer · Sab');
   });
 
   it('round-trips rooms; no calendar means no start date', () => {

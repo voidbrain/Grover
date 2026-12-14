@@ -1,8 +1,8 @@
-import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, model, signal } from '@angular/core';
 import type { Calibration, Probe, ProbeKind } from '@grover/contracts';
 import { applyCalibration, calibrationProblem, usableTemp } from '@grover/contracts/kinds';
 import { Hub } from '../hub';
+import { Language } from '../language';
 
 /**
  * Calibration of a saved probe (F-004): read the probe raw while it sits in a reference solution, enter the
@@ -11,42 +11,41 @@ import { Hub } from '../hub';
  */
 @Component({
   selector: 'gr-probe-calibration',
-  imports: [DecimalPipe],
   template: `
     <fieldset class="cal">
-      <legend>Calibration</legend>
+      <legend>{{ lang.t('pc.legend') }}</legend>
       <p class="hint">{{ guide() }}</p>
       @if (points().length) {
         <ul class="points">
           @for (p of points(); track $index) {
             <li>
-              raw {{ p.raw | number: '1.0-4' }} → {{ p.value }}
+              {{ lang.t('pc.point', { raw: lang.num(p.raw, 4), value: lang.num(p.value, 4) }) }}
               @if (p.tempC !== null) {
-                <span class="hint">at {{ p.tempC }} °C</span>
+                <span class="hint">{{ lang.t('pc.atTemp', { temp: lang.num(p.tempC) }) }}</span>
               }
               <span class="hint">{{ p.takenOn }}</span>
-              <button type="button" class="ghost small" (click)="removePoint($index)" [attr.aria-label]="'Remove point ' + ($index + 1)">
-                Remove
+              <button type="button" class="ghost small" (click)="removePoint($index)" [attr.aria-label]="lang.t('pc.removePoint', { n: $index + 1 })">
+                {{ lang.t('pc.remove') }}
               </button>
             </li>
           }
         </ul>
       } @else {
-        <p class="hint">Not calibrated: readings are used as the probe gives them.</p>
+        <p class="hint">{{ lang.t('pc.none') }}</p>
       }
       <div class="row">
-        <button type="button" class="ghost small" [disabled]="reading() || !online()" (click)="readNow()">Read now</button>
+        <button type="button" class="ghost small" [disabled]="reading() || !online()" (click)="readNow()">{{ lang.t('pc.readNow') }}</button>
         @if (!online()) {
-          <span class="hint">The agent is offline: nothing to read.</span>
+          <span class="hint">{{ lang.t('pc.offline') }}</span>
         }
         @if (last(); as l) {
           <span>
-            raw {{ l.raw | number: '1.0-4' }}
+            {{ lang.t('pc.raw', { raw: lang.num(l.raw, 4) }) }}
             @if (l.tempC !== null) {
-              <span class="hint">· water {{ l.tempC }} °C</span>
+              <span class="hint">{{ lang.t('pc.water', { temp: lang.num(l.tempC) }) }}</span>
             }
             @if (calibration(); as c) {
-              <span class="hint">· now reads {{ preview(l.raw, l.tempC, c) }}</span>
+              <span class="hint">{{ lang.t('pc.nowReads', { value: lang.num(preview(l.raw, l.tempC, c), 4) }) }}</span>
             }
           </span>
         }
@@ -54,29 +53,29 @@ import { Hub } from '../hub';
       @if (last()) {
         <div class="row">
           <label class="field">
-            Reference value
+            {{ lang.t('pc.reference') }}
             <input type="text" inputmode="decimal" [value]="reference()" (input)="reference.set($any($event.target).value)" />
           </label>
-          <button type="button" class="small" [disabled]="!canAdd()" (click)="addPoint()">Add point</button>
+          <button type="button" class="small" [disabled]="!canAdd()" (click)="addPoint()">{{ lang.t('pc.addPoint') }}</button>
         </div>
       }
       <div class="row">
         @if (kind() === 'ph') {
           <label class="field">
-            Compensation
+            {{ lang.t('pc.compensation') }}
             <select [value]="compensation()" (change)="setCompensation($any($event.target).value)">
-              <option value="ph">pH (electrode slope by temperature)</option>
-              <option value="none">None</option>
+              <option value="ph">{{ lang.t('pc.compPh') }}</option>
+              <option value="none">{{ lang.t('pc.compNone') }}</option>
             </select>
           </label>
         } @else if (kind() === 'ec') {
-          <span class="hint">EC is referred to 25 °C.</span>
+          <span class="hint">{{ lang.t('pc.ecNote') }}</span>
         }
         @if (compensation() !== 'none') {
           <label class="field">
-            Water temperature from
+            {{ lang.t('pc.tempFrom') }}
             <select [value]="tempProbeId()" (change)="setTempProbe($any($event.target).value)">
-              <option value="">Not compensated</option>
+              <option value="">{{ lang.t('pc.notCompensated') }}</option>
               @for (t of tempProbes(); track t.id) {
                 <option [value]="t.id">{{ t.name }}</option>
               }
@@ -85,7 +84,7 @@ import { Hub } from '../hub';
         }
       </div>
       @if (problem(); as p) {
-        <p class="form-errors" role="alert">Not saved like this: {{ p }}.</p>
+        <p class="form-errors" role="alert">{{ lang.t('pc.notSaved', { problem: p }) }}</p>
       }
       @if (error()) {
         <p class="form-errors" role="alert">{{ error() }}</p>
@@ -128,6 +127,7 @@ import { Hub } from '../hub';
 })
 export class ProbeCalibration {
   private readonly hub = inject(Hub);
+  protected readonly lang = inject(Language);
   readonly probeId = input.required<string>();
   readonly kind = input.required<ProbeKind>();
   /** Whether the tent's agent is online (Read now needs it). */
@@ -163,11 +163,7 @@ export class ProbeCalibration {
     return c ? calibrationProblem(c, this.kind()) : null;
   });
   protected readonly guide = computed(() =>
-    this.kind() === 'ph'
-      ? 'Rinse the probe, put it in buffer pH 7, Read now, enter 7, Add point; then the same with buffer pH 4. Save.'
-      : this.kind() === 'ec'
-        ? 'Put the probe in the calibration solution (e.g. 1.413 mS/cm at 25 °C), Read now, enter its value, Add point. Save.'
-        : 'Read now next to a reference, enter the true value, Add point. Save.',
+    this.lang.t(this.kind() === 'ph' ? 'pc.guidePh' : this.kind() === 'ec' ? 'pc.guideEc' : 'pc.guideOther'),
   );
 
   /** What the probe would report for this raw value, with the agent's own maths and compensation. */
@@ -183,7 +179,7 @@ export class ProbeCalibration {
       this.last.set({ raw: r.raw, tempC: usableTemp(r.tempC) ? r.tempC : null });
     } catch (err) {
       const e = err as { error?: { error?: string }; message?: string };
-      this.error.set(e.error?.error ?? e.message ?? 'Could not read the probe.');
+      this.error.set(e.error?.error ?? e.message ?? this.lang.t('pc.readFailed'));
     } finally {
       this.reading.set(false);
     }

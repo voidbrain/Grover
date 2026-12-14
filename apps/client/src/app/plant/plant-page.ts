@@ -1,16 +1,8 @@
-import { DatePipe, DecimalPipe, PercentPipe } from '@angular/common';
+import { DecimalPipe, PercentPipe } from '@angular/common';
 import { Component, computed, inject, input, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { PlantReport, PlantReportRange } from '@grover/contracts';
-import {
-  PROBE_KINDS,
-  doseTank,
-  generationLabel,
-  geneticsLabel,
-  isPlantClosed,
-  lineage,
-  tankColour,
-} from '@grover/contracts/kinds';
+import { PROBE_KINDS, doseTank, isPlantClosed, lineage, tankColour } from '@grover/contracts/kinds';
 import {
   BxLineChart,
   BxStackedBarChart,
@@ -21,24 +13,16 @@ import {
   linearDomain,
 } from '@voidbrain/bricks/components';
 import { Hub } from '../hub';
-import { dosesPerDay, localStamp } from './plant-charts';
+import type { MessageKey } from '../i18n';
+import { Language } from '../language';
+import { dosesPerDay } from './plant-charts';
 
-const RANGES: { id: PlantReportRange; label: string }[] = [
-  { id: 'day', label: 'Today' },
-  { id: 'week', label: 'Last week' },
-  { id: 'month', label: 'Last month' },
-  { id: 'all', label: 'From start' },
+const RANGES: { id: PlantReportRange; label: MessageKey }[] = [
+  { id: 'day', label: 'plant.today' },
+  { id: 'week', label: 'plant.week' },
+  { id: 'month', label: 'plant.month' },
+  { id: 'all', label: 'plant.all' },
 ];
-
-/** What feeds put in, by the tank they came from. */
-const DOSE_TITLES: Record<string, string> = {
-  water: 'Water',
-  grow: 'Grow',
-  micro: 'Micro',
-  bloom: 'Bloom',
-  ripen: 'Ripen',
-  phDown: 'pH down',
-};
 
 /** One fixed tone (and so pattern order) per dose tank, whichever tanks a range shows. */
 const DOSE_TONES: Record<string, ChartTone> = {
@@ -56,12 +40,12 @@ const DOSE_TONES: Record<string, ChartTone> = {
 const DAY_ORDER = { placed: 0, bloom: 1, flush: 2, phase: 3, harvest: 4, ended: 4 };
 
 const MARKER_TITLES = {
-  placed: 'Into the tent',
-  bloom: 'Switched to bloom',
-  flush: 'Flush started',
-  harvest: 'Harvested',
-  ended: 'Ended (no harvest)',
-};
+  placed: 'plant.mPlaced',
+  bloom: 'plant.mBloom',
+  flush: 'plant.mFlush',
+  harvest: 'plant.mHarvest',
+  ended: 'plant.mEnded',
+} as const satisfies Record<string, MessageKey>;
 
 /** Whole days from one calendar date (YYYY-MM-DD) to another, whatever the browser's time zone. */
 const daysFrom = (a: string, b: string) =>
@@ -69,7 +53,7 @@ const daysFrom = (a: string, b: string) =>
 
 interface LogLine {
   at: number;
-  /** For whole-day events: the grow's date, shown as is (the hub's days, not the browser's). */
+  /** For whole-day events: the grow's date (the hub's days, not the browser's). */
   day?: string;
   what: string;
   detail: string;
@@ -80,17 +64,19 @@ interface LogLine {
 /** A plant's page (F-014): who it is, how its pot held over its time in the tent, what it was given. */
 @Component({
   selector: 'gr-plant-page',
-  imports: [RouterLink, DecimalPipe, PercentPipe, DatePipe, BxLineChart, BxStackedBarChart],
+  imports: [RouterLink, DecimalPipe, PercentPipe, BxLineChart, BxStackedBarChart],
   templateUrl: './plant-page.html',
   styleUrl: './plant-page.scss',
 })
 export class PlantPage {
   private readonly hub = inject(Hub);
+  protected readonly lang = inject(Language);
   readonly id = input.required<string>();
   /** A closed (harvested or ended) plant's "today" is its last day in the tent. */
   protected readonly ranges = computed(() => {
     const p = this.plant();
-    return p && isPlantClosed(p) ? RANGES.map((r) => (r.id === 'day' ? { ...r, label: 'Last day' } : r)) : RANGES;
+    const closed = !!p && isPlantClosed(p);
+    return RANGES.map((r) => ({ id: r.id, label: this.lang.t(closed && r.id === 'day' ? 'plant.lastDay' : r.label) }));
   });
   protected readonly range = signal<PlantReportRange>('all');
 
@@ -103,25 +89,32 @@ export class PlantPage {
     const strain = snap.strains.find((s) => s.id === p.strainId);
     const breeder = snap.breeders.find((b) => b.id === (p.breederId ?? strain?.breederId));
     const mothers = lineage(p.id, snap.plants).map((m) => m.name);
+    const t = (key: MessageKey, params?: Record<string, string | number>) => this.lang.t(key, params);
     return {
       facts: [
         strain?.name,
         breeder?.name,
-        strain ? geneticsLabel(strain.sativaPercent) : null,
-        strain?.thcPercent != null ? `THC ${strain.thcPercent} %` : null,
+        strain?.sativaPercent != null
+          ? t('gen.sativa', { s: Math.round(strain.sativaPercent), i: 100 - Math.round(strain.sativaPercent) })
+          : null,
+        strain?.thcPercent != null ? t('plant.thc', { n: this.lang.num(strain.thcPercent) }) : null,
       ]
         .filter(Boolean)
         .join(' · '),
-      origin: generationLabel(p.generation) + (mothers.length ? ` of ${mothers.join(' ← ')}` : ''),
+      origin: mothers.length
+        ? t('plant.origin', { generation: this.lang.generation(p.generation), mothers: mothers.join(' ← ') })
+        : this.lang.generation(p.generation),
       pot: snap.pots.find((x) => x.id === p.potId)?.name ?? null,
       dates: [
-        ['Started', p.startedOn],
-        ['Into the tent', p.placedOn],
-        ['Bloom', p.bloomOn],
-        ['Flush', p.flushOn],
-        ['Harvested', p.harvestedOn],
-        ['Ended (no harvest)', p.endedOn],
-      ].filter((d): d is [string, string] => !!d[1]),
+        [t('plant.dStarted'), p.startedOn],
+        [t('plant.mPlaced'), p.placedOn],
+        [t('plant.dBloom'), p.bloomOn],
+        [t('plant.dFlush'), p.flushOn],
+        [t('plant.mHarvest'), p.harvestedOn],
+        [t('plant.mEnded'), p.endedOn],
+      ]
+        .filter((d): d is [string, string] => !!d[1])
+        .map(([label, day]) => [label, this.lang.day(day)] as const),
     };
   });
 
@@ -156,7 +149,7 @@ export class PlantPage {
     const p = this.plant();
     if (!r || (p && isPlantClosed(p))) return null;
     const span = r.timeline.at(-1);
-    return span ? { name: span.name, day: daysFrom(span.from, r.to) + 1 } : null;
+    return span ? this.lang.t('plant.phaseDay', { name: span.name, day: daysFrom(span.from, r.to) + 1 }) : null;
   });
 
   /** The readings charts: x in real instants; the template's `timeZone="local"` makes bricks label local time. */
@@ -169,8 +162,8 @@ export class PlantPage {
       r.timeline.map((s) => ({ from: s.fromMs, to: s.toMs, ...pick(s) }));
     const markers: LineChartMarker[] = r.markers.map((m) =>
       m.kind === 'feed'
-        ? { at: m.at, label: `Feed (${m.state})` }
-        : { at: m.at, label: `${MARKER_TITLES[m.kind]} ${m.day}` },
+        ? { at: m.at, label: this.lang.t('plant.feed', { state: this.lang.t(`feedState.${m.state}`) }) }
+        : { at: m.at, label: `${this.lang.t(MARKER_TITLES[m.kind])} ${this.lang.day(m.day)}` },
     );
     const chart = (
       title: string,
@@ -186,7 +179,7 @@ export class PlantPage {
       return {
         title,
         unit,
-        series: [{ name: title, points: points.map((p) => ({ x: p.at, y: p.value, label: localStamp(p.at) })) }],
+        series: [{ name: title, points: points.map((p) => ({ x: p.at, y: p.value, label: this.lang.stamp(p.at) })) }],
         bands: b,
         markers,
         domain,
@@ -195,7 +188,7 @@ export class PlantPage {
     };
     return [
       chart(
-        'Level',
+        this.lang.t('plant.level'),
         kinds?.water_level.unit ?? 'cm',
         r.series.level,
         bands((s) => s.waterLevel),
@@ -216,7 +209,7 @@ export class PlantPage {
         PROBE_KINDS.ph.min,
       ),
       chart(
-        'Water temperature',
+        this.lang.t('plant.waterTemp'),
         kinds?.water_temperature.unit ?? '°C',
         r.series.waterTemp,
         bands((s) => s.waterTemp),
@@ -229,14 +222,20 @@ export class PlantPage {
   protected readonly perDay = computed(() => {
     const r = this.report.value();
     if (!r) return null;
-    const { days, tanks } = dosesPerDay(r.feeds, r.fromMs, r.toMs);
+    const { days, tanks } = dosesPerDay(r.feeds, r.fromMs, r.toMs, this.lang.lang());
     const series: StackedBarSeries[] = tanks.map((t) => ({
-      name: DOSE_TITLES[t.key] ?? t.key,
+      name: this.doseTitle(t.key),
       values: t.values,
       tone: DOSE_TONES[t.key],
     }));
     return { days, series };
   });
+
+  /** A tank's name by the feed key it left (`grow`, `phDown`…). */
+  private doseTitle(key: string): string {
+    const role = doseTank(key);
+    return role ? this.lang.tank(role) : key;
+  }
 
   /** The tent of the plant's pot: its nutrient colours colour the dose bars (F-017). */
   private readonly potRoom = computed(() => {
@@ -251,7 +250,7 @@ export class PlantPage {
       .filter(([, v]) => v > 0)
       .map(([tank, v]) => {
         const role = doseTank(tank);
-        return { tank: DOSE_TITLES[tank] ?? tank, ml: v, colour: role ? tankColour(this.potRoom() ?? {}, role) : null };
+        return { tank: this.doseTitle(tank), ml: v, colour: role ? tankColour(this.potRoom() ?? {}, role) : null };
       });
     const most = Math.max(1, ...rows.map((r) => r.ml));
     return rows.map((r) => ({ ...r, share: r.ml / most }));
@@ -263,20 +262,33 @@ export class PlantPage {
     const lines: LogLine[] = [];
     for (const f of r.feeds) {
       const ml = Object.values(f.ml ?? {}).reduce((a, v) => a + v, 0);
-      const ec = f.ecBefore !== null ? `EC ${f.ecBefore}${f.ecAfter !== null ? ` → ${f.ecAfter}` : ''}` : null;
-      const ph = f.phBefore !== null ? `pH ${f.phBefore}${f.phAfter !== null ? ` → ${f.phAfter}` : ''}` : null;
-      const given = f.batchLiters !== null ? `${f.batchLiters} L, ${Math.round(ml * 10) / 10} mL` : null;
+      const n = (v: number) => this.lang.num(v);
+      const ec = f.ecBefore !== null ? `EC ${n(f.ecBefore)}${f.ecAfter !== null ? ` → ${n(f.ecAfter)}` : ''}` : null;
+      const ph = f.phBefore !== null ? `pH ${n(f.phBefore)}${f.phAfter !== null ? ` → ${n(f.phAfter)}` : ''}` : null;
+      const given = f.batchLiters !== null ? `${n(f.batchLiters)} L, ${n(Math.round(ml * 10) / 10)} mL` : null;
       lines.push({
         at: f.requestedAt,
-        what: `Feed ${f.state}`,
+        what: this.lang.t('plant.feedLine', { state: this.lang.t(`feedState.${f.state}`) }),
         detail: [given, ec, ph, f.state === 'done' ? null : f.message].filter(Boolean).join(' · '),
       });
     }
     for (const s of r.timeline)
-      lines.push({ at: s.fromMs, day: s.from, what: `Phase: ${s.name}`, detail: '', order: DAY_ORDER.phase });
+      lines.push({
+        at: s.fromMs,
+        day: s.from,
+        what: this.lang.t('plant.phase', { name: s.name }),
+        detail: '',
+        order: DAY_ORDER.phase,
+      });
     for (const m of r.markers)
       if (m.kind !== 'feed')
-        lines.push({ at: m.at, day: m.day, what: MARKER_TITLES[m.kind], detail: '', order: DAY_ORDER[m.kind] });
+        lines.push({
+          at: m.at,
+          day: m.day,
+          what: this.lang.t(MARKER_TITLES[m.kind]),
+          detail: '',
+          order: DAY_ORDER[m.kind],
+        });
     return lines.sort((a, b) => b.at - a.at || (b.order ?? 0) - (a.order ?? 0));
   });
 }

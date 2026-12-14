@@ -372,7 +372,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟣 Very large | 17 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-104-T03 — Plant page and its charts in Italian and English, numbers and dates by language (Planned).
+💻 **→** Next: F-104-T03 — Plant page and its charts in Italian and English, numbers and dates by language (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -384,9 +384,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-104-t03"></a>F-104-T03 — Plant page and its charts in Italian and English, numbers and dates by language | — | 0 h | 3 h | Planned | — | [F-104-T07](#f-104-t07) | app | — |
-| 🟡 Medium | <a id="f-104-t04"></a>F-104-T04 — Setup page, rooms, calendars, schedules, pots and actuators in Italian and English | — | 0 h | 4 h | Planned | — | [F-104-T07](#f-104-t07) | app | — |
-| 🟡 Medium | <a id="f-104-t05"></a>F-104-T05 — Probe editor and calibration, plants and strains, form errors in Italian and English | — | 0 h | 4 h | Planned | — | [F-104-T07](#f-104-t07) | app | — |
+| 🟡 Medium | <a id="f-104-t03"></a>F-104-T03 — Plant page and its charts in Italian and English, numbers and dates by language | — | 0 h | 3 h | Implemented; verification pending | — | [F-104-T07](#f-104-t07) | app | [PR #171](https://github.com/voidbrain/Grover/pull/171) recorded |
+| 🟡 Medium | <a id="f-104-t04"></a>F-104-T04 — Setup page, rooms, calendars, schedules, pots and actuators in Italian and English | — | 0 h | 4 h | Implemented; verification pending | — | [F-104-T07](#f-104-t07) | app | [PR #172](https://github.com/voidbrain/Grover/pull/172) recorded |
+| 🟡 Medium | <a id="f-104-t05"></a>F-104-T05 — Probe editor and calibration, plants and strains, form errors in Italian and English | — | 0 h | 4 h | Implemented; verification pending | — | [F-104-T07](#f-104-t07) | app | [PR #173](https://github.com/voidbrain/Grover/pull/173) recorded |
 | 🟡 Medium | <a id="f-104-t06"></a>F-104-T06 — Hub-made texts the client shows in Italian: alerts, refusals, probe kind names | — | 0 h | 4 h | Planned | — | [F-104-T07](#f-104-t07) | app | — |
 | 🟡 Medium | <a id="f-104-t07"></a>F-104-T07 — Italian sweep: no English left, style guide voice, screenshots in both languages | — | 0 h | 2 h | Planned | [F-104-T03](#f-104-t03), [F-104-T04](#f-104-t04), [F-104-T05](#f-104-t05), [F-104-T06](#f-104-t06) | — | app | — |
 | 🟣 Very large | **Total** | — | 0 h (0 of 7 steps recorded) | 17 h | 2 of 7 completed | | | | |
@@ -407,7 +407,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-104-T01: [PR #135](https://github.com/voidbrain/Grover/pull/135) recorded; [PR #137](https://github.com/voidbrain/Grover/pull/137) built by a NERV API job (claude-sdk, Sonnet) · F-104-T02: [PR #139](https://github.com/voidbrain/Grover/pull/139) started by a NERV API job (timed out); finished after review. — |
+| PR / evidence | Steps: F-104-T01: [PR #135](https://github.com/voidbrain/Grover/pull/135) recorded; [PR #137](https://github.com/voidbrain/Grover/pull/137) built by a NERV API job (claude-sdk, Sonnet) · F-104-T02: [PR #139](https://github.com/voidbrain/Grover/pull/139) started by a NERV API job (timed out); finished after review · F-104-T03: [PR #171](https://github.com/voidbrain/Grover/pull/171) recorded · F-104-T04: [PR #172](https://github.com/voidbrain/Grover/pull/172) recorded · F-104-T05: [PR #173](https://github.com/voidbrain/Grover/pull/173) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
