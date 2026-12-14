@@ -4,7 +4,7 @@
   "parent": "F-020",
   "title": "Move the client from bricks 0.5.0 to the current release",
   "goal": "apps/client pins the current @voidbrain/bricks release (0.32.0 on 2026-12-13), so the primitives of F-020-T03 are available",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "apps/client/package.json and package-lock.json pin the current @voidbrain/bricks release (0.32.0 on 2026-12-13, or newer when the step starts); its peer range (@angular/core ^22.3.0 on 0.32.0) is met",
     "The Grover theme still sets every bricks semantic token of that release (theme.spec.ts against SEMANTIC_TOKENS); token renames or removals between 0.5.0 and that release are applied, with no local override of a bricks component",
