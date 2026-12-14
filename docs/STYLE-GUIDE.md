@@ -117,6 +117,22 @@ The client is moving to 🧱 bricks (`@voidbrain/bricks`, [F-020](BACKLOG.md#f-0
 | Pump control, rig map, nutrient bars and `.swatch`, schedule-days fieldset, `.form-grid` | none | Grover-only: hardware- and grow-specific, or one layout |
 | genUI surfaces (`BxSurface` and the four cards) | — | Not used: the client has no model output to render |
 
+## UI families
+
+<!-- harness: a project with UI. One row per family of drawn things: a step or item, a group of them, a panel, a side panel or dialog, a table, a chart, a status mark. Name the one shared part that draws it (the shared library's part first, else this project's), its sizes or variants, and any project-local exception with its reason (also in the work's record). The audit's code area reads this list; a shared library keeps its own list, which consuming projects point at. A project without UI deletes this section. -->
+
+From the Bricks mapping below (F-020); 🧱 Bricks keeps its own family list.
+
+| Family | Shared part | Sizes or variants | Local exceptions (reason) |
+|---|---|---|---|
+| Item card (room, pot, plant; setup editor) | Bricks `BxCard` | `label` | — |
+| Status mark (agent, connection) | Bricks `BxBadge` | tones accent, ok, warn, danger, info; `live` | — |
+| Chart (readings, probe page, given per day) | Bricks `bx-line-chart`, `bx-stacked-bar-chart` | time axis, phase target bands | — |
+| Button, form field, switch | Grover globals `button`, `.field`, `.toggle` | primary, `.ghost`, `.danger`, `.small` | Grover-only while Bricks lacks them (Bricks mapping) |
+| Table (setup pages) | Grover global `.table` | — | Grover-only while Bricks lacks it (Bricks mapping) |
+| Segmented control; probe and tank tiles | Grover globals `.segmented`, tiles | compact tiles | Not in Bricks; to contribute (F-020-T07) |
+| Rig map, pump control, nutrient bars | `apps/client/src/app/map/`, `room/pump-control.ts` | — | Hardware- and grow-specific |
+
 ## Accessibility
 
 - Every interactive element is reachable and operable by keyboard, with a visible focus and an accessible name (`.sr-only` labels on pump amounts and switches).
