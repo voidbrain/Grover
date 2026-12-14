@@ -1,4 +1,4 @@
-import { resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
 export interface HubConfig {
   dbPath: string;
@@ -20,6 +20,10 @@ export interface HubConfig {
   allowedOrigins: string[];
   /** How long a command waits for the agent's ack. */
   commandTimeoutMs: number;
+  /** Where the daily backup goes (F-026-T01), `backups` next to the database unless set; off the SD card if you can. */
+  backupDir: string;
+  /** How many daily copies to keep. */
+  backupKeep: number;
 }
 
 const env = (name: string): string | undefined => process.env[name] || undefined;
@@ -30,7 +34,7 @@ const list = (value: string | undefined): string[] =>
     .filter(Boolean);
 
 export function loadConfig(overrides: Partial<HubConfig> = {}): HubConfig {
-  return {
+  const config = {
     dbPath: resolve(env('GROVER_DB') ?? 'data/hub.sqlite'),
     httpHost: env('GROVER_HTTP_HOST') ?? '127.0.0.1',
     httpPort: Number(env('GROVER_HTTP_PORT') ?? 8080),
@@ -41,6 +45,12 @@ export function loadConfig(overrides: Partial<HubConfig> = {}): HubConfig {
     allowedHosts: list(env('GROVER_ALLOWED_HOSTS')),
     allowedOrigins: list(env('GROVER_ALLOWED_ORIGINS')),
     commandTimeoutMs: Number(env('GROVER_COMMAND_TIMEOUT_MS') ?? 10_000),
+    backupDir: env('GROVER_BACKUP_DIR') ? resolve(env('GROVER_BACKUP_DIR')!) : '',
+    backupKeep: Number(env('GROVER_BACKUP_KEEP') ?? 7),
     ...overrides,
   };
+  if (!Number.isInteger(config.backupKeep) || config.backupKeep < 1)
+    throw new Error(`GROVER_BACKUP_KEEP must be a whole number of at least 1, not ${String(config.backupKeep)}`);
+  // Unset: `backups` next to the database.
+  return { ...config, backupDir: config.backupDir || join(dirname(config.dbPath), 'backups') };
 }
