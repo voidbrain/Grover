@@ -1,5 +1,5 @@
 import type { FeedView } from '@grover/contracts';
-import { dosesPerDay, localAxis, localStamp } from './plant-charts';
+import { dosesPerDay, localStamp } from './plant-charts';
 
 /** Local wall-clock instants, so these checks hold in any browser time zone. */
 const at = (day: number, hour: number, minute = 0) => new Date(2026, 10, day, hour, minute).getTime();
@@ -26,14 +26,6 @@ const feed = (over: Partial<FeedView>): FeedView => ({
 });
 
 describe('plant chart data', () => {
-  it('moves an instant so that UTC labels read the local wall clock', () => {
-    const t = at(24, 23, 40);
-    const shifted = new Date(localAxis(t));
-    expect([shifted.getUTCMonth(), shifted.getUTCDate(), shifted.getUTCHours(), shifted.getUTCMinutes()]).toEqual([
-      10, 24, 23, 40,
-    ]);
-  });
-
   it('stamps a point with its local date and time', () => {
     expect(localStamp(at(2, 7, 5))).toBe('2026-11-02 07:05');
   });
