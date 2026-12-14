@@ -42,5 +42,11 @@
   "category": "owner-check",
   "areas": [
     "alerts"
+  ],
+  "prs": [
+    {
+      "pr": 155,
+      "note": "record"
+    }
   ]
 }
