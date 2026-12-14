@@ -18,7 +18,7 @@
     "dev": "node tools/dev.ts",
     "client": "npm --workspace apps/client start",
     "build": "npm --workspace apps/client run build",
-    "test": "node --test --test-reporter=./tools/quiet-reporter.mjs --test-reporter-destination=stdout --test-reporter=spec --test-reporter-destination=.test-report.txt 'packages/*/test/*.test.ts' 'apps/hub/test/*.test.ts' 'apps/agent/test/*.test.ts'",
+    "test": "node --test --test-reporter=./tools/quiet-reporter.mjs --test-reporter-destination=stdout --test-reporter=spec --test-reporter-destination=.test-report.txt 'packages/*/test/*.test.ts' 'apps/hub/test/*.test.ts' 'apps/agent/test/*.test.ts' 'tools/test/*.test.mjs'",
     "test:client": "npm --workspace apps/client test -- --watch=false",
     "e2e": "npm run build && playwright test -c e2e/playwright.config.ts",
     "typecheck": "tsc -p tsconfig.json && tsc -p apps/client/tsconfig.app.json --noEmit && tsc -p apps/client/tsconfig.spec.json --noEmit",
