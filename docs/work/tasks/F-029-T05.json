@@ -46,6 +46,10 @@
     {
       "pr": 165,
       "note": "localStamp kept, owner decides"
+    },
+    {
+      "pr": 163,
+      "note": "closing sweep 2026-12-14"
     }
   ],
   "areas": [
