@@ -81,3 +81,11 @@ Merge train #146: #143, #145, merged together from main and tested by one CI run
 ## 2026-12-14 — main `f334bb9`
 
 Closing sweep, records only ([#153](https://github.com/voidbrain/Grover/pull/153)): PRs #130–#150 merged on green CI (main run 49318625424, e2e 19 passed; no retried test). Closed B-030, F-009, F-021, F-105 and the steps F-008-T05, F-008-T06, F-020-T09, F-024-T01, F-026-T01, F-027-T01, F-103-T01, F-104-T02. Kept implemented: F-030-T02, F-033-T01, F-104-T01.
+
+## 2026-12-14 — merge train #162
+
+Merge train #162: #156, #157, #158, #159, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-14 — merge train #168
+
+Merge train #168: #167, #161, #165, #166, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.

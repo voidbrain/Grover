@@ -50,5 +50,12 @@
   ],
   "areas": [
     "bricks-adoption"
+  ],
+  "relates": [
+    {
+      "step": "F-029-T04",
+      "kind": "distinct",
+      "why": "The same check on the probe page chart, a different page from the plant page charts."
+    }
   ]
 }

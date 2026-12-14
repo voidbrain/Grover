@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "id": "F-032-T03",
+  "parent": "F-032",
+  "title": "A direct command overrides dark; a timer never does",
+  "goal": "Owner 2026-12-14: \"Dark wins (today): the light stays off but a command (not a timer) can still light up, activate etc.\"",
+  "status": "implemented",
+  "acceptance": [
+    "Failing tests first: a timed switch-on during dark is refused by the hub; a direct command during dark is obeyed and holds that day",
+    "The agent keeps a timed light off under dark; once a hand-lit light is off, dark holds again"
+  ],
+  "dependsOn": [
+    "F-032-T01"
+  ],
+  "resources": [
+    "apps/hub/src/**",
+    "apps/agent/src/**",
+    "apps/hub/test/**",
+    "apps/agent/test/**",
+    "docs/DESIGN.md",
+    "docs/work/records/F-032.md"
+  ],
+  "capabilities": [
+    "typescript"
+  ],
+  "escalation": [
+    "Material scope growth goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-14: one agent rule, one hub refusal, tests. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 1,
+    "ownerHours": 0,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
+  },
+  "category": "code",
+  "areas": [
+    "app"
+  ],
+  "prs": [
+    {
+      "pr": 166,
+      "note": "implemented"
+    }
+  ]
+}

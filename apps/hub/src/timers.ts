@@ -66,9 +66,9 @@ export class Timers {
     try {
       target = this.wanted(t);
       const res = await this.commands.switch(t.actuatorId, target, 'timer');
-      this.store.closeTimer(
+      this.commands.closeTimer(
         t.id,
-        this.now(),
+        t.roomId,
         res.ok ? `reverted: ${target ? 'on' : 'off'}` : `not reverted: ${res.error}`,
       );
       this.alerts.clear(key);
@@ -91,7 +91,7 @@ export class Timers {
         });
         return;
       }
-      this.store.closeTimer(t.id, this.now(), `not reverted: ${(err as Error).message}`);
+      this.commands.closeTimer(t.id, t.roomId, `not reverted: ${(err as Error).message}`);
       this.alerts.clear(key);
     }
   }

@@ -4,19 +4,21 @@
   "parent": "F-008",
   "title": "Evaluate sharing NERV's Web Push code with Grover (blocks criterion) before the port",
   "goal": "A recorded outcome: the push code becomes the first 🧊 Blocks package, or Grover keeps a copy with a test that both stay equal",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner, 2026-12-14 (chat): \"Built-in node:crypto, porting 𖣂 NERV's own code. evaluate if blocks, shared code.\" and \"bricks is for shared UI parts, blocks would be for shared logic\"",
     "Applies the blocks criterion of 🚦 Coordinator docs/DOMAINS.md (\"The blocks criterion\", coordinator:F-012): code imported by two or more projects goes to a blocks package; before then it stays in the project that has it. NERV's `src/push.ts` (VAPID signing, aes128gcm with node:crypto) plus Grover's port would be the same code in two projects",
     "Says why 🧱 Bricks is not the home: Bricks holds shared UI parts only, and this is server push code",
     "Outcome A, if the criterion is met: \"the first 🧊 Blocks package: web push\" (`voidbrain/blocks`, a monorepo of shared domain logic); creating the repository is an owner step, recorded with its ID, and F-008-T07 imports the package. Outcome B, otherwise: F-008-T07 ports a copy and adds a test that fails when Grover's copy and NERV's differ, with the NERV commit it was copied from",
-    "Searched first: no shared-push record in the Grover, 𖣂 NERV or 🚦 Coordinator backlogs on 2026-12-14; the outcome names any record it opens in another repository by its ID"
+    "Searched first: no shared-push record in the Grover, 𖣂 NERV or 🚦 Coordinator backlogs on 2026-12-14; the outcome names any record it opens in another repository by its ID",
+    "Outcome 2026-12-14: docs/decisions/web-push-shared-code.md. Only the protocol half of NERV's push code (VAPID, RFC 8291, the send and its result) is shared; subscriptions, key storage, payloads and retries differ and stay per project. The criterion is met: recommendation A, `@voidbrain/web-push` in 🧊 Blocks. The owner chooses in F-008-T09; no record opened in another repository until then"
   ],
   "dependsOn": [
     "F-008-T05"
   ],
   "resources": [
-    "docs/work/records/F-008.md"
+    "docs/work/records/F-008.md",
+    "docs/decisions/web-push-shared-code.md"
   ],
   "capabilities": [
     "bounded-edit"
@@ -43,6 +45,10 @@
     {
       "pr": 154,
       "note": "record"
+    },
+    {
+      "pr": 155,
+      "note": "implemented: decision note"
     }
   ]
 }

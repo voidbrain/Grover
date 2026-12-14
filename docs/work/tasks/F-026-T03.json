@@ -4,9 +4,10 @@
   "parent": "F-026",
   "title": "Owner: choose where the off-host copy goes",
   "goal": "The owner picks the destination for the off-host copy",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "The owner chooses one option (another machine on the network via a file share, a cloud bucket, or nerv:F-062's off-host mechanism); the choice is recorded here with the date"
+    "The owner chooses one option (another machine on the network via a file share, a cloud bucket, or nerv:F-062's off-host mechanism); the choice is recorded here with the date",
+    "Owner 2026-12-14 in chat, asked where the off-host backup copies go: \"iCloud Drive\". Recorded 2026-12-14: none of the three listed options as written; the copy goes to `~/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/grover/` (shared pattern `~/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/<repo>/`, also blueprints:F-003 and fpvbuddy:F-016), encrypted; docs/decisions/off-host-backup.md has the reasons"
   ],
   "dependsOn": [
     "F-026-T01"
@@ -21,18 +22,18 @@
   ],
   "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
   "validation": [
-    "The choice is recorded on F-026"
+    "Decision recorded 2026-12-14 on F-026 and in docs/decisions/off-host-backup.md"
   ],
   "escalation": [
     "Material scope growth or effort increase goes to the owner before adoption"
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h owner",
-    "basis": "One decision; the options page is written by T01. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement.",
-    "reviewed": "2026-11-26",
+    "estimate": "0 remaining",
+    "basis": "One decision; the options page is written by T01. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement. Closed 2026-12-14: the owner answered \"iCloud Drive\".",
+    "reviewed": "2026-12-14",
     "agentHours": 0,
-    "ownerHours": 0.25,
+    "ownerHours": 0,
     "baselineAgentHours": 0,
     "estimateAgentHours": 0,
     "ownerKind": "decision"
@@ -42,6 +43,10 @@
     {
       "pr": 52,
       "note": "plan"
+    },
+    {
+      "pr": 161,
+      "note": "owner answer 2026-12-14 recorded"
     }
   ],
   "areas": [
