@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "F-026-T06",
+  "parent": "F-026",
+  "title": "Owner: turn on iCloud Drive on the Mac, keep the backup key, load the pull job",
+  "goal": "The encrypted copy lands in iCloud Drive every night",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-14 in chat, asked where the off-host backup copies go: \"iCloud Drive\"",
+    "Owner 2026-12-14 in chat, asked whether a personal iCloud account is fine on this work Mac: \"i will try\". The step stays the owner's; the iCloud Drive check and how to turn it on stay as written",
+    "Checked 2026-12-14 by the agent: `~/Library/Mobile Documents/com~apple~CloudDocs` does not exist on this Mac, so iCloud Drive is off or the Mac is not signed in to iCloud",
+    "1. Paste in Terminal: `ls -d \"$HOME/Library/Mobile Documents/com~apple~CloudDocs\"`. Expected: the path is printed. If it says `No such file or directory`: System Settings > your name > iCloud > iCloud Drive > turn on (sign in with your Apple ID first if asked), wait a minute, paste again",
+    "2. Save the backup private key the agent shows you (F-026-T04) in your password manager as \"Grover backup key\". Expected: you can open it there; without it no copy can be restored",
+    "3. Paste: `mkdir -p \"$HOME/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/grover\" && launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.voidbrain.grover-backup-pull.plist && launchctl kickstart gui/$(id -u)/io.voidbrain.grover-backup-pull; sleep 20; ls \"$HOME/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/grover\"`. Expected: at least one `hub-<date>` encrypted file is listed; if macOS asks whether the job may access iCloud Drive, click Allow and paste the kickstart again",
+    "Tell the agent in a Grover session: `F-026-T06 done` and paste the listing; the agent records it here"
+  ],
+  "dependsOn": [
+    "F-026-T04"
+  ],
+  "resources": [
+    "README.md",
+    "docs/work/records/F-026.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The listing the owner pastes, recorded here with the date"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner",
+    "basis": "Estimated 2026-12-14: an iCloud Drive switch, a key saved, one pasted command. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "procedure"
+  },
+  "category": "owner-check",
+  "prs": [
+    {
+      "pr": 161,
+      "note": "owner answer 2026-12-14 recorded"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ],
+  "ownerLink": "docs/decisions/off-host-backup.md"
+}
