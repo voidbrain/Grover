@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `bda4259`. Reconciliation sweep: PRs #126–#129 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 74 h agent + 11.5 h owner across 69 open steps of 26 features and 4 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 73 h agent + 11.5 h owner across 70 open steps of 26 features and 5 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -667,6 +667,97 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="b-030"></a>[🐞 B-030](#top)
+
+**Dev stack crashes on shutdown: the agent closes its outbox twice**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-030-T01 — Failing test, then stop the agent once (Planned).
+
+| | |
+|---|---|
+| **Issue** | Stopping npm run dev (Playwright sends SIGINT at the end of npm run e2e) throws 'Error: database is not open' (ERR_INVALID_STATE) from Outbox.close via Agent.stop: tools/dev.ts runs agent.stop() on every SIGINT, and a second SIGINT (npm forwards the signal it also receives) closes the already closed outbox. Seen 2026-12-14 in 2 of 3 full e2e runs (F-009-T02). |
+| **Reproduce** | npm run e2e (all specs) and read the [WebServer] lines after the run; or start npm run dev and send SIGINT twice |
+| **Check** | A failing test first: a second Agent.stop() (or a second SIGINT in dev.ts) does not throw; the e2e run ends without the error |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-030-t01"></a>B-030-T01 — Failing test, then stop the agent once | — | 0 h | 1 h | Planned | app | [PR #144](https://github.com/voidbrain/Grover/pull/144) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-030.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-030-T01: [PR #144](https://github.com/voidbrain/Grover/pull/144) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### <a id="f-009"></a>[✨ F-009](#top)
+
+**Browser tests and accessibility checks for the client**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-009-T02 — Browser scenarios: run a pump, switch the mode, axe scan (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | The client has unit tests only; no browser test exercises the dashboard against a running hub, and the AXE requirement in the Angular rules is unchecked. |
+| **Reproduce** | `npm run test:client` runs Vitest only; CI has no browser job. |
+| **Check** | A Playwright suite starts `npm run dev`, checks the dashboard renders the demo room, runs a pump and switches the mode, and passes an axe scan; CI runs it. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-009-t02"></a>F-009-T02 — Browser scenarios: run a pump, switch the mode, axe scan | 2 h | 0 h | 0 h | Implemented; verification pending | — | [F-009-T03](#f-009-t03) | maintenance | [PR #144](https://github.com/voidbrain/Grover/pull/144) browser scenarios and axe scan |
+| 🟢 Small | <a id="f-009-t03"></a>F-009-T03 — Run the browser suite in CI | 1 h | 0 h | 1 h | Planned | [F-009-T02](#f-009-t02) | — | maintenance | — |
+| 🟢 Small | **Total** | 5 h | 0 h (0 of 3 steps recorded) | 1 h | 1 of 3 completed | | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-009-t01"></a>F-009-T01 — Playwright against the dev stack: the dashboard renders the demo tent | 2 h | 0 h | Completed | [PR #48](https://github.com/voidbrain/Grover/pull/48) npm run e2e and the dashboard test |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-009.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-009-T01: [PR #48](https://github.com/voidbrain/Grover/pull/48) npm run e2e and the dashboard test · F-009-T02: [PR #144](https://github.com/voidbrain/Grover/pull/144) browser scenarios and axe scan. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-24 |
+| Verification | Pending |
+| Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
 ### <a id="f-021"></a>[✨ F-021](#top)
 
 **Full audit and audit enforcement**
@@ -894,56 +985,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-14 |
 | Verification | Pending |
 | Reviewed | 2026-12-14 |
-
-</details>
-
----
-
-### <a id="f-009"></a>[✨ F-009](#top)
-
-**Browser tests and accessibility checks for the client**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-009-T02 — Browser scenarios: run a pump, switch the mode, axe scan (Planned).
-
-| | |
-|---|---|
-| **Issue** | The client has unit tests only; no browser test exercises the dashboard against a running hub, and the AXE requirement in the Angular rules is unchecked. |
-| **Reproduce** | `npm run test:client` runs Vitest only; CI has no browser job. |
-| **Check** | A Playwright suite starts `npm run dev`, checks the dashboard renders the demo room, runs a pump and switches the mode, and passes an axe scan; CI runs it. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-009-t02"></a>F-009-T02 — Browser scenarios: run a pump, switch the mode, axe scan | 2 h | 0 h | 2 h | Planned | — | [F-009-T03](#f-009-t03) | maintenance | — |
-| 🟢 Small | <a id="f-009-t03"></a>F-009-T03 — Run the browser suite in CI | 1 h | 0 h | 1 h | Planned | [F-009-T02](#f-009-t02) | — | maintenance | — |
-| 🟡 Medium | **Total** | 5 h | 0 h (0 of 3 steps recorded) | 3 h | 1 of 3 completed | | | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-009-t01"></a>F-009-T01 — Playwright against the dev stack: the dashboard renders the demo tent | 2 h | 0 h | Completed | [PR #48](https://github.com/voidbrain/Grover/pull/48) npm run e2e and the dashboard test |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-009.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-009-T01: [PR #48](https://github.com/voidbrain/Grover/pull/48) npm run e2e and the dashboard test. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-11-24 |
-| Verification | Pending |
-| Reviewed | 2026-11-27 |
 
 </details>
 
