@@ -4,10 +4,11 @@
   "parent": "F-021",
   "title": "Next audit as kind full",
   "goal": "A full audit report with a valid manifest",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The next audit (the 2026-11-25 delivery audit is scoped; due 2026-12-02) is run as `kind: full` per docs/agents/audit.md: all eight areas checked, report and manifest in docs/audits/",
-    "Actionable findings are recorded on the owning backlog"
+    "Actionable findings are recorded on the owning backlog",
+    "2026-12-14, implemented: docs/audits/2026-12-14-full.md and its kind full manifest on main be2962b, all eight areas checked; check:audits lists every area fresh. Findings recorded: B-026 (readings past 5000 return the oldest), B-027 (tailnet name in a public page); F-033-T01 and B-024 stale states left to the next reconciliation; F-009-T03 already owns the browser suite in CI"
   ],
   "dependsOn": [],
   "resources": [
