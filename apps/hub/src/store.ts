@@ -725,12 +725,34 @@ export class Store {
       ) > 0
     );
   }
+  /**
+   * The probe's readings in the range, oldest first. Past `limit`, the range is cut into at most `limit` equal time
+   * buckets and each keeps its newest reading, so the answer still spans the whole range and ends at the newest one.
+   */
   readings(probeId: string, since: number, until = Number.MAX_SAFE_INTEGER, limit = 5000): Reading[] {
-    return (
-      this.db
-        .prepare('SELECT * FROM readings WHERE probe_id = ? AND at >= ? AND at <= ? ORDER BY at LIMIT ?')
-        .all(probeId, since, until, limit) as Row[]
-    ).map((r) => ({
+    const span = this.db
+      .prepare(
+        'SELECT COUNT(*) AS n, MIN(at) AS first, MAX(at) AS last FROM readings WHERE probe_id = ? AND at >= ? AND at <= ?',
+      )
+      .get(probeId, since, until) as Row;
+    const rows =
+      Number(span['n']) <= limit
+        ? this.db
+            .prepare('SELECT * FROM readings WHERE probe_id = ? AND at >= ? AND at <= ? ORDER BY at')
+            .all(probeId, since, until)
+        : this.db
+            .prepare(
+              `SELECT probe_id, MAX(at) AS at, value FROM readings WHERE probe_id = ? AND at >= ? AND at <= ?
+               GROUP BY CAST((at - ?) / ? AS INTEGER) ORDER BY at`,
+            )
+            .all(
+              probeId,
+              since,
+              until,
+              Number(span['first']),
+              Math.floor((Number(span['last']) - Number(span['first'])) / limit) + 1,
+            );
+    return (rows as Row[]).map((r) => ({
       probeId: String(r['probe_id']),
       at: Number(r['at']),
       value: Number(r['value']),

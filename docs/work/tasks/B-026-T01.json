@@ -4,9 +4,10 @@
   "parent": "B-026",
   "title": "Failing test for a range past the limit, then return the whole range (downsample or newest window) and update DESIGN.md's API table",
   "goal": "Failing test for a range past the limit, then return the whole range (downsample or newest window) and update DESIGN.md's API table",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A test with more readings than the limit fails on main and passes after the fix: a 30-day request at 1-minute and 5-minute cadence returns the newest readings (downsampled or newest-first, the fix chooses and DESIGN.md's API table says which); the probe page's 30-day stats cover the whole range"
+    "A test with more readings than the limit fails on main and passes after the fix: a 30-day request at 1-minute and 5-minute cadence returns the newest readings (downsampled or newest-first, the fix chooses and DESIGN.md's API table says which); the probe page's 30-day stats cover the whole range",
+    "2026-12-14, implemented: test apps/hub/test/readings-window.test.ts (committed first, fails on main); store.readings past its limit keeps the newest reading of each of at most 5000 equal time buckets, so 30 days at 1- and 5-minute cadence span the whole range and end at the newest reading; DESIGN.md's API table says so. The probe page's stats are computed on the downsampled range (min and max of the kept readings)."
   ],
   "dependsOn": [],
   "resources": [
