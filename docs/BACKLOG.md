@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `bda4259`. Reconciliation sweep: PRs #126–#129 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 72 h agent + 11.5 h owner across 70 open steps of 26 features and 5 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 67 h agent + 11.5 h owner across 67 open steps of 26 features and 2 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -231,47 +231,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-103-T01: [PR #130](https://github.com/voidbrain/Grover/pull/130) Harness v14.1.0 reconcile · F-103-T02: [PR #130](https://github.com/voidbrain/Grover/pull/130) Harness v14.1.0 reconcile. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-14 |
-| Verification | Pending |
-| Reviewed | 2026-12-14 |
-
-</details>
-
----
-
-### <a id="b-026"></a>[🐞 B-026](#top)
-
-**Probe readings past 5000 return the oldest ones: the 7- and 30-day charts and grover_readings miss the newest days**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-026-T01 — Failing test for a range past the limit, then return the whole range (downsample or newest window) and update DESIGN.md's API table (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | store.readings orders by time ascending with LIMIT 5000 (apps/hub/src/store.ts:728). A probe read every 5 minutes (the schedule editor's default) stores 8,640 readings in 30 days, so GET /api/probes/<id>/readings for 30 days returns the oldest 5,000 and drops the newest 12.6 days; at every minute the 7-day view is cut too. The probe page (F-030, 7 days and 30 days) and the MCP tool grover_readings (up to 90 days) show an old window as if it were current, with min, max and average computed on it. Found by the full audit of 2026-12-14 |
-| **Reproduce** | Insert one reading every 5 minutes for 30 days into an in-memory store and call store.readings(probe, now - 30 days): 5000 rows come back and the newest is 12.6 days old (audit script, docs/audits/2026-12-14-full.md, finding 1) |
-| **Check** | A test with more readings than the limit fails on main and passes after the fix: a 30-day request at 1-minute and 5-minute cadence returns the newest readings (downsampled or newest-first, the fix chooses and DESIGN.md's API table says which); the probe page's 30-day stats cover the whole range |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-026-t01"></a>B-026-T01 — Failing test for a range past the limit, then return the whole range (downsample or newest window) and update DESIGN.md's API table | — | 0 h | 2 h | Implemented; verification pending | app | [PR #125](https://github.com/voidbrain/Grover/pull/125) recorded by the full audit; [PR #127](https://github.com/voidbrain/Grover/pull/127) recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-026.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-026-T01: [PR #125](https://github.com/voidbrain/Grover/pull/125) recorded by the full audit; [PR #127](https://github.com/voidbrain/Grover/pull/127) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
@@ -626,47 +585,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="b-029"></a>[🐞 B-029](#top)
-
-**Probe page may break when its readings or stats request fails**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-029-T01 — Failing test, then an error state on the probe page (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | apps/client/src/app/probe-page.ts reads `readings.value()` and `stats.value()` with no error guard; an Angular resource in error state throws on `value()`, so a failed `/api/probes/<id>/readings` or `/stats` request may break the page instead of showing an error. Reproduced 2026-12-14 in probe-page.spec.ts: ResourceValueError while rendering. Found by the design review of B-028 (PR #133) |
-| **Reproduce** | Open a probe page while the hub answers 500 for `/api/probes/<id>/stats` (or `/readings`): check whether the page renders or throws |
-| **Check** | A failing test first (probe-page.spec.ts with a hub mock that rejects): the page shows an error message and stays usable |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-029-t01"></a>B-029-T01 — Failing test, then an error state on the probe page | — | 0 h | 1 h | Implemented; verification pending | app | [PR #133](https://github.com/voidbrain/Grover/pull/133) recorded; [PR #134](https://github.com/voidbrain/Grover/pull/134) fix |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-029.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-029-T01: [PR #133](https://github.com/voidbrain/Grover/pull/133) recorded; [PR #134](https://github.com/voidbrain/Grover/pull/134) fix. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-14 |
-| Verification | Pending |
-| Reviewed | 2026-12-14 |
-
-</details>
-
----
-
 ### <a id="b-030"></a>[🐞 B-030](#top)
 
 **Dev stack crashes on shutdown: the agent closes its outbox twice**
@@ -939,47 +857,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-105-T01: [PR #138](https://github.com/voidbrain/Grover/pull/138) Harness v14.2.0 reconcile. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-14 |
-| Verification | Pending |
-| Reviewed | 2026-12-14 |
-
-</details>
-
----
-
-### <a id="b-028"></a>[🐞 B-028](#top)
-
-**Probe page min and max can miss a spike inside a downsampled bucket**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-028-T01 — Failing test, then exact 30-day stats on the probe page (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Since B-026 a readings range past 5000 is downsampled to the newest reading of each time bucket, and the probe page (apps/client/src/app/probe-page.ts, stats) computes min, avg and max on those kept readings, so over 30 days at 5-minute cadence a short spike or dip inside a bucket is not in min or max. Found by the design review of B-026 |
-| **Reproduce** | Store 30 days of 5-minute readings with one spike between two kept readings; GET /api/probes/<id>/readings for 30 days: the spike is not in the answer, so the page's max misses it |
-| **Check** | A failing test first: the probe page's 30-day min, max and average equal those of every stored reading in the range (for example a hub stats query or per-bucket min and max), with DESIGN.md's API table updated |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-028-t01"></a>B-028-T01 — Failing test, then exact 30-day stats on the probe page | — | 0 h | 2 h | Implemented; verification pending | app | [PR #127](https://github.com/voidbrain/Grover/pull/127) recorded; [PR #133](https://github.com/voidbrain/Grover/pull/133) fix |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-028.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-028-T01: [PR #127](https://github.com/voidbrain/Grover/pull/127) recorded; [PR #133](https://github.com/voidbrain/Grover/pull/133) fix. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
