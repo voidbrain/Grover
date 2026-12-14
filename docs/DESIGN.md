@@ -233,6 +233,8 @@ NERV drives Grover through the hub's MCP endpoint (`/mcp`, streamable HTTP, stat
 
 Tools that change hardware say so in their description and are annotated `readOnlyHint: false`, so NERV's gate can ask its owner first. They go through `Commands` like the UI, with source `mcp` in the log. Grover makes no model calls of its own: reasoning in language (explaining a trend, deciding whether to feed) happens in NERV with NERV's models, over these tools.
 
+NERV checks its models on these tools with the Gauntlet pack [`evals/gauntlet/grover-v1.json`](../evals/gauntlet/grover-v1.json) (F-027): tool choice and arguments, in Italian and English, against invented data. `npm run check:gauntlet` validates it in CI with the pinned `@voidbrain/gauntlet-protocol` (the artifact in `vendor/`, see `vendor/gauntlet-protocol.json`), and `apps/hub/test/gauntlet-pack.test.ts` fails when a case names a tool or argument `mcp.ts` does not register. Skipped, because no model choice is involved or no model sees them: alerts raised, held and cleared (deterministic, `apps/hub/test/alerts.test.ts`); feed planning, calibration, lights and schedules (deterministic, their own tests); client screens (UI).
+
 ## Hardware
 
 Bindings ([`hardware.ts`](../apps/agent/src/drivers/hardware.ts)): `ds18b20` (1-Wire, kernel w1-therm), `ads1115` (analog pH/EC/level over I²C; returns volts), `gpio` (via `pinctrl`), `mcp23017` (I²C expander outputs), `l298n` (a pump through an L298N bridge on MCP23017 pins, F-018: forward only, all pins claimed low, on is IN2 low then IN1 high then EN high, off is EN, IN1 and IN2 low; pumps only), `mock`. `hcsr04` is refused (Node cannot time microseconds). None of these has run on a device yet (F-003).

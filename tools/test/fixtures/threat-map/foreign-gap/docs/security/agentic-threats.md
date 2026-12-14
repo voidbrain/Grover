@@ -1,0 +1,5 @@
+# Threat map (fixture)
+
+| ID | Risk | Evidence |
+| --- | --- | --- |
+| ASI01 | Invented goal hijack | nerv:F-123 only
