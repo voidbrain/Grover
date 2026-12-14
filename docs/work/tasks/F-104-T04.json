@@ -33,7 +33,12 @@
     "agentHours": 4
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 172,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "app"
   ]
