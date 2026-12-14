@@ -29,7 +29,12 @@ export default defineConfig({
   forbidOnly: !!process.env['CI'],
   retries: 0,
   reporter: [['list']],
-  use: { baseURL, trace: 'retain-on-failure' },
+  // The client opens in Italian by default (F-104); the tests read English unless they choose a language themselves.
+  use: {
+    baseURL,
+    trace: 'retain-on-failure',
+    storageState: { cookies: [], origins: [{ origin: baseURL, localStorage: [{ name: 'grover.lang', value: 'en' }] }] },
+  },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: 'npm run dev',

@@ -4,11 +4,12 @@
   "parent": "F-009",
   "title": "Browser scenarios: run a pump, switch the mode, axe scan",
   "goal": "The main controls work in a real browser and pass an accessibility scan",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A pump run shows waiting/running and ends off",
     "A mode switch reaches the agent",
-    "An axe scan of the dashboard, map and setup pages finds no serious or critical issue"
+    "An axe scan of the dashboard, map and setup pages finds no serious or critical issue",
+    "2026-12-14, implemented: e2e/controls.spec.ts runs the Water pump for 40 mL in the browser (waiting or running, Run disabled, then off) and switches the tent to silent and back, polling /api/snapshot until agent pi-1 reports the mode; e2e/axe.spec.ts scans the dashboard, map and setup pages in light and dark, English and Italian (12 scans, WCAG 2.0/2.1 A and AA, serious and critical fail), and a seeded unnamed button makes the scan report button-name. Assumption: the \"fake hub\" is the dev stack of F-009-T01 (real hub, agent pi-1 with simulated drivers, no hardware), since a mode switch must reach an agent. The Playwright config now pins English by default (the client opens in Italian since F-104), which fixed dashboard.spec.ts and plant-charts.spec.ts. All 19 e2e tests passed locally headless (Chromium); not in CI until F-009-T03."
   ],
   "dependsOn": [
     "F-009-T01"
@@ -16,7 +17,9 @@
   "resources": [
     "e2e/**",
     "apps/client/src/**",
-    "docs/work/records/F-009.md"
+    "docs/work/records/F-009.md",
+    "e2e/playwright.config.ts",
+    "package.json"
   ],
   "capabilities": [
     "typescript",
@@ -36,10 +39,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-11-24: 2 h agent; axe findings that need UI fixes may add time and are proposed first.",
-    "reviewed": "2026-11-24",
-    "agentHours": 2,
+    "estimate": "0 remaining",
+    "basis": "Done 2026-12-14 at agent speed, about 1 h.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2
