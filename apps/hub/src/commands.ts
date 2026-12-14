@@ -153,14 +153,17 @@ export class Commands {
         }).id;
       }
     }
+    // The agent hears about the timer (or its end) before the switch: a cancelled timer gives the window back first,
+    // so the switch that cancelled it is the last word, not the window's catch-up.
+    if (source !== 'timer') this.publishRoomConfig(a.roomId);
     let ack;
     try {
       ack = await this.agents.command(this.agentFor(a.roomId), { kind: 'switch', actuatorId, on, source });
     } catch (err) {
-      if (timerId !== null) this.store.closeTimer(timerId, this.now(), `not switched: ${(err as Error).message}`);
+      if (timerId !== null) this.closeTimer(timerId, a.roomId, `not switched: ${(err as Error).message}`);
       throw err;
     }
-    if (timerId !== null && !ack.ok) this.store.closeTimer(timerId, this.now(), `not switched: ${ack.error}`);
+    if (timerId !== null && !ack.ok) this.closeTimer(timerId, a.roomId, `not switched: ${ack.error}`);
     return { commandId: ack.id, ok: ack.ok, error: ack.error, value: ack.value };
   }
 
@@ -170,7 +173,19 @@ export class Commands {
     const open = this.store.openTimers({ actuatorId });
     if (!open.length) return false;
     this.cancelTimers({ actuatorId }, `cancelled (${source})`);
+    this.publishRoomConfig(open[0]!.roomId);
     return true;
+  }
+
+  /** Closes a timer and gives the agent the actuator's schedules back (F-032). */
+  closeTimer(timerId: number, roomId: string, outcome: string): void {
+    this.store.closeTimer(timerId, this.now(), outcome);
+    this.publishRoomConfig(roomId);
+  }
+
+  private publishRoomConfig(roomId: string): void {
+    const agentId = this.store.getRoom(roomId).agentId;
+    if (agentId) this.agents.publishConfig(agentId);
   }
 
   private cancelTimers(filter: { roomId?: string; actuatorId?: string }, outcome: string): void {
@@ -180,6 +195,7 @@ export class Commands {
   /** Emergency stop: everything in the room off now. */
   async stopAll(roomId: string, source: ActuationSource): Promise<CommandResult> {
     this.cancelTimers({ roomId }, 'cancelled: Stop all');
+    this.publishRoomConfig(roomId);
     const ack = await this.agents.command(this.agentFor(roomId), { kind: 'stop_all', source });
     return { commandId: ack.id, ok: ack.ok, error: ack.error, value: ack.value };
   }

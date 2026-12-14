@@ -171,10 +171,21 @@ export class AgentLink {
     return this.adjust(parsed.data);
   }
 
-  /** Publishes (retained) the current config. Call after anything an agent runs on changes. */
+  /**
+   * Publishes (retained) the current config. Call after anything an agent runs on changes. An actuator with an open
+   * timed switch (F-032) gets none of its schedules: the agent acts on window edges and knows nothing of the timer,
+   * so the timer holds only if no edge is there to act on. The hub's own view (`buildConfig`) keeps them all.
+   */
   publishConfig(agentId: string): void {
-    const config = this.buildConfig(agentId);
-    if (!config) return;
+    const full = this.buildConfig(agentId);
+    if (!full) return;
+    const timed = new Set(this.store.openTimers({ roomId: full.roomId }).map((t) => t.actuatorId));
+    const config = timed.size
+      ? {
+          ...full,
+          schedules: full.schedules.filter((s) => !(s.target.type === 'actuator' && timed.has(s.target.actuatorId))),
+        }
+      : full;
     this.configHashes.set(agentId, configHash(config));
     this.broker.publish(
       {
