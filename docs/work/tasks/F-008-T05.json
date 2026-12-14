@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-008-T05",
+  "parent": "F-008",
+  "title": "Tell the owner when NERV stops reading alerts",
+  "goal": "A stopped NERV no longer silences Grover's alerts: Grover tells the owner itself",
+  "status": "planned",
+  "acceptance": [
+    "Proposal 10 of 🚦 Coordinator:F-018-T03 (docs/proposals/alert-contract-side-changes.md), accepted. Owner 2026-12-14 in 🚦 Coordinator:F-018-T03: \"alert-contract ok\" (to \"ok alerts = all the recommendations, with yes on 4 and 5\"). Issue: Grover's alerts reach the owner only through NERV, so a stopped NERV silences them and nothing says so.",
+    "Check: the hub stores lastReadAt durably on each successful grover_alerts call; after 30 minutes without one, Grover's own client shows a banner and sends one notice \"NERV has not read Grover's alerts since <time>\" listing the open serious alerts, at once if one is serious, otherwise at 07:00 during quiet hours (22:00 to 07:00); a new serious alert during the outage gets its own notice; one notice when reads return; an unread alert is never dropped; tests with a fake clock for the 30-minute limit, quiet hours and the return notice"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 126,
+      "note": "record"
+    }
+  ],
+  "areas": [
+    "alerts"
+  ]
+}
