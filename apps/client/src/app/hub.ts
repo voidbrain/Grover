@@ -8,6 +8,7 @@ import type {
   Breeder,
   Plant,
   PlantReport,
+  ReadingStats,
   PlantReportRange,
   Strain,
   Calendar,
@@ -344,5 +345,9 @@ export class Hub {
   }
   readings(probeId: string, since: number) {
     return firstValueFrom(this.http.get<Reading[]>(`/api/probes/${probeId}/readings`, { params: { since } }));
+  }
+  /** Over every stored reading in the range, so a spike between two downsampled readings counts (B-028). */
+  readingStats(probeId: string, since: number) {
+    return firstValueFrom(this.http.get<ReadingStats | null>(`/api/probes/${probeId}/stats`, { params: { since } }));
   }
 }

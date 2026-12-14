@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-029-T01",
+  "parent": "B-029",
+  "title": "Failing test, then an error state on the probe page",
+  "goal": "Failing test, then an error state on the probe page",
+  "status": "planned",
+  "acceptance": [
+    "A failing test first (probe-page.spec.ts with a hub mock that rejects): the page shows an error message and stays usable"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 133,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "app"
+  ]
+}

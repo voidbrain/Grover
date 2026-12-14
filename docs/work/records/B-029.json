@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-029",
+  "kind": "bug",
+  "title": "Probe page may break when its readings or stats request fails",
+  "priority": "P3",
+  "opened": "2026-12-14",
+  "reviewed": "2026-12-14"
+}

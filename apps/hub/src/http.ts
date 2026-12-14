@@ -147,6 +147,15 @@ export async function createHttp(hub: Hub): Promise<FastifyInstance> {
       return store.readings(req.params.id, since, until);
     },
   );
+  app.get<{ Params: { id: string }; Querystring: { since?: string; until?: string } }>(
+    '/api/probes/:id/stats',
+    async (req) => {
+      store.getProbe(req.params.id);
+      const since = Number(req.query.since ?? Date.now() - 86_400_000);
+      const until = req.query.until ? Number(req.query.until) : undefined;
+      return store.readingStats(req.params.id, since, until);
+    },
+  );
   app.get<{ Querystring: { since?: string; actuatorId?: string } }>('/api/actuations', async (req) =>
     store.actuations(Number(req.query.since ?? Date.now() - 86_400_000), req.query.actuatorId),
   );
