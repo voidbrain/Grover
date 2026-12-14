@@ -2,8 +2,9 @@ import { Component, computed, inject, input, linkedSignal, output } from '@angul
 import { FormField, form, max, min, pattern, required, submit, validate } from '@angular/forms/signals';
 import { Schedule, type Actuator, type Probe } from '@grover/contracts';
 import { isPump } from '@grover/contracts/kinds';
+import { Language } from '../language';
 import { FieldError } from './field-error';
-import { WEEKDAY_NAMES, issueLines, scheduleDraft, slugify, toSchedule, uniqueId } from './drafts';
+import { WEEKDAY_KEYS, issueLines, scheduleDraft, slugify, toSchedule, uniqueId } from './drafts';
 import { EditorRun } from './editor-run';
 import { SetupApi } from './setup-api';
 
@@ -14,18 +15,18 @@ const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
   imports: [FormField, FieldError],
   template: `
     <form class="editor" (submit)="save($event)" novalidate>
-      <h3>{{ isNew() ? 'New schedule' : 'Edit schedule' }}</h3>
+      <h3>{{ lang.t(isNew() ? 'se.new' : 'se.edit') }}</h3>
       <div class="form-grid">
         <label class="field">
-          For
+          {{ lang.t('se.for') }}
           <select [formField]="f.targetId" (change)="syncTargetType()">
-            <option value="" disabled>Choose…</option>
-            <optgroup label="Probes (take a reading)">
+            <option value="" disabled>{{ lang.t('se.choose') }}</option>
+            <optgroup [label]="lang.t('se.probesGroup')">
               @for (p of probes(); track p.id) {
                 <option [value]="p.id">{{ p.name }}</option>
               }
             </optgroup>
-            <optgroup label="Actuators">
+            <optgroup [label]="lang.t('se.actuatorsGroup')">
               @for (a of actuators(); track a.id) {
                 <option [value]="a.id">{{ a.name }}</option>
               }
@@ -34,43 +35,43 @@ const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
           <gr-field-error [state]="f.targetId()" />
         </label>
         <label class="field">
-          When
+          {{ lang.t('se.when') }}
           <select [formField]="f.kind">
             @if (canHold()) {
-              <option value="window">Keep on between two times</option>
-              <option value="dark">Keep off all day</option>
+              <option value="window">{{ lang.t('se.window') }}</option>
+              <option value="dark">{{ lang.t('se.dark') }}</option>
             }
-            <option value="at">At set times</option>
-            <option value="every">Every few minutes</option>
+            <option value="at">{{ lang.t('se.at') }}</option>
+            <option value="every">{{ lang.t('se.every') }}</option>
           </select>
           <gr-field-error [state]="f.kind()" />
         </label>
-        <label class="field check"><input type="checkbox" [formField]="f.enabled" /> Enabled</label>
+        <label class="field check"><input type="checkbox" [formField]="f.enabled" /> {{ lang.t('setup.enabled') }}</label>
 
         @switch (model().kind) {
           @case ('window') {
             <label class="field">
-              On at
+              {{ lang.t('se.onAt') }}
               <input type="time" [formField]="f.from" />
               <gr-field-error [state]="f.from()" />
             </label>
             <label class="field">
-              Off at
+              {{ lang.t('se.offAt') }}
               <input type="time" [formField]="f.to" />
-              <span class="hint">Earlier than "on" means it runs past midnight.</span>
+              <span class="hint">{{ lang.t('se.offHint') }}</span>
               <gr-field-error [state]="f.to()" />
             </label>
           }
           @case ('at') {
             <label class="field">
-              Times
+              {{ lang.t('se.times') }}
               <input type="text" [formField]="f.times" placeholder="08:00, 20:00" />
               <gr-field-error [state]="f.times()" />
             </label>
           }
           @case ('every') {
             <label class="field">
-              Every (minutes)
+              {{ lang.t('se.everyMinutes') }}
               <input type="number" [formField]="f.everyMinutes" />
               <gr-field-error [state]="f.everyMinutes()" />
             </label>
@@ -78,22 +79,22 @@ const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
         }
         @if (model().kind !== 'window' && model().kind !== 'dark' && model().targetType === 'actuator') {
           <label class="field">
-            Run for (seconds)
+            {{ lang.t('se.runFor') }}
             <input type="number" step="0.5" [formField]="f.durationSeconds" />
             @if (targetIsPump()) {
-              <span class="hint">Capped by the pump's longest run.</span>
+              <span class="hint">{{ lang.t('se.pumpCap') }}</span>
             }
             <gr-field-error [state]="f.durationSeconds()" />
           </label>
         }
         <fieldset class="field days">
-          <legend>Days</legend>
+          <legend>{{ lang.t('se.days') }}</legend>
           <div class="day-groups">
             <span class="day-group">
               @for (d of weekdays; track d) {
                 <label class="day"
                   ><input type="checkbox" [checked]="model().days.includes(d)" (change)="toggleDay(d)" />{{
-                    dayNames[d - 1]
+                    lang.t(dayKeys[d - 1]!)
                   }}</label
                 >
               }
@@ -102,23 +103,23 @@ const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
               @for (d of weekend; track d) {
                 <label class="day"
                   ><input type="checkbox" [checked]="model().days.includes(d)" (change)="toggleDay(d)" />{{
-                    dayNames[d - 1]
+                    lang.t(dayKeys[d - 1]!)
                   }}</label
                 >
               }
             </span>
           </div>
           <span class="day-shortcuts">
-            <button type="button" class="ghost small" (click)="setDays(all)">Every day</button>
-            <button type="button" class="ghost small" (click)="setDays(weekdays)">Weekdays</button>
-            <button type="button" class="ghost small" (click)="setDays(weekend)">Weekend</button>
+            <button type="button" class="ghost small" (click)="setDays(all)">{{ lang.t('se.everyDay') }}</button>
+            <button type="button" class="ghost small" (click)="setDays(weekdays)">{{ lang.t('se.weekdays') }}</button>
+            <button type="button" class="ghost small" (click)="setDays(weekend)">{{ lang.t('se.weekend') }}</button>
           </span>
           @if (!model().days.length) {
-            <span class="form-errors" role="alert">Pick at least one day.</span>
+            <span class="form-errors" role="alert">{{ lang.t('se.pickDay') }}</span>
           }
         </fieldset>
       </div>
-      <p class="hint">Times are the hub's local time. A window past midnight belongs to the day it starts.</p>
+      <p class="hint">{{ lang.t('se.tzHint') }}</p>
       @if (errors().length) {
         <ul class="form-errors" role="alert">
           @for (e of errors(); track $index) {
@@ -127,11 +128,11 @@ const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
         </ul>
       }
       <div class="form-actions">
-        <button type="submit" [disabled]="busy()">Save</button>
-        <button type="button" class="ghost" (click)="done.emit()">Cancel</button>
+        <button type="submit" [disabled]="busy()">{{ lang.t('setup.save') }}</button>
+        <button type="button" class="ghost" (click)="done.emit()">{{ lang.t('setup.cancel') }}</button>
         <span class="spacer"></span>
         @if (!isNew()) {
-          <button type="button" class="danger" [disabled]="busy()" (click)="remove()">Delete</button>
+          <button type="button" class="danger" [disabled]="busy()" (click)="remove()">{{ lang.t('setup.delete') }}</button>
         }
       </div>
     </form>
@@ -173,7 +174,8 @@ export class ScheduleEditor {
   protected readonly weekdays = [1, 2, 3, 4, 5];
   protected readonly weekend = [6, 7];
   protected readonly all = [1, 2, 3, 4, 5, 6, 7];
-  protected readonly dayNames = WEEKDAY_NAMES;
+  protected readonly dayKeys = WEEKDAY_KEYS;
+  protected readonly lang = inject(Language);
 
   protected toggleDay(d: number): void {
     this.model.update((m) => ({
@@ -209,27 +211,25 @@ export class ScheduleEditor {
   });
 
   protected readonly f = form(this.model, (p) => {
-    required(p.targetId, { message: 'Choose what it runs' });
+    required(p.targetId, { message: 'se.vTarget' });
     validate(p.kind, ({ value, valueOf }) => {
       const a = this.actuators().find((x) => x.id === valueOf(p.targetId));
       return (value() === 'window' || value() === 'dark') && !(a && !isPump(a.kind))
-        ? { kind: 'window', message: 'Only lights, fans and water loops can stay on' }
+        ? { kind: 'window', message: 'se.vHold' }
         : undefined;
     });
-    pattern(p.from, HHMM, { message: 'HH:MM' });
-    pattern(p.to, HHMM, { message: 'HH:MM' });
+    pattern(p.from, HHMM, { message: 'se.vHhmm' });
+    pattern(p.to, HHMM, { message: 'se.vHhmm' });
     validate(p.times, ({ value, valueOf }) => {
       if (valueOf(p.kind) !== 'at') return undefined;
       const times = value()
         .split(/[,\s]+/)
         .filter(Boolean);
-      return times.length && times.every((t) => HHMM.test(t))
-        ? undefined
-        : { kind: 'times', message: 'One or more times like 08:00, 20:00' };
+      return times.length && times.every((t) => HHMM.test(t)) ? undefined : { kind: 'times', message: 'se.vTimes' };
     });
-    min(p.everyMinutes, 1, { message: '1 to 1440' });
-    max(p.everyMinutes, 1440, { message: '1 to 1440' });
-    min(p.durationSeconds, 0, { message: 'Not negative' });
+    min(p.everyMinutes, 1, { message: 'se.vEvery' });
+    max(p.everyMinutes, 1440, { message: 'se.vEvery' });
+    min(p.durationSeconds, 0, { message: 'se.vNotNegative' });
   });
   protected readonly state = new EditorRun();
   protected readonly errors = this.state.errors;
@@ -266,7 +266,7 @@ export class ScheduleEditor {
 
   protected async remove(): Promise<void> {
     const s = this.schedule();
-    if (s && confirm('Delete this schedule?'))
+    if (s && confirm(this.lang.t('se.deleteAsk')))
       await this.state.run(
         () => this.api.remove('schedules', s.id),
         () => this.done.emit(),

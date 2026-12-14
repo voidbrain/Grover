@@ -4,9 +4,10 @@
   "parent": "F-104",
   "title": "Setup page, rooms, calendars, schedules, pots and actuators in Italian and English",
   "goal": "Setup page, rooms, calendars, schedules, pots and actuators in Italian and English",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "Every string of setup-page, room-setup, calendar-setup, schedule-editor (weekday names too), pot-editor and actuator-editor comes from the messages; specs check both"
+    "Every string of setup-page, room-setup, calendar-setup, schedule-editor (weekday names too), pot-editor and actuator-editor comes from the messages; specs check both",
+    "2026-12-14, implemented: setup-page, room-setup, calendar-setup, schedule-editor (weekday names), pot-editor and actuator-editor read every string from the messages; validation messages are message keys that `gr-field-error` and `EditorRun` show in the chosen language; wiring, rule and day descriptions take a translator; specs check both languages."
   ],
   "dependsOn": [
     "F-104-T01"
