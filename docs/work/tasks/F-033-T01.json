@@ -13,7 +13,8 @@
     "The UI baseline (project-harness:F-139-T04, owner 2026-12-10 \"all projects! force in next reconcile, again and again!\"): docs/ui-baseline.json adopted at the counts of 2026-12-10 (78 buttons, 79 inputs, 3 Bricks elements); its check runs in CI, the counts can only go down, and every later reconcile lowers them",
     "Bricks adopted where it is missing: hand-built buttons, inputs, selects, tabs and token maps move to @voidbrain/bricks parts as each screen is touched (bricks-first); new UI uses Bricks only",
     "The lander lands in trains by default (project-harness:B-152, 12.7.0); the reconcile targets 12.7.0 or later",
-    "2026-12-14, implemented in part (reconciliation sweep): #118 reconciled to 13.1.1 with records as JSON, built views (docs/BACKLOG.md untracked) and CI action pins; #123 and #124 moved it to 14.0.0, which ships merge trains; checks green. Remaining: the UI baseline waits on project-harness:F-139-T04 (planned on 2026-12-14), audit.enforce is F-021-T02, and Bricks adoption continues per screen (F-020)."
+    "2026-12-14, implemented in part (reconciliation sweep): #118 reconciled to 13.1.1 with records as JSON, built views (docs/BACKLOG.md untracked) and CI action pins; #123 and #124 moved it to 14.0.0, which ships merge trains; checks green. Remaining: the UI baseline waits on project-harness:F-139-T04 (planned on 2026-12-14), audit.enforce is F-021-T02, and Bricks adoption continues per screen (F-020).",
+    "2026-12-14, kept implemented (closing sweep): the record says the UI baseline still waits on project-harness:F-139-T04"
   ],
   "dependsOn": [
     "project-harness:F-139-T04",

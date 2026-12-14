@@ -8,7 +8,8 @@
   "acceptance": [
     "plant-page.ts and probe-page.ts pass timeZone=\"local\" to bx-line-chart with real instants; localAxis and localStamp in plant-charts.ts go with their tests, and STYLE-GUIDE's local-time note is updated",
     "Client specs and e2e show the same local axis labels and point readouts as before, including across a DST change in a spec",
-    "Recorded 2026-12-14 by F-020-T09 (bricks 0.33.0 ships the option F-029's note waited for); estimated, not built"
+    "Recorded 2026-12-14 by F-020-T09 (bricks 0.33.0 ships the option F-029's note waited for); estimated, not built",
+    "2026-12-14, kept implemented (closing sweep): localStamp is still used by probe-page.ts and plant-charts.spec.ts, so \"localAxis and localStamp go with their tests\" is not met on main (surprise: PRs #142 and #151 merged)"
   ],
   "dependsOn": [
     "F-020-T09"
