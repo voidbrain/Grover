@@ -73,3 +73,7 @@ Owner decisions of 2026-12-14, records PR [#131](https://github.com/voidbrain/Gr
 ## 2026-12-14 — step categories (🦺 Harness:F-127-T03)
 
 [#136](https://github.com/voidbrain/Grover/pull/136), records only: every step names its category, from `work-items.mjs categories` and the owner's answer of 2026-12-14 (only the rows without a proposal named); `workItems.categoryRequired: true` records the project as migrated. 52 open steps: 31 code, 18 owner-check, 3 docs. 86 verified and closed steps: 57 code, 19 docs, 10 owner-check.
+
+## 2026-12-14 — merge train #146
+
+Merge train #146: #143, #145, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
