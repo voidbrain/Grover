@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "B-031-T01",
+  "parent": "B-031",
+  "title": "Decide caller authentication for /mcp and the API",
+  "goal": "The owner's decision on caller authentication is recorded and, if a token is chosen, a failing test first",
+  "status": "planned",
+  "acceptance": [
+    "The decision is recorded in B-031: a token with a read-only scope for a model client, or Tailscale accepted as the only barrier",
+    "If a token is chosen: a failing test first (a call without it is refused), then the check"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "app"
+  ]
+}
