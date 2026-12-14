@@ -12,7 +12,10 @@ describe('RigMap', () => {
   let fixture: ComponentFixture<RigMap>;
   let el: HTMLElement;
 
+  // These cases read the English words; the Italian case below checks the default language (F-104-T02).
+  afterEach(() => localStorage.removeItem('grover.lang'));
   beforeEach(async () => {
+    localStorage.setItem('grover.lang', 'en');
     await TestBed.configureTestingModule({
       imports: [RigMap],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
@@ -37,6 +40,16 @@ describe('RigMap', () => {
     [...el.querySelectorAll(selector)].find((n) => n.textContent!.includes(text))!;
   const button = (scope: Element, label: string) =>
     [...scope.querySelectorAll('button')].find((b) => b.textContent!.trim().endsWith(label))!;
+
+  it('F-104-T02: speaks Italian by default: tank states and the mixing tank', async () => {
+    localStorage.removeItem('grover.lang');
+    await mount();
+    const grow = node('.node.tank', 'Grow');
+    expect(grow.textContent).toContain('In esaurimento: riempi');
+    expect(node('.node.tank', 'Micro').textContent).toContain('Nessuna pompa');
+    expect(el.querySelector('.node.mix')!.textContent).toContain('Inattivo');
+    expect(el.textContent).not.toContain('Low: refill');
+  });
 
   it('draws every supply tank, the mixing tank and each pot from the setup, with state on the parts', async () => {
     await mount();

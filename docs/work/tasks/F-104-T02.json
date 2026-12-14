@@ -4,9 +4,10 @@
   "parent": "F-104",
   "title": "Room card, pump control and rig map in Italian and English",
   "goal": "Room card, pump control and rig map in Italian and English",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "Every string of apps/client/src/app/room/ and map/ comes from the messages; specs check both languages"
+    "Every string of apps/client/src/app/room/ and map/ comes from the messages; specs check both languages",
+    "2026-12-14, implemented in #139: room/ and map/ strings from the messages; room card, rig map and Language specs check Italian and English."
   ],
   "dependsOn": [
     "F-104-T01"
@@ -32,7 +33,12 @@
     "agentHours": 3
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 139,
+      "note": "started by a NERV API job (timed out); finished after review"
+    }
+  ],
   "areas": [
     "app"
   ]

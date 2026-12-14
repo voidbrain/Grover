@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import type { Actuator } from '@grover/contracts';
 import { Hub } from '../hub';
+import { Language } from '../language';
 
 /**
  * A pump's state and a bounded run by hand: an amount (mL when calibrated, else seconds) and Run, disabled while it
@@ -17,11 +18,11 @@ import { Hub } from '../hub';
         {{ pump().name }}</span
       >
     }
-    <span class="state" [attr.data-state]="state()">{{ state() }}</span>
+    <span class="state" [attr.data-state]="state()">{{ stateLabel() }}</span>
     <span class="run">
-      <label class="sr-only" [for]="'amt-' + idPrefix() + pump().id"
-        >{{ pump().name }} amount in {{ pump().mlPerSecond ? 'millilitres' : 'seconds' }}</label
-      >
+      <label class="sr-only" [for]="'amt-' + idPrefix() + pump().id">{{
+        lang.t('pump.label', { name: pump().name, unit: lang.t(pump().mlPerSecond ? 'pump.ml' : 'pump.seconds') })
+      }}</label>
       <input
         [id]="'amt-' + idPrefix() + pump().id"
         type="number"
@@ -31,7 +32,7 @@ import { Hub } from '../hub';
         (change)="setAmount($any($event.target).value)"
       />
       <span class="unit">{{ pump().mlPerSecond ? 'mL' : 's' }}</span>
-      <button type="button" class="small" [disabled]="!canRun()" (click)="run()">Run</button>
+      <button type="button" class="small" [disabled]="!canRun()" (click)="run()">{{ lang.t('pump.run') }}</button>
     </span>
   `,
   styles: `
@@ -68,6 +69,7 @@ import { Hub } from '../hub';
 })
 export class PumpControl {
   private readonly hub = inject(Hub);
+  protected readonly lang = inject(Language);
   readonly pump = input.required<Actuator>();
   /** The tent allows runs now (agent online, normal mode). */
   readonly allowed = input(true);
@@ -82,6 +84,7 @@ export class PumpControl {
   protected readonly state = computed(() =>
     this.hub.active().has(this.pump().id) ? 'running' : this.hub.pendingRuns().has(this.pump().id) ? 'waiting' : 'off',
   );
+  protected readonly stateLabel = computed(() => this.lang.t(`pump.${this.state()}`));
   protected readonly canRun = computed(
     () => this.allowed() && this.state() === 'off' && !this.hub.busy().has('act:' + this.pump().id),
   );

@@ -1,10 +1,11 @@
-import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { Actuator, Alert, Probe } from '@grover/contracts';
-import { TANK_PUMP, TANK_ROLES, TANK_TITLES, isPlantClosed, isPump, tankColour } from '@grover/contracts/kinds';
+import { TANK_PUMP, TANK_ROLES, isPlantClosed, isPump, tankColour } from '@grover/contracts/kinds';
 import { Clock } from '../clock';
 import { Hub } from '../hub';
+import { Language } from '../language';
 import { PumpControl } from '../room/pump-control';
 import { probeTile, type Tile } from '../room/tiles';
 
@@ -15,13 +16,14 @@ import { probeTile, type Tile } from '../room/tiles';
  */
 @Component({
   selector: 'gr-rig-map',
-  imports: [DecimalPipe, NgTemplateOutlet, RouterLink, PumpControl],
+  imports: [NgTemplateOutlet, RouterLink, PumpControl],
   templateUrl: './rig-map.html',
   styleUrl: './rig-map.scss',
 })
 export class RigMap {
   protected readonly hub = inject(Hub);
   private readonly clock = inject(Clock);
+  protected readonly lang = inject(Language);
   readonly id = input.required<string>();
 
   private readonly snap = this.hub.snapshot;
@@ -56,6 +58,7 @@ export class RigMap {
       now: this.clock.now(),
       phase,
       shared,
+      ago: (at, now) => this.lang.ago(at, now),
     });
   }
   private probeAlerts(p: Probe): Alert[] {
@@ -81,7 +84,7 @@ export class RigMap {
       const alerts = probe ? this.probeAlerts(probe) : [];
       return {
         role,
-        title: TANK_TITLES[role],
+        title: this.lang.tank(role),
         colour: tankColour(this.room() ?? {}, role),
         tile,
         low,
@@ -119,7 +122,8 @@ export class RigMap {
           plant,
           // Worded as on the room card.
           phase: phase
-            ? `${phase.phase.name} · day ${phase.day}${phase.source === 'plant' ? '' : ' (tent calendar)'}`
+            ? this.lang.t('room.phaseDay', { phase: phase.phase.name, day: phase.day }) +
+              (phase.source === 'plant' ? '' : this.lang.t('room.phaseTent'))
             : null,
           tiles,
           loop: this.actuators().find((a) => a.potId === pot.id && a.kind === 'water_loop') ?? null,
@@ -182,8 +186,7 @@ export class RigMap {
   }
 
   protected feedNow(potId: string, name: string): void {
-    if (confirm(`Feed ${name} now? The supply pumps fill the mixing tank, then its feed pump moves it.`))
-      void this.hub.feed(potId);
+    if (confirm(this.lang.t('map.feedAsk', { name }))) void this.hub.feed(potId);
   }
 
   /** As on the room card: at once, no question (it is the emergency stop). */

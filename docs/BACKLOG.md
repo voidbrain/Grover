@@ -401,7 +401,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-104-t01"></a>F-104-T01 — Language service and it/en messages (NERV's pattern), Italian default with a saved header switch; app shell, dashboard and probe page translated; a test that both languages have the same keys | — | 0 h | 3 h | Implemented; verification pending | — | [F-104-T02](#f-104-t02), [F-104-T03](#f-104-t03), [F-104-T04](#f-104-t04), [F-104-T05](#f-104-t05), [F-104-T06](#f-104-t06) | app | [PR #135](https://github.com/voidbrain/Grover/pull/135) recorded; [PR #137](https://github.com/voidbrain/Grover/pull/137) built by a NERV API job (claude-sdk, Sonnet) |
-| 🟡 Medium | <a id="f-104-t02"></a>F-104-T02 — Room card, pump control and rig map in Italian and English | — | 0 h | 3 h | Planned | [F-104-T01](#f-104-t01) | [F-104-T07](#f-104-t07) | app | — |
+| 🟡 Medium | <a id="f-104-t02"></a>F-104-T02 — Room card, pump control and rig map in Italian and English | — | 0 h | 3 h | Implemented; verification pending | [F-104-T01](#f-104-t01) | [F-104-T07](#f-104-t07) | app | [PR #139](https://github.com/voidbrain/Grover/pull/139) started by a NERV API job (timed out); finished after review |
 | 🟡 Medium | <a id="f-104-t03"></a>F-104-T03 — Plant page and its charts in Italian and English, numbers and dates by language | — | 0 h | 3 h | Planned | [F-104-T01](#f-104-t01) | [F-104-T07](#f-104-t07) | app | — |
 | 🟡 Medium | <a id="f-104-t04"></a>F-104-T04 — Setup page, rooms, calendars, schedules, pots and actuators in Italian and English | — | 0 h | 4 h | Planned | [F-104-T01](#f-104-t01) | [F-104-T07](#f-104-t07) | app | — |
 | 🟡 Medium | <a id="f-104-t05"></a>F-104-T05 — Probe editor and calibration, plants and strains, form errors in Italian and English | — | 0 h | 4 h | Planned | [F-104-T01](#f-104-t01) | [F-104-T07](#f-104-t07) | app | — |
@@ -416,7 +416,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-104-T01: [PR #135](https://github.com/voidbrain/Grover/pull/135) recorded; [PR #137](https://github.com/voidbrain/Grover/pull/137) built by a NERV API job (claude-sdk, Sonnet). — |
+| PR / evidence | Steps: F-104-T01: [PR #135](https://github.com/voidbrain/Grover/pull/135) recorded; [PR #137](https://github.com/voidbrain/Grover/pull/137) built by a NERV API job (claude-sdk, Sonnet) · F-104-T02: [PR #139](https://github.com/voidbrain/Grover/pull/139) started by a NERV API job (timed out); finished after review. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |

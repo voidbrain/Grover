@@ -1,5 +1,5 @@
 import type { Phase, Probe, Reading } from '@grover/contracts';
-import { ago, health, targetRange, type Health } from '../format';
+import { health, targetRange, type Health } from '../format';
 
 export interface Tile {
   probe: Probe;
@@ -19,7 +19,15 @@ export interface Tile {
  */
 export function probeTile(
   probe: Probe,
-  ctx: { latest: ReadonlyMap<string, Reading>; unit: string; now: number; phase: Phase | null; shared?: boolean },
+  ctx: {
+    latest: ReadonlyMap<string, Reading>;
+    unit: string;
+    now: number;
+    phase: Phase | null;
+    shared?: boolean;
+    /** How long ago a reading was, in the chosen language. */
+    ago: (at: number | undefined, now: number) => string;
+  },
 ): Tile {
   const r = ctx.latest.get(probe.id);
   const range = probe.tank ? null : targetRange(probe.kind, ctx.phase);
@@ -30,7 +38,7 @@ export function probeTile(
     value: r?.value,
     range,
     health: health(r?.value, range, r?.at, ctx.now),
-    ago: ago(r?.at, ctx.now),
+    ago: ctx.ago(r?.at, ctx.now),
     shared: ctx.shared ?? false,
   };
 }
