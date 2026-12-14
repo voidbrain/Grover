@@ -1,30 +1,30 @@
-import { DatePipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { Hub } from './hub';
+import { Language } from './language';
 import { RoomCard } from './room/room-card';
 
 @Component({
   selector: 'gr-dashboard',
-  imports: [RoomCard, DatePipe],
+  imports: [RoomCard],
   template: `
     @for (room of hub.rooms(); track room.id) {
       <gr-room-card [room]="room" />
     } @empty {
       @if (hub.snapshot()) {
-        <p class="empty">No rooms yet. Add one through the hub API (PUT /api/rooms/&lt;id&gt;).</p>
+        <p class="empty">{{ i18n.t('dashboard.noRooms') }}</p>
       } @else {
-        <p class="empty" role="status">Connecting to the hub…</p>
+        <p class="empty" role="status">{{ i18n.t('dashboard.connecting') }}</p>
       }
     }
     @if (hub.recent().length) {
       <section class="activity" aria-labelledby="activity-title">
-        <h2 id="activity-title">Activity</h2>
+        <h2 id="activity-title">{{ i18n.t('dashboard.activity') }}</h2>
         <ul>
           @for (a of hub.recent(); track $index) {
             <li>
-              <time>{{ a.at | date: 'HH:mm:ss' }}</time>
+              <time>{{ i18n.time(a.at) }}</time>
               <span>{{ name(a.actuatorId) }} {{ a.state }}</span>
-              <span class="muted">{{ a.source }}@if (a.ranMs) { · {{ a.ranMs / 1000 }} s }</span>
+              <span class="muted">{{ a.source }}@if (a.ranMs) { · {{ i18n.num(a.ranMs / 1000, 1) }} s }</span>
             </li>
           }
         </ul>
@@ -64,6 +64,7 @@ import { RoomCard } from './room/room-card';
 })
 export class Dashboard {
   protected readonly hub = inject(Hub);
+  protected readonly i18n = inject(Language);
   private readonly names = computed(() => new Map((this.hub.snapshot()?.actuators ?? []).map((a) => [a.id, a.name])));
   protected name(id: string): string {
     return this.names().get(id) ?? id;
