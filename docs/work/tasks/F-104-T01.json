@@ -4,9 +4,10 @@
   "parent": "F-104",
   "title": "Language service and it/en messages (NERV's pattern), Italian default with a saved header switch; app shell, dashboard and probe page translated; a test that both languages have the same keys",
   "goal": "Language service and it/en messages (NERV's pattern), Italian default with a saved header switch; app shell, dashboard and probe page translated; a test that both languages have the same keys",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "Every user-facing string of the client exists in Italian and English (a test fails on a key missing from either); Italian is the default and a header control switches to English and is remembered; Bricks parts get Italian words through their label inputs; numbers and dates follow the chosen language; STYLE-GUIDE.md covers the Italian voice"
+    "Every user-facing string of the client exists in Italian and English (a test fails on a key missing from either); Italian is the default and a header control switches to English and is remembered; Bricks parts get Italian words through their label inputs; numbers and dates follow the chosen language; STYLE-GUIDE.md covers the Italian voice",
+    "2026-12-14, closed (closing sweep): #135, #137 merged with every PR check green and no rerun or failed run on the final head; the PRs' files are still on main (3 test and 5 source files); main CI green on its first attempt in each of the last 30 runs since 2026-12-13 20:06"
   ],
   "dependsOn": [],
   "resources": [
@@ -24,10 +25,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-14",
-    "agentHours": 3
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

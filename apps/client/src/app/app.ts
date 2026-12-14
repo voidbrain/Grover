@@ -1,13 +1,13 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { BxAlert } from '@voidbrain/bricks/components';
+import { BxAlert, BxFormField } from '@voidbrain/bricks/components';
 import { Hub } from './hub';
 import type { Lang } from './i18n';
 import { Language } from './language';
 import { Notices, whenText } from './nerv-notice';
 
 @Component({
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, BxAlert],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, BxAlert, BxFormField],
   selector: 'gr-root',
   template: `
     <a class="skip" href="#main">{{ i18n.t('shell.skip') }}</a>
@@ -36,6 +36,18 @@ import { Notices, whenText } from './nerv-notice';
         {{ hub.connected() ? i18n.t('shell.live') : i18n.t('shell.offline') }}
       </span>
     </header>
+    @if (hub.unpaired(); as why) {
+      <bx-alert class="pair" tone="danger" announce="assertive">
+        <p>{{ i18n.t(why === 'wrong' ? 'pair.wrong' : 'pair.missing') }}</p>
+        <p>{{ i18n.t('pair.how') }} <code>npm run hub -- token {{ i18n.t('pair.name') }}</code></p>
+        <form (submit)="$event.preventDefault(); hub.pair(token.value)">
+          <bx-form-field [label]="i18n.t('pair.label')">
+            <input #token type="password" autocomplete="off" spellcheck="false" required />
+          </bx-form-field>
+          <button type="submit" class="small">{{ i18n.t('pair.submit') }}</button>
+        </form>
+      </bx-alert>
+    }
     @if (hub.snapshot()?.nerv; as nerv) {
       @if (nerv.silent && nerv.lastReadAt !== null) {
         <bx-alert class="nerv" tone="warn" announce="polite">
@@ -110,6 +122,16 @@ import { Notices, whenText } from './nerv-notice';
       background: color-mix(in srgb, var(--bx-ok) 18%, transparent);
       &.down {
         background: color-mix(in srgb, var(--bx-warn) 22%, transparent);
+      }
+    }
+    bx-alert.pair {
+      display: block;
+      margin-bottom: var(--bx-space-4);
+      form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        gap: var(--bx-space-3);
       }
     }
     bx-alert.nerv {

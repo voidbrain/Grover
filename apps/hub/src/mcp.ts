@@ -1,6 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import {
+  type ApiScope,
   OperatingMode,
   PROBE_KINDS,
   ancestry,
@@ -43,11 +44,17 @@ const strainView = (strain: Strain, strains: readonly Strain[], breeders: Readon
  * the same Commands checks as the UI. NERV's own gate decides whether to ask its owner first:
  * every tool that changes state says so in its description and is annotated as not read-only.
  */
-export function createMcpServer(hub: Hub): McpServer {
+export function createMcpServer(hub: Hub, scope: ApiScope): McpServer {
   const { store, commands, feeder, alerts, agents, plants, lights, reports } = hub;
   const server = new McpServer({ name: 'grover', version: '2.0.0' });
+  // A read-only client (B-031) is offered only the tools annotated read-only: the others are not there to call.
+  const tool: McpServer['registerTool'] = (name, config, cb) => {
+    const registered = server.registerTool(name, config, cb);
+    if (scope === 'read' && config.annotations?.readOnlyHint !== true) registered.remove();
+    return registered;
+  };
 
-  server.registerTool(
+  tool(
     'grover_overview',
     {
       description: 'Rooms, their mode, agent status, grow phase and the latest reading of every probe. Start here.',
@@ -88,7 +95,7 @@ export function createMcpServer(hub: Hub): McpServer {
       ),
   );
 
-  server.registerTool(
+  tool(
     'grover_plants',
     {
       description:
@@ -117,7 +124,7 @@ export function createMcpServer(hub: Hub): McpServer {
     },
   );
 
-  server.registerTool(
+  tool(
     'grover_strains',
     {
       description:
@@ -137,7 +144,7 @@ export function createMcpServer(hub: Hub): McpServer {
     },
   );
 
-  server.registerTool(
+  tool(
     'grover_plant_report',
     {
       description:
@@ -151,7 +158,7 @@ export function createMcpServer(hub: Hub): McpServer {
     },
   );
 
-  server.registerTool(
+  tool(
     'grover_take_cuttings',
     {
       description:
@@ -166,7 +173,7 @@ export function createMcpServer(hub: Hub): McpServer {
     },
   );
 
-  server.registerTool(
+  tool(
     'grover_harvest',
     {
       description:
@@ -181,7 +188,7 @@ export function createMcpServer(hub: Hub): McpServer {
     },
   );
 
-  server.registerTool(
+  tool(
     'grover_switch_to_bloom',
     {
       description:
@@ -196,7 +203,7 @@ export function createMcpServer(hub: Hub): McpServer {
     },
   );
 
-  server.registerTool(
+  tool(
     'grover_start_flush',
     {
       description: 'Records that a plant started its flush today (plain water from now on). Records only.',
@@ -210,7 +217,7 @@ export function createMcpServer(hub: Hub): McpServer {
     },
   );
 
-  server.registerTool(
+  tool(
     'grover_place_plant',
     {
       description:
@@ -225,7 +232,7 @@ export function createMcpServer(hub: Hub): McpServer {
     },
   );
 
-  server.registerTool(
+  tool(
     'grover_readings',
     {
       description:
@@ -243,7 +250,7 @@ export function createMcpServer(hub: Hub): McpServer {
     async ({ probeId, hours }) => text(store.readings(probeId, Date.now() - (hours ?? 24) * 3_600_000)),
   );
 
-  server.registerTool(
+  tool(
     'grover_history',
     {
       description: 'Actuations and agent faults over the last N hours (default 24).',
@@ -262,7 +269,7 @@ export function createMcpServer(hub: Hub): McpServer {
     },
   );
 
-  server.registerTool(
+  tool(
     'grover_alerts',
     {
       description:
@@ -276,7 +283,7 @@ export function createMcpServer(hub: Hub): McpServer {
     },
   );
 
-  server.registerTool(
+  tool(
     'grover_feed_preview',
     {
       description:
@@ -287,7 +294,7 @@ export function createMcpServer(hub: Hub): McpServer {
     async ({ potId }) => text(feeder.preview(potId)),
   );
 
-  server.registerTool(
+  tool(
     'grover_feeds',
     {
       description: 'Feeds of the last N days (default 7), newest first, with doses and EC/pH before and after.',
@@ -297,7 +304,7 @@ export function createMcpServer(hub: Hub): McpServer {
     async ({ days, potId }) => text(store.feeds(Date.now() - (days ?? 7) * 86_400_000, potId)),
   );
 
-  server.registerTool(
+  tool(
     'grover_read_probe',
     {
       description: 'Takes a fresh reading from a probe now.',
@@ -307,7 +314,7 @@ export function createMcpServer(hub: Hub): McpServer {
     async ({ probeId }) => text(await commands.readProbe(probeId)),
   );
 
-  server.registerTool(
+  tool(
     'grover_run_pump',
     {
       description:
@@ -323,7 +330,7 @@ export function createMcpServer(hub: Hub): McpServer {
       text(await commands.run(actuatorId, durationMs !== undefined ? { durationMs } : { ml: ml ?? 0 }, 'mcp')),
   );
 
-  server.registerTool(
+  tool(
     'grover_switch',
     {
       description:
@@ -338,7 +345,7 @@ export function createMcpServer(hub: Hub): McpServer {
     async ({ actuatorId, on, durationMinutes }) => text(await commands.switch(actuatorId, on, 'mcp', durationMinutes)),
   );
 
-  server.registerTool(
+  tool(
     'grover_feed_pot',
     {
       description:
@@ -349,7 +356,7 @@ export function createMcpServer(hub: Hub): McpServer {
     async ({ potId }) => text(await feeder.feed(potId, 'mcp')),
   );
 
-  server.registerTool(
+  tool(
     'grover_set_mode',
     {
       description:
@@ -363,7 +370,7 @@ export function createMcpServer(hub: Hub): McpServer {
     },
   );
 
-  server.registerTool(
+  tool(
     'grover_stop_all',
     {
       description:
