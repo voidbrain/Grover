@@ -1,4 +1,6 @@
-<p><a routerLink="/">← All rooms</a> · <a routerLink="/setup/plants">Plants</a></p>
+<p>
+  <a routerLink="/">{{ lang.t('probe.back') }}</a> · <a routerLink="/setup/plants">{{ lang.t('plant.plants') }}</a>
+</p>
 @if (plant(); as p) {
   <header class="head">
     <h1>{{ p.name }}</h1>
@@ -9,10 +11,10 @@
       <p class="facts">
         {{ h.origin }}
         @if (h.pot) {
-          · {{ p.harvestedOn || p.endedOn ? 'grew in' : 'in' }} {{ h.pot }}
+          · {{ lang.t(p.harvestedOn || p.endedOn ? 'plant.grewIn' : 'plant.inPot', { pot: h.pot }) }}
         }
         @if (current(); as c) {
-          · {{ c.name }}, day {{ c.day }}
+          · {{ c }}
         }
       </p>
       <dl class="dates">
@@ -27,7 +29,7 @@
   </header>
 
   @if (report.error()) {
-    <p class="form-errors" role="alert">Could not load this plant's history.</p>
+    <p class="form-errors" role="alert">{{ lang.t('plant.loadError') }}</p>
   }
   @if (report.value(); as r) {
     @if (r.alerts.length) {
@@ -39,39 +41,45 @@
     }
 
     <section aria-labelledby="stats-h">
-      <h2 id="stats-h" class="label">In the tent</h2>
+      <h2 id="stats-h" class="label">{{ lang.t('plant.inTent') }}</h2>
       <div class="tiles">
         <div class="tile">
-          <span class="value">{{ r.stats.daysInTent ?? '–' }}</span><span class="unit">days</span>
+          <span class="value">{{ r.stats.daysInTent ?? '–' }}</span><span class="unit">{{ lang.t('plant.days') }}</span>
         </div>
         <div class="tile">
-          <span class="value">{{ r.stats.feeds }}</span><span class="unit">feeds</span>
+          <span class="value">{{ r.stats.feeds }}</span><span class="unit">{{ lang.t('plant.feeds') }}</span>
         </div>
         <div class="tile">
-          <span class="value">{{ r.stats.waterLiters | number: '1.0-1' }}</span><span class="unit">L given</span>
+          <span class="value">{{ r.stats.waterLiters | number: '1.0-1' : lang.lang() }}</span><span
+            class="unit"
+            >{{ lang.t('plant.given') }}</span
+          >
         </div>
         <div class="tile">
           @if (r.stats.ecInRange !== null) {
-            <span class="value">{{ r.stats.ecInRange | percent }}</span>
+            <span class="value">{{ r.stats.ecInRange | percent: '1.0-0' : lang.lang() }}</span>
           } @else {
             <span class="value">–</span>
           }
-          <span class="unit">EC in range</span>
+          <span class="unit">{{ lang.t('plant.ecInRange') }}</span>
         </div>
         <div class="tile">
           @if (r.stats.phInRange !== null) {
-            <span class="value">{{ r.stats.phInRange | percent }}</span>
+            <span class="value">{{ r.stats.phInRange | percent: '1.0-0' : lang.lang() }}</span>
           } @else {
             <span class="value">–</span>
           }
-          <span class="unit">pH in range</span>
+          <span class="unit">{{ lang.t('plant.phInRange') }}</span>
         </div>
         <div class="tile">
-          <span class="value">{{ r.stats.yieldGrams ?? '–' }}</span><span class="unit">g yield</span>
+          <span class="value">{{ r.stats.yieldGrams ?? '–' }}</span><span
+            class="unit"
+            >{{ lang.t('plant.yield') }}</span
+          >
         </div>
       </div>
       @if (doses().length) {
-        <ul class="doses" aria-label="Nutrients given">
+        <ul class="doses" [attr.aria-label]="lang.t('plant.nutrients')">
           @for (d of doses(); track d.tank) {
             <li>
               <span class="tank">
@@ -83,7 +91,7 @@
               <span class="bar"
                 ><span [style.width.%]="d.share * 100" [style.background]="d.colour ?? undefined"></span
               ></span>
-              <span class="ml">{{ d.ml | number: '1.0-1' }} mL</span>
+              <span class="ml">{{ d.ml | number: '1.0-1' : lang.lang() }} mL</span>
             </li>
           }
         </ul>
@@ -92,9 +100,9 @@
 
     <section aria-labelledby="charts-h">
       <div class="bar-row">
-        <h2 id="charts-h" class="label">Its pot</h2>
+        <h2 id="charts-h" class="label">{{ lang.t('plant.pot') }}</h2>
         <fieldset class="segmented">
-          <legend class="sr-only">Time range</legend>
+          <legend class="sr-only">{{ lang.t('probe.range') }}</legend>
           @for (o of ranges(); track o.id) {
             <label [class.selected]="range() === o.id">
               <input
@@ -108,7 +116,7 @@
         </fieldset>
       </div>
       @if (!r.potId) {
-        <p class="muted">Not placed in a pot yet: nothing measured.</p>
+        <p class="muted">{{ lang.t('plant.noPot') }}</p>
       } @else {
         <div class="charts">
           @for (c of charts(); track c.title) {
@@ -122,36 +130,34 @@
               [markers]="c.markers"
               [domainX]="c.domain"
               [domainY]="c.domainY"
-              xHeader="Time"
+              [xHeader]="lang.t('probe.time')"
               [yHeader]="c.title"
-              emptyText="No readings in this range."
+              [emptyText]="lang.t('probe.empty')"
             />
           }
         </div>
-        <p class="hint">
-          Green bands: the phase's range. Dashed lines: feeds, placing, bloom, flush, harvest or ended.
-        </p>
+        <p class="hint">{{ lang.t('plant.hint') }}</p>
         @if (perDay(); as d) {
           <bx-stacked-bar-chart
-            label="Given per day"
+            [label]="lang.t('plant.perDay')"
             unit="mL"
             [categories]="d.days"
             [series]="d.series"
-            legendLabel="Tanks"
-            categoryHeader="Day"
-            emptyText="No feeds in this range."
+            [legendLabel]="lang.t('room.tanks')"
+            [categoryHeader]="lang.t('plant.day')"
+            [emptyText]="lang.t('plant.noFeeds')"
           />
         }
       }
     </section>
 
     <section aria-labelledby="log-h">
-      <h2 id="log-h" class="label">Log</h2>
+      <h2 id="log-h" class="label">{{ lang.t('plant.log') }}</h2>
       @if (log().length) {
         <ol class="log">
           @for (l of log(); track $index) {
             <li>
-              <time>{{ l.day ?? (l.at | date: 'yyyy-MM-dd HH:mm') }}</time>
+              <time>{{ l.day ? lang.day(l.day) : lang.stamp(l.at) }}</time>
               <span>{{ l.what }}</span>
               @if (l.detail) {
                 <span class="muted">{{ l.detail }}</span>
@@ -160,12 +166,12 @@
           }
         </ol>
       } @else {
-        <p class="muted">Nothing yet.</p>
+        <p class="muted">{{ lang.t('plant.nothing') }}</p>
       }
     </section>
   } @else if (report.isLoading()) {
-    <p role="status">Loading…</p>
+    <p role="status">{{ lang.t('probe.loading') }}</p>
   }
 } @else {
-  <p>Unknown plant.</p>
+  <p>{{ lang.t('plant.unknown') }}</p>
 }

@@ -80,4 +80,14 @@ describe('Language', () => {
     expect(l.generation(11)).toBe('11th cutting');
     expect(l.mode('silent')).toBe('silent');
   });
+
+  it('writes days and instants in the language: 20/11/2026 and 2026-11-20', () => {
+    const l = TestBed.inject(Language);
+    const ms = new Date(2026, 10, 20, 7, 5).getTime();
+    expect(l.day('2026-11-20')).toBe('20/11/2026');
+    expect(l.stamp(ms)).toBe('20/11/2026 07:05');
+    l.set('en');
+    expect(l.day('2026-11-20')).toBe('2026-11-20');
+    expect(l.stamp(ms)).toBe('2026-11-20 07:05');
+  });
 });
