@@ -22,7 +22,7 @@ npm run build      # client build the hub serves
 npm run e2e        # browser tests: builds the client, starts the dev stack on a free port with a fresh data folder
 ```
 
-`npm run dev` keeps its state in `data/dev/` (`GROVER_DEV_DIR` for another folder); delete it to start over. `npm run e2e` needs Playwright's Chromium once: `npx playwright install chromium`.
+`npm run dev` keeps its state in `data/dev/` (`GROVER_DEV_DIR` for another folder); delete it to start over. `npm run e2e` needs Playwright's Chromium once: `npx playwright install chromium`. CI runs it on every PR (the `e2e` job, Chromium only, browser cached).
 
 ## Deploying on a Raspberry Pi
 

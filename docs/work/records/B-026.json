@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-026",
-  "kind": "bug",
-  "title": "Probe readings past 5000 return the oldest ones: the 7- and 30-day charts and grover_readings miss the newest days",
-  "priority": "P2",
-  "opened": "2026-12-14",
-  "reviewed": "2026-12-14"
-}

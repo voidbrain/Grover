@@ -32,4 +32,17 @@ await agent.start();
 console.log(`hub  http://127.0.0.1:${hub.httpPort}  (MCP at /mcp)`);
 console.log(`mqtt mqtt://127.0.0.1:${hub.mqttPort}  agent pi-1 with mock drivers`);
 
-process.on('SIGINT', () => void agent.stop().then(() => hub.close()).then(() => process.exit(0)));
+// B-030: one shutdown for any number of signals; a failed stop still exits.
+const shutdown = () =>
+  void agent
+    .stop()
+    .then(() => hub.close())
+    .then(
+      () => process.exit(0),
+      (error: unknown) => {
+        console.error(error);
+        process.exit(1);
+      },
+    );
+process.once('SIGINT', shutdown);
+process.once('SIGTERM', shutdown);
