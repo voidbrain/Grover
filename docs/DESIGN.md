@@ -72,6 +72,7 @@ Protocol version 6 (2 added feeds, 3 the `dark` rule, 4 probe calibration: the h
 | `GET /api/health` | | `{ ok, agents: [{ id, online }] }` |
 | `GET /api/snapshot` | | everything the client shows: rooms (with phase and light), pots and their phases, probes, actuators, schedules, calendars, breeders, strains, plants, `AgentView[]`, latest readings, `Alert[]`, the last 7 days of `FeedView[]`, probe kinds |
 | `GET /api/probes/<id>/readings` | `since`, `until` (default: the last 24 h) | `Reading[]`, oldest first, at most 5000: a longer range is cut into at most 5000 equal time buckets between its first and last reading, each keeping its newest reading, so it still spans the whole range and ends at the newest reading (the probe chart and `grover_readings` read it) |
+| `GET /api/probes/<id>/stats` | `since`, `until` (default: the last 24 h) | `{ n, min, avg, max }` over every stored reading in the range, or `null` when there is none: the probe page's stats, exact where the readings above are downsampled (B-028) |
 | `GET /api/actuations` | `since` (default: the last 24 h), `actuatorId` | `Actuation[]`, newest first, at most 500 |
 | `GET /api/faults` | `since` (default: the last 7 days) | `{ agentId, at, subject, message }[]`, newest first, at most 200 |
 | `GET /api/alerts` | | `Alert[]` ("Alert contract" below) |

@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `bda4259`. Reconciliation sweep: PRs #126–#129 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 52.5 h agent + 11.5 h owner across 58 open steps of 24 features and 3 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 53.5 h agent + 11.5 h owner across 59 open steps of 24 features and 4 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -522,6 +522,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="b-029"></a>[🐞 B-029](#top)
+
+**Probe page may break when its readings or stats request fails**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-029-T01 — Failing test, then an error state on the probe page (Planned).
+
+| | |
+|---|---|
+| **Issue** | apps/client/src/app/probe-page.ts reads `readings.value()` and `stats.value()` with no error guard; an Angular resource in error state throws on `value()`, so a failed `/api/probes/<id>/readings` or `/stats` request may break the page instead of showing an error. Not yet reproduced. Found by the design review of B-028 (PR #133) |
+| **Reproduce** | Open a probe page while the hub answers 500 for `/api/probes/<id>/stats` (or `/readings`): check whether the page renders or throws |
+| **Check** | A failing test first (probe-page.spec.ts with a hub mock that rejects): the page shows an error message and stays usable |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-029-t01"></a>B-029-T01 — Failing test, then an error state on the probe page | — | 0 h | 1 h | Planned | app | [PR #133](https://github.com/voidbrain/Grover/pull/133) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-029.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-029-T01: [PR #133](https://github.com/voidbrain/Grover/pull/133) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
 ### <a id="f-021"></a>[✨ F-021](#top)
 
 **Full audit and audit enforcement**
@@ -729,9 +770,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-028-T01 — Failing test, then exact 30-day stats on the probe page (Planned).
+💻 **→** Next: B-028-T01 — Failing test, then exact 30-day stats on the probe page (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -743,7 +784,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-028-t01"></a>B-028-T01 — Failing test, then exact 30-day stats on the probe page | — | 0 h | 2 h | Planned | app | [PR #127](https://github.com/voidbrain/Grover/pull/127) recorded |
+| 🟡 Medium | <a id="b-028-t01"></a>B-028-T01 — Failing test, then exact 30-day stats on the probe page | — | 0 h | 2 h | Implemented; verification pending | app | [PR #127](https://github.com/voidbrain/Grover/pull/127) recorded; [PR #133](https://github.com/voidbrain/Grover/pull/133) fix |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>
@@ -753,7 +794,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-028-T01: [PR #127](https://github.com/voidbrain/Grover/pull/127) recorded. — |
+| PR / evidence | Steps: B-028-T01: [PR #127](https://github.com/voidbrain/Grover/pull/127) recorded; [PR #133](https://github.com/voidbrain/Grover/pull/133) fix. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |

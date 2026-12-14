@@ -93,6 +93,16 @@ test('reading a probe stores the value and returns it', async () => {
   assert.ok(hub.store.readings('ec', since).some((r) => r.value === json.value));
 });
 
+test("a probe's stats cover every stored reading in the range (B-028)", async () => {
+  const since = Date.now() - 86_400_000;
+  const { status, json } = await api('GET', `/api/probes/ec/stats?since=${since}`);
+  assert.equal(status, 200);
+  const vs = hub.store.readings('ec', since, undefined, Number.MAX_SAFE_INTEGER).map((r) => r.value);
+  assert.ok(json.n >= vs.length - 1 && json.n <= vs.length + 1, 'scheduled reads may land in between');
+  assert.equal(typeof json.max, 'number');
+  assert.equal((await api('GET', '/api/probes/no-such-probe/stats')).status, 404);
+});
+
 test('a pump run is bounded and logged on both edges', async () => {
   const { json } = await api('POST', '/api/actuators/pump-grow/run', { durationMs: 200 });
   assert.equal(json.ok, true);
