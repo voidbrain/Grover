@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `bda4259`. Reconciliation sweep: PRs #126–#129 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 61.75 h agent + 12.25 h owner across 59 open steps of 23 features and 2 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 61.75 h agent + 12 h owner across 58 open steps of 23 features and 2 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -261,7 +261,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 4 h agent + 0.5 h owner | `nerv:F-122-T02` | — | 🤖 | ⏳ 🧑‍🔧 | ⏳ 🤔 |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 4 h agent + 0.25 h owner | `nerv:F-122-T02`, `blocks:F-001-T06` | — | 🤖 | ⏳ 🧑‍🔧 | — |
 
 💻 **→** Next: F-008-T08 — Evaluate sharing NERV's Web Push code with Grover (blocks criterion) before the port (Implemented; verification pending).
 
@@ -275,13 +275,12 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-008-t08"></a>F-008-T08 — Evaluate sharing NERV's Web Push code with Grover (blocks criterion) before the port | — | 0 h | 1 h | Implemented; verification pending | — | [F-008-T07](#f-008-t07), [F-008-T09](#f-008-t09) | alerts | 🤖 | [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #155](https://github.com/voidbrain/Grover/pull/155) implemented: decision note |
+| 🟢 Small | <a id="f-008-t08"></a>F-008-T08 — Evaluate sharing NERV's Web Push code with Grover (blocks criterion) before the port | — | 0 h | 1 h | Implemented; verification pending | — | [F-008-T07](#f-008-t07) | alerts | 🤖 | [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #155](https://github.com/voidbrain/Grover/pull/155) implemented: decision note |
 | 🟢 Small | <a id="f-008-t03"></a>F-008-T03 — Owner sees a Grover alert delivered by NERV (waits on nerv:F-122-T02) | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | `nerv:F-122-T02` | — | alerts | ⏳ 🧑‍🔧 | — |
-| 🟢 Small | <a id="f-008-t09"></a>F-008-T09 — Owner chooses: Web Push as the first 🧊 Blocks package (A) or a copy in Grover (B) | 0 h | 0 h | 0 h agent + 0.25 h owner | Ready | [F-008-T08](#f-008-t08) | [F-008-T07](#f-008-t07) | alerts | ⏳ 🤔 | [PR #155](https://github.com/voidbrain/Grover/pull/155) record |
-| 🟡 Medium | <a id="f-008-t07"></a>F-008-T07 — Notify the owner with Grover closed (Web Push) | — | 0 h | 3 h | Planned | [F-008-T08](#f-008-t08), [F-008-T09](#f-008-t09) | — | alerts | ⏳ 🤖 | [PR #140](https://github.com/voidbrain/Grover/pull/140) record; [PR #154](https://github.com/voidbrain/Grover/pull/154) record |
-| 🟡 Medium | **Total** | 6.5 h (6 of 9 steps) | 0 h (0 of 9 steps recorded) | 4 h agent + 0.5 h owner | 5 of 9 completed | | | | | |
+| 🟡 Medium | <a id="f-008-t07"></a>F-008-T07 — Notify the owner with Grover closed (Web Push) | — | 0 h | 3 h | Planned | [F-008-T08](#f-008-t08), `blocks:F-001-T06` | — | alerts | ⏳ 🤖 | [PR #140](https://github.com/voidbrain/Grover/pull/140) record; [PR #154](https://github.com/voidbrain/Grover/pull/154) record |
+| 🟡 Medium | **Total** | 6.5 h (6 of 9 steps) | 0 h (0 of 9 steps recorded) | 4 h agent + 0.25 h owner | 6 of 9 completed | | | | | |
 
-<details><summary>Done steps (5)</summary>
+<details><summary>Done steps (6)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
@@ -290,6 +289,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | — | <a id="f-008-t04"></a>F-008-T04 — Write the alert contract for NERV | 1.5 h | 0 h | Completed | [PR #53](https://github.com/voidbrain/Grover/pull/53) feature |
 | — | <a id="f-008-t05"></a>F-008-T05 — Tell the owner when NERV stops reading alerts | 3 h | 0 h | Completed | [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature |
 | — | <a id="f-008-t06"></a>F-008-T06 — Probe alerts carry context.probeKind | 0.5 h | 0 h | Completed | [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature |
+| — | <a id="f-008-t09"></a>F-008-T09 — Owner chooses: Web Push as the first 🧊 Blocks package (A) or a copy in Grover (B) | 0 h | 0 h | Completed | [PR #155](https://github.com/voidbrain/Grover/pull/155) record; [PR #169](https://github.com/voidbrain/Grover/pull/169) closed |
 
 </details>
 
@@ -300,7 +300,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-008-T01: [PR #17](https://github.com/voidbrain/Grover/pull/17) implementation · F-008-T02: [PR #35](https://github.com/voidbrain/Grover/pull/35) feature · F-008-T04: [PR #53](https://github.com/voidbrain/Grover/pull/53) feature · F-008-T05: [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature · F-008-T06: [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature · F-008-T07: [PR #140](https://github.com/voidbrain/Grover/pull/140) record; [PR #154](https://github.com/voidbrain/Grover/pull/154) record · F-008-T08: [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #155](https://github.com/voidbrain/Grover/pull/155) implemented: decision note · F-008-T09: [PR #155](https://github.com/voidbrain/Grover/pull/155) record. — |
+| PR / evidence | Steps: F-008-T01: [PR #17](https://github.com/voidbrain/Grover/pull/17) implementation · F-008-T02: [PR #35](https://github.com/voidbrain/Grover/pull/35) feature · F-008-T04: [PR #53](https://github.com/voidbrain/Grover/pull/53) feature · F-008-T05: [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature · F-008-T06: [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature · F-008-T07: [PR #140](https://github.com/voidbrain/Grover/pull/140) record; [PR #154](https://github.com/voidbrain/Grover/pull/154) record · F-008-T08: [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #155](https://github.com/voidbrain/Grover/pull/155) implemented: decision note · F-008-T09: [PR #155](https://github.com/voidbrain/Grover/pull/155) record; [PR #169](https://github.com/voidbrain/Grover/pull/169) closed. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-24 |

@@ -4,11 +4,12 @@
   "parent": "F-008",
   "title": "Owner chooses: Web Push as the first 🧊 Blocks package (A) or a copy in Grover (B)",
   "goal": "F-008-T07 knows whether it imports `@voidbrain/web-push` or ports a copy with an equality test",
-  "status": "ready",
+  "status": "closed",
   "acceptance": [
     "The owner answers A or B from docs/decisions/web-push-shared-code.md",
     "On A: the owner creates the `voidbrain/blocks` repository and the npm trusted publisher for `@voidbrain/web-push`; the agent then opens the package record in Blocks, the migration step in 𖣂 NERV and the DOMAINS.md row in 🚦 Coordinator, and names their IDs here",
-    "On B: F-008-T07's acceptance names the copy and its equality test against a pinned NERV commit"
+    "On B: F-008-T07's acceptance names the copy and its equality test against a pinned NERV commit",
+    "2026-12-14, closed: owner in chat, \"a. you create blocks\" (option A). The owner created voidbrain/blocks; the agent opened 🧊 blocks:F-001 (`@voidbrain/web-push`, voidbrain/blocks#1), 𖣂 NERV:F-230 (migration, nerv#1702) and the 🚦 Coordinator DOMAINS.md row and manifest entry (coordinator:F-050, coordinator#404). Publishing differs from the note: the first publish uses an NPM_TOKEN repository secret (owner step blocks:F-001-T05; npm sets a trusted publisher on an existing package only), then trusted publishing (blocks:F-001-T07)"
   ],
   "dependsOn": [
     "F-008-T08"
@@ -31,10 +32,10 @@
   "effort": {
     "size": "small",
     "estimate": "0.25 h owner (A adds about 0.5 h: repository and npm publisher)",
-    "basis": "Estimated 2026-12-14: reading a one-page note and answering; on A, creating a repository and an npm trusted publisher as for 🧱 Bricks. Not a measurement.",
+    "basis": "Estimated 2026-12-14: reading a one-page note and answering; on A, creating a repository and an npm trusted publisher as for 🧱 Bricks. Not a measurement. Closed 2026-12-14 on the owner's chat answer.",
     "reviewed": "2026-12-14",
     "agentHours": 0,
-    "ownerHours": 0.25,
+    "ownerHours": 0,
     "baselineAgentHours": 0,
     "estimateAgentHours": 0,
     "ownerKind": "decision"
@@ -47,6 +48,10 @@
     {
       "pr": 155,
       "note": "record"
+    },
+    {
+      "pr": 169,
+      "note": "closed"
     }
   ]
 }
