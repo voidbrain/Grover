@@ -20,6 +20,8 @@ import {
   isPlantClosed,
   type ActuationSource,
   type Alert,
+  NervNoticeAlert,
+  type NervNotice,
   type FeedView,
   type ProbeKind,
   type ReadingStats,
@@ -1031,6 +1033,38 @@ export class Store {
       level: r['level'] as Alert['level'],
       message: String(r['message']),
       since: Number(r['since']),
+    }));
+  }
+
+  // ── NERV's reads of the alerts (F-008-T05) ─────────────────────────────────
+  nervLastRead(): number | null {
+    const r = this.db.prepare('SELECT last_read_at FROM nerv_reads WHERE id = 1').get() as Row | undefined;
+    return r ? Number(r['last_read_at']) : null;
+  }
+  setNervLastRead(at: number): void {
+    this.db
+      .prepare('INSERT INTO nerv_reads (id, last_read_at) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET last_read_at = ?')
+      .run(at, at);
+  }
+  addNervNotice(n: Omit<NervNotice, 'id'>): NervNotice {
+    const res = this.db
+      .prepare('INSERT INTO nerv_notices (at, kind, last_read_at, alerts) VALUES (?, ?, ?, ?)')
+      .run(n.at, n.kind, n.lastReadAt, JSON.stringify(n.alerts));
+    return { ...n, id: Number(res.lastInsertRowid) };
+  }
+  /** The notices given for the outage after NERV's read at `lastReadAt`, or all of them; oldest first. */
+  nervNotices(lastReadAt?: number): NervNotice[] {
+    const rows = (
+      lastReadAt === undefined
+        ? this.db.prepare('SELECT * FROM nerv_notices ORDER BY id').all()
+        : this.db.prepare('SELECT * FROM nerv_notices WHERE last_read_at = ? ORDER BY id').all(lastReadAt)
+    ) as Row[];
+    return rows.map((r) => ({
+      id: Number(r['id']),
+      at: Number(r['at']),
+      kind: r['kind'] as NervNotice['kind'],
+      lastReadAt: Number(r['last_read_at']),
+      alerts: z.array(NervNoticeAlert).parse(JSON.parse(String(r['alerts']))),
     }));
   }
 }

@@ -43,8 +43,17 @@ export class Alerts {
     this.off();
   }
 
+  /** The open alerts, newest first; a probe alert carries its probe's kind in `context` (F-008-T06). */
   list(): Alert[] {
-    return this.store.alerts();
+    return this.store.alerts().map((a) => {
+      const probeId = /^probe:(.+):(?:below|above)$/.exec(a.key)?.[1];
+      if (probeId === undefined) return a;
+      try {
+        return { ...a, context: { probeKind: this.store.getProbe(probeId).kind } };
+      } catch {
+        return a; // Deleted meanwhile: no kind to give (NERV then counts it as serious).
+      }
+    });
   }
 
   raise(a: Omit<Alert, 'since'>): void {

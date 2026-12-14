@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-008-T07",
+  "parent": "F-008",
+  "title": "Notify the owner with Grover closed (Web Push)",
+  "goal": "The notices of F-008-T05 reach the owner's phone when Grover's app is not open",
+  "status": "planned",
+  "acceptance": [
+    "Follow-up of F-008-T05 (2026-12-14): its notices show as system notifications only while the client runs (an open tab or the installed app), and the permission is asked from the NERV banner. Issue: with the app closed, a night outage with a serious alert reaches nobody.",
+    "Check: the client subscribes to Web Push from a Setup control (permission asked there, not only from the banner); the hub keeps the subscriptions and sends each nerv_notices row as a push (VAPID keys made on first start and kept in the data folder, never in Git); a test with a fake push service receives one push per notice; owner check: with the app closed on the phone, a stopped NERV gives one notification within 31 minutes",
+    "Owner decides before the build: add the web-push dependency, or sign and encrypt with node:crypto"
+  ],
+  "dependsOn": [
+    "F-008-T05"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 140,
+      "note": "record"
+    }
+  ],
+  "areas": [
+    "alerts"
+  ]
+}
