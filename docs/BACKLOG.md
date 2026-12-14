@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `bda4259`. Reconciliation sweep: PRs #126–#129 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 53.5 h agent + 11.5 h owner across 59 open steps of 24 features and 4 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 76.5 h agent + 11.5 h owner across 66 open steps of 25 features and 4 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -375,6 +375,53 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### <a id="f-104"></a>[✨ F-104](#top)
+
+**The client in Italian and English, Italian by default**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟣 Very large | 23 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-104-T01 — Language service and it/en messages (NERV's pattern), Italian default with a saved header switch; app shell, dashboard and probe page translated; a test that both languages have the same keys (Planned).
+
+| | |
+|---|---|
+| **Issue** | Every user-facing string of the client (apps/client/src/app) is English only, while the owner uses everything in Italian (coordinator memory: owner uses modules in Italian). Patterns to reuse: NERV's web/src/language.ts (a Language service with a signal lang 'it'\|'en' and a computed t) over web/src/i18n.ts (one messages object with it and en keys), and Bricks components that take their words as inputs with English defaults (bx-work-graph labels: WorkGraphLabels; bx-step-card selectLabel and menuLabel), so Grover passes Italian. Hobo has no translations to reuse |
+| **Reproduce** | Open the client (dashboard, room card, probe page, plant page, setup pages): every label, hint, button and error is English, with no language choice |
+| **Check** | Every user-facing string of the client exists in Italian and English (a test fails on a key missing from either); Italian is the default and a header control switches to English and is remembered; Bricks parts get Italian words through their label inputs; numbers and dates follow the chosen language; STYLE-GUIDE.md covers the Italian voice |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-104-t01"></a>F-104-T01 — Language service and it/en messages (NERV's pattern), Italian default with a saved header switch; app shell, dashboard and probe page translated; a test that both languages have the same keys | — | 0 h | 3 h | Planned | — | [F-104-T02](#f-104-t02), [F-104-T03](#f-104-t03), [F-104-T04](#f-104-t04), [F-104-T05](#f-104-t05), [F-104-T06](#f-104-t06) | app | [PR #135](https://github.com/voidbrain/Grover/pull/135) recorded |
+| 🟡 Medium | <a id="f-104-t02"></a>F-104-T02 — Room card, pump control and rig map in Italian and English | — | 0 h | 3 h | Planned | [F-104-T01](#f-104-t01) | [F-104-T07](#f-104-t07) | app | — |
+| 🟡 Medium | <a id="f-104-t03"></a>F-104-T03 — Plant page and its charts in Italian and English, numbers and dates by language | — | 0 h | 3 h | Planned | [F-104-T01](#f-104-t01) | [F-104-T07](#f-104-t07) | app | — |
+| 🟡 Medium | <a id="f-104-t04"></a>F-104-T04 — Setup page, rooms, calendars, schedules, pots and actuators in Italian and English | — | 0 h | 4 h | Planned | [F-104-T01](#f-104-t01) | [F-104-T07](#f-104-t07) | app | — |
+| 🟡 Medium | <a id="f-104-t05"></a>F-104-T05 — Probe editor and calibration, plants and strains, form errors in Italian and English | — | 0 h | 4 h | Planned | [F-104-T01](#f-104-t01) | [F-104-T07](#f-104-t07) | app | — |
+| 🟡 Medium | <a id="f-104-t06"></a>F-104-T06 — Hub-made texts the client shows in Italian: alerts, refusals, probe kind names | — | 0 h | 4 h | Planned | [F-104-T01](#f-104-t01) | [F-104-T07](#f-104-t07) | app | — |
+| 🟡 Medium | <a id="f-104-t07"></a>F-104-T07 — Italian sweep: no English left, style guide voice, screenshots in both languages | — | 0 h | 2 h | Planned | [F-104-T02](#f-104-t02), [F-104-T03](#f-104-t03), [F-104-T04](#f-104-t04), [F-104-T05](#f-104-t05), [F-104-T06](#f-104-t06) | — | app | — |
+| 🟣 Very large | **Total** | — | 0 h (0 of 7 steps recorded) | 23 h | 0 of 7 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-104.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-104-T01: [PR #135](https://github.com/voidbrain/Grover/pull/135) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
 
 </details>
 
