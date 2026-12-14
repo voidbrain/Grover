@@ -1,9 +1,9 @@
 # <a id="top"></a>Grover backlog
 
-Current work ledger, reviewed 13 December 2026 against main `bbe176d`. Health sweep #120: PRs #95–#118 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
+Current work ledger, reviewed 14 December 2026 against main `1d5ff26`. Reconciliation sweep: PRs #120–#125 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 57.25 h agent + 11.5 h owner across 62 open steps of 26 features and 5 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 51.75 h agent + 11.75 h owner across 58 open steps of 23 features and 5 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -199,129 +199,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="b-024"></a>[🐞 B-024](#top)
-
-**Open code-scanning and Dependabot alerts of 2026-12-13**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-024-T01 — Fix the fixable alerts and bump css-what; list the rest for the owner (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | The coordinator's security-alerts entry on 2026-12-13 reads 4 open code-scanning alerts and 1 Dependabot alert: #1 js/polynomial-redos packages/contracts/src/kinds.ts:109, #2 js/regex-injection tools/work-usage.mjs:975 (copied harness tool, project-harness:B-142), #3 js/insufficient-password-hash apps/hub/src/store.ts:50, #4 js/incomplete-multi-character-sanitization apps/hub/test/user-text-ids.test.ts:12; Dependabot #68 css-what < 8.1.0 (transitive, dev). |
-| **Reproduce** | gh api repos/voidbrain/Grover/code-scanning/alerts?state=open and gh api repos/voidbrain/Grover/dependabot/alerts?state=open |
-| **Check** | After the fix PR merges and CodeQL runs on main, #1, #4 and Dependabot #68 read fixed; #2 closes when the harness release with project-harness:B-142 is reconciled; #3 needs the owner's dismissal decision (false positive). |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-024-t01"></a>B-024-T01 — Fix the fixable alerts and bump css-what; list the rest for the owner | — | 0 h | 0.5 h | Implemented; verification pending | app |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-024.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-13 |
-| Verification | Pending |
-| Reviewed | 2026-12-13 |
-
-</details>
-
----
-
-### <a id="f-101"></a>[✨ F-101](#top)
-
-**Reconcile to 🦺 Harness 13.2.0**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-101-T01 — Copy the changed files from v13.2.0, carry the adapted diffs, move the stamp (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Harness v13.2.0 (2026-12-14) changes copied tools (backlog-index tar from a file, merged-worktree warning, record-number clashes, work-items refusals) and three adapted backlog pages; this repository is on 13.1.1 |
-| **Reproduce** | node tools/check-harness.mjs lists the copied files to update and the adapted pages to reconcile |
-| **Check** | check-harness matches v13.2.0; CI's work-items check step has GH_TOKEN; checks and CI green |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-101-t01"></a>F-101-T01 — Copy the changed files from v13.2.0, carry the adapted diffs, move the stamp | — | 0 h | 0.5 h | Implemented; verification pending | maintenance | [PR #123](https://github.com/voidbrain/Grover/pull/123) Harness v13.2.0 reconcile |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-101.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-101-T01: [PR #123](https://github.com/voidbrain/Grover/pull/123) Harness v13.2.0 reconcile. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-13 |
-| Verification | Pending |
-| Reviewed | 2026-12-13 |
-
-</details>
-
----
-
-### <a id="f-102"></a>[✨ F-102](#top)
-
-**Reconcile Harness v14.0.0 (archive check in CI)**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-102-T01 — Copy the changed files from v14.0.0, carry the adapted diffs, add the archive check to CI, move the stamp (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Harness v14.0.0 (2026-12-14, with 13.2.1) is a major: check:tooling fails while a project carrying tools/archive-recap.mjs has no check:archive-recap CI step; the archive check refuses interleaved record blocks; copied tools changed and adapted pages gain the UI-library bullet and UI families. This repository is on 13.2.0 |
-| **Reproduce** | node tools/check-harness.mjs lists the copied files to update and the adapted pages to reconcile |
-| **Check** | check-harness matches v14.0.0; CI runs check:archive-recap; checks and CI green |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-102-t01"></a>F-102-T01 — Copy the changed files from v14.0.0, carry the adapted diffs, add the archive check to CI, move the stamp | — | 0 h | 0.5 h | Implemented; verification pending | maintenance | [PR #124](https://github.com/voidbrain/Grover/pull/124) Harness v14.0.0 reconcile |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-102.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-102-T01: [PR #124](https://github.com/voidbrain/Grover/pull/124) Harness v14.0.0 reconcile. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-14 |
-| Verification | Pending |
-| Reviewed | 2026-12-14 |
-
-</details>
-
----
-
 ### <a id="b-026"></a>[🐞 B-026](#top)
 
 **Probe readings past 5000 return the oldest ones: the 7- and 30-day charts and grover_readings miss the newest days**
@@ -456,6 +333,55 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### <a id="b-024"></a>[🐞 B-024](#top)
+
+**Open code-scanning and Dependabot alerts of 2026-12-13**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0.25 h owner | — | — | — | — | 🤔 |
+
+🧑 **→** Next: [🤔](work/records/B-024.md#decision-alert-3) B-024-T02 — Owner decides whether to dismiss code-scanning alert #3 as a false positive (Planned).
+
+| | |
+|---|---|
+| **Issue** | The coordinator's security-alerts entry on 2026-12-13 reads 4 open code-scanning alerts and 1 Dependabot alert: #1 js/polynomial-redos packages/contracts/src/kinds.ts:109, #2 js/regex-injection tools/work-usage.mjs:975 (copied harness tool, project-harness:B-142), #3 js/insufficient-password-hash apps/hub/src/store.ts:50, #4 js/incomplete-multi-character-sanitization apps/hub/test/user-text-ids.test.ts:12; Dependabot #68 css-what < 8.1.0 (transitive, dev). |
+| **Reproduce** | gh api repos/voidbrain/Grover/code-scanning/alerts?state=open and gh api repos/voidbrain/Grover/dependabot/alerts?state=open |
+| **Check** | After the fix PR merges and CodeQL runs on main, #1, #4 and Dependabot #68 read fixed; #2 closes when the harness release with project-harness:B-142 is reconciled; #3 needs the owner's dismissal decision (false positive). |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
+|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="b-024-t02"></a>B-024-T02 — Owner decides whether to dismiss code-scanning alert #3 as a false positive | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | maintenance | [🤔](work/records/B-024.md#decision-alert-3) | — |
+| 🟢 Small | **Total** | 0 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0.25 h owner | 1 of 2 completed | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-024-t01"></a>B-024-T01 — Fix the fixable alerts and bump css-what; list the rest for the owner | — | 0 h | Completed | [PR #121](https://github.com/voidbrain/Grover/pull/121) fix |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-024.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-024-T01: [PR #121](https://github.com/voidbrain/Grover/pull/121) fix. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
 
 </details>
 
@@ -644,47 +570,45 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-022"></a>[✨ F-022](#top)
+### <a id="f-021"></a>[✨ F-021](#top)
 
-**Turn on the dormant procedure settings: reviews, coverage enforcement, work usage, behaviour runner**
+**Full audit and audit enforcement**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-022-T03 — First token and skills reviews (Implemented; verification pending).
+💻 **→** Next: F-021-T02 — Turn audit.enforce on (Planned).
 
 | | |
 |---|---|
-| **Issue** | The 2026-11-26 dormant-checks sweep (coordinator `docs/audits/2026-11-26-dormant-checks.md`, rows S1, S2, S3, S5) found no periodic reviews (`reviews` unset), coverage regressions that only warn (`coverage.enforce: false`), work-usage measurement off and no `behaviour.runner`. |
-| **Reproduce** | `.harness.json` on `main` `080194c`: no `reviews`, `coverage.enforce: false`, `workUsage.enabled: false`, `behaviour` `{times: 3}`. |
-| **Check** | `.harness.json` sets `reviews` (token, architecture, skills at 30 days), `coverage.enforce: true` (switched on by F-022-T04 once a current baseline is on `main`: under enforce the check reads the baseline from `origin/main`, so the PR that refreshes it cannot enforce it), `workUsage.enabled: true` and `behaviour.runner`; the first architecture review with its outside-landscape comparison is `docs/reviews/architecture/2026-11-26.md`; CI passes with enforcement on (or a real drop is fixed or recorded). First token and skills reviews: F-022-T03. |
+| **Issue** | Grover has a rebuild baseline (2026-11-24) and a delivery report (2026-11-25, scoped), but no report of manifest kind `full`, and `audit.enforce` is off. The 2026-11-26 cross-project audit (coordinator, docs/audits/2026-11-26-cross-project.md, proposal 16) proposes a full audit, then enforcement. |
+| **Reproduce** | No `docs/audits/*.audit.json` has `"kind": "full"`; `.harness.json` has `"audit": {"enforce": false}`. |
+| **Check** | A report with manifest `kind: full` passes `npm run check:audits`, and `audit.enforce` is true. |
 
 **Feature steps**
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-022-t03"></a>F-022-T03 — First token and skills reviews | 1 h | 0 h | 1 h | Implemented; verification pending | maintenance | — |
-| 🟢 Small | **Total** | 2 h | 0 h (0 of 4 steps recorded) | 1 h | 3 of 4 completed | | |
+| 🟢 Small | <a id="f-021-t02"></a>F-021-T02 — Turn audit.enforce on | 0.5 h | 0 h | 0.5 h | Planned | maintenance | — |
+| 🟢 Small | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 0.5 h | 1 of 2 completed | | |
 
-<details><summary>Done steps (3)</summary>
+<details><summary>Done steps (1)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
-| — | <a id="f-022-t01"></a>F-022-T01 — Reviews, coverage enforcement, work usage and behaviour runner settings | 0.25 h | 0 h | Completed | [PR #50](https://github.com/voidbrain/Grover/pull/50) settings on |
-| — | <a id="f-022-t02"></a>F-022-T02 — First architecture review with outside-landscape comparison | 0.5 h | 0 h | Completed | [PR #50](https://github.com/voidbrain/Grover/pull/50) first architecture review |
-| — | <a id="f-022-t04"></a>F-022-T04 — Turn coverage.enforce on | 0.25 h | 0 h | Completed | [PR #51](https://github.com/voidbrain/Grover/pull/51) coverage.enforce on |
+| — | <a id="f-021-t01"></a>F-021-T01 — Next audit as kind full | 3 h | 0 h | Completed | [PR #125](https://github.com/voidbrain/Grover/pull/125) full audit |
 
 </details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/F-022.md)
+[Full notes & evidence](work/records/F-021.md)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-022-T01: [PR #50](https://github.com/voidbrain/Grover/pull/50) settings on · F-022-T02: [PR #50](https://github.com/voidbrain/Grover/pull/50) first architecture review · F-022-T04: [PR #51](https://github.com/voidbrain/Grover/pull/51) coverage.enforce on. — |
+| PR / evidence | Steps: F-021-T01: [PR #125](https://github.com/voidbrain/Grover/pull/125) full audit. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-26 |
@@ -938,48 +862,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-021"></a>[✨ F-021](#top)
-
-**Full audit and audit enforcement**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 3.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-021-T01 — Next audit as kind full (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Grover has a rebuild baseline (2026-11-24) and a delivery report (2026-11-25, scoped), but no report of manifest kind `full`, and `audit.enforce` is off. The 2026-11-26 cross-project audit (coordinator, docs/audits/2026-11-26-cross-project.md, proposal 16) proposes a full audit, then enforcement. |
-| **Reproduce** | No `docs/audits/*.audit.json` has `"kind": "full"`; `.harness.json` has `"audit": {"enforce": false}`. |
-| **Check** | A report with manifest `kind: full` passes `npm run check:audits`, and `audit.enforce` is true. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-021-t01"></a>F-021-T01 — Next audit as kind full | 3 h | 0 h | 3 h | Implemented; verification pending | — | [F-021-T02](#f-021-t02) | maintenance | [PR #125](https://github.com/voidbrain/Grover/pull/125) full audit |
-| 🟢 Small | <a id="f-021-t02"></a>F-021-T02 — Turn audit.enforce on | 0.5 h | 0 h | 0.5 h | Planned | [F-021-T01](#f-021-t01) | — | maintenance | — |
-| 🟡 Medium | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 3.5 h | 0 of 2 completed | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-021.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-021-T01: [PR #125](https://github.com/voidbrain/Grover/pull/125) full audit. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-11-26 |
-| Verification | Pending |
-| Reviewed | 2026-11-27 |
-
-</details>
-
----
-
 ### <a id="f-023"></a>[✨ F-023](#top)
 
 **Axe accessibility pass per main route in the browser suite**
@@ -1111,9 +993,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 3 h | `project-harness:F-139-T04`, `project-harness:F-140-T01` | — | ⏳ | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 3 h | `project-harness:F-139-T04`, `project-harness:F-140-T01` | — | 🤖 | — | — |
 
-💻 **→** Next: F-033-T01 — Reconcile to the current Harness release, with built backlog views (Planned).
+💻 **→** Next: F-033-T01 — Reconcile to the current Harness release, with built backlog views (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1125,7 +1007,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
 |---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-033-t01"></a>F-033-T01 — Reconcile to the current Harness release, with built backlog views | 3 h | 0 h | 3 h | Planned | `project-harness:F-139-T04`, `project-harness:F-140-T01` | — | [PR #115](https://github.com/voidbrain/Grover/pull/115) recorded; [PR #116](https://github.com/voidbrain/Grover/pull/116) recorded; [PR #117](https://github.com/voidbrain/Grover/pull/117) recorded; [PR #118](https://github.com/voidbrain/Grover/pull/118) reconciled to 13.1.1: records as JSON, built views, required checks; UI baseline waits on project-harness:F-139-T04; audit.enforce stays off (audit overdue) |
+| 🟡 Medium | <a id="f-033-t01"></a>F-033-T01 — Reconcile to the current Harness release, with built backlog views | 3 h | 0 h | 3 h | Implemented; verification pending | `project-harness:F-139-T04`, `project-harness:F-140-T01` | — | [PR #115](https://github.com/voidbrain/Grover/pull/115) recorded; [PR #116](https://github.com/voidbrain/Grover/pull/116) recorded; [PR #117](https://github.com/voidbrain/Grover/pull/117) recorded; [PR #118](https://github.com/voidbrain/Grover/pull/118) reconciled to 13.1.1: records as JSON, built views, required checks; UI baseline waits on project-harness:F-139-T04; audit.enforce stays off (audit overdue); [PR #123](https://github.com/voidbrain/Grover/pull/123) Harness 13.2.0; [PR #124](https://github.com/voidbrain/Grover/pull/124) Harness 14.0.0; [PR #128](https://github.com/voidbrain/Grover/pull/128) reconciliation sweep: implemented in part |
 | 🟡 Medium | **Total** | 3 h | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | | |
 
 <details>
@@ -1135,7 +1017,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-033-T01: [PR #115](https://github.com/voidbrain/Grover/pull/115) recorded; [PR #116](https://github.com/voidbrain/Grover/pull/116) recorded; [PR #117](https://github.com/voidbrain/Grover/pull/117) recorded; [PR #118](https://github.com/voidbrain/Grover/pull/118) reconciled to 13.1.1: records as JSON, built views, required checks; UI baseline waits on project-harness:F-139-T04; audit.enforce stays off (audit overdue). — |
+| PR / evidence | Steps: F-033-T01: [PR #115](https://github.com/voidbrain/Grover/pull/115) recorded; [PR #116](https://github.com/voidbrain/Grover/pull/116) recorded; [PR #117](https://github.com/voidbrain/Grover/pull/117) recorded; [PR #118](https://github.com/voidbrain/Grover/pull/118) reconciled to 13.1.1: records as JSON, built views, required checks; UI baseline waits on project-harness:F-139-T04; audit.enforce stays off (audit overdue); [PR #123](https://github.com/voidbrain/Grover/pull/123) Harness 13.2.0; [PR #124](https://github.com/voidbrain/Grover/pull/124) Harness 14.0.0; [PR #128](https://github.com/voidbrain/Grover/pull/128) reconciliation sweep: implemented in part. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
