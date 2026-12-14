@@ -22,6 +22,7 @@ import {
   type Alert,
   type FeedView,
   type ProbeKind,
+  type ReadingStats,
   type SupplyTankId,
   type TankRoleId,
 } from '@grover/contracts';
@@ -757,6 +758,17 @@ export class Store {
       at: Number(r['at']),
       value: Number(r['value']),
     }));
+  }
+  /** Count, min, average and max of every stored reading of the probe in the range (B-028); null when there is none. */
+  readingStats(probeId: string, since: number, until = Number.MAX_SAFE_INTEGER): ReadingStats | null {
+    const r = this.db
+      .prepare(
+        'SELECT COUNT(*) AS n, MIN(value) AS min, AVG(value) AS avg, MAX(value) AS max FROM readings WHERE probe_id = ? AND at >= ? AND at <= ?',
+      )
+      .get(probeId, since, until) as Row;
+    return Number(r['n'])
+      ? { n: Number(r['n']), min: Number(r['min']), avg: Number(r['avg']), max: Number(r['max']) }
+      : null;
   }
   /**
    * Keeps one reading per probe per clock hour (UTC; the hour's first) of the readings taken before `before`, and

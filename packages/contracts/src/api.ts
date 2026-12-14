@@ -85,6 +85,14 @@ export type LiveEvent =
   | { type: 'feed'; feed: FeedView }
   | { type: 'alert'; alert: Alert; cleared: boolean };
 
+/** A probe's readings over a range, from `GET /api/probes/:id/stats`: every stored reading, not the downsampled ones. */
+export interface ReadingStats {
+  n: number;
+  min: number;
+  avg: number;
+  max: number;
+}
+
 /** The plant page's time range (F-014): today, the last 7 or 30 days, or all its time in the tent. */
 export const PlantReportRange = z.enum(['day', 'week', 'month', 'all']).default('all');
 export type PlantReportRange = z.infer<typeof PlantReportRange>;

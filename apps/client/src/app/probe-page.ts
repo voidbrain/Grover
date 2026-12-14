@@ -28,7 +28,7 @@ const RANGES = [
             </label>
           }
         </fieldset>
-        @if (stats(); as s) {
+        @if (stats.value(); as s) {
           <p class="stats">
             min {{ s.min | number: '1.0-2' }} · avg {{ s.avg | number: '1.0-2' }} · max {{ s.max | number: '1.0-2' }}
             {{ unit() }} · {{ s.n }} readings
@@ -96,31 +96,27 @@ export class ProbePage {
     return p ? targetRange(p.kind, room?.phase?.phase ?? null) : null;
   });
 
+  private readonly params = computed(() => {
+    const spanMs = RANGES[this.range()].ms;
+    const to = this.hub.latest().get(this.id())?.at ?? Date.now();
+    const now = Math.max(Date.now(), to);
+    return {
+      id: this.id(),
+      since: now - spanMs,
+      to: now,
+      latest: this.hub.latest().get(this.id())?.at,
+    };
+  });
+
   protected readonly readings = resource({
-    params: () => {
-      const spanMs = RANGES[this.range()].ms;
-      const to = this.hub.latest().get(this.id())?.at ?? Date.now();
-      const now = Math.max(Date.now(), to);
-      return {
-        id: this.id(),
-        since: now - spanMs,
-        to: now,
-        latest: this.hub.latest().get(this.id())?.at,
-      };
-    },
+    params: () => this.params(),
     loader: ({ params }) => this.hub.readings(params.id, params.since),
   });
 
-  protected readonly stats = computed(() => {
-    const rs = this.readings.value() ?? [];
-    if (!rs.length) return null;
-    const vs = rs.map((r) => r.value);
-    return {
-      min: Math.min(...vs),
-      max: Math.max(...vs),
-      avg: vs.reduce((a, b) => a + b, 0) / vs.length,
-      n: vs.length,
-    };
+  /** From the hub over every stored reading: past 5000 the readings above are downsampled (B-028). */
+  protected readonly stats = resource({
+    params: () => this.params(),
+    loader: ({ params }) => this.hub.readingStats(params.id, params.since),
   });
 
   protected readonly chart = computed(() => {
