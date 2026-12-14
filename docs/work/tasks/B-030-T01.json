@@ -4,7 +4,7 @@
   "parent": "B-030",
   "title": "Failing test, then stop the agent once",
   "goal": "Failing test, then stop the agent once",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A failing test first: a second Agent.stop() (or a second SIGINT in dev.ts) does not throw; the e2e run ends without the error"
   ],
@@ -34,6 +34,10 @@
     {
       "pr": 144,
       "note": "recorded"
+    },
+    {
+      "pr": 149,
+      "note": "implemented; started by a NERV API job; e2e to be seen clean in CI"
     }
   ],
   "areas": [

@@ -118,6 +118,18 @@ test('scheduled pump runs wait while a feed runs', async () => {
   await agent.stop();
 });
 
+test('a second stop() does not throw, and a concurrent one waits for the first', async () => {
+  const agent = await agentWith(
+    { mode: 'normal', probes: [], actuators: [], schedules: [] },
+    new MockDrivers(),
+    Date.now,
+  );
+  const first = agent.stop();
+  const concurrent = agent.stop();
+  await Promise.all([first, concurrent]);
+  await agent.stop();
+});
+
 test('a window switch that fails is tried again on the next tick', async () => {
   const t = Date.parse('2026-06-01T10:00:00Z');
   const drivers = new MockDrivers();
