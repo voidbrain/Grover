@@ -42,6 +42,10 @@
     },
     {
       "pr": 151
+    },
+    {
+      "pr": 165,
+      "note": "localStamp kept, owner decides"
     }
   ],
   "areas": [
