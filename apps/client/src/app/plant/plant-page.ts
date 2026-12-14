@@ -21,7 +21,7 @@ import {
   linearDomain,
 } from '@voidbrain/bricks/components';
 import { Hub } from '../hub';
-import { dosesPerDay, localAxis, localStamp } from './plant-charts';
+import { dosesPerDay, localStamp } from './plant-charts';
 
 const RANGES: { id: PlantReportRange; label: string }[] = [
   { id: 'day', label: 'Today' },
@@ -159,18 +159,18 @@ export class PlantPage {
     return span ? { name: span.name, day: daysFrom(span.from, r.to) + 1 } : null;
   });
 
-  /** The readings charts: x in local wall-clock ms (localAxis), so the bricks axis labels read local time. */
+  /** The readings charts: x in real instants; the template's `timeZone="local"` makes bricks label local time. */
   protected readonly charts = computed(() => {
     const r = this.report.value();
     if (!r) return [];
     const kinds = this.snap()?.probeKinds;
-    const domain: [number, number] = [localAxis(r.fromMs), localAxis(r.toMs)];
+    const domain: [number, number] = [r.fromMs, r.toMs];
     const bands = (pick: (s: PlantReport['timeline'][number]) => { min: number; max: number }): LineChartBand[] =>
-      r.timeline.map((s) => ({ from: localAxis(s.fromMs), to: localAxis(s.toMs), ...pick(s) }));
+      r.timeline.map((s) => ({ from: s.fromMs, to: s.toMs, ...pick(s) }));
     const markers: LineChartMarker[] = r.markers.map((m) =>
       m.kind === 'feed'
-        ? { at: localAxis(m.at), label: `Feed (${m.state})` }
-        : { at: localAxis(m.at), label: `${MARKER_TITLES[m.kind]} ${m.day}` },
+        ? { at: m.at, label: `Feed (${m.state})` }
+        : { at: m.at, label: `${MARKER_TITLES[m.kind]} ${m.day}` },
     );
     const chart = (
       title: string,
@@ -186,9 +186,7 @@ export class PlantPage {
       return {
         title,
         unit,
-        series: [
-          { name: title, points: points.map((p) => ({ x: localAxis(p.at), y: p.value, label: localStamp(p.at) })) },
-        ],
+        series: [{ name: title, points: points.map((p) => ({ x: p.at, y: p.value, label: localStamp(p.at) })) }],
         bands: b,
         markers,
         domain,

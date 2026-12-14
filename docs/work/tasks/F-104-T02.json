@@ -4,7 +4,7 @@
   "parent": "F-104",
   "title": "Room card, pump control and rig map in Italian and English",
   "goal": "Room card, pump control and rig map in Italian and English",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Every string of apps/client/src/app/room/ and map/ comes from the messages; specs check both languages",
     "2026-12-14, implemented in #139: room/ and map/ strings from the messages; room card, rig map and Language specs check Italian and English."
@@ -27,10 +27,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-14",
-    "agentHours": 3
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

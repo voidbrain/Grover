@@ -80,6 +80,26 @@ describe('ProbePage', () => {
     expect(details?.textContent).toContain('Tabella dei dati');
   });
 
+  it('reads the same local wall clock on both sides of a daylight-saving change', async () => {
+    // Local 01:30 on the evenings around the last Sunday of October (a clock change in many zones, none in others).
+    const before = new Date(2026, 9, 24, 1, 30).getTime();
+    const after = new Date(2026, 9, 26, 1, 30).getTime();
+    const fixture = setup([
+      { at: before, value: 1.4 },
+      { at: after, value: 1.6 },
+    ]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const labels = [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll('bx-line-chart [role="button"][aria-label]'),
+    ];
+    expect(labels.map((b) => b.getAttribute('aria-label'))).toEqual([
+      'EC, 2026-10-24 01:30: 1.4 mS/cm',
+      'EC, 2026-10-26 01:30: 1.6 mS/cm',
+    ]);
+  });
+
   it("shows the hub's stats over every stored reading, not the downsampled points (B-028)", async () => {
     const fixture = setup(
       [
