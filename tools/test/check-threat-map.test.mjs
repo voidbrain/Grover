@@ -12,6 +12,12 @@ test('a valid map passes', () => {
   assert.equal(run('valid').status, 0);
 });
 
+test('a missing map fails (F-024-T02)', () => {
+  const r = run('no-map');
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /No threat map/);
+});
+
 test('a row with neither a test nor a gap record fails', () => {
   const r = run('no-evidence');
   assert.equal(r.status, 1);
