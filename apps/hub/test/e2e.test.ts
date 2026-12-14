@@ -408,6 +408,54 @@ test('MCP: tools are listed and a read-only tool answers', async () => {
   assert.ok(Array.isArray(viaHttp.json.series.ec));
 });
 
+test('MCP: hardware tools are marked destructive; invalid or over-cap arguments run nothing (threat map ASI02, MCP05, MCP10)', async () => {
+  const rpc = async (method: string, params: unknown, id: number) => {
+    const res = await fetch(`${base}/mcp`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      body: JSON.stringify({ jsonrpc: '2.0', id, method, params }),
+    });
+    return res.json() as Promise<any>;
+  };
+  const tools = (await rpc('tools/list', {}, 30)).result.tools as any[];
+  for (const n of ['grover_run_pump', 'grover_switch', 'grover_feed_pot', 'grover_set_mode'])
+    assert.equal(tools.find((t) => t.name === n).annotations.destructiveHint, true, n);
+  const call = (args: unknown, id: number) => rpc('tools/call', { name: 'grover_run_pump', arguments: args }, id);
+  const invalid = await call({ actuatorId: 'pump-grow', durationMs: -5 }, 31);
+  assert.ok(invalid.error || invalid.result?.isError, 'a negative duration is refused at the edge');
+  const overCap = await call({ actuatorId: 'pump-grow', durationMs: 60_000 }, 32);
+  assert.ok(overCap.error || overCap.result?.isError, 'a run over the pump cap is refused');
+  await new Promise((r) => setTimeout(r, 100));
+  assert.notEqual(drivers.states.get('pump-grow'), true, 'the pump never switched on');
+  // MCP10: what a model reads carries no agent token or token hash.
+  const overview = (await rpc('tools/call', { name: 'grover_overview', arguments: {} }, 33)).result.content[0].text;
+  assert.doesNotMatch(overview, /token/i);
+  assert.ok(!overview.includes(token));
+});
+
+test('an agent can neither subscribe to nor publish on another agent’s topics (threat map ASI07)', async () => {
+  const password = hub.store.issueAgentToken('pi-2');
+  const connect = () =>
+    mqtt.connectAsync(`mqtt://127.0.0.1:${hub.mqttPort}`, {
+      clientId: 'pi-2',
+      username: 'pi-2',
+      password,
+      reconnectPeriod: 0,
+    });
+  const subscriber = await connect();
+  const own = await subscriber.subscribeAsync('grover/agents/pi-2/commands');
+  assert.equal(own[0]!.qos, 0, 'its own commands topic is granted');
+  const foreign = await subscriber.subscribeAsync('grover/agents/pi-1/commands').catch((e: Error) => e);
+  assert.ok(foreign instanceof Error, "subscribing to another agent's commands drops the connection");
+  await subscriber.endAsync(true);
+  const publisher = await connect();
+  const closed = new Promise<void>((resolve) => publisher.once('close', () => resolve()));
+  publisher.publish('grover/agents/pi-1/status', JSON.stringify({ state: 'offline' }));
+  await closed;
+  assert.equal(hub.agents.view('pi-1').status?.state, 'online', "a foreign status did not reach pi-1's view");
+  await publisher.endAsync(true);
+});
+
 test('MCP: a list of 33 strains stays compact, so NERV can show all of them within its budget', async () => {
   const call = async (name: string, id: number) => {
     const res = await fetch(`${base}/mcp`, {
