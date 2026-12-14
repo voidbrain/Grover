@@ -1,6 +1,6 @@
 # Where the off-host backup copy goes
 
-Decision record for F-026-T03. Opened 2026-12-14 after F-026-T01 (#141): the hub now keeps a daily copy on the Pi's SD card, which a dead card takes with it. **Waiting on the owner.**
+Decision record for F-026-T03. Opened 2026-12-14 after F-026-T01 (#141): the hub now keeps a daily copy on the Pi's SD card, which a dead card takes with it. **Decided 2026-12-14.**
 
 ## Options
 
@@ -8,6 +8,11 @@ Decision record for F-026-T03. Opened 2026-12-14 after F-026-T01 (#141): the hub
 2. **A cloud bucket.** Survives the house; needs an account, a key kept out of Git and a monthly cost.
 3. **NERV's off-host mechanism (nerv:F-062).** One place for every project's copies; waits on that record.
 
-## Tell the agent
+## Decision
 
-Paste in a Grover session: `F-026-T03: option <1, 2 or 3>` (the agent records it with the date on F-026 and plans F-026-T04).
+Owner, 2026-12-14, in chat, asked where the off-host backup copies go: "iCloud Drive".
+
+- **Folder:** `~/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/grover/` on the Mac. Every repository uses the same pattern, `NERV-backups/<repo>/` (Blueprints and FPVBuddy too).
+- **How it gets there:** the Pi has no iCloud Drive, so a launchd job on the Mac fetches the newest daily copy from the hub over the tailnet and keeps the newest 7 (F-026-T04). The Mac must be awake and on the tailnet; launchd runs a missed job when the Mac wakes.
+- **Encrypted:** yes, before the copy leaves the Pi, with a public key; the private key stays in the owner's password manager, never on the Pi, in iCloud or in Git. Reason: the database names strains, breeders and plants and holds agent token hashes, and Apple holds the keys to iCloud Drive unless Advanced Data Protection is on.
+- **Owner's part:** F-026-T06 (turn on iCloud Drive, save the key, load the job), copy-paste commands with expected results; then the restore drill, F-026-T05.
