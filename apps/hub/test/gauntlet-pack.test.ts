@@ -12,7 +12,9 @@ const PACK = new URL('../../../evals/gauntlet/grover-v1.json', import.meta.url);
 
 type Case = { id: string; messages: { content: string }[]; expected?: { value?: unknown } };
 
-async function registeredTools(): Promise<Map<string, Set<string>>> {
+type Tool = { args: Set<string>; required: string[] };
+
+async function registeredTools(): Promise<Map<string, Tool>> {
   // Registering the tools reads nothing from the hub; only a call would.
   const server = createMcpServer({} as never);
   const [serverSide, clientSide] = InMemoryTransport.createLinkedPair();
@@ -22,34 +24,44 @@ async function registeredTools(): Promise<Map<string, Set<string>>> {
   const { tools } = await client.listTools();
   await client.close();
   return new Map(
-    tools.map((t) => [t.name, new Set(Object.keys((t.inputSchema as { properties?: object }).properties ?? {}))]),
+    tools.map((t) => {
+      const schema = t.inputSchema as { properties?: object; required?: string[] };
+      return [t.name, { args: new Set(Object.keys(schema.properties ?? {})), required: schema.required ?? [] }];
+    }),
   );
 }
 
 /** Each `grover_<name>(<arg>?, …)` a prompt lists and each expected `{tool, arguments}`, as `[tool, args]`. */
-function namedCalls(c: Case): [string, string[]][] {
-  const calls: [string, string[]][] = [];
+function namedCalls(c: Case): [string, string[], boolean][] {
+  const calls: [string, string[], boolean][] = [];
   for (const m of c.messages)
-    for (const [, tool, args] of m.content.matchAll(/\b(grover_[a-z_]+)\(([^)]*)\)/g))
+    for (const [, tool, args] of m.content.matchAll(/\b(grover_[a-z0-9_]+)\(([^)]*)\)/g))
       calls.push([
         tool!,
         args!
           .split(',')
           .map((a) => a.trim().replace(/\?$/, ''))
           .filter(Boolean),
+        false,
       ]);
   const value = c.expected?.value as { tool?: string; arguments?: object } | undefined;
-  if (value?.tool) calls.push([value.tool, Object.keys(value.arguments ?? {})]);
+  if (value?.tool) calls.push([value.tool, Object.keys(value.arguments ?? {}), true]);
   return calls;
 }
 
-function drift(cases: Case[], tools: Map<string, Set<string>>): string[] {
+function drift(cases: Case[], tools: Map<string, Tool>): string[] {
   const problems: string[] = [];
   for (const c of cases)
-    for (const [tool, args] of namedCalls(c)) {
+    for (const [tool, args, expected] of namedCalls(c)) {
       const known = tools.get(tool);
-      if (!known) problems.push(`${c.id}: ${tool} is not registered`);
-      else for (const arg of args) if (!known.has(arg)) problems.push(`${c.id}: ${tool} takes no ${arg}`);
+      if (!known) {
+        problems.push(`${c.id}: ${tool} is not registered`);
+        continue;
+      }
+      for (const arg of args) if (!known.args.has(arg)) problems.push(`${c.id}: ${tool} takes no ${arg}`);
+      // An expected call is the one a model should make: it carries every required argument.
+      if (expected)
+        for (const arg of known.required) if (!args.includes(arg)) problems.push(`${c.id}: ${tool} needs ${arg}`);
     }
   return problems;
 }
@@ -66,11 +78,12 @@ test('a case naming an unknown tool or argument is caught', async () => {
     id: 'bad',
     messages: [{ content: 'Tools: grover_overview(), grover_water_plants(potId). Water pot-2.' }],
     expected: {
-      value: { action: 'use-tool', tool: 'grover_switch', arguments: { actuatorId: 'a1', on: false, hours: 2 } },
+      value: { action: 'use-tool', tool: 'grover_switch', arguments: { on: false, hours: 2 } },
     },
   };
   assert.deepEqual(drift([bad], tools), [
     'bad: grover_water_plants is not registered',
     'bad: grover_switch takes no hours',
+    'bad: grover_switch needs actuatorId',
   ]);
 });
