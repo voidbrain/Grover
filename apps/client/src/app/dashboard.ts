@@ -3,6 +3,15 @@ import { Hub } from './hub';
 import { Language } from './language';
 import { RoomCard } from './room/room-card';
 
+const sourceKey = {
+  schedule: 'activity.schedule',
+  manual: 'activity.manual',
+  mcp: 'activity.mcp',
+  feed: 'activity.feed',
+  safety: 'activity.safety',
+  timer: 'activity.timer',
+} as const;
+
 @Component({
   selector: 'gr-dashboard',
   imports: [RoomCard],
@@ -23,8 +32,8 @@ import { RoomCard } from './room/room-card';
           @for (a of hub.recent(); track $index) {
             <li>
               <time>{{ i18n.time(a.at) }}</time>
-              <span>{{ name(a.actuatorId) }} {{ a.state }}</span>
-              <span class="muted">{{ a.source }}@if (a.ranMs) { · {{ i18n.num(a.ranMs / 1000, 1) }} s }</span>
+              <span>{{ name(a.actuatorId) }} {{ i18n.t(a.state === 'on' ? 'activity.on' : 'activity.off') }}</span>
+              <span class="muted">{{ i18n.t(sourceKey[a.source]) }}@if (a.ranMs) { · {{ i18n.num(a.ranMs / 1000, 1) }} s }</span>
             </li>
           }
         </ul>
@@ -65,6 +74,7 @@ import { RoomCard } from './room/room-card';
 export class Dashboard {
   protected readonly hub = inject(Hub);
   protected readonly i18n = inject(Language);
+  protected readonly sourceKey = sourceKey;
   private readonly names = computed(() => new Map((this.hub.snapshot()?.actuators ?? []).map((a) => [a.id, a.name])));
   protected name(id: string): string {
     return this.names().get(id) ?? id;

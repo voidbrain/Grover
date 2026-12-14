@@ -31,6 +31,10 @@ describe('App', () => {
     fixture.detectChanges();
     expect(el.querySelector('nav a:last-child')?.textContent).toContain('Setup');
     expect(localStorage.getItem('grover.lang')).toBe('en');
+    expect(document.documentElement.lang).toBe('en');
+    expect(el.querySelector('.lang button[lang="en"]')?.getAttribute('aria-pressed')).toBe('true');
+    expect(el.querySelector('.lang button[lang="it"]')?.getAttribute('aria-pressed')).toBe('false');
+    expect(el.querySelector('fieldset.lang legend')).not.toBeNull();
     localStorage.removeItem('grover.lang');
   });
 });

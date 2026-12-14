@@ -1,4 +1,5 @@
-import { Injectable, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Injectable, inject, signal } from '@angular/core';
 import { type Lang, type MessageKey, messages } from './i18n';
 
 const KEY = 'grover.lang';
@@ -15,10 +16,16 @@ function saved(): Lang {
 /** The chosen language (Italian by default, remembered in the browser) and everything that follows it. */
 @Injectable({ providedIn: 'root' })
 export class Language {
+  private readonly doc = inject(DOCUMENT);
   readonly lang = signal<Lang>(saved());
+
+  constructor() {
+    this.doc.documentElement.lang = this.lang();
+  }
 
   set(lang: Lang): void {
     this.lang.set(lang);
+    this.doc.documentElement.lang = lang;
     try {
       localStorage.setItem(KEY, lang);
     } catch {
@@ -42,7 +49,7 @@ export class Language {
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
-      hour12: false,
+      hourCycle: 'h23',
     }).format(ms);
   }
 }

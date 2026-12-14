@@ -36,7 +36,7 @@ const RANGES = [
                 avg: i18n.num(s.avg),
                 max: i18n.num(s.max),
                 unit: unit(),
-                n: s.n,
+                n: i18n.num(s.n, 0),
               })
             }}
           </p>
