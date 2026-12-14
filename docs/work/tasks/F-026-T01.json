@@ -4,7 +4,7 @@
   "parent": "F-026",
   "title": "Scheduled backup with retention",
   "goal": "The hub backs itself up on a schedule and prunes old copies",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The hub (or a documented systemd timer/cron entry shipped in the repository) runs the backup daily to a configured directory and keeps the last N copies (N configurable, default 7); a failed backup is logged and raises a hub alert",
     "Documentation names the schedule, directory and retention",
@@ -29,10 +29,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "A scheduler, retention and an alert on failure; the backup command exists. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement.",
-    "reviewed": "2026-11-26",
-    "agentHours": 2,
+    "estimate": "0 remaining",
+    "basis": "Implemented 2026-12-14: apps/hub/src/backup-schedule.ts (daily from 03:00, newest N kept, alert `backup` on failure), config GROVER_BACKUP_DIR and GROVER_BACKUP_KEEP, README. Test apps/hub/test/backup-schedule.test.ts committed first and failing. No actual: agent session without job timing.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2
   },
@@ -41,6 +41,10 @@
     {
       "pr": 52,
       "note": "plan"
+    },
+    {
+      "pr": 141,
+      "note": "implemented; awaiting CI"
     }
   ],
   "areas": [
