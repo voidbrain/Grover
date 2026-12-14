@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-031",
+  "kind": "bug",
+  "title": "The hub's /mcp endpoint has no caller authentication of its own",
+  "priority": "P3",
+  "opened": "2026-12-14",
+  "reviewed": "2026-12-14"
+}
