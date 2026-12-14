@@ -135,6 +135,13 @@ export const MIGRATIONS: readonly string[] = [
     id INTEGER PRIMARY KEY, at INTEGER NOT NULL, kind TEXT NOT NULL, last_read_at INTEGER NOT NULL, alerts TEXT NOT NULL
   );
   `,
+  // 13: tokens of the API and MCP clients, the dashboard and NERV (B-031); only each token's hash is kept.
+  `
+  CREATE TABLE api_tokens (
+    name TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE, scope TEXT NOT NULL CHECK (scope IN ('full', 'read')),
+    created_at INTEGER NOT NULL
+  );
+  `,
 ];
 
 export function openDb(path: string): DatabaseSync {

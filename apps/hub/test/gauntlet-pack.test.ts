@@ -16,7 +16,7 @@ type Tool = { args: Set<string>; required: string[] };
 
 async function registeredTools(): Promise<Map<string, Tool>> {
   // Registering the tools reads nothing from the hub; only a call would.
-  const server = createMcpServer({} as never);
+  const server = createMcpServer({} as never, 'full');
   const [serverSide, clientSide] = InMemoryTransport.createLinkedPair();
   await server.connect(serverSide);
   const client = new Client({ name: 'gauntlet-pack-test', version: '1' });

@@ -137,6 +137,8 @@ Installable (F-019): the client has a web app manifest and a service worker (`ap
 
 The hub listens on loopback; `tailscale serve` publishes it to the tailnet. On top of that it refuses requests whose Host is not loopback or in `GROVER_ALLOWED_HOSTS` (DNS rebinding), whose browser Origin is foreign (cross-site requests and WebSockets), and POST/PUT without a JSON body (cross-site forms). MQTT needs a per-agent token and confines each agent to its own topics.
 
+Every `/api` and `/mcp` call shows a client token (B-031); the client build itself needs none. `npm run hub -- token <name> [--read-only]` makes one (32 random bytes; only its SHA-256 is stored, in `api_tokens`; running it again for the same name replaces it). NERV and scripts send `Authorization: Bearer <token>`. A browser pairs once: the command prints a link `https://<host>/#token=<token>`, and the client sends that token to `POST /api/session`, drops it from the address bar, and from then on the hub's `grover_token` cookie (HttpOnly, SameSite=Strict, Secure over the tailnet, 400 days) carries it, also on the live WebSocket; each visit renews it (`GET /api/session`), so a paired device stays paired. The installed app keeps its own cookies, so it is paired by pasting the token where the dashboard asks for it. No token or an unknown one is 401 (`reason`: `missing` or `wrong`), and the dashboard says how to pair. A read-only token gets GET requests only (anything else is 403) and over MCP only the tools annotated read-only; the others are not listed and cannot be called. The route decides, not the raw URL, so an encoded path does not slip past.
+
 ## Offline behaviour
 
 - **Agent without hub**: keeps its cached config (`<state>/config.json`), runs schedules and windows, queues events in `<state>/outbox.sqlite` (capped at 200 000 events) and sends them when the hub is back. No feeds: they are planned by the hub.
@@ -223,7 +225,7 @@ The client shows each notice as a system notification while it runs (an open tab
 
 ## NERV
 
-NERV drives Grover through the hub's MCP endpoint (`/mcp`, streamable HTTP, stateless) on the tailnet. Tools ([`mcp.ts`](../apps/hub/src/mcp.ts)):
+NERV drives Grover through the hub's MCP endpoint (`/mcp`, streamable HTTP, stateless) on the tailnet, with its own token (`npm run hub -- token nerv --read-only`: the read tools only; without `--read-only` every tool). Tools ([`mcp.ts`](../apps/hub/src/mcp.ts)):
 
 | Tool | Changes hardware |
 |---|---|
