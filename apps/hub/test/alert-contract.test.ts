@@ -1,17 +1,21 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import type { AgentView, CommandAck } from '@grover/contracts';
 import { Alerts } from '../src/alerts.ts';
+import { loadConfig } from '../src/config.ts';
 import { openDb } from '../src/db.ts';
 import { Bus } from '../src/events.ts';
 import { Feeder } from '../src/feeder.ts';
+import { startHub } from '../src/hub.ts';
 import { seedDemo } from '../src/seed.ts';
 import { Store } from '../src/store.ts';
 
 /**
  * Pins the alert contract NERV reads (docs/DESIGN.md, "Alert contract"): the shape, the key grammar per condition
- * and the meaning of `warn` and `bad`. A change here changes what NERV classifies and delivers: the PR names
- * nerv:F-122 (and coordinator:F-018, the `alerts/1` mapping).
+ * and the meaning of `warn` and `bad`, and the probe kind in `context` (F-008-T06). A change here changes what NERV
+ * classifies and delivers: the PR names nerv:F-122 (and coordinator:F-018, the `alerts/1` mapping).
  */
 
 const FIELDS = ['key', 'level', 'message', 'potId', 'roomId', 'since'];
@@ -20,6 +24,27 @@ const KEY =
 
 const ok = (): Promise<CommandAck> =>
   Promise.resolve({ id: 'x', ok: true, error: null, value: null, at: Date.now(), calibratedAt: null });
+
+function agentView(isOnline: boolean, feed: string | null = null, seen = Date.now() + 1): AgentView {
+  return {
+    agentId: 'pi-1',
+    roomId: 'grow-1',
+    online: isOnline,
+    lastSeen: seen,
+    configCurrent: true,
+    status: {
+      state: isOnline ? 'online' : 'offline',
+      protocol: 2,
+      version: 't',
+      configHash: null,
+      mode: 'normal',
+      active: [],
+      feed,
+      queued: 0,
+      at: seen,
+    },
+  } as AgentView;
+}
 
 function rig(online = true) {
   const store = new Store(openDb(':memory:'));
@@ -30,28 +55,7 @@ function rig(online = true) {
   const alerts = new Alerts(store, bus);
   const agents = { isOnline: () => online, command: ok };
   const feeder = new Feeder(store, bus, agents as never, alerts, { mixMs: 600_000, freshMs: 3_600_000 });
-  const agentEvent = (isOnline: boolean, feed: string | null = null, seen = Date.now() + 1) =>
-    bus.emit({
-      type: 'agent',
-      agent: {
-        agentId: 'pi-1',
-        roomId: 'grow-1',
-        online: isOnline,
-        lastSeen: seen,
-        configCurrent: true,
-        status: {
-          state: isOnline ? 'online' : 'offline',
-          protocol: 2,
-          version: 't',
-          configHash: null,
-          mode: 'normal',
-          active: [],
-          feed,
-          queued: 0,
-          at: seen,
-        },
-      } as AgentView,
-    });
+  const agentEvent = (isOnline: boolean) => bus.emit({ type: 'agent', agent: agentView(isOnline) });
   const reading = (probeId: string, value: number) => {
     const r = { probeId, value, at: Date.now() + 5 };
     store.addReading(r);
@@ -60,11 +64,13 @@ function rig(online = true) {
   return { store, alerts, feeder, agentEvent, reading, bus };
 }
 
-function assertShape(a: object): void {
-  assert.deepEqual(Object.keys(a).sort(), FIELDS, 'an alert has exactly these fields');
+/** Exactly these fields, and `context` on a probe alert only (F-008-T06). */
+function assertShape(a: { key: string }): void {
+  const probe = a.key.startsWith('probe:');
+  assert.deepEqual(Object.keys(a).sort(), probe ? [...FIELDS, 'context'].sort() : FIELDS, 'an alert has these fields');
 }
 
-test('a probe out of range: key probe:<id>:below|above, level warn, room and pot of the probe, since in ms', () => {
+test('a probe out of range: key probe:<id>:below|above, level warn, room and pot of the probe, since in ms, context.probeKind', () => {
   const { store, alerts, reading } = rig();
   reading('tank-grow', 2.9);
   reading('air-temp', 40);
@@ -79,6 +85,7 @@ test('a probe out of range: key probe:<id>:below|above, level warn, room and pot
     const probe = store.getProbe(a.key.split(':')[1]!);
     assert.equal(a.roomId, probe.roomId);
     assert.equal(a.potId, probe.potId);
+    assert.deepEqual(a.context, { probeKind: probe.kind }, 'the kind grover_overview names');
   }
 });
 
@@ -156,4 +163,56 @@ test('a raised key is stable and an episode is (key, since): re-raising keeps si
   reading('tank-grow', 2.9);
   assert.equal(alerts.list()[0]!.key, first.key);
   assert.ok(alerts.list()[0]!.since >= first.since);
+});
+
+test('grover_alerts over MCP answers the contract fixture NERV tests against (docs/contracts/grover-alerts.json)', async () => {
+  const hub = await startHub(loadConfig({ dbPath: ':memory:', httpPort: 0, mqttPort: 0, timezone: 'UTC' }));
+  try {
+    seedDemo(hub.store, 'pi-1');
+    const reading = (probeId: string, value: number) => {
+      const r = { probeId, value, at: Date.now() + 5 };
+      hub.store.addReading(r);
+      hub.bus.emit({ type: 'reading', reading: r });
+    };
+    reading('tank-grow', 2.9);
+    reading('air-temp', 40);
+    hub.bus.emit({ type: 'agent', agent: agentView(false) });
+    const rpc = async (method: string, params: unknown, id: number) => {
+      const res = await fetch(`http://127.0.0.1:${hub.httpPort}/mcp`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+        body: JSON.stringify({ jsonrpc: '2.0', id, method, params }),
+      });
+      return (await res.json()) as { result: { content: { text: string }[] } };
+    };
+    const answer = JSON.parse(
+      (await rpc('tools/call', { name: 'grover_alerts', arguments: {} }, 1)).result.content[0]!.text,
+    );
+    const fixture = JSON.parse(
+      readFileSync(join(import.meta.dirname, '../../../docs/contracts/grover-alerts.json'), 'utf8'),
+    );
+    // `since` is the hub's clock: the fixture keeps one invented instant; the order is by key, since they tie here.
+    const norm = (list: { key: string; since: number }[]) =>
+      list.map((a) => ({ ...a, since: 1765700000000 })).sort((a, b) => a.key.localeCompare(b.key));
+    assert.deepEqual(norm(answer), norm(fixture.answer));
+    // Each read is NERV's heartbeat (F-008-T05); the client's own reads of /api/alerts are not.
+    assert.equal(hub.nerv.view().lastReadAt !== null, true);
+    hub.store.setNervLastRead(1);
+    await fetch(`http://127.0.0.1:${hub.httpPort}/api/alerts`);
+    assert.equal(hub.store.nervLastRead(), 1);
+    const snapshot = (await (await fetch(`http://127.0.0.1:${hub.httpPort}/api/snapshot`)).json()) as { nerv: unknown };
+    assert.deepEqual(snapshot.nerv, { lastReadAt: 1, silent: true });
+    const overview = JSON.parse(
+      (await rpc('tools/call', { name: 'grover_overview', arguments: {} }, 2)).result.content[0]!.text,
+    );
+    const kinds = new Map(
+      overview.flatMap((r: { probes: { id: string; kind: string }[] }) => r.probes.map((p) => [p.id, p.kind])),
+    );
+    for (const a of answer as { key: string; context?: { probeKind: string } }[]) {
+      if (a.key.startsWith('probe:')) assert.equal(a.context?.probeKind, kinds.get(a.key.split(':')[1]), a.key);
+      else assert.equal(a.context, undefined, a.key);
+    }
+  } finally {
+    await hub.close();
+  }
 });

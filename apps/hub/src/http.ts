@@ -127,6 +127,7 @@ export async function createHttp(hub: Hub): Promise<FastifyInstance> {
     agents: agents.views(),
     latest: store.latestReadings(),
     alerts: alerts.list(),
+    nerv: hub.nerv.view(),
     timers: store.openTimers().map(({ id, actuatorId, roomId, onDuring, createdAt, dueAt }) => ({
       id,
       actuatorId,

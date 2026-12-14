@@ -128,6 +128,13 @@ export const MIGRATIONS: readonly string[] = [
   );
   CREATE INDEX switch_timers_open ON switch_timers (due_at) WHERE closed_at IS NULL;
   `,
+  // 12: NERV's last read of grover_alerts and the notices the hub gave the owner while NERV was not reading (F-008-T05).
+  `
+  CREATE TABLE nerv_reads (id INTEGER PRIMARY KEY CHECK (id = 1), last_read_at INTEGER NOT NULL);
+  CREATE TABLE nerv_notices (
+    id INTEGER PRIMARY KEY, at INTEGER NOT NULL, kind TEXT NOT NULL, last_read_at INTEGER NOT NULL, alerts TEXT NOT NULL
+  );
+  `,
 ];
 
 export function openDb(path: string): DatabaseSync {

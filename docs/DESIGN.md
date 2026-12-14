@@ -177,16 +177,17 @@ The hub listens on loopback; `tailscale serve` publishes it to the tailnet. On t
 
 What NERV reads from `grover_alerts` and classifies by (nerv:F-122, [grover-alert-delivery](https://github.com/voidbrain/nerv/blob/f71140b4/docs/decisions/grover-alert-delivery.md); the shared form is `alerts/1`, coordinator:F-018, "Alert contract" in its `docs/SOLUTION.md`). Pinned by `apps/hub/test/alert-contract.test.ts`. **A change to the shape, the key grammar, the level meanings or the lifecycle below names nerv:F-122 and coordinator:F-018 in its PR**, and updates the producer table in `SOLUTION.md` in the same coordination change.
 
-**Shape.** `grover_alerts` answers a JSON array of the open alerts, newest `since` first (empty when none), exactly these fields ([`Alert`](../packages/contracts/src/api.ts)):
+**Shape.** `grover_alerts` answers a JSON array of the open alerts, newest `since` first (empty when none), exactly these fields ([`Alert`](../packages/contracts/src/api.ts)); an example answer, checked against the hub's real one by the contract test and read by NERV's tests, is [`docs/contracts/grover-alerts.json`](contracts/grover-alerts.json):
 
 | Field | Meaning |
 |---|---|
 | `key` | Names the condition; stable while it lasts. Grammar below. |
 | `roomId` | The tent it happens in. Always set. |
-| `potId` | The pot, or `null` (agent alerts; a probe not tied to a pot). |
+| `potId` | The pot, or `null` (agent alerts; a probe not tied to a pot). The MCP answer is compact and leaves a `null` out. |
 | `level` | `warn` or `bad`. |
 | `message` | Plain English text for the owner. Free text: never parse it. |
 | `since` | Integer ms since the Unix epoch when this episode was raised; stored, so it survives a hub restart. |
+| `context` | Probe alerts only: `{ probeKind }`, the probe's kind as `grover_overview` names it (`ph`, `ec`, `air_temperature`, `water_temperature`, `water_level`), for NERV's night class (F-008-T06). Absent on other alerts, and on a probe alert whose probe was deleted meanwhile (NERV then counts it as serious). |
 
 **Key grammar.** Ids are the contracts `Id` (`[a-z0-9][a-z0-9_-]*`, at most 64 characters), so a key has no whitespace and is well under 200 characters.
 
@@ -199,11 +200,23 @@ What NERV reads from `grover_alerts` and classifies by (nerv:F-122, [grover-aler
 | `agent:<agentId>` | a registered agent in a tent went offline | `bad` |
 | `timer:<actuatorId>` | a timed switch is due but the agent did not answer its revert; retried every minute, cleared when the revert lands or the timer closes (F-028) | `warn` |
 
-**Levels.** `warn`: something needs attention but nothing is running unsafely (a value left its range, or an automatic feed did not start). `bad`: something stopped that the owner must look at (a feed stopped partway with everything switched off, an agent offline so the tent runs on its own schedules). `level` is Grover's severity, not NERV's night class: NERV decides serious or minor from the key shape and the probe kind (nerv:F-122). A new key shape or a changed level changes that classification, hence the rule above.
+**Levels.** `warn`: something needs attention but nothing is running unsafely (a value left its range, or an automatic feed did not start). `bad`: something stopped that the owner must look at (a feed stopped partway with everything switched off, an agent offline so the tent runs on its own schedules). `level` is Grover's severity, not NERV's night class: NERV decides serious or minor from the key shape and the probe kind (nerv:F-122), reading the kind from `context.probeKind` and from `grover_overview` only as its fallback. A new key shape or a changed level changes that classification, hence the rule above.
 
 **Lifecycle.** An episode is `(key, since)`. Raise: the key appears with a new `since`. Refresh: the same key keeps its `since`; its `message` and `level` update (a refused feed followed by a stopped one under `feed:<potId>` rises from `warn` to `bad` in the same episode; a threshold alert's message tracks the latest reading while held). Clear: the row is deleted when the condition clears (a threshold alert only past its hysteresis margin; `feed:<potId>` when a feed for the pot finishes; `agent:<agentId>` when the agent is back online). There is no history: a clear is the key's absence, and the same key raised later is a new episode with a new `since`. A refused manual feed raises nothing (its reason is the answer).
 
-**Mapping onto `alerts/1`.** Today the tool answers the bare array above, which a consumer reads as the legacy form of `alerts/1` from producer `grover`: `roomId` becomes `scope`; `potId` becomes `subject` `{type: "pot", id}` when set, else `{type: "probe"}` or `{type: "agent"}` from the key; `roomId` and `potId` also go in `context`; `repeat` is never sent; `announceClear` is `true`. `key`, `since`, `level` and `message` are the same fields. Answering with the envelope (`contract`, `producer: "grover"`, `alerts`) is optional and not built; doing so is a change under the rule above.
+**Mapping onto `alerts/1`.** Today the tool answers the bare array above, which a consumer reads as the legacy form of `alerts/1` from producer `grover`: `roomId` becomes `scope`; `potId` becomes `subject` `{type: "pot", id}` when set, else `{type: "probe"}` or `{type: "agent"}` from the key; `roomId` and `potId` also go in `context`, beside the alert's own `probeKind`; `repeat` is never sent; `announceClear` is `true`. `key`, `since`, `level` and `message` are the same fields. Answering with the envelope (`contract`, `producer: "grover"`, `alerts`) is optional and not built; doing so is a change under the rule above.
+
+### When NERV stops reading
+
+[`nerv-watch.ts`](../apps/hub/src/nerv-watch.ts) (F-008-T05; the producer fallback in coordinator `docs/SOLUTION.md`, "Heartbeat and producer fallback"). Every `grover_alerts` call is NERV's heartbeat: the hub stores its time (`nerv_reads`, so a restart keeps it); `GET /api/alerts` and `grover_overview` do not count. Until NERV has read once there is nothing to watch. After 30 minutes without a read:
+
+- the client shows a banner ("NERV has not read Grover's alerts since <time>") until a read comes; the snapshot carries `nerv: {lastReadAt, silent}` and the live socket a `nerv` event when it changes;
+- the hub gives one notice (`nerv_notices`) listing the open serious alerts: at once when one is serious, otherwise at 07:00 if the outage starts in quiet hours (22:00 to 07:00, the hub's time zone). Serious and minor follow the grover table in `SOLUTION.md` ("Night classes per producer", `seriousAtNight`): pH or EC out of range, a feed stopped partway and a timed switch not reverted are serious;
+- a serious alert raised during the outage gets its own notice at once; a minor one none;
+- when reads return, one notice, if the owner was told of the outage;
+- alerts are never touched: NERV's next read finds whatever is still open.
+
+The client shows each notice as a system notification while it runs (an open tab or the installed app), once the owner turns notifications on from the banner. A notification with the app closed needs Web Push (F-008-T07).
 
 ## NERV
 
@@ -234,6 +247,6 @@ Hub: `GROVER_DB`, `GROVER_HTTP_HOST` (default 127.0.0.1), `GROVER_ALLOWED_HOSTS`
 
 - `packages/contracts/test`: schedule rules and time zones, topics, config hash, model fitting, feed planning (batch, doses, EC/pH adjustments, ripen and flush, splitting at caps, refusals), feed reasons, phase lookup.
 - `apps/agent/test`: actuator safety (cap, one pump at a time, stop releases the queue, reload drops queued runs, watchdog); feed runs on the simulated rig (full feed, low tank, mixing tank not empty, pot full, cancel, unknown pump).
-- `apps/hub/test/e2e.test.ts`: a real hub and a real agent with mock drivers over MQTT: config delivery, reads, bounded runs, refusals, mode changes, topic and credential checks, setup pushes, a feed end to end, a low tank aborting a feed with alerts, auto-feed and its cooldown, one feed per tent, MCP listing and a tool call, outbox drain. `apps/hub/test/alerts.test.ts`: threshold alert raise, hold inside the hysteresis margin and clear. `apps/hub/test/alert-contract.test.ts`: the alert shape, key grammar and levels NERV reads. `apps/hub/test/setup.test.ts`: delete cascades and 409s, plants and strains through the API. `apps/hub/test/legacy.test.ts`: the old dump format and the import. `packages/contracts/test/plants.test.ts`: plant rules, labels, ancestry and lineage, phase per plant. `apps/hub/test/lights.test.ts`: the light window following a plant, bloom, staggered pots, picked plant, own schedules, dark phases. `packages/contracts/test/lighting.test.ts`: the choice and the window. `apps/hub/test/plant-cycle.test.ts`: cuttings, the generation warning, one plant per pot, harvest and placing, staggered pots fed for their own phase.
+- `apps/hub/test/e2e.test.ts`: a real hub and a real agent with mock drivers over MQTT: config delivery, reads, bounded runs, refusals, mode changes, topic and credential checks, setup pushes, a feed end to end, a low tank aborting a feed with alerts, auto-feed and its cooldown, one feed per tent, MCP listing and a tool call, outbox drain. `apps/hub/test/alerts.test.ts`: threshold alert raise, hold inside the hysteresis margin and clear. `apps/hub/test/alert-contract.test.ts`: the alert shape, key grammar, levels and `context.probeKind` NERV reads, and the real `grover_alerts` answer over MCP against `docs/contracts/grover-alerts.json`. `apps/hub/test/nerv-watch.test.ts`: the 30-minute limit, quiet hours, a serious alert during the outage, the return notice and a restart, on a fake clock. `apps/hub/test/setup.test.ts`: delete cascades and 409s, plants and strains through the API. `apps/hub/test/legacy.test.ts`: the old dump format and the import. `packages/contracts/test/plants.test.ts`: plant rules, labels, ancestry and lineage, phase per plant. `apps/hub/test/lights.test.ts`: the light window following a plant, bloom, staggered pots, picked plant, own schedules, dark phases. `packages/contracts/test/lighting.test.ts`: the choice and the window. `apps/hub/test/plant-cycle.test.ts`: cuttings, the generation warning, one plant per pot, harvest and placing, staggered pots fed for their own phase.
 - `apps/client`: shell rendering and the formatting helpers.
 - Not covered: real drivers on a Pi, browser tests of the client, accessibility checks with a tool, long outages and reboots on a device.

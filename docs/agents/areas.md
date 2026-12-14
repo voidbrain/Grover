@@ -25,6 +25,7 @@ Detailed rules and lessons for each part of the project, kept out of AGENTS.md s
 - A pot holds one growing plant (`Store.putPlant` refuses a second); the plant cycle actions live in `plant-cycle.ts`; the Feeder feeds each pot for `potPhase` (its plant's phase, else the tent's): never use the tent's phase for a pot directly.
 - The legacy importer (`legacy.ts`) only adds missing ids and never overwrites: keep it that way, the owner edits imported records. Its test uses an invented dump; never commit the real one.
 - Feeds: the Feeder reserves the tent before anything is awaited and only releases its own reservation; a feed is closed only when a status from the agent, newer than its answer to the feed and with an empty outbox, says it is not running it; offline and hub restarts keep it open. Lessons (review): without closing, one power cut mid-feed blocked every later feed; closing on disconnect or on any status recorded finished feeds as aborted (a status overtook the queued "done").
+- Alerts: `grover_alerts` is NERV's heartbeat (`nerv-watch.ts`, F-008-T05): keep it the only call that stores `lastReadAt`, and never drop or mark an alert because NERV has not read it.
 - Alerts: raised once per key, kept while the condition lasts. A refused manual feed answers with its reason and raises nothing; automatic refusals and aborted feeds raise `feed:<pot>`.
 - Lesson: per-agent sequence numbers were first used to drop replays, which would have dropped every event after an agent reinstall (counter back to 0); idempotent keys replaced them.
 

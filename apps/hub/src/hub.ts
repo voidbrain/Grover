@@ -8,6 +8,7 @@ import { Bus } from './events.ts';
 import { Alerts } from './alerts.ts';
 import { Feeder } from './feeder.ts';
 import { Lights } from './lights.ts';
+import { NervWatch } from './nerv-watch.ts';
 import { PlantCycle } from './plant-cycle.ts';
 import { PlantReports } from './plant-report.ts';
 import { createHttp } from './http.ts';
@@ -27,6 +28,7 @@ export interface Hub {
   lights: Lights;
   reports: PlantReports;
   timers: Timers;
+  nerv: NervWatch;
 }
 
 export interface RunningHub extends Hub {
@@ -62,7 +64,9 @@ export async function startHub(config: HubConfig): Promise<RunningHub> {
     },
   });
   timers.start();
-  const hub: Hub = { config, store, bus, agents, commands, alerts, feeder, plants, lights, reports, timers };
+  const nerv = new NervWatch(store, bus, alerts, { timezone: config.timezone });
+  nerv.start();
+  const hub: Hub = { config, store, bus, agents, commands, alerts, feeder, plants, lights, reports, timers, nerv };
 
   const mqttPort = await agents.listen(config.mqttHost, config.mqttPort);
   const http = await createHttp(hub);
@@ -82,6 +86,7 @@ export async function startHub(config: HubConfig): Promise<RunningHub> {
     async close() {
       clearInterval(refresh);
       timers.stop();
+      nerv.stop();
       stopRetention();
       feeder.stop();
       alerts.stop();

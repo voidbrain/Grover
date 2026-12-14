@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Actuation, OperatingMode, Reading } from './domain.ts';
+import { Actuation, OperatingMode, Reading, type ProbeKind } from './domain.ts';
 import { AgentStatus } from './mqtt.ts';
 import type { PhaseSpan, PlantStats } from './plant-report.ts';
 
@@ -52,7 +52,36 @@ export interface Alert {
   level: 'warn' | 'bad';
   message: string;
   since: number;
+  /** Probe alerts only (F-008-T06): the probe's kind, as `grover_overview` names it, for NERV's night class. */
+  context?: { probeKind: ProbeKind };
 }
+
+/**
+ * What the hub says about NERV reading `grover_alerts` (F-008-T05): the last read, and whether it is older than
+ * `NERV_SILENT_MS` (the client shows a banner while it is).
+ */
+export interface NervWatchView {
+  lastReadAt: number | null;
+  silent: boolean;
+}
+
+/**
+ * A notice the hub gives the owner itself while NERV is not reading its alerts (F-008-T05): `silent` once per outage
+ * (listing the open serious alerts), `alert` for a serious alert raised during it, `back` when reads return. The
+ * client words it in the owner's language.
+ */
+export interface NervNotice {
+  id: number;
+  at: number;
+  kind: 'silent' | 'alert' | 'back';
+  /** NERV's last read before the outage. */
+  lastReadAt: number;
+  alerts: NervNoticeAlert[];
+}
+
+/** An alert as a notice names it; a JSON column of `nerv_notices`, so it has a schema. */
+export const NervNoticeAlert = z.object({ key: z.string(), since: z.number().int(), message: z.string() });
+export type NervNoticeAlert = z.infer<typeof NervNoticeAlert>;
 
 export interface FeedView {
   feedId: string;
@@ -83,7 +112,8 @@ export type LiveEvent =
   | { type: 'room'; roomId: string; mode: OperatingMode }
   | { type: 'fault'; agentId: string; subject: string; message: string; at: number }
   | { type: 'feed'; feed: FeedView }
-  | { type: 'alert'; alert: Alert; cleared: boolean };
+  | { type: 'alert'; alert: Alert; cleared: boolean }
+  | { type: 'nerv'; watch: NervWatchView; notice: NervNotice | null };
 
 /** A probe's readings over a range, from `GET /api/probes/:id/stats`: every stored reading, not the downsampled ones. */
 export interface ReadingStats {

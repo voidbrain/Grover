@@ -269,7 +269,11 @@ export function createMcpServer(hub: Hub): McpServer {
         'What needs the owner now: low supply tanks, refused or stopped feeds, offline agents. Each stays until its condition clears.',
       annotations: { readOnlyHint: true },
     },
-    async () => text(alerts.list()),
+    async () => {
+      const open = alerts.list();
+      hub.nerv.read(); // NERV's heartbeat (F-008-T05)
+      return text(open);
+    },
   );
 
   server.registerTool(
