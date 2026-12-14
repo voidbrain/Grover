@@ -1,7 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { BxLineChart, type LineChartBand } from '@voidbrain/bricks/components';
+import { BxAlert, BxLineChart, type LineChartBand } from '@voidbrain/bricks/components';
 import { targetRange } from './format';
 import { Hub } from './hub';
 import { localAxis, localStamp } from './plant/plant-charts';
@@ -14,7 +14,7 @@ const RANGES = [
 
 @Component({
   selector: 'gr-probe-page',
-  imports: [RouterLink, DecimalPipe, BxLineChart],
+  imports: [RouterLink, DecimalPipe, BxAlert, BxLineChart],
   template: `
     <p><a routerLink="/">← All rooms</a></p>
     @if (probe(); as p) {
@@ -28,16 +28,21 @@ const RANGES = [
             </label>
           }
         </fieldset>
-        @if (stats.value(); as s) {
+        @if (stats.hasValue() && stats.value(); as s) {
           <p class="stats">
             min {{ s.min | number: '1.0-2' }} · avg {{ s.avg | number: '1.0-2' }} · max {{ s.max | number: '1.0-2' }}
             {{ unit() }} · {{ s.n }} readings
           </p>
         }
       </div>
+      @if (readings.error() || stats.error()) {
+        <bx-alert tone="danger" announce="assertive">
+          Could not load this probe's readings from the hub. Reload the page to retry.
+        </bx-alert>
+      }
       @if (readings.isLoading()) {
         <p role="status">Loading…</p>
-      } @else if (chart(); as c) {
+      } @else if (!readings.error() && chart(); as c) {
         <bx-line-chart
           [label]="p.name"
           [unit]="unit()"
@@ -122,7 +127,7 @@ export class ProbePage {
   protected readonly chart = computed(() => {
     const p = this.probe();
     if (!p) return null;
-    const rs = this.readings.value() ?? [];
+    const rs = this.readings.hasValue() ? this.readings.value() : [];
     const spanMs = RANGES[this.range()].ms;
     const to = Math.max(Date.now(), rs.at(-1)?.at ?? 0);
     const from = Math.min(to - spanMs, rs[0]?.at ?? to - spanMs);
