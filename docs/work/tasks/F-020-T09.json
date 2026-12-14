@@ -48,6 +48,10 @@
     {
       "pr": 122,
       "note": "2026-12-13 gap review proposals 6, 16"
+    },
+    {
+      "pr": 142,
+      "note": "bricks 0.33.0"
     }
   ],
   "areas": [
