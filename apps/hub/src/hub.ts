@@ -4,6 +4,7 @@ import { AgentLink } from './agents.ts';
 import { Commands } from './commands.ts';
 import type { HubConfig } from './config.ts';
 import { openDb } from './db.ts';
+import { BackupSchedule } from './backup-schedule.ts';
 import { Bus } from './events.ts';
 import { Alerts } from './alerts.ts';
 import { Feeder } from './feeder.ts';
@@ -66,6 +67,14 @@ export async function startHub(config: HubConfig): Promise<RunningHub> {
   timers.start();
   const nerv = new NervWatch(store, bus, alerts, { timezone: config.timezone });
   nerv.start();
+  // An in-memory database has no file to copy (tests).
+  const backups = new BackupSchedule(alerts, {
+    dbPath: config.dbPath,
+    dir: config.backupDir,
+    keep: config.backupKeep,
+    timezone: config.timezone,
+  });
+  if (config.dbPath !== ':memory:') backups.start();
   const hub: Hub = { config, store, bus, agents, commands, alerts, feeder, plants, lights, reports, timers, nerv };
 
   const mqttPort = await agents.listen(config.mqttHost, config.mqttPort);
@@ -86,6 +95,7 @@ export async function startHub(config: HubConfig): Promise<RunningHub> {
     async close() {
       clearInterval(refresh);
       timers.stop();
+      backups.stop();
       nerv.stop();
       stopRetention();
       feeder.stop();
