@@ -34,6 +34,7 @@
     "ownerHours": 0.25,
     "ownerKind": "procedure"
   },
+  "category": "owner-check",
   "ownerLink": "https://github.com/voidbrain/Grover/settings/branches",
   "areas": [
     "hardware"

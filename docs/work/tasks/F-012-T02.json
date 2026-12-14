@@ -39,5 +39,6 @@
     "baselineAgentHours": 0,
     "estimateAgentHours": 0,
     "ownerKind": "procedure"
-  }
+  },
+  "category": "owner-check"
 }
