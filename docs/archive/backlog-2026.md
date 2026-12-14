@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 3 | 1 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 3 | 2 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 6 | 8 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 5 | 15 |
 <!-- archive-recap:end -->
@@ -1343,6 +1343,42 @@ nerv chat "quali genetiche ho?"
 | Opened | 2026-12-13 |
 | Verification | Pending |
 | Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### B-027
+
+**A real tailnet host name is committed in an acceptance page of this public repository**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: PR #131 merged 2026-12-14; git grep finds no real tailnet host on main; owner decision remove only.
+
+| | |
+|---|---|
+| **Issue** | docs/acceptance/b-015-calendar-fields.md:32 names the owner's tailnet host (the Pi's MagicDNS name under ts.net), committed 2026-11-26 in 3f4a0aa; the repository is public and the other acceptance pages write <calvary>.ts.net so the real name stays out of Git (docs/acceptance/hub-on-calvary.md). Not a secret (the tailnet still needs a login), but network metadata the privacy rule keeps out. Found by the full audit of 2026-12-14 |
+| **Reproduce** | git grep -n 'ts.net' docs/acceptance lists one line with a real tailnet name rather than a placeholder |
+| **Check** | The page uses a placeholder such as <pi-name>.<tailnet>.ts.net; git grep for the real tailnet label finds nothing on main. Rewriting published history to remove it from older commits is the owner's decision (asks first), recorded on the step |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: PR #131 merged 2026-12-14; git grep finds no real tailnet host on main; owner decision remove only. 2026-12-14: opened by the full audit (docs/audits/2026-12-14-full.md), PR #125; first step B-027-T01. 2026-12-14: owner decision "remove only": B-027-T01 replaces the real tailnet host with the `<calvary>.ts.net` placeholder; published history is not rewritten.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
 
 </details>
 
