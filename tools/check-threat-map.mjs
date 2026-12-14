@@ -1,11 +1,11 @@
-// F-024-T01: validates the threat map (docs/security/agentic-threats.md), run from the repository root.
+// F-024-T01/T02: validates the threat map (docs/security/threats.md), run from the repository root; a missing map fails.
 // A map row starts with an id (ASI01, LLM02, MCP03) and ends with an evidence cell; a map with no row fails. Each row needs evidence: a cited test
 // file in backticks (must exist) or a gap record (F-nnn / B-nnn, must be an open record). A gap whose record is archived,
 // missing or has every step closed fails: a closed record is no longer a gap (N6 of the NERV practices report).
 import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const MAP = 'docs/security/agentic-threats.md';
+const MAP = 'docs/security/threats.md';
 const ID = /^(?:ASI|LLM|MCP)\d+$/;
 // A first cell that looks like a risk id (letters then digits, maybe bold or with a dash) must be a real one.
 const ID_LIKE = /^[A-Z]{2,5}-?\d+$/;
@@ -37,8 +37,8 @@ function mapProblems(text, exists, isOpen) {
 
 function main() {
   if (!existsSync(MAP)) {
-    console.log(`No threat map at ${MAP} yet (F-024-T02): nothing to check.`);
-    return 0;
+    console.error(`No threat map at ${MAP}.`);
+    return 1;
   }
   const tasks = existsSync('docs/work/tasks')
     ? readdirSync('docs/work/tasks')
