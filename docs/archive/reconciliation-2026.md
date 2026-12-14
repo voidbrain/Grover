@@ -89,3 +89,7 @@ Merge train #162: #156, #157, #158, #159, merged together from main and tested b
 ## 2026-12-14 — merge train #168
 
 Merge train #168: #167, #161, #165, #166, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-14 — merge train #170
+
+Merge train #170: #163, #164, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
