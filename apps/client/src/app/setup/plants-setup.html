@@ -1,17 +1,17 @@
-<p><a routerLink="/setup">← Setup</a></p>
-<h1>Plants and strains</h1>
+<p>
+  <a routerLink="/setup">{{ lang.t('ps.back') }}</a>
+</p>
+<h1>{{ lang.t('ps.title') }}</h1>
 
 @if (!snapshot()) {
-  <p role="status">Connecting to the hub…</p>
+  <p role="status">{{ lang.t('dashboard.connecting') }}</p>
 } @else {
   <section aria-labelledby="plants-title">
     <div class="section-head">
-      <h2 id="plants-title">Plants</h2>
-      <button type="button" class="ghost" (click)="edit('plant', null)">Add plant</button>
+      <h2 id="plants-title">{{ lang.t('ps.plants') }}</h2>
+      <button type="button" class="ghost" (click)="edit('plant', null)">{{ lang.t('ps.addPlant') }}</button>
     </div>
-    <p class="muted">
-      Plants start elsewhere (from seed or a cutting), then go into a free pot. A pot holds one growing plant.
-    </p>
+    <p class="muted">{{ lang.t('ps.intro') }}</p>
     @if (isEditing('plant', null)) {
       <gr-plant-editor
         [plants]="plants()"
@@ -23,27 +23,29 @@
     }
     @for (
       group of [
-      { title: 'In the tent', rows: inTent(), empty: 'No plant in the tent.' },
-      { title: 'Growing elsewhere', rows: elsewhere(), empty: 'None: take cuttings from a plant in the tent, or add one from seed.' },
-      { title: 'Past plants', rows: past(), empty: '' }
-    ];
-      track group.title
+        { id: 'tent', title: lang.t('ps.gTent'), rows: inTent(), empty: lang.t('ps.eTent') },
+        { id: 'elsewhere', title: lang.t('ps.gElsewhere'), rows: elsewhere(), empty: lang.t('ps.eElsewhere') },
+        { id: 'past', title: lang.t('ps.gPast'), rows: past(), empty: '' },
+      ];
+      track group.id
     ) {
-      @if (group.title !== 'Past plants' || showHarvested()) {
+      @if (group.id !== 'past' || showHarvested()) {
         <h3>{{ group.title }}</h3>
         @if (group.rows.length) {
           <div class="table-wrap">
             <table class="table">
               <thead>
                 <tr>
-                  <th scope="col">Plant</th>
-                  <th scope="col">Strain</th>
-                  <th scope="col">Origin</th>
-                  <th scope="col">Seed from</th>
+                  <th scope="col">{{ lang.t('ps.cPlant') }}</th>
+                  <th scope="col">{{ lang.t('ps.cStrain') }}</th>
+                  <th scope="col">{{ lang.t('ps.cOrigin') }}</th>
+                  <th scope="col">{{ lang.t('ps.cSeedFrom') }}</th>
                   <th scope="col">
-                    {{ group.title === 'In the tent' ? 'Pot' : group.title === 'Past plants' ? 'Closed' : 'Age' }}
+                    {{ lang.t(group.id === 'tent' ? 'ps.cPot' : group.id === 'past' ? 'ps.cClosed' : 'ps.cAge') }}
                   </th>
-                  <th scope="col"><span class="sr-only">Actions</span></th>
+                  <th scope="col">
+                    <span class="sr-only">{{ lang.t('ps.actions') }}</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -56,7 +58,7 @@
                     <td>
                       {{ row.origin }}
                       @if (row.mother) {
-                        <span class="muted"> of {{ row.mother }}</span>
+                        <span class="muted">{{ lang.t('ps.of', { mother: row.mother }) }}</span>
                       }
                     </td>
                     <td>{{ row.breeder }}</td>
@@ -66,13 +68,13 @@
                           {{ row.pot }}
                         }
                         @case ('harvested') {
-                          Harvested {{ row.plant.harvestedOn }}
+                          {{ lang.t('ps.harvested', { date: lang.day(row.plant.harvestedOn!) }) }}
                         }
                         @case ('ended') {
-                          Ended {{ row.plant.endedOn }}
+                          {{ lang.t('ps.ended', { date: lang.day(row.plant.endedOn!) }) }}
                         }
                         @default {
-                          {{ row.age === null ? '—' : row.age + ' days' }}
+                          {{ row.age === null ? '—' : lang.t('ps.ageDays', { n: row.age }) }}
                         }
                       }
                     </td>
@@ -84,7 +86,7 @@
                           [disabled]="busy('plant:' + row.plant.id)"
                           (click)="cuttings(row.plant.id, row.plant.name)"
                         >
-                          Take cuttings
+                          {{ lang.t('ps.cuttings') }}
                         </button>
                         <button
                           type="button"
@@ -92,11 +94,15 @@
                           [disabled]="busy('plant:' + row.plant.id)"
                           (click)="harvest(row.plant.id, row.plant.name)"
                         >
-                          Harvest
+                          {{ lang.t('ps.harvest') }}
                         </button>
                       }
                       @if (row.where === 'elsewhere' && freePots().length) {
-                        <label class="sr-only" [for]="'pot-for-' + row.plant.id">Pot for {{ row.plant.name }}</label>
+                        <label
+                          class="sr-only"
+                          [for]="'pot-for-' + row.plant.id"
+                          >{{ lang.t('ps.potFor', { name: row.plant.name }) }}</label
+                        >
                         <select
                           [id]="'pot-for-' + row.plant.id"
                           class="inline-select"
@@ -106,7 +112,9 @@
                             <option [value]="pot.id">{{ pot.name }}</option>
                           }
                         </select>
-                        <button type="button" class="ghost small" (click)="place(row.plant.id)">Place in pot</button>
+                        <button type="button" class="ghost small" (click)="place(row.plant.id)">
+                          {{ lang.t('ps.place') }}
+                        </button>
                       }
                       @if (row.where === 'tent' || row.where === 'elsewhere') {
                         <button
@@ -115,16 +123,16 @@
                           [disabled]="busy('plant:' + row.plant.id)"
                           (click)="endPlant(row.plant.id, row.plant.name)"
                         >
-                          End
+                          {{ lang.t('ps.end') }}
                         </button>
                       }
                       <button
                         type="button"
                         class="ghost small"
                         (click)="edit('plant', row.plant.id)"
-                        [attr.aria-label]="'Edit ' + row.plant.name"
+                        [attr.aria-label]="lang.t('ps.editName', { name: row.plant.name })"
                       >
-                        Edit
+                        {{ lang.t('ps.edit') }}
                       </button>
                     </td>
                   </tr>
@@ -154,15 +162,15 @@
     @if (pastCount()) {
       <label class="show">
         <input type="checkbox" [checked]="showHarvested()" (change)="showHarvested.set($any($event.target).checked)" />
-        Show harvested &amp; ended plants ({{ pastCount() }})
+        {{ lang.t('ps.showPast', { n: pastCount() }) }}
       </label>
     }
   </section>
 
   <section aria-labelledby="strains-title">
     <div class="section-head">
-      <h2 id="strains-title">Strains</h2>
-      <button type="button" class="ghost" (click)="edit('strain', null)">Add strain</button>
+      <h2 id="strains-title">{{ lang.t('ps.strains') }}</h2>
+      <button type="button" class="ghost" (click)="edit('strain', null)">{{ lang.t('ps.addStrain') }}</button>
     </div>
     @if (isEditing('strain', null)) {
       <gr-strain-editor [strains]="strains()" [breeders]="breeders()" (done)="editing.set(null)" />
@@ -172,13 +180,15 @@
         <table class="table">
           <thead>
             <tr>
-              <th scope="col">Strain</th>
-              <th scope="col">Breeder</th>
-              <th scope="col">Bred from</th>
-              <th scope="col">Genetics</th>
-              <th scope="col">THC</th>
-              <th scope="col">Flowering</th>
-              <th scope="col"><span class="sr-only">Actions</span></th>
+              <th scope="col">{{ lang.t('ps.cStrain') }}</th>
+              <th scope="col">{{ lang.t('ps.cBreeder') }}</th>
+              <th scope="col">{{ lang.t('ps.cBredFrom') }}</th>
+              <th scope="col">{{ lang.t('ps.cGenetics') }}</th>
+              <th scope="col">{{ lang.t('ps.cThc') }}</th>
+              <th scope="col">{{ lang.t('ps.cFlowering') }}</th>
+              <th scope="col">
+                <span class="sr-only">{{ lang.t('ps.actions') }}</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -187,22 +197,24 @@
                 <td>
                   {{ row.strain.name }}
                   @if (row.strain.autoflower) {
-                    (auto)
+                    {{ lang.t('ps.auto') }}
                   }
                 </td>
                 <td>{{ row.breeder }}</td>
                 <td>{{ row.parents }}</td>
                 <td>{{ row.genetics }}</td>
-                <td>{{ row.strain.thcPercent !== null ? row.strain.thcPercent + ' %' : '—' }}</td>
-                <td>{{ row.strain.floweringDays !== null ? row.strain.floweringDays + ' days' : '—' }}</td>
+                <td>{{ row.strain.thcPercent !== null ? lang.num(row.strain.thcPercent) + ' %' : '—' }}</td>
+                <td>
+                  {{ row.strain.floweringDays !== null ? lang.t('ps.days', { n: row.strain.floweringDays }) : '—' }}
+                </td>
                 <td class="actions">
                   <button
                     type="button"
                     class="ghost small"
                     (click)="edit('strain', row.strain.id)"
-                    [attr.aria-label]="'Edit ' + row.strain.name"
+                    [attr.aria-label]="lang.t('ps.editName', { name: row.strain.name })"
                   >
-                    Edit
+                    {{ lang.t('ps.edit') }}
                   </button>
                 </td>
               </tr>
@@ -223,16 +235,14 @@
         </table>
       </div>
     } @else {
-      <p class="empty">
-        No strains yet. The old Grover's can be imported: <code>npm run hub -- import-legacy &lt;dump.sql&gt;</code>.
-      </p>
+      <p class="empty">{{ lang.t('ps.noStrains') }} <code>npm run hub -- import-legacy &lt;dump.sql&gt;</code>.</p>
     }
   </section>
 
   <section aria-labelledby="breeders-title">
     <div class="section-head">
-      <h2 id="breeders-title">Breeders</h2>
-      <button type="button" class="ghost" (click)="edit('breeder', null)">Add breeder</button>
+      <h2 id="breeders-title">{{ lang.t('ps.breeders') }}</h2>
+      <button type="button" class="ghost" (click)="edit('breeder', null)">{{ lang.t('ps.addBreeder') }}</button>
     </div>
     @if (isEditing('breeder', null)) {
       <gr-breeder-editor [takenIds]="breederIds()" (done)="editing.set(null)" />
@@ -242,9 +252,11 @@
         <table class="table">
           <thead>
             <tr>
-              <th scope="col">Breeder</th>
-              <th scope="col">Website</th>
-              <th scope="col"><span class="sr-only">Actions</span></th>
+              <th scope="col">{{ lang.t('ps.cBreeder') }}</th>
+              <th scope="col">{{ lang.t('ps.cWebsite') }}</th>
+              <th scope="col">
+                <span class="sr-only">{{ lang.t('ps.actions') }}</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -263,9 +275,9 @@
                     type="button"
                     class="ghost small"
                     (click)="edit('breeder', b.id)"
-                    [attr.aria-label]="'Edit ' + b.name"
+                    [attr.aria-label]="lang.t('ps.editName', { name: b.name })"
                   >
-                    Edit
+                    {{ lang.t('ps.edit') }}
                   </button>
                 </td>
               </tr>
@@ -279,7 +291,7 @@
         </table>
       </div>
     } @else {
-      <p class="empty">No breeders yet.</p>
+      <p class="empty">{{ lang.t('ps.noBreeders') }}</p>
     }
   </section>
 }

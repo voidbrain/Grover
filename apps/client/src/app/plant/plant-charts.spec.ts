@@ -54,4 +54,9 @@ describe('plant chart data', () => {
       tanks: [],
     });
   });
+
+  it('names the days day first in Italian', () => {
+    const feeds = [feed({ requestedAt: at(1, 8), ml: { grow: 10 } })];
+    expect(dosesPerDay(feeds, at(1, 0), at(4, 0), 'it').days).toEqual(['01/11']);
+  });
 });

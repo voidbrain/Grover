@@ -30,12 +30,3 @@ export function health(
   if (!range) return 'ok';
   return value < range.min ? 'low' : value > range.max ? 'high' : 'ok';
 }
-
-export function ago(at: number | undefined | null, now: number): string {
-  if (at == null) return 'never';
-  const s = Math.max(0, Math.round((now - at) / 1000));
-  if (s < 60) return `${s}s ago`;
-  if (s < 3600) return `${Math.round(s / 60)} min ago`;
-  if (s < 86_400) return `${Math.round(s / 3600)} h ago`;
-  return `${Math.round(s / 86_400)} d ago`;
-}
