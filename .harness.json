@@ -335,7 +335,8 @@
     "estimation": {
       "since": "2026-12-13"
     },
-    "repository": "voidbrain/Grover"
+    "repository": "voidbrain/Grover",
+    "categoryRequired": true
   },
   "workUsage": {
     "enabled": true,
