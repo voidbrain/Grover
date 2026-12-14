@@ -125,8 +125,8 @@ From the Bricks mapping below (F-020); 🧱 Bricks keeps its own family list.
 
 | Family | Shared part | Sizes or variants | Local exceptions (reason) |
 |---|---|---|---|
-| Item card (room, pot, plant; setup editor) | Bricks `BxCard` | `label` | — |
-| Status mark (agent, connection) | Bricks `BxBadge` | tones accent, ok, warn, danger, info; `live` | — |
+| Item card (room, pot, plant; setup editor) | Grover `.card`, setup `.editor` | — | Bricks `BxCard` is the target, not adopted yet (Bricks mapping, F-020) |
+| Status mark (agent, connection) | Grover `.dot`, `.conn` | — | Bricks `BxBadge` is the target, not adopted yet (Bricks mapping, F-020) |
 | Chart (readings, probe page, given per day) | Bricks `bx-line-chart`, `bx-stacked-bar-chart` | time axis, phase target bands | — |
 | Button, form field, switch | Grover globals `button`, `.field`, `.toggle` | primary, `.ghost`, `.danger`, `.small` | Grover-only while Bricks lacks them (Bricks mapping) |
 | Table (setup pages) | Grover global `.table` | — | Grover-only while Bricks lacks it (Bricks mapping) |
