@@ -167,6 +167,7 @@ test('a raised key is stable and an episode is (key, since): re-raising keeps si
 
 test('grover_alerts over MCP answers the contract fixture NERV tests against (docs/contracts/grover-alerts.json)', async () => {
   const hub = await startHub(loadConfig({ dbPath: ':memory:', httpPort: 0, mqttPort: 0, timezone: 'UTC' }));
+  const auth = { authorization: `Bearer ${hub.store.issueApiToken('nerv', 'read')}` };
   try {
     seedDemo(hub.store, 'pi-1');
     const reading = (probeId: string, value: number) => {
@@ -180,7 +181,7 @@ test('grover_alerts over MCP answers the contract fixture NERV tests against (do
     const rpc = async (method: string, params: unknown, id: number) => {
       const res = await fetch(`http://127.0.0.1:${hub.httpPort}/mcp`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+        headers: { ...auth, 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
         body: JSON.stringify({ jsonrpc: '2.0', id, method, params }),
       });
       return (await res.json()) as { result: { content: { text: string }[] } };
@@ -198,9 +199,11 @@ test('grover_alerts over MCP answers the contract fixture NERV tests against (do
     // Each read is NERV's heartbeat (F-008-T05); the client's own reads of /api/alerts are not.
     assert.equal(hub.nerv.view().lastReadAt !== null, true);
     hub.store.setNervLastRead(1);
-    await fetch(`http://127.0.0.1:${hub.httpPort}/api/alerts`);
+    await fetch(`http://127.0.0.1:${hub.httpPort}/api/alerts`, { headers: auth });
     assert.equal(hub.store.nervLastRead(), 1);
-    const snapshot = (await (await fetch(`http://127.0.0.1:${hub.httpPort}/api/snapshot`)).json()) as { nerv: unknown };
+    const snapshot = (await (
+      await fetch(`http://127.0.0.1:${hub.httpPort}/api/snapshot`, { headers: auth })
+    ).json()) as { nerv: unknown };
     assert.deepEqual(snapshot.nerv, { lastReadAt: 1, silent: true });
     const overview = JSON.parse(
       (await rpc('tools/call', { name: 'grover_overview', arguments: {} }, 2)).result.content[0]!.text,

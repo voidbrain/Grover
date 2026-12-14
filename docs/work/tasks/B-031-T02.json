@@ -4,9 +4,9 @@
   "parent": "B-031",
   "title": "Require a token for /mcp and the API, read-only scope for a model client",
   "goal": "A caller of /mcp and the API is identified, and a model client can be limited to read tools",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "Only if B-031-T01 chose A",
+    "B-031-T01 chose A (owner 2026-12-14)",
     "A failing test first: a call to `/mcp` or the API without the token is refused; a read-only token cannot call a write tool",
     "The client and NERV's connection get the token from a setting kept out of Git; the threat map rows ASI03, LLM06, MCP02 and MCP07 then cite the test instead of B-031"
   ],
@@ -38,6 +38,10 @@
     {
       "pr": 156,
       "note": "record"
+    },
+    {
+      "pr": 164,
+      "note": "token, read-only scope, dashboard pairing, tests"
     }
   ],
   "areas": [

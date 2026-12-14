@@ -16,6 +16,7 @@ let agent: Agent;
 let drivers: MockDrivers;
 let base: string;
 let token: string;
+let auth: Record<string, string>;
 const dir = mkdtempSync(join(tmpdir(), 'grover-e2e-'));
 
 async function until(check: () => boolean | Promise<boolean>, what: string, ms = 5000): Promise<void> {
@@ -31,7 +32,7 @@ async function api(method: string, path: string, body?: unknown): Promise<{ stat
   const res = await fetch(base + path, {
     method,
     // Like the client: every POST and PUT carries a JSON body (the hub refuses anything else, against cross-site forms).
-    headers: method === 'GET' || method === 'DELETE' ? {} : { 'content-type': 'application/json' },
+    headers: { ...auth, ...(method === 'GET' || method === 'DELETE' ? {} : { 'content-type': 'application/json' }) },
     body: method === 'GET' || method === 'DELETE' ? undefined : JSON.stringify(body ?? {}),
   });
   const text = await res.text();
@@ -53,6 +54,7 @@ before(async () => {
   speedUpRig(hub.store);
   token = hub.store.issueAgentToken('pi-1');
   base = `http://127.0.0.1:${hub.httpPort}`;
+  auth = { authorization: `Bearer ${hub.store.issueApiToken('test', 'full')}` };
   drivers = new MockDrivers();
   agent = new Agent(
     {
@@ -342,7 +344,7 @@ test('MCP: tools are listed and a read-only tool answers', async () => {
   const rpc = async (method: string, params: unknown, id: number) => {
     const res = await fetch(`${base}/mcp`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      headers: { ...auth, 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
       body: JSON.stringify({ jsonrpc: '2.0', id, method, params }),
     });
     return res.json() as Promise<any>;
@@ -412,7 +414,7 @@ test('MCP: hardware tools are marked destructive; invalid or over-cap arguments 
   const rpc = async (method: string, params: unknown, id: number) => {
     const res = await fetch(`${base}/mcp`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      headers: { ...auth, 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
       body: JSON.stringify({ jsonrpc: '2.0', id, method, params }),
     });
     return res.json() as Promise<any>;
@@ -439,7 +441,7 @@ test('MCP: a run started over MCP is logged with source mcp (threat map MCP08)',
   const since = Date.now();
   const res = await fetch(`${base}/mcp`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+    headers: { ...auth, 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
     body: JSON.stringify({
       jsonrpc: '2.0',
       id: 40,
@@ -461,7 +463,7 @@ test('MCP: stored text that reads like an instruction comes back as data and run
   hub.store.putStrain({ id: 'injected', name: injected, parentIds: [] });
   const res = await fetch(`${base}/mcp`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+    headers: { ...auth, 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
     body: JSON.stringify({
       jsonrpc: '2.0',
       id: 41,
@@ -506,7 +508,7 @@ test('MCP: a list of 33 strains stays compact, so NERV can show all of them with
   const call = async (name: string, id: number) => {
     const res = await fetch(`${base}/mcp`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      headers: { ...auth, 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
       body: JSON.stringify({ jsonrpc: '2.0', id, method: 'tools/call', params: { name, arguments: {} } }),
     });
     return (((await res.json()) as any).result.content[0].text as string) ?? '';
@@ -548,7 +550,7 @@ test('F-031: POST /api/plants/:id/end closes a plant without harvest and removes
   const call = async (name: string, args: Record<string, unknown>, id: number) => {
     const res = await fetch(`${base}/mcp`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      headers: { ...auth, 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
       body: JSON.stringify({ jsonrpc: '2.0', id, method: 'tools/call', params: { name, arguments: args } }),
     });
     return JSON.parse(((await res.json()) as any).result.content[0].text as string);
@@ -593,6 +595,70 @@ test('F-031: POST /api/plants/:id/end closes a plant without harvest and removes
   assert.equal(restTimed.json.ok, true);
   const snapRest = await api('GET', '/api/snapshot');
   assert.ok(snapRest.json.timers.some((t: { actuatorId: string }) => t.actuatorId === 'light'));
+});
+
+test('B-031 across the join: a paired dashboard runs a pump on the agent and hears it live; a read-only model client cannot', async () => {
+  const issued = hub.store.issueApiToken('phone', 'full');
+  const nerv = hub.store.issueApiToken('nerv', 'read');
+  // The dashboard pairs once (the link's token goes to /api/session) and from then on only its cookie travels.
+  const paired = await fetch(`${base}/api/session`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ token: issued }),
+  });
+  assert.equal(paired.status, 200);
+  const cookie = paired.headers.get('set-cookie')!.split(';')[0]!;
+  const ws = new WebSocket(`ws://127.0.0.1:${hub.httpPort}/api/live`, { headers: { cookie } } as never);
+  const heard: any[] = [];
+  ws.onmessage = (m) => heard.push(JSON.parse(String(m.data)));
+  await new Promise((resolve, reject) => {
+    ws.onopen = resolve;
+    ws.onerror = reject;
+  });
+  // A socket with no cookie is refused before the upgrade.
+  const stranger = new WebSocket(`ws://127.0.0.1:${hub.httpPort}/api/live`);
+  await new Promise<void>((resolve) => (stranger.onclose = () => resolve()));
+  assert.equal(stranger.readyState, WebSocket.CLOSED);
+
+  const since = Date.now();
+  const rpc = async (method: string, params: unknown) =>
+    (await (
+      await fetch(`${base}/mcp`, {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${nerv}`,
+          'content-type': 'application/json',
+          accept: 'application/json, text/event-stream',
+        },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+      })
+    ).json()) as any;
+  const tools = (await rpc('tools/list', {})).result.tools.map((t: any) => t.name);
+  assert.ok(tools.includes('grover_overview') && !tools.includes('grover_run_pump'));
+  const refused = await rpc('tools/call', {
+    name: 'grover_run_pump',
+    arguments: { actuatorId: 'pump-grow', durationMs: 100 },
+  });
+  assert.ok(refused.error || refused.result?.isError);
+
+  const run = await fetch(`${base}/api/actuators/pump-grow/run`, {
+    method: 'POST',
+    headers: { cookie, 'content-type': 'application/json' },
+    body: JSON.stringify({ durationMs: 150 }),
+  });
+  assert.equal(run.status, 200);
+  await until(
+    () =>
+      heard.some(
+        (e) => e.type === 'actuation' && e.actuation.actuatorId === 'pump-grow' && e.actuation.state === 'off',
+      ),
+    'the dashboard hears the run end',
+  );
+  ws.close();
+  assert.ok(
+    hub.store.actuations(since, 'pump-grow').every((a) => a.source === 'manual'),
+    'nothing ran over MCP',
+  );
 });
 
 test('F-032: a timer reaches the agent in its config; a later switch and Stop all are the last word on the Pi', async () => {

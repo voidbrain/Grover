@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { mkdtempSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -23,6 +24,8 @@ async function freePort(): Promise<number> {
 const port = (process.env['GROVER_E2E_PORT'] ??= String(await freePort()));
 const dataDir = (process.env['GROVER_E2E_DATA'] ??= mkdtempSync(join(tmpdir(), 'grover-e2e-')));
 const baseURL = `http://127.0.0.1:${port}`;
+// B-031: the dev stack registers this token, and the browser starts paired with it (its HttpOnly cookie).
+const token = (process.env['GROVER_E2E_TOKEN'] ??= randomBytes(32).toString('base64url'));
 
 export default defineConfig({
   testDir: '.',
@@ -33,7 +36,21 @@ export default defineConfig({
   use: {
     baseURL,
     trace: 'retain-on-failure',
-    storageState: { cookies: [], origins: [{ origin: baseURL, localStorage: [{ name: 'grover.lang', value: 'en' }] }] },
+    storageState: {
+      cookies: [
+        {
+          name: 'grover_token',
+          value: token,
+          domain: '127.0.0.1',
+          path: '/',
+          expires: -1,
+          httpOnly: true,
+          secure: false,
+          sameSite: 'Strict',
+        },
+      ],
+      origins: [{ origin: baseURL, localStorage: [{ name: 'grover.lang', value: 'en' }] }],
+    },
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
@@ -43,6 +60,6 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 60_000,
     gracefulShutdown: { signal: 'SIGINT', timeout: 5_000 },
-    env: { GROVER_HTTP_PORT: port, GROVER_MQTT_PORT: '0', GROVER_DEV_DIR: dataDir },
+    env: { GROVER_HTTP_PORT: port, GROVER_MQTT_PORT: '0', GROVER_DEV_DIR: dataDir, GROVER_DEV_TOKEN: token },
   },
 });
