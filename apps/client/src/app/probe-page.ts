@@ -1,47 +1,54 @@
-import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BxAlert, BxLineChart, type LineChartBand } from '@voidbrain/bricks/components';
 import { targetRange } from './format';
 import { Hub } from './hub';
+import { Language } from './language';
 import { localAxis, localStamp } from './plant/plant-charts';
 
 const RANGES = [
-  { label: '24 h', ms: 86_400_000 },
-  { label: '7 days', ms: 7 * 86_400_000 },
-  { label: '30 days', ms: 30 * 86_400_000 },
+  { label: 'probe.range24h', ms: 86_400_000 },
+  { label: 'probe.range7d', ms: 7 * 86_400_000 },
+  { label: 'probe.range30d', ms: 30 * 86_400_000 },
 ] as const;
 
 @Component({
   selector: 'gr-probe-page',
-  imports: [RouterLink, DecimalPipe, BxAlert, BxLineChart],
+  imports: [RouterLink, BxAlert, BxLineChart],
   template: `
-    <p><a routerLink="/">← All rooms</a></p>
+    <p><a routerLink="/">{{ i18n.t('probe.back') }}</a></p>
     @if (probe(); as p) {
       <h1>{{ p.name }}</h1>
       <div class="bar">
         <fieldset class="segmented">
-          <legend class="sr-only">Time range</legend>
+          <legend class="sr-only">{{ i18n.t('probe.range') }}</legend>
           @for (r of ranges; track r.label; let i = $index) {
             <label [class.selected]="range() === i">
-              <input type="radio" name="range" [checked]="range() === i" (change)="range.set(i)" />{{ r.label }}
+              <input type="radio" name="range" [checked]="range() === i" (change)="range.set(i)" />{{ i18n.t(r.label) }}
             </label>
           }
         </fieldset>
         @if (stats.hasValue() && stats.value(); as s) {
           <p class="stats">
-            min {{ s.min | number: '1.0-2' }} · avg {{ s.avg | number: '1.0-2' }} · max {{ s.max | number: '1.0-2' }}
-            {{ unit() }} · {{ s.n }} readings
+            {{
+              i18n.t('probe.stats', {
+                min: i18n.num(s.min),
+                avg: i18n.num(s.avg),
+                max: i18n.num(s.max),
+                unit: unit(),
+                n: i18n.num(s.n, 0),
+              })
+            }}
           </p>
         }
       </div>
       @if (readings.error() || stats.error()) {
         <bx-alert tone="danger" announce="assertive">
-          Could not load this probe's readings from the hub. Choose another range to try again.
+          {{ i18n.t('probe.loadError') }}
         </bx-alert>
       }
       @if (readings.isLoading()) {
-        <p role="status">Loading…</p>
+        <p role="status">{{ i18n.t('probe.loading') }}</p>
       } @else if (!readings.error() && chart(); as c) {
         <bx-line-chart
           [label]="p.name"
@@ -50,16 +57,18 @@ const RANGES = [
           [series]="c.series"
           [bands]="c.bands"
           [domainX]="c.domain"
-          xHeader="Time"
+          [xHeader]="i18n.t('probe.time')"
           [yHeader]="p.name"
-          emptyText="No readings in this range."
+          [emptyText]="i18n.t('probe.empty')"
+          [tableLabel]="i18n.t('chart.table')"
+          [legendLabel]="i18n.t('chart.legend')"
         />
         @if (c.bands.length) {
-          <p class="hint">Green band: the phase's target range.</p>
+          <p class="hint">{{ i18n.t('probe.band') }}</p>
         }
       }
     } @else {
-      <p>Unknown probe.</p>
+      <p>{{ i18n.t('probe.unknown') }}</p>
     }
   `,
   styles: `
@@ -86,6 +95,7 @@ const RANGES = [
 })
 export class ProbePage {
   private readonly hub = inject(Hub);
+  protected readonly i18n = inject(Language);
   readonly id = input.required<string>();
   protected readonly ranges = RANGES;
   protected readonly range = signal(0);
