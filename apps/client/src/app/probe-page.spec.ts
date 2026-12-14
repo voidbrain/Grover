@@ -7,7 +7,18 @@ import { ProbePage } from './probe-page';
 describe('ProbePage', () => {
   const now = new Date(2026, 10, 27, 14, 0).getTime();
 
-  function setup(readingsList: { at: number; value: number }[] = [], probeExists = true) {
+  function setup(
+    readingsList: { at: number; value: number }[] = [],
+    probeExists = true,
+    stats: { n: number; min: number; avg: number; max: number } | null = readingsList.length
+      ? {
+          n: readingsList.length,
+          min: Math.min(...readingsList.map((r) => r.value)),
+          avg: readingsList.reduce((a, r) => a + r.value, 0) / readingsList.length,
+          max: Math.max(...readingsList.map((r) => r.value)),
+        }
+      : null,
+  ) {
     const mockHub = {
       snapshot: signal({
         probes: probeExists ? [{ id: 'ec', name: 'EC', kind: 'ec', roomId: 'tent-1' }] : [],
@@ -32,6 +43,7 @@ describe('ProbePage', () => {
         ),
       ),
       readings: async () => readingsList,
+      readingStats: async () => stats,
     };
 
     TestBed.configureTestingModule({
@@ -66,6 +78,24 @@ describe('ProbePage', () => {
 
     const details = el.querySelector('bx-line-chart details');
     expect(details?.textContent).toContain('Data table');
+  });
+
+  it("shows the hub's stats over every stored reading, not the downsampled points (B-028)", async () => {
+    const fixture = setup(
+      [
+        { at: now - 3_600_000, value: 1.4 },
+        { at: now, value: 1.6 },
+      ],
+      true,
+      { n: 8641, min: 0.2, avg: 1.5, max: 3.9 },
+    );
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).querySelector('.stats')?.textContent ?? '';
+    expect(text).toContain('min 0.2');
+    expect(text).toContain('max 3.9');
+    expect(text).toContain('8641 readings');
   });
 
   it('shows the empty message inside bx-line-chart when no readings exist in the range', async () => {
