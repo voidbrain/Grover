@@ -36,7 +36,18 @@ One Pi runs the hub and the agent as two services (so the agent's safety does no
 6. Open the client's **Setup** page: add the room, its probes, pumps and switches with their wiring, and schedules. (The same is possible through the API, `PUT /api/<rooms|probes|actuators|schedules>/<id>` with the bodies in `packages/contracts/src/domain.ts`; `apps/hub/src/seed.ts` is a full example.)
 7. Publish the hub on your tailnet: `sudo tailscale serve --bg 8080`, and put `GROVER_ALLOWED_HOSTS=<pi-name>.<tailnet>.ts.net` in `/etc/grover/hub.env` (the hub refuses host names it does not know). Open `https://<pi-name>.<tailnet>.ts.net` from any device on the tailnet. NERV connects to `https://<pi-name>.<tailnet>.ts.net/mcp`.
 
-**Backups.** `npm run hub -- backup <file>` (with the hub's `GROVER_DB`, also while the hub runs) writes a consistent copy of the database with SQLite `VACUUM INTO`; it refuses a file that already exists. The hub also backs itself up: every day from 03:00 (hub time zone) it writes `hub-<date>.sqlite` into `GROVER_BACKUP_DIR` (default: a `backups` folder next to `GROVER_DB`) and keeps the newest `GROVER_BACKUP_KEEP` copies (default 7), deleting older ones. A hub that was down at 03:00 backs up at its next start. A failed backup is logged and raises the hub alert `backup` (no room; NERV reads it over MCP), which clears when a later backup works; the hub retries every minute. Point `GROVER_BACKUP_DIR` off the Pi's SD card (a USB drive or a mounted share): a copy next to the database dies with it. To restore, stop the hub and put the copy at `GROVER_DB`. Readings older than 30 days are kept hourly ([design](docs/DESIGN.md#data-retention)).
+**Backups.** `npm run hub -- backup <file>` (with the hub's `GROVER_DB`, also while the hub runs) writes a consistent copy of the database with SQLite `VACUUM INTO`; it refuses a file that already exists. The hub also backs itself up: every day from 03:00 (hub time zone) it writes `hub-<date>.sqlite` into `GROVER_BACKUP_DIR` (default: a `backups` folder next to `GROVER_DB`) and keeps the newest `GROVER_BACKUP_KEEP` copies (default 7), deleting older ones. A hub that was down at 03:00 backs up at its next start. A failed backup is logged and raises the hub alert `backup` (no room; NERV reads it over MCP), which clears when a later backup works; the hub retries every minute. Point `GROVER_BACKUP_DIR` off the Pi's SD card (a USB drive or a mounted share): a copy next to the database dies with it. Readings older than 30 days are kept hourly ([design](docs/DESIGN.md#data-retention)).
+
+**Restoring a copy.** Stop the hub, move the damaged database aside (the restore refuses to overwrite one), restore the newest copy and start the hub. Adjust the two paths to your `GROVER_DB` and `GROVER_BACKUP_DIR`:
+
+```bash
+sudo systemctl stop grover-hub
+mv /var/lib/grover/hub.sqlite /var/lib/grover/hub.sqlite.damaged
+GROVER_DB=/var/lib/grover/hub.sqlite npm run hub -- restore "$(ls -1 /var/lib/grover/backups/hub-*.sqlite | tail -n 1)"
+sudo systemctl start grover-hub
+```
+
+The restore refuses a copy that is missing, empty or not a valid Grover database, and says which; pick the next older copy then. A test (`apps/hub/test/restore-drill.test.ts`) runs the scheduled backup, restores the newest copy into a fresh folder and starts a hub on it.
 
 The hub listens on loopback only; `tailscale serve` is what makes it reachable, and only from your tailnet. A second Pi runs only the agent, with `GROVER_HUB_MQTT=mqtt://<hub-pi>:1883` and the hub's `GROVER_MQTT_HOST` set to its Tailscale IP.
 
