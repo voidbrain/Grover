@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 6 | 6 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 6 | 7 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 6 | 8 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 5 | 15 |
 <!-- archive-recap:end -->
@@ -1631,6 +1631,42 @@ nerv chat "quali genetiche ho?"
 | Opened | 2026-11-24 |
 | Verification | Pending |
 | Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### B-032
+
+**A known vulnerability in a production dependency only warns in CI**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: Owner 2026-12-14 "ci fail ok": audit.dependencies enforce; throwaway PR #160 CI run 49341916198 failed on a high advisory; tools/test/dependency-audit.test.mjs.
+
+| | |
+|---|---|
+| **Issue** | Found while writing the threat map (F-024-T02, rows ASI04, LLM03 and MCP04): `npm run deps:audit` runs in CI but `audit.dependencies` in `.harness.json` is `warn` (the default), so a high or critical advisory in a production dependency of the hub or the agent (the MCP SDK, the MQTT broker, Fastify) never fails the build. |
+| **Reproduce** | Read `tools/dependency-audit.mjs` (exit 0 on `warn`) and `.harness.json` (`audit`). |
+| **Check** | The owner decides `enforce` or keeps `warn` as an accepted risk (B-032-T01, a harness setting for this project only); with `enforce`, a CI run fails on a high or critical production advisory. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Owner 2026-12-14 "ci fail ok": audit.dependencies enforce; throwaway PR #160 CI run 49341916198 failed on a high advisory; tools/test/dependency-audit.test.mjs. 2026-12-14: decided, owner in chat: "ci fail ok" (option A). `audit.dependencies` is `enforce` in `.harness.json` (a project-only setting). Proof on a throwaway branch: with lodash 4.17.20 (a high advisory) as a production dependency, CI's `npm run deps:audit` failed (run 49341916198, throwaway PR #160, closed). `tools/test/dependency-audit.test.mjs` (fails first) checks the setting and that a high advisory fails; the threat map rows ASI04, LLM03 and MCP04 cite it. 2026-12-14: opened by F-024-T02 (stewarding). First step B-032-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
 
 </details>
 
