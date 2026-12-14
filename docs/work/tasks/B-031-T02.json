@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "B-031-T02",
+  "parent": "B-031",
+  "title": "Require a token for /mcp and the API, read-only scope for a model client",
+  "goal": "A caller of /mcp and the API is identified, and a model client can be limited to read tools",
+  "status": "planned",
+  "acceptance": [
+    "Only if B-031-T01 chose A",
+    "A failing test first: a call to `/mcp` or the API without the token is refused; a read-only token cannot call a write tool",
+    "The client and NERV's connection get the token from a setting kept out of Git; the threat map rows ASI03, LLM06, MCP02 and MCP07 then cite the test instead of B-031"
+  ],
+  "dependsOn": [
+    "B-031-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "app"
+  ]
+}

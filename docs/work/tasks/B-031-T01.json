@@ -2,12 +2,13 @@
   "version": 1,
   "id": "B-031-T01",
   "parent": "B-031",
-  "title": "Decide caller authentication for /mcp and the API",
-  "goal": "The owner's decision on caller authentication is recorded and, if a token is chosen, a failing test first",
+  "title": "Owner decides caller authentication for /mcp and the API",
+  "goal": "The owner's decision on caller authentication is recorded in B-031",
   "status": "planned",
   "acceptance": [
-    "The decision is recorded in B-031: a token with a read-only scope for a model client, or Tailscale accepted as the only barrier",
-    "If a token is chosen: a failing test first (a call without it is refused), then the check"
+    "The owner picks one, recorded in B-031 with his words: (A) the hub accepts a token for `/mcp` and the API, with a read-only scope for a model client; or (B) Tailscale and the host allowlist stay the only barrier, accepted as a risk",
+    "Recommendation: A. Every MCP write tool (pumps, switches, mode) is open to any device on the tailnet today; the agent's caps bound the effect but do not identify the caller",
+    "If A: B-031-T02 builds it. If B: B-031-T02 is dropped and the threat map rows ASI03, LLM06, MCP02 and MCP07 cite the accepted decision instead of the gap"
   ],
   "dependsOn": [],
   "resources": [
@@ -18,21 +19,24 @@
   ],
   "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
   "validation": [
-    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+    "npm run check:work"
   ],
   "escalation": [
     "Material scope growth or effort increase goes to the owner before adoption"
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "estimate": "15 min owner",
+    "basis": "A choice between two options. Estimated 2026-12-14.",
     "reviewed": "2026-12-14",
-    "agentHours": 1
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "decision"
   },
-  "category": "code",
+  "category": "owner-check",
   "prs": [],
   "areas": [
     "app"
-  ]
+  ],
+  "ownerLink": "docs/work/records/B-031.md"
 }

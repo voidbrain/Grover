@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-032-T01",
+  "parent": "B-032",
+  "title": "Owner decides whether the dependency audit fails CI",
+  "goal": "`audit.dependencies` in .harness.json is `enforce`, or `warn` is accepted with a reason",
+  "status": "planned",
+  "acceptance": [
+    "The owner picks, recorded in B-032: (A) `enforce`: CI fails on a high or critical advisory in a production dependency; or (B) keep `warn` as an accepted risk",
+    "Recommendation: A. The hub switches pumps and relays, and the project has few production dependencies, so a failing run is rare and worth stopping for",
+    "If A: an agent sets `enforce` (a project-only harness setting) and the threat map rows ASI04, LLM03 and MCP04 cite the CI run; if B: they cite the accepted decision"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "npm run check:work"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "15 min owner",
+    "basis": "A choice between two options. Estimated 2026-12-14.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "decision"
+  },
+  "category": "owner-check",
+  "prs": [],
+  "areas": [
+    "maintenance"
+  ],
+  "ownerLink": "docs/work/records/B-032.md"
+}
