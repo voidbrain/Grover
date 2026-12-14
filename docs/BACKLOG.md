@@ -673,9 +673,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-030-T01 — Failing test, then stop the agent once (Planned).
+💻 **→** Next: B-030-T01 — Failing test, then stop the agent once (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -687,7 +687,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-030-t01"></a>B-030-T01 — Failing test, then stop the agent once | — | 0 h | 1 h | Planned | app | [PR #144](https://github.com/voidbrain/Grover/pull/144) recorded |
+| 🟢 Small | <a id="b-030-t01"></a>B-030-T01 — Failing test, then stop the agent once | — | 0 h | 1 h | Implemented; verification pending | app | [PR #144](https://github.com/voidbrain/Grover/pull/144) recorded; [PR #149](https://github.com/voidbrain/Grover/pull/149) implemented; started by a NERV API job; e2e to be seen clean in CI |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -697,7 +697,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-030-T01: [PR #144](https://github.com/voidbrain/Grover/pull/144) recorded. — |
+| PR / evidence | Steps: B-030-T01: [PR #144](https://github.com/voidbrain/Grover/pull/144) recorded; [PR #149](https://github.com/voidbrain/Grover/pull/149) implemented; started by a NERV API job; e2e to be seen clean in CI. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
