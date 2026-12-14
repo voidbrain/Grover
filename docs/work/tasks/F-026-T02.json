@@ -4,7 +4,7 @@
   "parent": "F-026",
   "title": "Restore drill as an automated test",
   "goal": "A test proves the newest copy restores into a working hub",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A test creates readings, runs the scheduled backup, restores the newest copy into a fresh data directory, starts the hub and reads the same rooms and readings; a corrupt or empty copy is refused with a message",
     "The restore steps are in the README as copy-paste commands",
@@ -14,6 +14,8 @@
     "F-026-T01"
   ],
   "resources": [
+    "apps/hub/src/main.ts",
+    "apps/hub/src/backup.ts",
     "apps/hub/test/**",
     "README.md",
     "docs/work/records/F-026.md",
@@ -43,6 +45,10 @@
     {
       "pr": 52,
       "note": "plan"
+    },
+    {
+      "pr": 157,
+      "note": "implemented; awaiting CI"
     }
   ],
   "areas": [

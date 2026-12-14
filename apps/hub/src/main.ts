@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { backupDb } from './backup.ts';
+import { backupDb, restoreDb } from './backup.ts';
 import { loadConfig } from './config.ts';
 import { openDb } from './db.ts';
 import { startHub } from './hub.ts';
@@ -50,6 +50,15 @@ if (process.argv[2] === 'token') {
       : 'Dashboard: paste the token where the dashboard asks for it (set GROVER_ALLOWED_HOSTS for a link).',
   );
   console.log('Scripts and NERV: send it as the header  Authorization: Bearer <token>');
+  process.exit(0);
+}
+
+// `npm run hub -- restore <copy>`: puts a backup copy at GROVER_DB, which must not exist yet.
+if (process.argv[2] === 'restore') {
+  const copy = process.argv[3];
+  if (!copy) throw new Error('usage: npm run hub -- restore <copy>');
+  const config = loadConfig();
+  console.log(`restored ${copy} to ${restoreDb(copy, config.dbPath)}`);
   process.exit(0);
 }
 
