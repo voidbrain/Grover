@@ -9,6 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 3 | 0 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 6 | 8 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 5 | 15 |
 <!-- archive-recap:end -->
@@ -1195,6 +1196,117 @@ nerv chat "quali genetiche ho?"
 | Opened | 2026-12-05 |
 | Verification | 2026-12-06: npm ls shows cross-spawn 7.1.2 and minimatch 11.0.10 on main; GitHub lists alerts #62-#65 as fixed. |
 | Reviewed | 2026-12-05 |
+
+</details>
+
+---
+
+<a id="archive-week-2026-12-14"></a>
+## Closed 2026-12-14
+
+### F-022
+
+**Turn on the dormant procedure settings: reviews, coverage enforcement, work usage, behaviour runner**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: Steps T01–T04 merged on green CI; last: #121 (token and skills reviews of 2026-12-13). Closed 2026-12-14 by the reconciliation sweep.
+
+| | |
+|---|---|
+| **Issue** | The 2026-11-26 dormant-checks sweep (coordinator `docs/audits/2026-11-26-dormant-checks.md`, rows S1, S2, S3, S5) found no periodic reviews (`reviews` unset), coverage regressions that only warn (`coverage.enforce: false`), work-usage measurement off and no `behaviour.runner`. |
+| **Reproduce** | `.harness.json` on `main` `080194c`: no `reviews`, `coverage.enforce: false`, `workUsage.enabled: false`, `behaviour` `{times: 3}`. |
+| **Check** | `.harness.json` sets `reviews` (token, architecture, skills at 30 days), `coverage.enforce: true` (switched on by F-022-T04 once a current baseline is on `main`: under enforce the check reads the baseline from `origin/main`, so the PR that refreshes it cannot enforce it), `workUsage.enabled: true` and `behaviour.runner`; the first architecture review with its outside-landscape comparison is `docs/reviews/architecture/2026-11-26.md`; CI passes with enforcement on (or a real drop is fixed or recorded). First token and skills reviews: F-022-T03. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Steps T01–T04 merged on green CI; last: #121 (token and skills reviews of 2026-12-13). Closed 2026-12-14 by the reconciliation sweep. 2026-12-13: F-022-T03 implemented in [#121](https://github.com/voidbrain/Grover/pull/121): first token and skills reviews, no change proposed. 2026-11-26: F-022-T04 implemented in #51 after #50 merged: `coverage.enforce` true against the refreshed baseline on `main`. Earlier 2026-11-26: owner decisions in chat: "Accept all fixes", "coverage enforcement all", "work-usage all", and "ok" to the behaviour runner (Claude Code, `claude -p`). F-022-T01 (settings) and F-022-T02 (first architecture review) implemented. With enforcement on, the first CI run failed against the 2026-11-24 baseline (`0762df1`): `packages/contracts/src/` branches 95.8 % → 93.6 %, functions 100 % → 99.1 %, a real drop from code merged since then without matching tests (this PR changes no source); hub and agent rose (lines 91.8 → 96.4 %, 73.6 → 88.5 %). Recorded here and the baseline refreshed to `main` in this PR (all code: lines 95.8 %, branches 89.0 %, functions 90.7 %), so enforcement (F-022-T04, after this PR lands) guards from today; the contracts branches not run are listed in `docs/agents/coverage.md`. No behaviour campaign was run (each run costs agent time; it runs on demand). `work:pr` is not a script here yet (sweep T7): PR numbers are written by hand. Verification: Unit/integration · 2026-11-27 · F-022-T01, F-022-T02 (#50 CI 45801466993) and F-022-T04 (#51 CI 45802364347, coverage enforced) green; Documentation · Pending (F-022-T03) PR / evidence: [#50](https://github.com/voidbrain/Grover/pull/50) (CI 45801466993 green); [#51](https://github.com/voidbrain/Grover/pull/51) (CI 45802364347 green)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-26 |
+| Verification | Pending |
+| Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### F-101
+
+**Reconcile to 🦺 Harness 13.2.0**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: Merged in #123 on green CI; check-harness matched v13.2.0. Closed 2026-12-14 by the reconciliation sweep.
+
+| | |
+|---|---|
+| **Issue** | Harness v13.2.0 (2026-12-14) changes copied tools (backlog-index tar from a file, merged-worktree warning, record-number clashes, work-items refusals) and three adapted backlog pages; this repository is on 13.1.1 |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update and the adapted pages to reconcile |
+| **Check** | check-harness matches v13.2.0; CI's work-items check step has GH_TOKEN; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Merged in #123 on green CI; check-harness matched v13.2.0. Closed 2026-12-14 by the reconciliation sweep. 2026-12-13: opened; first step F-101-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### F-102
+
+**Reconcile Harness v14.0.0 (archive check in CI)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: Merged in #124 on green CI; check-harness matches v14.0.0 and check:freshness reads copied files matching it. Closed 2026-12-14 by the reconciliation sweep.
+
+| | |
+|---|---|
+| **Issue** | Harness v14.0.0 (2026-12-14, with 13.2.1) is a major: check:tooling fails while a project carrying tools/archive-recap.mjs has no check:archive-recap CI step; the archive check refuses interleaved record blocks; copied tools changed and adapted pages gain the UI-library bullet and UI families. This repository is on 13.2.0 |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update and the adapted pages to reconcile |
+| **Check** | check-harness matches v14.0.0; CI runs check:archive-recap; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Merged in #124 on green CI; check-harness matches v14.0.0 and check:freshness reads copied files matching it. Closed 2026-12-14 by the reconciliation sweep. 2026-12-14: opened; first step F-102-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
 
 </details>
 
