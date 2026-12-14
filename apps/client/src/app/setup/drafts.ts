@@ -7,6 +7,7 @@ import {
   type SupplyTankId,
   type TankRoleId,
 } from '@grover/contracts/kinds';
+import type { Translate } from '../i18n';
 
 /**
  * Forms edit flat drafts (strings, numbers, booleans), because a form field cannot change shape when the user
@@ -306,7 +307,8 @@ export interface ScheduleDraft {
 }
 
 const ALL_DAYS = [1, 2, 3, 4, 5, 6, 7];
-export const WEEKDAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+/** The message key of each weekday's short name, Monday first. */
+export const WEEKDAY_KEYS = ['day.1', 'day.2', 'day.3', 'day.4', 'day.5', 'day.6', 'day.7'] as const;
 
 export function scheduleDraft(s?: Schedule): ScheduleDraft {
   const r = s?.rule;
@@ -349,55 +351,66 @@ export function toSchedule(d: ScheduleDraft): Schedule {
 }
 
 /** The days of a schedule in words, weekdays and the weekend apart: "Mon–Fri", "Sat, Sun", "Mon, Wed · Sat". */
-export function describeDays(days: readonly number[] | null): string {
-  if (!days || days.length === 7) return 'every day';
+export function describeDays(days: readonly number[] | null, t: Translate): string {
+  if (!days || days.length === 7) return t('days.every');
+  const name = (d: number) => t(WEEKDAY_KEYS[d - 1]!);
   const words = (group: number[]) => {
     const sorted = group.filter((d) => days.includes(d));
     if (sorted.length >= 3 && sorted.every((d, i) => i === 0 || d === sorted[i - 1]! + 1))
-      return `${WEEKDAY_NAMES[sorted[0]! - 1]}–${WEEKDAY_NAMES[sorted.at(-1)! - 1]}`;
-    return sorted.map((d) => WEEKDAY_NAMES[d - 1]).join(', ');
+      return `${name(sorted[0]!)}–${name(sorted.at(-1)!)}`;
+    return sorted.map(name).join(', ');
   };
   return [words([1, 2, 3, 4, 5]), words([6, 7])].filter(Boolean).join(' · ');
 }
 
 /** One line for a schedule list. */
-export function describeRule(rule: Schedule['rule']): string {
+export function describeRule(rule: Schedule['rule'], t: Translate): string {
+  const forS = (durationMs: number) => (durationMs ? t('rule.for', { s: durationMs / 1000 }) : '');
   switch (rule.kind) {
     case 'window':
-      return `on ${rule.from}–${rule.to}`;
+      return t('rule.window', { from: rule.from, to: rule.to });
     case 'dark':
-      return 'off all day';
+      return t('rule.dark');
     case 'at':
-      return `at ${rule.times.join(', ')}${rule.durationMs ? ` for ${rule.durationMs / 1000} s` : ''}`;
+      return t('rule.at', { times: rule.times.join(', '), for: forS(rule.durationMs) });
     case 'every':
-      return `every ${rule.everyMinutes} min${rule.durationMs ? ` for ${rule.durationMs / 1000} s` : ''}`;
+      return t('rule.every', { n: rule.everyMinutes, for: forS(rule.durationMs) });
   }
 }
 
 /** One line for the wiring column. */
-export function probeWiring(b: Probe['binding']): string {
+export function probeWiring(b: Probe['binding'], t: Translate): string {
   switch (b.driver) {
     case 'ds18b20':
       return `DS18B20 ${b.address}`;
     case 'ads1115':
-      return `ADS1115 ${formatI2cAddress(b.i2cAddress)} ch ${b.channel}`;
+      return t('wiring.ads', { address: formatI2cAddress(b.i2cAddress), channel: b.channel });
     case 'hcsr04':
-      return 'HC-SR04 (unsupported)';
+      return t('wiring.hcsr04');
     case 'mock':
-      return 'Simulated';
+      return t('wiring.mock');
   }
 }
 
-export function actuatorWiring(b: Actuator['binding']): string {
+export function actuatorWiring(b: Actuator['binding'], t: Translate): string {
   switch (b.driver) {
     case 'gpio':
-      return `GPIO ${b.pin}${b.activeLow ? ' (active low)' : ''}`;
+      return t('wiring.gpio', { pin: b.pin, low: b.activeLow ? t('wiring.activeLow') : '' });
     case 'mcp23017':
-      return `MCP23017 ${formatI2cAddress(b.i2cAddress)} pin ${b.pin}${b.activeLow ? ' (active low)' : ''}`;
+      return t('wiring.mcpPin', {
+        address: formatI2cAddress(b.i2cAddress),
+        pin: b.pin,
+        low: b.activeLow ? t('wiring.activeLow') : '',
+      });
     case 'l298n':
-      return `L298N on MCP23017 ${formatI2cAddress(b.i2cAddress)}: IN1 ${b.in1}, IN2 ${b.in2}${b.enable === null ? '' : `, EN ${b.enable}`}`;
+      return t('wiring.l298n', {
+        address: formatI2cAddress(b.i2cAddress),
+        in1: b.in1,
+        in2: b.in2,
+        en: b.enable === null ? '' : `, EN ${b.enable}`,
+      });
     case 'mock':
-      return 'Simulated';
+      return t('wiring.mock');
   }
 }
 

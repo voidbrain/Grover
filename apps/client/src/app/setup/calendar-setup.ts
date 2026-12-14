@@ -3,6 +3,8 @@ import { FormField, applyEach, form, max, min, required, submit, validate } from
 import { Router, RouterLink } from '@angular/router';
 import { Calendar, DEFAULT_CALENDAR, type Phase } from '@grover/contracts';
 import { Hub } from '../hub';
+import type { MessageKey } from '../i18n';
+import { Language } from '../language';
 import { issueLines, slugify, uniqueId } from './drafts';
 import { EditorRun } from './editor-run';
 import { FieldError } from './field-error';
@@ -83,6 +85,7 @@ const blankPhase = (): Phase => ({
 })
 export class CalendarSetup {
   private readonly hub = inject(Hub);
+  protected readonly lang = inject(Language);
   private readonly api = inject(SetupApi);
   private readonly router = inject(Router);
   readonly id = input.required<string>();
@@ -97,35 +100,35 @@ export class CalendarSetup {
     structuredClone(this.calendar() ?? { ...DEFAULT_CALENDAR, id: '', name: '' }),
   );
   protected readonly f = form(this.model, (c) => {
-    required(c.name, { message: 'Give the calendar a name' });
+    required(c.name, { message: 'cs.vName' });
     applyEach(c.phases, (p) => {
-      required(p.name, { message: 'Name the phase' });
-      min(p.days, 1, { message: 'At least 1 day' });
-      min(p.lightHours, 0, { message: '0 to 24' });
-      max(p.lightHours, 24, { message: '0 to 24' });
+      required(p.name, { message: 'cs.vPhaseName' });
+      min(p.days, 1, { message: 'cs.vDays' });
+      min(p.lightHours, 0, { message: 'cs.vLight' });
+      max(p.lightHours, 24, { message: 'cs.vLight' });
       for (const k of ['grow', 'micro', 'bloom', 'ripen', 'phDown'] as const)
-        min(p.dose[k], 0, { message: 'Not negative' });
+        min(p.dose[k], 0, { message: 'cs.vNotNegative' });
       for (const k of ['ec', 'ph', 'waterTemp', 'waterLevel'] as const)
         validate(p[k], ({ value }) =>
-          value().min > value().max ? { kind: 'range', message: 'The minimum is above the maximum' } : undefined,
+          value().min > value().max ? { kind: 'range', message: 'cs.vRange' } : undefined,
         );
     });
   });
   protected readonly run = new EditorRun();
   protected readonly totalDays = computed(() => this.model().phases.reduce((n, p) => n + p.days, 0));
   protected readonly doseKeys = [
-    ['grow', 'Grow'],
-    ['micro', 'Micro'],
-    ['bloom', 'Bloom'],
-    ['ripen', 'Ripen'],
-    ['phDown', 'pH down'],
-  ] as const;
+    ['grow', 'tank.grow'],
+    ['micro', 'tank.micro'],
+    ['bloom', 'tank.bloom'],
+    ['ripen', 'tank.ripen'],
+    ['phDown', 'tank.ph_down'],
+  ] as const satisfies readonly (readonly [string, MessageKey])[];
   protected readonly rangeKeys = [
-    ['ec', 'EC (mS/cm)'],
-    ['ph', 'pH'],
-    ['waterTemp', 'Water °C'],
-    ['waterLevel', 'Level (cm)'],
-  ] as const;
+    ['ec', 'cs.ec'],
+    ['ph', 'cs.ph'],
+    ['waterTemp', 'cs.waterTemp'],
+    ['waterLevel', 'cs.waterLevel'],
+  ] as const satisfies readonly (readonly [string, MessageKey])[];
 
   protected addPhase(): void {
     this.model.update((c) => ({ ...c, phases: [...c.phases, blankPhase()] }));
@@ -158,7 +161,7 @@ export class CalendarSetup {
 
   protected async remove(): Promise<void> {
     const c = this.calendar();
-    if (!c || !confirm(`Delete calendar "${c.name}"?`)) return;
+    if (!c || !confirm(this.lang.t('cs.deleteAsk', { name: c.name }))) return;
     await this.run.run(
       () => this.api.remove('calendars', c.id),
       () => void this.router.navigate(['/setup']),

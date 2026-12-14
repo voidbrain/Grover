@@ -2,6 +2,7 @@ import { Component, computed, inject, input, linkedSignal, output } from '@angul
 import { FormField, form, max, min, pattern, required, submit } from '@angular/forms/signals';
 import { Actuator, type Pot } from '@grover/contracts';
 import { isPump } from '@grover/contracts/kinds';
+import { Language } from '../language';
 import { FieldError } from './field-error';
 import { actuatorDraft, issueLines, slugify, toActuator, uniqueId } from './drafts';
 import { EditorRun } from './editor-run';
@@ -13,97 +14,99 @@ import { SetupApi } from './setup-api';
   imports: [FormField, FieldError],
   template: `
     <form class="editor" (submit)="save($event)" novalidate>
-      <h3>{{ isNew() ? 'New actuator' : 'Edit actuator: ' + actuator()!.name }}</h3>
+      <h3>{{ isNew() ? lang.t('ae.new') : lang.t('ae.edit', { name: actuator()!.name }) }}</h3>
       <div class="form-grid">
         <label class="field">
-          Name
+          {{ lang.t('setup.name') }}
           <input type="text" [formField]="f.name" />
           <gr-field-error [state]="f.name()" />
         </label>
         <label class="field">
-          Kind
+          {{ lang.t('ae.kind') }}
           <select [formField]="f.kind" (change)="syncDriver()">
             @for (k of kinds; track k.id) {
-              <option [value]="k.id">{{ k.label }}</option>
+              <option [value]="k.id">{{ lang.t(k.label) }}</option>
             }
           </select>
         </label>
         <label class="field">
-          Where
+          {{ lang.t('ae.where') }}
           <select [formField]="f.potId">
-            <option value="">The tent (supply pumps, lights, fans)</option>
+            <option value="">{{ lang.t('ae.whereTent') }}</option>
             @for (p of pots(); track p.id) {
               <option [value]="p.id">{{ p.name }}</option>
             }
           </select>
         </label>
-        <label class="field check"><input type="checkbox" [formField]="f.enabled" /> Enabled</label>
+        <label class="field check"><input type="checkbox" [formField]="f.enabled" /> {{ lang.t('setup.enabled') }}</label>
 
         <label class="field">
-          Wiring
+          {{ lang.t('ae.wiring') }}
           <select [formField]="f.driver">
             @for (d of drivers; track d.id) {
               @if (d.id !== 'l298n' || pump()) {
-                <option [value]="d.id">{{ d.label }}</option>
+                <option [value]="d.id">{{ lang.t(d.label) }}</option>
               }
             }
           </select>
         </label>
         @if (model().driver === 'mcp23017' || model().driver === 'l298n') {
           <label class="field">
-            I²C bus
+            {{ lang.t('ae.i2cBus') }}
             <input type="number" [formField]="f.i2cBus" />
           </label>
           <label class="field">
-            I²C address
+            {{ lang.t('ae.i2cAddress') }}
             <input type="text" [formField]="f.i2cAddress" />
             <gr-field-error [state]="f.i2cAddress()" />
           </label>
         }
         @if (model().driver === 'l298n') {
           <label class="field">
-            IN1 pin (0–15)
+            {{ lang.t('ae.in1') }}
             <input type="number" [formField]="f.pin" />
             <gr-field-error [state]="f.pin()" />
           </label>
           <label class="field">
-            IN2 pin (0–15)
+            {{ lang.t('ae.in2') }}
             <input type="number" [formField]="f.in2" />
-            <span class="hint">Held low: the pump only runs forward.</span>
+            <span class="hint">{{ lang.t('ae.in2Hint') }}</span>
             <gr-field-error [state]="f.in2()" />
           </label>
           <label class="field">
-            EN pin (0–15)
+            {{ lang.t('ae.en') }}
             <input type="text" inputmode="numeric" [formField]="f.enable" />
-            <span class="hint">Empty when the jumper on the board keeps it enabled.</span>
+            <span class="hint">{{ lang.t('ae.enHint') }}</span>
             <gr-field-error [state]="f.enable()" />
           </label>
         } @else if (model().driver !== 'mock') {
           <label class="field">
-            {{ model().driver === 'gpio' ? 'GPIO pin (BCM)' : 'Expander pin (0–15)' }}
+            {{ lang.t(model().driver === 'gpio' ? 'ae.gpioPin' : 'ae.expanderPin') }}
             <input type="number" [formField]="f.pin" />
             <gr-field-error [state]="f.pin()" />
           </label>
-          <label class="field check"><input type="checkbox" [formField]="f.activeLow" /> Active low (relay on when the pin is low)</label>
+          <label class="field check"
+            ><input type="checkbox" [formField]="f.activeLow" /> {{ lang.t('ae.activeLow') }}</label
+          >
         }
 
         @if (pump()) {
           <label class="field">
-            Longest run (seconds)
+            {{ lang.t('ae.maxRun') }}
             <input type="number" step="1" [formField]="f.maxRunSeconds" />
-            <span class="hint">The agent never runs this pump longer, whatever it is asked.</span>
+            <span class="hint">{{ lang.t('ae.maxRunHint') }}</span>
             <gr-field-error [state]="f.maxRunSeconds()" />
           </label>
           <label class="field">
-            Flow (mL per second)
+            {{ lang.t('ae.flow') }}
             <input type="number" step="0.01" [formField]="f.mlPerSecond" />
-            <span class="hint">0 = not calibrated: runs by time only, no dosing by volume.</span>
+            <span class="hint">{{ lang.t('ae.flowHint') }}</span>
             <gr-field-error [state]="f.mlPerSecond()" />
           </label>
         }
       </div>
       @if (isNew() && model().name) {
-        <p class="hint">Id: {{ newId() }}</p>
+        <p class="hint">{{ lang.t('ae.id', { id: newId() }) }}</p>
       }
       @if (errors().length) {
         <ul class="form-errors" role="alert">
@@ -113,11 +116,11 @@ import { SetupApi } from './setup-api';
         </ul>
       }
       <div class="form-actions">
-        <button type="submit" [disabled]="busy()">Save</button>
-        <button type="button" class="ghost" (click)="done.emit()">Cancel</button>
+        <button type="submit" [disabled]="busy()">{{ lang.t('setup.save') }}</button>
+        <button type="button" class="ghost" (click)="done.emit()">{{ lang.t('setup.cancel') }}</button>
         <span class="spacer"></span>
         @if (!isNew()) {
-          <button type="button" class="danger" [disabled]="busy()" (click)="remove()">Delete</button>
+          <button type="button" class="danger" [disabled]="busy()" (click)="remove()">{{ lang.t('setup.delete') }}</button>
         }
       </div>
     </form>
@@ -125,6 +128,7 @@ import { SetupApi } from './setup-api';
 })
 export class ActuatorEditor {
   private readonly api = inject(SetupApi);
+  protected readonly lang = inject(Language);
   readonly roomId = input.required<string>();
   readonly actuator = input<Actuator | null>(null);
   readonly pots = input<readonly Pot[]>([]);
@@ -142,17 +146,17 @@ export class ActuatorEditor {
       this.model.update((d) => ({ ...d, driver: 'mcp23017' }));
   }
   protected readonly f = form(this.model, (p) => {
-    required(p.name, { message: 'Give it a name' });
-    pattern(p.i2cAddress, /^(0x[0-9a-fA-F]{1,2}|\d{1,3})$/, { message: 'Like 0x20' });
-    min(p.i2cBus, 0, { message: 'Bus 0 or more' });
-    min(p.pin, 0, { message: 'A pin number' });
-    max(p.pin, 40, { message: 'A pin number' });
-    min(p.maxRunSeconds, 1, { message: 'At least 1 second' });
-    max(p.maxRunSeconds, 600, { message: 'At most 600 seconds' });
-    min(p.mlPerSecond, 0, { message: 'Not negative' });
-    min(p.in2, 0, { message: '0 to 15' });
-    max(p.in2, 15, { message: '0 to 15' });
-    pattern(p.enable, /^(\s*|[0-9]|1[0-5])$/, { message: 'A pin 0 to 15, or empty' });
+    required(p.name, { message: 'ae.vName' });
+    pattern(p.i2cAddress, /^(0x[0-9a-fA-F]{1,2}|\d{1,3})$/, { message: 'ae.vAddress' });
+    min(p.i2cBus, 0, { message: 'ae.vBus' });
+    min(p.pin, 0, { message: 'ae.vPin' });
+    max(p.pin, 40, { message: 'ae.vPin' });
+    min(p.maxRunSeconds, 1, { message: 'ae.vMin1' });
+    max(p.maxRunSeconds, 600, { message: 'ae.vMax600' });
+    min(p.mlPerSecond, 0, { message: 'ae.vNotNegative' });
+    min(p.in2, 0, { message: 'ae.vIn2' });
+    max(p.in2, 15, { message: 'ae.vIn2' });
+    pattern(p.enable, /^(\s*|[0-9]|1[0-5])$/, { message: 'ae.vEnable' });
   });
   protected readonly newId = computed(() => uniqueId(slugify(this.model().name), this.takenIds()));
   protected readonly state = new EditorRun();
@@ -174,7 +178,7 @@ export class ActuatorEditor {
 
   protected async remove(): Promise<void> {
     const a = this.actuator();
-    if (a && confirm(`Delete "${a.name}"? Its schedules are deleted too.`))
+    if (a && confirm(this.lang.t('ae.deleteAsk', { name: a.name })))
       await this.state.run(
         () => this.api.remove('actuators', a.id),
         () => this.done.emit(),

@@ -25,6 +25,8 @@ const schedule: Schedule = {
 
 /** Weekdays in the schedule editor (F-016): the shortcut and what reaches the hub. */
 describe('ScheduleEditor', () => {
+  beforeEach(() => localStorage.setItem('grover.lang', 'en'));
+
   it('limits a schedule to the weekend with the shortcut, and refuses no day at all', async () => {
     await TestBed.configureTestingModule({
       imports: [ScheduleEditor],
@@ -60,5 +62,34 @@ describe('ScheduleEditor', () => {
     await fixture.whenStable();
     const put = http.expectOne('/api/schedules/light-window');
     expect(put.request.body.days).toEqual([6, 7]);
+  });
+
+  it('reads Italian by default: days, groups, buttons and the refusal (F-104-T04)', async () => {
+    localStorage.removeItem('grover.lang');
+    await TestBed.configureTestingModule({
+      imports: [ScheduleEditor],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(ScheduleEditor);
+    fixture.componentRef.setInput('schedule', schedule);
+    fixture.componentRef.setInput('actuators', [light]);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const text = () => el.textContent!.replace(/\s+/g, ' ');
+    expect(el.querySelector('h3')!.textContent).toBe('Modifica programmazione');
+    expect([...el.querySelectorAll('.day')].map((d) => d.textContent!.trim())).toEqual([
+      'Lun',
+      'Mar',
+      'Mer',
+      'Gio',
+      'Ven',
+      'Sab',
+      'Dom',
+    ]);
+    for (const word of ['Ogni giorno', 'Giorni feriali', 'Fine settimana', 'Tieni acceso tra due orari', 'Annulla'])
+      expect(text(), word).toContain(word);
+    for (const day of [...el.querySelectorAll<HTMLInputElement>('.day input')]) day.click();
+    await fixture.whenStable();
+    expect(text()).toContain('Scegli almeno un giorno.');
   });
 });

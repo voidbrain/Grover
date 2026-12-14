@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { messages } from './i18n';
+import { isMessageKey, messages, translate } from './i18n';
 import { Language } from './language';
 
 describe('messages', () => {
@@ -89,5 +89,19 @@ describe('Language', () => {
     l.set('en');
     expect(l.day('2026-11-20')).toBe('2026-11-20');
     expect(l.stamp(ms)).toBe('2026-11-20 07:05');
+  });
+});
+
+describe('translate', () => {
+  it('fills placeholders in the language asked and leaves an unknown one visible', () => {
+    expect(translate('it', 'ago.min', { n: 3 })).toBe('3 min fa');
+    expect(translate('en', 'ago.min', { n: 3 })).toBe('3 min ago');
+    expect(translate('en', 'ago.min')).toBe('{n} min ago');
+  });
+
+  it('tells a message key from free text', () => {
+    expect(isMessageKey('form.check')).toBe(true);
+    expect(isMessageKey('The minimum is above the maximum')).toBe(false);
+    expect(isMessageKey('toString')).toBe(false);
   });
 });

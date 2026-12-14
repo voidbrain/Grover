@@ -2,8 +2,8 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, form, pattern, required, submit } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { Clock } from '../clock';
-import { ago } from '../format';
 import { Hub } from '../hub';
+import { Language } from '../language';
 import { ID_PATTERN } from './drafts';
 import { EditorRun } from './editor-run';
 import { FieldError } from './field-error';
@@ -14,76 +14,89 @@ import { SetupApi } from './setup-api';
   selector: 'gr-setup-page',
   imports: [RouterLink, FormField, FieldError],
   template: `
-    <h1>Setup</h1>
+    <h1>{{ lang.t('shell.setup') }}</h1>
 
     <section aria-labelledby="rooms-title">
       <div class="section-head">
-        <h2 id="rooms-title">Rooms</h2>
-        <a class="button-link" routerLink="/setup/rooms/new">Add room</a>
+        <h2 id="rooms-title">{{ lang.t('setup.rooms') }}</h2>
+        <a class="button-link" routerLink="/setup/rooms/new">{{ lang.t('setup.addRoom') }}</a>
       </div>
       @if (rooms().length) {
         <div class="table-wrap">
           <table class="table">
             <thead>
-              <tr><th scope="col">Room</th><th scope="col">Agent</th><th scope="col">Probes</th><th scope="col">Pumps and switches</th><th scope="col">Calendar</th></tr>
+              <tr>
+                <th scope="col">{{ lang.t('setup.colRoom') }}</th>
+                <th scope="col">{{ lang.t('setup.colAgent') }}</th>
+                <th scope="col">{{ lang.t('setup.colProbes') }}</th>
+                <th scope="col">{{ lang.t('setup.colPumps') }}</th>
+                <th scope="col">{{ lang.t('setup.colCalendar') }}</th>
+              </tr>
             </thead>
             <tbody>
               @for (r of rooms(); track r.room.id) {
                 <tr>
                   <td><a [routerLink]="['/setup/rooms', r.room.id]">{{ r.room.name }}</a></td>
-                  <td>{{ r.room.agentId ?? 'none' }}</td>
+                  <td>{{ r.room.agentId ?? lang.t('setup.none') }}</td>
                   <td>{{ r.probes }}</td>
                   <td>{{ r.actuators }}</td>
-                  <td>{{ r.calendar }}</td>
+                  <td>{{ r.calendar ?? lang.t('setup.none') }}</td>
                 </tr>
               }
             </tbody>
           </table>
         </div>
       } @else {
-        <p class="empty">No rooms yet. A room is one tent with its tanks, pots and one Raspberry Pi.</p>
+        <p class="empty">{{ lang.t('setup.noRooms') }}</p>
       }
     </section>
 
     <section aria-labelledby="plants-link-title">
       <div class="section-head">
-        <h2 id="plants-link-title">Plants and strains</h2>
-        <a class="button-link" routerLink="/setup/plants">Open</a>
+        <h2 id="plants-link-title">{{ lang.t('setup.plantsStrains') }}</h2>
+        <a class="button-link" routerLink="/setup/plants">{{ lang.t('setup.open') }}</a>
       </div>
       <p class="muted">{{ plantSummary() }}</p>
     </section>
 
     <section aria-labelledby="calendars-title">
       <div class="section-head">
-        <h2 id="calendars-title">Grow calendars</h2>
-        <a class="button-link" routerLink="/setup/calendars/new">Add calendar</a>
+        <h2 id="calendars-title">{{ lang.t('setup.calendars') }}</h2>
+        <a class="button-link" routerLink="/setup/calendars/new">{{ lang.t('setup.addCalendar') }}</a>
       </div>
       <ul class="plain">
         @for (c of calendars(); track c.id) {
           <li>
             <a [routerLink]="['/setup/calendars', c.id]">{{ c.name }}</a>
-            <span class="muted">{{ c.phases.length }} phases · {{ days(c.phases) }} days</span>
+            <span class="muted">{{ lang.t('setup.calendarLine', { phases: c.phases.length, days: days(c.phases) }) }}</span>
           </li>
         }
       </ul>
     </section>
 
     <section aria-labelledby="agents-title">
-      <div class="section-head"><h2 id="agents-title">Agents</h2></div>
-      <p class="hint">An agent is the Grover service on a Raspberry Pi. Register it here, then put its id and token in the Pi's <code>/etc/grover/agent.env</code>.</p>
+      <div class="section-head"><h2 id="agents-title">{{ lang.t('setup.agents') }}</h2></div>
+      <p class="hint">
+        {{ lang.t('setup.agentsHint1') }} <code>/etc/grover/agent.env</code>{{ lang.t('setup.agentsHint2') }}
+      </p>
       @if (agents().length) {
         <div class="table-wrap">
           <table class="table">
-            <thead><tr><th scope="col">Agent</th><th scope="col">Status</th><th scope="col">Room</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+            <thead><tr>
+                <th scope="col">{{ lang.t('setup.colAgent') }}</th>
+                <th scope="col">{{ lang.t('setup.colStatus') }}</th>
+                <th scope="col">{{ lang.t('setup.colRoom') }}</th>
+                <th scope="col"><span class="sr-only">{{ lang.t('setup.actions') }}</span></th>
+              </tr></thead>
             <tbody>
               @for (a of agents(); track a.agentId) {
                 <tr>
                   <td>{{ a.agentId }}</td>
-                  <td>{{ a.online ? 'online' : 'offline, last seen ' + ago(a.lastSeen) }}</td>
+                  <td>{{ a.online ? lang.t('setup.online') : lang.t('setup.offlineSeen', { ago: ago(a.lastSeen) }) }}</td>
                   <td>{{ roomName(a.roomId) }}</td>
                   <td class="actions">
-                    <button type="button" class="ghost small" [disabled]="run.busy()" (click)="rotate(a.agentId)">New token</button>
-                    <button type="button" class="danger small" [disabled]="run.busy()" (click)="remove(a.agentId)">Remove</button>
+                    <button type="button" class="ghost small" [disabled]="run.busy()" (click)="rotate(a.agentId)">{{ lang.t('setup.newToken') }}</button>
+                    <button type="button" class="danger small" [disabled]="run.busy()" (click)="remove(a.agentId)">{{ lang.t('setup.remove') }}</button>
                   </td>
                 </tr>
               }
@@ -92,25 +105,25 @@ import { SetupApi } from './setup-api';
         </div>
       }
 
-      <form class="register" (submit)="register($event)" novalidate aria-label="Register an agent">
+      <form class="register" (submit)="register($event)" novalidate [attr.aria-label]="lang.t('setup.registerForm')">
         <label class="field">
-          New agent id
+          {{ lang.t('setup.newAgentId') }}
           <input type="text" [formField]="f.id" placeholder="pi-1" />
           <gr-field-error [state]="f.id()" />
         </label>
-        <button type="submit" [disabled]="run.busy()">Register</button>
+        <button type="submit" [disabled]="run.busy()">{{ lang.t('setup.register') }}</button>
       </form>
 
       @if (issued(); as t) {
         <div class="token" role="status">
           <p>
-            Token for <strong>{{ t.agentId }}</strong>. It is shown only now: copy it to the Pi.
+            {{ lang.t('setup.tokenFor1') }} <strong>{{ t.agentId }}</strong>{{ lang.t('setup.tokenFor2') }}
           </p>
           <pre><code>GROVER_AGENT_ID={{ t.agentId }}
 GROVER_AGENT_TOKEN={{ t.token }}</code></pre>
           <div class="form-actions">
-            <button type="button" class="ghost small" (click)="copy(t)">{{ copied() ? 'Copied' : 'Copy' }}</button>
-            <button type="button" class="ghost small" (click)="issued.set(null)">Done</button>
+            <button type="button" class="ghost small" (click)="copy(t)">{{ lang.t(copied() ? 'setup.copied' : 'setup.copy') }}</button>
+            <button type="button" class="ghost small" (click)="issued.set(null)">{{ lang.t('setup.done') }}</button>
           </div>
         </div>
       }
@@ -201,6 +214,7 @@ GROVER_AGENT_TOKEN={{ t.token }}</code></pre>
 })
 export class SetupPage {
   private readonly hub = inject(Hub);
+  protected readonly lang = inject(Language);
   private readonly api = inject(SetupApi);
   private readonly clock = inject(Clock);
 
@@ -211,21 +225,25 @@ export class SetupPage {
       room,
       probes: s.probes.filter((p) => p.roomId === room.id).length,
       actuators: s.actuators.filter((a) => a.roomId === room.id).length,
-      calendar: s.calendars.find((c) => c.id === room.calendarId)?.name ?? 'none',
+      calendar: s.calendars.find((c) => c.id === room.calendarId)?.name ?? null,
     }));
   });
   protected readonly calendars = computed(() => this.hub.snapshot()?.calendars ?? []);
   protected readonly plantSummary = computed(() => {
     const s = this.hub.snapshot();
     const growing = (s?.plants ?? []).filter((p) => p.harvestedOn === null && p.endedOn === null).length;
-    return `${growing} growing, ${(s?.strains ?? []).length} strains, ${(s?.breeders ?? []).length} breeders.`;
+    return this.lang.t('setup.plantSummary', {
+      growing,
+      strains: (s?.strains ?? []).length,
+      breeders: (s?.breeders ?? []).length,
+    });
   });
   protected readonly agents = computed(() => this.hub.snapshot()?.agents ?? []);
 
   protected readonly model = signal({ id: '' });
   protected readonly f = form(this.model, (p) => {
-    required(p.id, { message: 'An id like pi-1' });
-    pattern(p.id, ID_PATTERN, { message: 'Lowercase letters, digits, - and _' });
+    required(p.id, { message: 'setup.idRequired' });
+    pattern(p.id, ID_PATTERN, { message: 'setup.idPattern' });
   });
   protected readonly run = new EditorRun();
   protected readonly issued = signal<{ agentId: string; token: string } | null>(null);
@@ -235,10 +253,10 @@ export class SetupPage {
     return phases.reduce((n, p) => n + p.days, 0);
   }
   protected ago(at: number | null): string {
-    return ago(at, this.clock.now());
+    return this.lang.ago(at, this.clock.now());
   }
   protected roomName(id: string | null): string {
-    return id ? (this.hub.snapshot()?.rooms.find((r) => r.id === id)?.name ?? id) : 'none';
+    return id ? (this.hub.snapshot()?.rooms.find((r) => r.id === id)?.name ?? id) : this.lang.t('setup.none');
   }
 
   protected async register(event: Event): Promise<void> {
@@ -246,7 +264,7 @@ export class SetupPage {
     await submit(this.f, async () => {
       const agentId = this.model().id;
       if (this.agents().some((a) => a.agentId === agentId)) {
-        this.run.errors.set([`${agentId} is already registered: use "New token" to replace its token.`]);
+        this.run.errors.set([this.lang.t('setup.alreadyRegistered', { agentId })]);
         return;
       }
       await this.issue(agentId);
@@ -256,12 +274,11 @@ export class SetupPage {
   }
 
   protected async rotate(agentId: string): Promise<void> {
-    if (confirm(`Replace the token of ${agentId}? The Pi stops connecting until you give it the new one.`))
-      await this.issue(agentId);
+    if (confirm(this.lang.t('setup.rotateAsk', { agentId }))) await this.issue(agentId);
   }
 
   protected async remove(agentId: string): Promise<void> {
-    if (!confirm(`Remove ${agentId}? Its token stops working and its room is left without an agent.`)) return;
+    if (!confirm(this.lang.t('setup.removeAsk', { agentId }))) return;
     await this.run.run(
       () => this.api.removeAgent(agentId),
       () => this.issued.set(null),
@@ -284,7 +301,7 @@ export class SetupPage {
       await navigator.clipboard.writeText(`GROVER_AGENT_ID=${t.agentId}\nGROVER_AGENT_TOKEN=${t.token}\n`);
       this.copied.set(true);
     } catch {
-      this.run.errors.set(['The browser did not allow copying: select the text and copy it by hand.']);
+      this.run.errors.set([this.lang.t('setup.copyFailed')]);
     }
   }
 }
