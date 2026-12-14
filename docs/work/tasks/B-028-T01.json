@@ -4,7 +4,7 @@
   "parent": "B-028",
   "title": "Failing test, then exact 30-day stats on the probe page",
   "goal": "Failing test, then exact 30-day stats on the probe page",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A failing test first: the probe page's 30-day min, max and average equal those of every stored reading in the range (for example a hub stats query or per-bucket min and max), with DESIGN.md's API table updated",
     "2026-12-14, implemented: tests apps/hub/test/reading-stats.test.ts and probe-page.spec.ts (committed first, fail on main); choice: server-side stats, GET /api/probes/<id>/stats returns { n, min, avg, max } over every stored reading in the range (SQL aggregate, null when empty) and the probe page shows it instead of stats over the downsampled points; per-bucket min/max was not chosen because it leaves the average approximate. DESIGN.md's API table names the route."
@@ -25,10 +25,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-14",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
