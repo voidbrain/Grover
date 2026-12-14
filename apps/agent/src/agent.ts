@@ -52,7 +52,7 @@ export class Agent {
    */
   private readonly quiet = new Set<string>();
   /**
-   * Actuators the hub reverted since the last config: their timer holds no more, though the config still has it until
+   * Actuators the hub reverted, or Stop all switched off, since the last config: their timer holds no more, though the config still has it until
    * the hub closes it, and the agent's clock may be short of the due time (F-032).
    */
   private readonly released = new Set<string>();
@@ -140,6 +140,8 @@ export class Agent {
   private async doStop(): Promise<void> {
     if (this.ticker) clearInterval(this.ticker);
     this.feeds.cancel('the agent is stopping');
+    // A tick still running could switch something on after the switch-off below.
+    await this.ticks;
     await this.actuators.allOff('safety');
     // Let a cancelled feed report its abort before the outbox closes (bounded: never block a shutdown).
     await Promise.race([this.feeds.idle(), new Promise((r) => setTimeout(r, 2000))]);
@@ -456,6 +458,8 @@ export class Agent {
         }
         case 'stop_all':
           this.feeds.cancel('Stop all was used');
+          // No timer holds anything on after Stop all, whatever config comes after it.
+          for (const t of this.config?.timers ?? []) this.released.add(t.actuatorId);
           await this.actuators.allOff(cmd.source);
           await this.applying.catch(() => {});
           await this.actuators.allOff(cmd.source);
