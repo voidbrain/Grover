@@ -1,21 +1,11 @@
-import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { Actuator, FeedView, OperatingMode, Phase, Pot, Probe } from '@grover/contracts';
-import {
-  SUPPLY_TANKS,
-  TANK_PUMP,
-  TANK_ROLES,
-  TANK_TITLES,
-  generationLabel,
-  geneticsLabel,
-  isPlantClosed,
-  isPump,
-  tankColour,
-} from '@grover/contracts/kinds';
+import { SUPPLY_TANKS, TANK_PUMP, TANK_ROLES, isPlantClosed, isPump, tankColour } from '@grover/contracts/kinds';
 import { Clock } from '../clock';
-import { ago } from '../format';
 import { Hub, type FeedPreview, type Snapshot } from '../hub';
+import { Language } from '../language';
 import { PumpControl } from './pump-control';
 import { probeTile, type Tile } from './tiles';
 
@@ -24,13 +14,14 @@ type RoomView = Snapshot['rooms'][number];
 /** One tent: its own probes, the tanks, each pot with its feed, switches and manual pump runs. */
 @Component({
   selector: 'gr-room-card',
-  imports: [DecimalPipe, NgTemplateOutlet, RouterLink, PumpControl],
+  imports: [NgTemplateOutlet, RouterLink, PumpControl],
   templateUrl: './room-card.html',
   styleUrl: './room-card.scss',
 })
 export class RoomCard {
   protected readonly hub = inject(Hub);
   private readonly clock = inject(Clock);
+  protected readonly lang = inject(Language);
   readonly room = input.required<RoomView>();
 
   protected readonly modes: OperatingMode[] = ['normal', 'silent', 'off'];
@@ -69,7 +60,7 @@ export class RoomCard {
       return [
         {
           ...t,
-          title: TANK_TITLES[role],
+          title: this.lang.tank(role),
           colour: role === 'mix' ? null : tankColour(this.room(), role),
           low: p.alertBelow !== null && t.value !== undefined && t.value < p.alertBelow,
         },
@@ -92,9 +83,9 @@ export class RoomCard {
     if (mins >= 60) {
       const h = Math.floor(mins / 60);
       const m = mins % 60;
-      return m ? `${h} h ${m} min left` : `${h} h left`;
+      return m ? this.lang.t('room.timerHm', { h, m }) : this.lang.t('room.timerH', { h });
     }
-    return `${mins} min left`;
+    return this.lang.t('room.timerMin', { m: mins });
   }
 
   protected readonly pots = computed(() => {
@@ -125,10 +116,15 @@ export class RoomCard {
             const strain = strains.find((s) => s.id === p.strainId);
             const breeder = breeders.find((b) => b.id === (p.breederId ?? strain?.breederId));
             const facts = [
-              generationLabel(p.generation),
+              this.lang.generation(p.generation),
               breeder?.name,
-              strain ? geneticsLabel(strain.sativaPercent) : null,
-              strain?.thcPercent != null ? `THC ${strain.thcPercent} %` : null,
+              strain?.sativaPercent != null
+                ? this.lang.t('gen.sativa', {
+                    s: Math.round(strain.sativaPercent),
+                    i: 100 - Math.round(strain.sativaPercent),
+                  })
+                : null,
+              strain?.thcPercent != null ? `THC ${this.lang.num(strain.thcPercent)} %` : null,
             ].filter(Boolean);
             return {
               id: p.id,
@@ -144,13 +140,10 @@ export class RoomCard {
           pot,
           plants,
           phaseLabel: potPhase
-            ? `${potPhase.phase.name} · day ${potPhase.day}${
-                potPhase.source === 'plant'
-                  ? ''
-                  : potPhase.plantId
-                    ? ' (tent calendar: its plant has no start date yet)'
-                    : ' (tent calendar)'
-              }`
+            ? this.lang.t('room.phaseDay', { phase: potPhase.phase.name, day: potPhase.day }) +
+              (potPhase.source === 'plant'
+                ? ''
+                : this.lang.t(potPhase.plantId ? 'room.phaseNoStart' : 'room.phaseTent'))
             : null,
           tiles,
           lastFeed: feeds.find((f) => f.potId === pot.id) ?? null,
@@ -170,10 +163,11 @@ export class RoomCard {
 
   protected readonly agentLabel = computed(() => {
     const a = this.agent();
-    if (!this.hub.connected()) return 'Hub unreachable: showing the last known data';
-    if (!a) return 'No agent assigned';
-    if (!a.online) return `Agent ${a.agentId} offline, last seen ${ago(a.lastSeen, this.clock.now())}`;
-    return a.configCurrent ? `Agent ${a.agentId} online` : `Agent ${a.agentId} online, applying new settings`;
+    if (!this.hub.connected()) return this.lang.t('room.hubDown');
+    if (!a) return this.lang.t('room.noAgent');
+    const agent = a.agentId;
+    if (!a.online) return this.lang.t('room.agentOffline', { agent, ago: this.lang.ago(a.lastSeen, this.clock.now()) });
+    return this.lang.t(a.configCurrent ? 'room.agentOnline' : 'room.agentApplying', { agent });
   });
 
   protected readonly previews = signal<Record<string, FeedPreview | 'loading'>>({});
@@ -185,6 +179,7 @@ export class RoomCard {
       now: this.clock.now(),
       phase,
       shared,
+      ago: (at, now) => this.lang.ago(at, now),
     });
   }
 
@@ -201,23 +196,22 @@ export class RoomCard {
   protected readonly placeChoice = signal<Record<string, string>>({});
 
   protected async cuttings(plantId: string, name: string): Promise<void> {
-    const answer = prompt(`How many cuttings from ${name}?`, '4');
+    const answer = prompt(this.lang.t('room.cuttingsAsk', { name }), '4');
     if (answer === null) return;
     const count = Number(answer);
     if (!Number.isInteger(count) || count < 1 || count > 20) {
-      this.hub.lastError.set('Cuttings: give a whole number from 1 to 20.');
+      this.hub.lastError.set(this.lang.t('room.cuttingsError'));
       return;
     }
     await this.hub.takeCuttings(plantId, count);
   }
 
   protected async harvest(plantId: string, name: string): Promise<void> {
-    if (confirm(`Record ${name} as harvested today? Its pot becomes free.`)) await this.hub.harvest(plantId);
+    if (confirm(this.lang.t('room.harvestAsk', { name }))) await this.hub.harvest(plantId);
   }
 
   protected async endPlant(plantId: string, name: string): Promise<void> {
-    if (confirm(`Record ${name} as ended today (without harvest)? Its history stays and its pot becomes free.`))
-      await this.hub.endPlant(plantId);
+    if (confirm(this.lang.t('room.endAsk', { name }))) await this.hub.endPlant(plantId);
   }
 
   protected async place(pot: Pot): Promise<void> {
@@ -238,24 +232,26 @@ export class RoomCard {
   /** "Light: 12 h from 06:00 · Late bloom of NL5xHaze gen 2", or null on the tent's own schedules. */
   protected readonly lightLabel = computed(() => {
     const l = this.room().light;
-    if (!l)
-      return this.room().lightFallback
-        ? 'Light: set to follow the calendar, but there is no phase to follow: its own schedules run'
-        : null;
+    if (!l) return this.room().lightFallback ? this.lang.t('room.lightFallback') : null;
     const plant = l.plantId ? (this.snap()?.plants ?? []).find((p) => p.id === l.plantId)?.name : null;
     const when =
-      l.rule.kind === 'dark' ? 'off all day' : l.hours >= 24 ? 'on all day' : `${l.hours} h from ${l.rule.from}`;
-    return `Light: ${when} · ${l.phaseName}${plant ? ` of ${plant}${l.picked ? '' : ' (most advanced)'}` : ' (tent calendar)'}`;
+      l.rule.kind === 'dark'
+        ? this.lang.t('room.lightDark')
+        : l.hours >= 24
+          ? this.lang.t('room.lightAllDay')
+          : this.lang.t('room.lightFrom', { h: l.hours, from: l.rule.from ?? '' });
+    const origin = plant
+      ? this.lang.t('room.lightOf', { plant }) + (l.picked ? '' : this.lang.t('room.lightAdvanced'))
+      : this.lang.t('room.phaseTent');
+    return this.lang.t('room.light', { when, phase: l.phaseName, origin });
   });
 
   protected async bloom(plantId: string, name: string): Promise<void> {
-    if (confirm(`Record that ${name} switched to bloom today? Its feed moves to the flowering phases.`))
-      await this.hub.markBloom(plantId);
+    if (confirm(this.lang.t('room.bloomAsk', { name }))) await this.hub.markBloom(plantId);
   }
 
   protected async flush(plantId: string, name: string): Promise<void> {
-    if (confirm(`Start the flush of ${name} today? It gets plain water from now on.`))
-      await this.hub.markFlush(plantId);
+    if (confirm(this.lang.t('room.flushAsk', { name }))) await this.hub.markFlush(plantId);
   }
 
   protected busy(key: string): boolean {
@@ -263,17 +259,20 @@ export class RoomCard {
   }
 
   protected feedLabel(f: FeedView): string {
-    const when = ago(f.finishedAt ?? f.requestedAt, this.clock.now());
+    const when = this.lang.ago(f.finishedAt ?? f.requestedAt, this.clock.now());
+    const message = f.message;
     switch (f.state) {
       case 'planned':
       case 'started':
-        return `Feeding now: ${f.message}`;
+        return this.lang.t('feed.now', { message });
       case 'done':
-        return `Fed ${when}${f.batchLiters ? `, ${f.batchLiters} L` : ''}`;
+        return f.batchLiters
+          ? this.lang.t('feed.doneL', { when, liters: this.lang.num(f.batchLiters) })
+          : this.lang.t('feed.done', { when });
       case 'aborted':
-        return `Last feed stopped ${when}: ${f.message}`;
+        return this.lang.t('feed.aborted', { when, message });
       case 'refused':
-        return `Last feed refused ${when}: ${f.message}`;
+        return this.lang.t('feed.refused', { when, message });
     }
   }
 
@@ -299,8 +298,17 @@ export class RoomCard {
 
   protected previewLines(p: FeedPreview): string[] {
     if (!p.ok) return [];
-    const order = ['water', 'grow', 'micro', 'bloom', 'ripen', 'phDown'];
-    return order.filter((k) => (p.ml[k] ?? 0) > 0).map((k) => `${k === 'phDown' ? 'pH down' : k}: ${p.ml[k]} mL`);
+    const order = [
+      ['water', 'water'],
+      ['grow', 'grow'],
+      ['micro', 'micro'],
+      ['bloom', 'bloom'],
+      ['ripen', 'ripen'],
+      ['phDown', 'ph_down'],
+    ] as const;
+    return order
+      .filter(([k]) => (p.ml[k] ?? 0) > 0)
+      .map(([k, role]) => `${this.lang.tank(role)}: ${this.lang.num(p.ml[k]!)} mL`);
   }
 
   protected async feed(pot: Pot): Promise<void> {

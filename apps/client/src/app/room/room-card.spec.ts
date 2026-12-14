@@ -8,6 +8,10 @@ import { RoomCard } from './room-card';
 
 /** The room card after the pump control and tiles moved out (F-015): runs and switches behave as before. */
 describe('RoomCard', () => {
+  // These cases read the English words; the Italian case below checks the default language (F-104-T02).
+  beforeEach(() => localStorage.setItem('grover.lang', 'en'));
+  afterEach(() => localStorage.removeItem('grover.lang'));
+
   it('runs a pump once and keeps Run disabled while it waits (B-005); switches go through the hub', async () => {
     await TestBed.configureTestingModule({
       imports: [RoomCard],
@@ -87,5 +91,45 @@ describe('RoomCard', () => {
     del.flush({ cancelled: true });
     await fixture.whenStable();
     for (const r of http.match('/api/snapshot')) r.flush({ ...snapWithTimer, timers: [] });
+  });
+
+  it('F-104-T02: speaks Italian by default: pump run, timer badge and agent line', async () => {
+    localStorage.removeItem('grover.lang');
+    await TestBed.configureTestingModule({
+      imports: [RoomCard],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    }).compileComponents();
+    const http = TestBed.inject(HttpTestingController);
+    const firstSwitch = snapshot.actuators.find((a) => a.kind === 'light')!;
+    const now = Date.now();
+    const snap = {
+      ...snapshot,
+      timers: [
+        {
+          id: 1,
+          actuatorId: firstSwitch.id,
+          roomId: snapshot.rooms[0]!.id,
+          on: false,
+          setAt: now,
+          dueAt: now + 90 * 60_000,
+        },
+      ],
+    };
+    const fixture = TestBed.createComponent(RoomCard);
+    fixture.componentRef.setInput('room', snap.rooms[0]);
+    fixture.detectChanges();
+    for (const r of http.match('/api/snapshot')) r.flush(snap);
+    const hub = TestBed.inject(Hub);
+    hub.snapshot.set(snap as never);
+    hub.connected.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const pumps = el.querySelector('section[aria-label=Pompe]')!;
+    expect(pumps).not.toBeNull();
+    expect([...pumps.querySelectorAll('button')].some((b) => b.textContent!.trim() === 'Avvia')).toBe(true);
+    expect(el.querySelector(`[data-testid="timer-${firstSwitch.id}"]`)!.textContent).toContain('1 h 30 min rimanenti');
+    expect(el.textContent).not.toContain(' min left');
+    expect(el.textContent).toContain('Agente pi-1 online');
   });
 });
