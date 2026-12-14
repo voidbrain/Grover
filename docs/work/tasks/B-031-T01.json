@@ -4,7 +4,7 @@
   "parent": "B-031",
   "title": "Owner decides caller authentication for /mcp and the API",
   "goal": "The owner's decision on caller authentication is recorded in B-031",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "The owner picks one, recorded in B-031 with his words: (A) the hub accepts a token for `/mcp` and the API, with a read-only scope for a model client; or (B) Tailscale and the host allowlist stay the only barrier, accepted as a risk",
     "Recommendation: A. Every MCP write tool (pumps, switches, mode) is open to any device on the tailnet today; the agent's caps bound the effect but do not identify the caller",
@@ -26,11 +26,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "15 min owner",
-    "basis": "A choice between two options. Estimated 2026-12-14.",
+    "estimate": "0 remaining",
+    "basis": "Decided by the owner in chat 2026-12-14 (\"ok token if it is save and forget\"); initial estimate 15 min owner retained in Git.",
     "reviewed": "2026-12-14",
     "agentHours": 0,
-    "ownerHours": 0.25,
+    "ownerHours": 0,
     "ownerKind": "decision"
   },
   "category": "owner-check",
