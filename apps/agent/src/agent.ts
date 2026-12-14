@@ -56,6 +56,11 @@ export class Agent {
    * the hub closes it, and the agent's clock may be short of the due time (F-032).
    */
   private readonly released = new Set<string>();
+  /**
+   * Lights switched on by a direct command (manual or MCP) during dark, with the day: dark does not switch them off
+   * that day until they are switched off (owner 2026-12-14, F-032: "a command (not a timer) can still light up").
+   */
+  private readonly darkOverride = new Map<string, string>();
   private ticker: NodeJS.Timeout | null = null;
   private flushing = false;
   private readonly env: AgentEnv;
@@ -305,7 +310,14 @@ export class Agent {
       if (s.rule.kind === 'window' || s.rule.kind === 'dark') {
         const want = allowed && onDay && s.rule.kind === 'window' && windowActive(s.rule, minuteOfDay);
         // Dark is held, not just switched at an edge: a light switched on by hand goes off again on the next tick.
-        if (s.rule.kind === 'dark' && onDay && this.actuators.isOn(actuator.id)) {
+        if (this.darkOverride.get(actuator.id) !== day || !this.actuators.isOn(actuator.id))
+          this.darkOverride.delete(actuator.id);
+        if (
+          s.rule.kind === 'dark' &&
+          onDay &&
+          this.actuators.isOn(actuator.id) &&
+          !this.darkOverride.has(actuator.id)
+        ) {
           await this.actuators
             .switch(actuator.id, false, 'schedule')
             .catch((err) => this.fault(`actuator ${actuator.id}`, err.message));
@@ -454,11 +466,15 @@ export class Agent {
             return ack(false, `agent is ${mode}`);
           await this.actuators.switch(cmd.actuatorId, cmd.on, cmd.source, cmd.id);
           if (cmd.source === 'timer') this.released.add(cmd.actuatorId);
+          if (!cmd.on) this.darkOverride.delete(cmd.actuatorId);
+          if (cmd.on && (cmd.source === 'manual' || cmd.source === 'mcp') && this.config)
+            this.darkOverride.set(cmd.actuatorId, localTime(new Date(this.now()), this.config.timezone).day);
           return ack(true, null, cmd.on ? 1 : 0);
         }
         case 'stop_all':
           this.feeds.cancel('Stop all was used');
-          // No timer holds anything on after Stop all, whatever config comes after it.
+          // No timer holds anything on after Stop all, whatever config comes after it, and dark holds again.
+          this.darkOverride.clear();
           for (const t of this.config?.timers ?? []) this.released.add(t.actuatorId);
           await this.actuators.allOff(cmd.source);
           await this.applying.catch(() => {});

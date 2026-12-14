@@ -12,7 +12,8 @@
     "Paste in chat: `F-032-T02 done: hub and agent on protocol 7`, or what differed"
   ],
   "dependsOn": [
-    "F-032-T01"
+    "F-032-T01",
+    "F-032-T03"
   ],
   "resources": [
     "docs/work/records/F-032.md"

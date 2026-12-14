@@ -721,7 +721,6 @@ test('a timer does not override a dark rule: the light stays off (F-032)', async
   const agent = await agentWith(dark, drivers, () => r.clock.t);
   try {
     await r.deliver(agent, 'config', { ...dark, timers: [{ actuatorId: 'light', on: true, until: r.at('21:00') }] });
-    await r.deliver(agent, 'commands', r.command({ kind: 'switch', actuatorId: 'light', on: true }));
     await agent.tick();
     assert.equal(drivers.states.get('light'), false, 'dark holds the light off');
   } finally {

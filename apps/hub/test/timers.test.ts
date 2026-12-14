@@ -25,6 +25,7 @@ function rig(dbPath = ':memory:', seed = true) {
   const agent = { online: true };
   const agents = {
     publishConfig: () => {},
+    buildConfig: () => null,
     isOnline: () => agent.online,
     command: async (_id: string, body: { actuatorId: string; on: boolean; source: string }) => {
       if (!agent.online) throw new AgentOffline('agent pi-1 is offline');
