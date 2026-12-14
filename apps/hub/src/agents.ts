@@ -73,7 +73,7 @@ export class AgentLink {
     this.broker.on('client', (client) => {
       this.online.add(client.id);
       this.store.touchAgent(client.id);
-      this.publishConfig(client.id);
+      void this.publishConfig(client.id);
       this.emitAgent(client.id);
     });
     this.broker.on('clientDisconnect', (client) => {
@@ -151,6 +151,7 @@ export class AgentLink {
       probes: this.store.listProbes(room.id),
       actuators: this.store.listActuators(room.id),
       schedules: this.store.roomSchedules(room.id),
+      timers: this.store.openTimers({ roomId: room.id }).map((t) => ({ actuatorId: t.actuatorId, until: t.dueAt })),
       timezone: this.opts.timezone,
       issuedAt: Date.now(),
     });
@@ -172,36 +173,30 @@ export class AgentLink {
   }
 
   /**
-   * Publishes (retained) the current config. Call after anything an agent runs on changes. An actuator with an open
-   * timed switch (F-032) gets none of its schedules: the agent acts on window edges and knows nothing of the timer,
-   * so the timer holds only if no edge is there to act on. The hub's own view (`buildConfig`) keeps them all.
+   * Publishes (retained) the current config. Call after anything an agent runs on changes. Resolves once the broker
+   * has queued it: a command sent right after must wait for that (F-032), or aedes drops the agent ("no such packet").
    */
-  publishConfig(agentId: string): void {
-    const full = this.buildConfig(agentId);
-    if (!full) return;
-    const timed = new Set(this.store.openTimers({ roomId: full.roomId }).map((t) => t.actuatorId));
-    const config = timed.size
-      ? {
-          ...full,
-          schedules: full.schedules.filter((s) => !(s.target.type === 'actuator' && timed.has(s.target.actuatorId))),
-        }
-      : full;
+  publishConfig(agentId: string): Promise<void> {
+    const config = this.buildConfig(agentId);
+    if (!config) return Promise.resolve();
     this.configHashes.set(agentId, configHash(config));
-    this.broker.publish(
-      {
-        cmd: 'publish',
-        topic: topics.config(agentId),
-        payload: Buffer.from(JSON.stringify(config)),
-        qos: 1,
-        retain: true,
-        dup: false,
-      },
-      () => {},
+    return new Promise((resolve) =>
+      this.broker.publish(
+        {
+          cmd: 'publish',
+          topic: topics.config(agentId),
+          payload: Buffer.from(JSON.stringify(config)),
+          qos: 1,
+          retain: true,
+          dup: false,
+        },
+        () => resolve(),
+      ),
     );
   }
 
   publishAllConfigs(): void {
-    for (const a of this.store.listAgents()) this.publishConfig(a.id);
+    for (const a of this.store.listAgents()) void this.publishConfig(a.id);
   }
 
   /** Sends a command and waits for the agent's ack. */

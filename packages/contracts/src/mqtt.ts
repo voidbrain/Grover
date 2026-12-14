@@ -29,8 +29,12 @@ import { FeedPlan } from './feeding.ts';
 /**
  * 5: schedules may name their weekdays (F-016); an older agent would run them every day.
  * 6: the `l298n` actuator binding (F-018).
+ * 7: the config carries the open timed switches (F-032): the agent holds a timed switch across its schedule edges,
+ *    and the hub refuses a timed switch for an agent older than this.
  */
-export const PROTOCOL_VERSION = 6;
+export const PROTOCOL_VERSION = 7;
+/** The first protocol whose agents hold a timed switch across their schedules (F-032). */
+export const TIMER_PROTOCOL = 7;
 /** The first protocol whose agents apply probe calibrations (v4); an older agent reports volts. */
 export const CALIBRATION_PROTOCOL = 4;
 
@@ -107,6 +111,11 @@ export const AgentConfig = z
     probes: z.array(Probe),
     actuators: z.array(Actuator),
     schedules: z.array(Schedule),
+    /**
+     * Open timed switches (F-032): until `until`, no schedule of that actuator switches it. Past `until` with the
+     * timer still here (the hub is away), the actuator catches up to its schedules. The hub sends the revert.
+     */
+    timers: z.array(z.object({ actuatorId: Id, until: z.number().int() })).default([]),
     /** IANA zone for schedule times. */
     timezone: z.string(),
     issuedAt: z.number().int(),

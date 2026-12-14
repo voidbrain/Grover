@@ -46,6 +46,11 @@ export class Agent {
    */
   private readonly lastWindow = new Map<string, string>();
   private lastMinute = '';
+  /**
+   * Actuators whose timer the hub just closed (F-032): the revert, or the command that cancelled the timer, is the
+   * hub's, so the next tick records their window edges without switching them.
+   */
+  private readonly quiet = new Set<string>();
   private ticker: NodeJS.Timeout | null = null;
   private flushing = false;
   private readonly env: AgentEnv;
@@ -167,7 +172,8 @@ export class Agent {
 
   private async doApply(config: AgentConfig, persist: boolean): Promise<void> {
     const hash = configHash(config);
-    const modeOnly = this.config !== null && this.hash !== null && sameHardware(this.config, config);
+    const previous = this.hash !== null ? this.config : null;
+    const modeOnly = previous !== null && sameHardware(previous, config);
     // A feed survives a settings change that leaves its hardware alone, but not a mode change away from normal.
     if (!modeOnly) this.feeds.cancel('the hardware settings changed');
     else if (config.mode !== 'normal') this.feeds.cancel(`the tent was set to ${config.mode}`);
@@ -196,10 +202,22 @@ export class Agent {
       await this.actuators.load(entries);
     }
     await this.enforceMode();
-    this.lastWindow.clear();
-    this.lastMinute = '';
+    if (previous && modeOnly && previous.mode === config.mode && previous.timezone === config.timezone) {
+      // Only what changed catches up (F-032): a timer opening or closing changes the config, and must not re-apply
+      // every window in the room over the switches made by hand since their last edge.
+      const before = new Map(previous.schedules.map((s) => [s.id, JSON.stringify(s)]));
+      const after = new Map(config.schedules.map((s) => [s.id, JSON.stringify(s)]));
+      for (const id of [...before.keys(), ...after.keys()])
+        if (before.get(id) !== after.get(id)) this.lastWindow.delete(id);
+      const timed = new Set(config.timers.map((t) => t.actuatorId));
+      for (const t of previous.timers) if (!timed.has(t.actuatorId)) this.quiet.add(t.actuatorId);
+    } else {
+      this.lastWindow.clear();
+      this.lastMinute = '';
+    }
     this.publishStatus();
     await this.tick();
+    this.quiet.clear();
   }
 
   private async enforceMode(): Promise<void> {
@@ -222,6 +240,10 @@ export class Agent {
     if (!config || config.mode === 'off') return;
     const { day, minuteOfDay } = localTime(new Date(this.now()), config.timezone);
     const minuteKey = `${day} ${minuteOfDay}`;
+    // An open timer holds its actuator (F-032): none of its schedules acts until the timer is due. Its edges are
+    // forgotten meanwhile, so past the due time, with the hub away to revert it, the actuator catches up to them.
+    const now = this.now();
+    const timed = new Set(config.timers.filter((t) => t.until > now).map((t) => t.actuatorId));
     const newMinute = minuteKey !== this.lastMinute;
     this.lastMinute = minuteKey;
 
@@ -245,6 +267,10 @@ export class Agent {
       }
       const actuator = this.actuators.get(s.target.actuatorId);
       if (!actuator || !actuator.enabled) continue;
+      if (timed.has(actuator.id)) {
+        this.lastWindow.delete(s.id);
+        continue;
+      }
       const allowed = config.mode === 'normal' || actuator.kind === 'light';
       if (s.rule.kind === 'window' || s.rule.kind === 'dark') {
         const want = allowed && onDay && s.rule.kind === 'window' && windowActive(s.rule, minuteOfDay);
@@ -262,6 +288,7 @@ export class Agent {
         const edge = want ? 'on' : onDay ? 'off' : `off ${day}`;
         if (this.lastWindow.get(s.id) !== edge) {
           this.lastWindow.set(s.id, edge);
+          if (this.quiet.has(actuator.id)) continue;
           // A stuck switch only may be on: a window that wants it on switches it on for real.
           if (
             (this.actuators.isOn(actuator.id) !== want || (want && this.actuators.isStuck(actuator.id))) &&
@@ -358,6 +385,9 @@ export class Agent {
   }
 
   async execute(cmd: AgentCommand): Promise<CommandAck> {
+    // A config delivered before this command is applied first (F-032): the hub publishes a closed timer before the
+    // command that closed it, and the window catch-up of that config must not undo the command.
+    await this.applying.catch(() => {});
     const ack = (
       ok: boolean,
       error: string | null,

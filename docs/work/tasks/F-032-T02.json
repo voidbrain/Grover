@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-032-T02",
+  "parent": "F-032",
+  "title": "Owner updates the hub and the tent Pi agent to protocol 7",
+  "goal": "Hub and agent both on protocol 7, so a timed switch holds across a schedule edge",
+  "status": "planned",
+  "acceptance": [
+    "Owner, on Calvary (the hub), copy and paste: `cd ~/Grover && git pull --ff-only && npm ci && npm run build && sudo systemctl restart grover-hub && sleep 3 && curl -s localhost:8080/api/health`. Expected: the hub's health JSON",
+    "On the tent Pi (skip while no agent is installed there, F-005-T04): `cd ~/Grover && git pull --ff-only && npm ci && sudo systemctl restart grover-agent && systemctl is-active grover-agent`. Expected: `active`",
+    "On Calvary: `curl -s localhost:8080/api/snapshot | node -pe 'JSON.parse(require(\"fs\").readFileSync(0)).agents.map((a) => a.agentId + \" protocol \" + a.status?.protocol + \" current \" + a.configCurrent).join(\"\\n\")'`. Expected: `pi-1 protocol 7 current true` (until the agent is updated it reads protocol 6, and a timed switch is refused with \"update it\")",
+    "Paste in chat: `F-032-T02 done: hub and agent on protocol 7`, or what differed"
+  ],
+  "dependsOn": [
+    "F-032-T01"
+  ],
+  "resources": [
+    "docs/work/records/F-032.md"
+  ],
+  "capabilities": [
+    "evidence-review"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Updating the agent on the Pi is the owner's (owner 2026-12-14, \"2 yes\")"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner",
+    "basis": "Estimated 2026-12-14: two pulls and restarts and one check. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "procedure"
+  },
+  "category": "owner-check",
+  "prs": [],
+  "areas": [
+    "app"
+  ],
+  "ownerLink": "docs/work/records/F-032.md"
+}
