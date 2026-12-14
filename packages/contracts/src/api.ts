@@ -154,3 +154,14 @@ export interface PlantReport {
   /** Its pot's open alerts while it grows there (none once harvested or ended: they would be the next plant's). */
   alerts: Alert[];
 }
+
+/** What an API and MCP client may do (B-031): `full`, or `read` (GET only, read tools only), for a model client. */
+export const ApiScope = z.enum(['full', 'read']);
+export type ApiScope = z.infer<typeof ApiScope>;
+/** The client a token belongs to, as `GET /api/session` answers it. */
+export interface ApiClient {
+  name: string;
+  scope: ApiScope;
+}
+/** `POST /api/session`: a browser pairs once with a token from `npm run hub -- token <name>`. */
+export const SessionRequest = z.object({ token: z.string().min(1).max(200) });

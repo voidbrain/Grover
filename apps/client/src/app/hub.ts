@@ -3,6 +3,7 @@ import { DestroyRef, Service, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { Notices } from './nerv-notice';
 import type {
+  ApiClient,
   Actuation,
   Actuator,
   AgentView,
@@ -107,11 +108,23 @@ export class Hub {
   readonly active = signal<ReadonlySet<string>>(new Set());
   readonly recent = signal<Actuation[]>([]);
 
+  /** Why the hub refused this device (B-031): no token yet, or one it does not know; null when paired. */
+  readonly unpaired = signal<'missing' | 'wrong' | null>(null);
+
   readonly latest = computed(() => new Map((this.snapshot()?.latest ?? []).map((r) => [r.probeId, r])));
   readonly rooms = computed(() => this.snapshot()?.rooms ?? []);
 
   constructor() {
-    void this.refresh();
+    // The dashboard link (`npm run hub -- token <name>`) carries the token after `#token=`: pair once, then forget it.
+    const linked = /^#token=([\w-]+)$/.exec(location.hash)?.[1];
+    if (linked) {
+      history.replaceState(null, '', location.pathname + location.search);
+      void this.pair(linked);
+    } else {
+      void this.refresh();
+      // Each visit renews the cookie on the hub, so a paired device stays paired.
+      this.http.get('/api/session').subscribe({ error: () => undefined });
+    }
     this.connect();
     inject(DestroyRef).onDestroy(() => {
       if (this.retry) clearTimeout(this.retry);
@@ -129,9 +142,23 @@ export class Hub {
       } catch {
         /* storage unavailable: fine */
       }
-    } catch {
+    } catch (err) {
       this.connected.set(false);
+      if (err instanceof HttpErrorResponse && err.status === 401)
+        this.unpaired.set((err.error as { reason?: string } | null)?.reason === 'wrong' ? 'wrong' : 'missing');
     }
+  }
+
+  /** Pairs this browser: the hub keeps the token in an HttpOnly cookie, so it is never typed again here. */
+  async pair(token: string): Promise<void> {
+    try {
+      await firstValueFrom(this.http.post<ApiClient>('/api/session', { token: token.trim() }));
+    } catch {
+      this.unpaired.set('wrong');
+      return;
+    }
+    this.unpaired.set(null);
+    await this.refresh();
   }
 
   private connect(): void {

@@ -16,6 +16,7 @@ let agent: Agent;
 let drivers: MockDrivers;
 let base: string;
 let token: string;
+let auth: Record<string, string>;
 const dir = mkdtempSync(join(tmpdir(), 'grover-e2e-'));
 
 async function until(check: () => boolean | Promise<boolean>, what: string, ms = 5000): Promise<void> {
@@ -31,7 +32,7 @@ async function api(method: string, path: string, body?: unknown): Promise<{ stat
   const res = await fetch(base + path, {
     method,
     // Like the client: every POST and PUT carries a JSON body (the hub refuses anything else, against cross-site forms).
-    headers: method === 'GET' || method === 'DELETE' ? {} : { 'content-type': 'application/json' },
+    headers: { ...auth, ...(method === 'GET' || method === 'DELETE' ? {} : { 'content-type': 'application/json' }) },
     body: method === 'GET' || method === 'DELETE' ? undefined : JSON.stringify(body ?? {}),
   });
   const text = await res.text();
@@ -53,6 +54,7 @@ before(async () => {
   speedUpRig(hub.store);
   token = hub.store.issueAgentToken('pi-1');
   base = `http://127.0.0.1:${hub.httpPort}`;
+  auth = { authorization: `Bearer ${hub.store.issueApiToken('test', 'full')}` };
   drivers = new MockDrivers();
   agent = new Agent(
     {
@@ -342,7 +344,7 @@ test('MCP: tools are listed and a read-only tool answers', async () => {
   const rpc = async (method: string, params: unknown, id: number) => {
     const res = await fetch(`${base}/mcp`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      headers: { ...auth, 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
       body: JSON.stringify({ jsonrpc: '2.0', id, method, params }),
     });
     return res.json() as Promise<any>;
@@ -412,7 +414,7 @@ test('MCP: a list of 33 strains stays compact, so NERV can show all of them with
   const call = async (name: string, id: number) => {
     const res = await fetch(`${base}/mcp`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      headers: { ...auth, 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
       body: JSON.stringify({ jsonrpc: '2.0', id, method: 'tools/call', params: { name, arguments: {} } }),
     });
     return (((await res.json()) as any).result.content[0].text as string) ?? '';
@@ -454,7 +456,7 @@ test('F-031: POST /api/plants/:id/end closes a plant without harvest and removes
   const call = async (name: string, args: Record<string, unknown>, id: number) => {
     const res = await fetch(`${base}/mcp`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      headers: { ...auth, 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
       body: JSON.stringify({ jsonrpc: '2.0', id, method: 'tools/call', params: { name, arguments: args } }),
     });
     return JSON.parse(((await res.json()) as any).result.content[0].text as string);
@@ -539,7 +541,10 @@ test('B-031 across the join: a paired dashboard runs a pump on the agent and hea
     ).json()) as any;
   const tools = (await rpc('tools/list', {})).result.tools.map((t: any) => t.name);
   assert.ok(tools.includes('grover_overview') && !tools.includes('grover_run_pump'));
-  const refused = await rpc('tools/call', { name: 'grover_run_pump', arguments: { actuatorId: 'pump-grow', durationMs: 100 } });
+  const refused = await rpc('tools/call', {
+    name: 'grover_run_pump',
+    arguments: { actuatorId: 'pump-grow', durationMs: 100 },
+  });
   assert.ok(refused.error || refused.result?.isError);
 
   const run = await fetch(`${base}/api/actuators/pump-grow/run`, {
@@ -549,9 +554,15 @@ test('B-031 across the join: a paired dashboard runs a pump on the agent and hea
   });
   assert.equal(run.status, 200);
   await until(
-    () => heard.some((e) => e.type === 'actuation' && e.actuation.actuatorId === 'pump-grow' && e.actuation.state === 'off'),
+    () =>
+      heard.some(
+        (e) => e.type === 'actuation' && e.actuation.actuatorId === 'pump-grow' && e.actuation.state === 'off',
+      ),
     'the dashboard hears the run end',
   );
   ws.close();
-  assert.ok(hub.store.actuations(since, 'pump-grow').every((a) => a.source === 'manual'), 'nothing ran over MCP');
+  assert.ok(
+    hub.store.actuations(since, 'pump-grow').every((a) => a.source === 'manual'),
+    'nothing ran over MCP',
+  );
 });

@@ -88,8 +88,8 @@ describe('pairing with the hub (B-031)', () => {
     input.value = 'invented-test-token';
     input.dispatchEvent(new Event('input'));
     el.querySelector<HTMLFormElement>('.pair form')!.dispatchEvent(new Event('submit'));
-    const pair = http.expectOne('/api/session');
-    expect(pair.request.method).toBe('POST');
+    http.expectOne({ method: 'GET', url: '/api/session' }); // each visit renews the cookie
+    const pair = http.expectOne({ method: 'POST', url: '/api/session' });
     expect(pair.request.body).toEqual({ token: 'invented-test-token' });
     pair.flush({ name: 'phone', scope: 'full' });
     await fixture.whenStable();

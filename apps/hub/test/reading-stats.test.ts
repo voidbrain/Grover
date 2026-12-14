@@ -10,6 +10,7 @@ const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
 let hub: RunningHub;
 let base: string;
+let auth: Record<string, string>;
 
 before(async () => {
   hub = await startHub(
@@ -17,6 +18,7 @@ before(async () => {
   );
   seedDemo(hub.store, 'pi-1');
   base = `http://127.0.0.1:${hub.httpPort}`;
+  auth = { authorization: `Bearer ${hub.store.issueApiToken('test', 'full')}` };
 });
 after(() => hub.close());
 
@@ -28,12 +30,14 @@ test("a 30-day range's stats count every stored reading, a spike inside a downsa
     const i = (at - since) / (5 * MINUTE);
     hub.store.addReading({ probeId: 'ec', at, value: i === 4001 ? 3.9 : i === 2000 ? 0.2 : 1.2 + (i % 7) / 10 });
   }
-  const kept = (await (await fetch(`${base}/api/probes/ec/readings?since=${since}&until=${now}`)).json()) as {
+  const kept = (await (
+    await fetch(`${base}/api/probes/ec/readings?since=${since}&until=${now}`, { headers: auth })
+  ).json()) as {
     value: number;
   }[];
   assert.ok(!kept.some((r) => r.value === 3.9 || r.value === 0.2), 'neither spike nor dip is kept');
 
-  const res = await fetch(`${base}/api/probes/ec/stats?since=${since}&until=${now}`);
+  const res = await fetch(`${base}/api/probes/ec/stats?since=${since}&until=${now}`, { headers: auth });
   assert.equal(res.status, 200);
   const stats = (await res.json()) as { n: number; min: number; avg: number; max: number };
   const all = hub.store.readings('ec', since, now, Number.MAX_SAFE_INTEGER).map((r) => r.value);
@@ -44,7 +48,7 @@ test("a 30-day range's stats count every stored reading, a spike inside a downsa
 });
 
 test('a range with no readings has no stats', async () => {
-  const res = await fetch(`${base}/api/probes/ec/stats?since=0&until=1`);
+  const res = await fetch(`${base}/api/probes/ec/stats?since=0&until=1`, { headers: auth });
   assert.equal(res.status, 200);
   assert.equal(await res.text(), 'null');
 });

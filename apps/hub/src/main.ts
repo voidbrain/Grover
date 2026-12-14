@@ -29,6 +29,30 @@ if (process.argv[2] === 'backup') {
   process.exit(0);
 }
 
+// `npm run hub -- token <name> [--read-only]` (B-031): a client's token for /api and /mcp, also while the hub runs.
+// Shown once; running it again for the same name replaces it, and the old one stops working.
+if (process.argv[2] === 'token') {
+  const name = process.argv[3];
+  const flags = process.argv.slice(4);
+  if (!name || flags.some((f) => f !== '--read-only'))
+    throw new Error('usage: npm run hub -- token <name> [--read-only]');
+  const config = loadConfig();
+  const store = new Store(openDb(config.dbPath));
+  const scope = flags.includes('--read-only') ? 'read' : 'full';
+  const token = store.issueApiToken(name, scope);
+  store.db.close();
+  const host = config.allowedHosts[0];
+  console.log(`${name} (${scope === 'read' ? 'read-only' : 'full'}) token: ${token}`);
+  console.log('Shown once. Running this again for the same name replaces it.');
+  console.log(
+    host
+      ? `Dashboard: open this link once on each phone or computer (in the installed app, paste the token instead):\n  https://${host}/#token=${token}`
+      : 'Dashboard: paste the token where the dashboard asks for it (set GROVER_ALLOWED_HOSTS for a link).',
+  );
+  console.log('Scripts and NERV: send it as the header  Authorization: Bearer <token>');
+  process.exit(0);
+}
+
 const hub = await startHub(loadConfig());
 console.log(
   `grover hub: http://${hub.config.httpHost}:${hub.httpPort}  mqtt://${hub.config.mqttHost}:${hub.mqttPort}  db ${hub.config.dbPath}`,

@@ -79,12 +79,21 @@ test('a read-only token reads the API but changes nothing', async () => {
 test('a read-only MCP client is offered the read tools only and cannot call a write tool', async () => {
   const listed = (await mcp(read, 'tools/list', {})).json.result.tools as { name: string; annotations: any }[];
   assert.ok(listed.some((t) => t.name === 'grover_alerts'));
-  assert.ok(listed.every((t) => t.annotations?.readOnlyHint === true), 'no tool that changes state');
-  const call = await mcp(read, 'tools/call', { name: 'grover_set_mode', arguments: { roomId: 'grow-1', mode: 'silent' } });
+  assert.ok(
+    listed.every((t) => t.annotations?.readOnlyHint === true),
+    'no tool that changes state',
+  );
+  const call = await mcp(read, 'tools/call', {
+    name: 'grover_set_mode',
+    arguments: { roomId: 'grow-1', mode: 'silent' },
+  });
   assert.ok(call.json.error || call.json.result?.isError, 'the write tool is not there');
   assert.equal(hub.store.getRoom('grow-1').mode, 'normal');
   const all = (await mcp(full, 'tools/list', {})).json.result.tools as { name: string }[];
-  assert.ok(all.some((t) => t.name === 'grover_set_mode'), 'a full token gets every tool');
+  assert.ok(
+    all.some((t) => t.name === 'grover_set_mode'),
+    'a full token gets every tool',
+  );
 });
 
 test('pairing a browser sets an HttpOnly cookie that later calls carry, and reading the session renews it', async () => {
@@ -114,7 +123,13 @@ test('pairing a browser sets an HttpOnly cookie that later calls carry, and read
 
 test('pairing through the tailnet name marks the cookie Secure', async () => {
   const tailnet = await startHub(
-    loadConfig({ dbPath: ':memory:', httpPort: 0, mqttPort: 0, timezone: 'UTC', allowedHosts: ['grover.example.test'] }),
+    loadConfig({
+      dbPath: ':memory:',
+      httpPort: 0,
+      mqttPort: 0,
+      timezone: 'UTC',
+      allowedHosts: ['grover.example.test'],
+    }),
   );
   try {
     const token = tailnet.store.issueApiToken('dashboard', 'full');

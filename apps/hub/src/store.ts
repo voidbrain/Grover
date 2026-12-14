@@ -2,6 +2,8 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import type { DatabaseSync, SQLInputValue } from 'node:sqlite';
 import {
   Actuation,
+  ApiScope,
+  type ApiClient,
   Actuator,
   actuatorPins,
   AgentStatus,
@@ -15,6 +17,7 @@ import {
   Room,
   Schedule,
   Breeder,
+  Id,
   Strain,
   Plant,
   isPlantClosed,
@@ -689,6 +692,25 @@ export class Store {
     const a = Buffer.from(String(r['token_hash']), 'hex');
     const b = Buffer.from(sha256(token), 'hex');
     return a.length === b.length && timingSafeEqual(a, b);
+  }
+  // ── API clients ────────────────────────────────────────────────────────────
+  /**
+   * Creates (or replaces) the token of an API and MCP client (B-031). Returned once; only its hash is stored.
+   * `token` is given only by the browser tests' dev stack, which must know it before the hub starts.
+   */
+  issueApiToken(name: string, scope: ApiScope, token = randomBytes(32).toString('base64url')): string {
+    this.db
+      .prepare(
+        'INSERT INTO api_tokens (name, token_hash, scope, created_at) VALUES (?, ?, ?, ?) ON CONFLICT(name) DO UPDATE SET token_hash = excluded.token_hash, scope = excluded.scope, created_at = excluded.created_at',
+      )
+      .run(Id.parse(name), sha256(token), ApiScope.parse(scope), Date.now());
+    return token;
+  }
+  /** The client a token belongs to, or null. Looked up by hash: the token itself is never compared or stored. */
+  apiClient(token: string): ApiClient | null {
+    const r = this.db.prepare('SELECT name, scope FROM api_tokens WHERE token_hash = ?').get(sha256(token)) as
+      Row | undefined;
+    return r ? { name: String(r['name']), scope: ApiScope.parse(r['scope']) } : null;
   }
   listAgents(): { id: string; lastSeen: number | null; status: AgentStatus | null }[] {
     return (this.db.prepare('SELECT id, last_seen, last_status FROM agents ORDER BY id').all() as Row[]).map((r) => ({
