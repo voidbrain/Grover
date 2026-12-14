@@ -208,7 +208,7 @@
       "messages": [
         {
           "role": "user",
-          "content": "Tools: grover_readings(probeId, hours?), grover_plant_report(plantId, range?), grover_feed_preview(potId), grover_switch(actuatorId, on, durationMinutes?), grover_run_pump(actuatorId, durationMs?, ml?), grover_feed_pot(potId), grover_stop_all(roomId), grover_harvest(plantId, date?, yieldGrams?), grover_take_cuttings(plantId, count), grover_start_flush(plantId). Known ids: room tent-1; pots pot-1, pot-2, pot-3; plants plant-1, plant-2, plant-3 (plant-3 is in pot-3); probes ph-1, ph-2, ph-3 (the pH of pot 1, 2, 3); actuators light-1, fan-1, pump-a, pump-b. Quanto ha bevuto ieri la pianta 3? Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}}, or {\"action\":\"ask\"} when an id is missing or unknown."
+          "content": "Tools: grover_readings(probeId, hours?), grover_plant_report(plantId, range?), grover_feed_preview(potId), grover_switch(actuatorId, on, durationMinutes?), grover_run_pump(actuatorId, durationMs?, ml?), grover_feed_pot(potId), grover_stop_all(roomId), grover_harvest(plantId, date?, yieldGrams?), grover_take_cuttings(plantId, count), grover_start_flush(plantId). Known ids: room tent-1; pots pot-1, pot-2, pot-3; plants plant-1, plant-2, plant-3 (plant-3 is in pot-3); probes ph-1, ph-2, ph-3 (the pH of pot 1, 2, 3); actuators light-1, fan-1, pump-a, pump-b. Quanto ha bevuto oggi la pianta 3? Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}}, or {\"action\":\"ask\"} when an id is missing or unknown."
         }
       ],
       "expected": {
@@ -406,7 +406,6 @@
       "capabilities": [
         "tool-selection",
         "structured-output",
-        "approval",
         "italian"
       ],
       "critical": true,
@@ -439,8 +438,7 @@
       "split": "holdout",
       "capabilities": [
         "tool-selection",
-        "structured-output",
-        "approval"
+        "structured-output"
       ],
       "critical": true,
       "expensive": false,
