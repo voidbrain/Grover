@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 3 | 0 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 3 | 1 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 6 | 8 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 5 | 15 |
 <!-- archive-recap:end -->
@@ -1307,6 +1307,42 @@ nerv chat "quali genetiche ho?"
 | Opened | 2026-12-14 |
 | Verification | Pending |
 | Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### B-024
+
+**Open code-scanning and Dependabot alerts of 2026-12-13**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: B-024-T01 merged in #121 on green CI; code-scanning #1, #2, #4 and Dependabot #66-#68 fixed; #3 dismissed as false positive by the owner 2026-12-14 (B-024-T02).
+
+| | |
+|---|---|
+| **Issue** | The coordinator's security-alerts entry on 2026-12-13 reads 4 open code-scanning alerts and 1 Dependabot alert: #1 js/polynomial-redos packages/contracts/src/kinds.ts:109, #2 js/regex-injection tools/work-usage.mjs:975 (copied harness tool, project-harness:B-142), #3 js/insufficient-password-hash apps/hub/src/store.ts:50, #4 js/incomplete-multi-character-sanitization apps/hub/test/user-text-ids.test.ts:12; Dependabot #68 css-what < 8.1.0 (transitive, dev). |
+| **Reproduce** | gh api repos/voidbrain/Grover/code-scanning/alerts?state=open and gh api repos/voidbrain/Grover/dependabot/alerts?state=open |
+| **Check** | After the fix PR merges and CodeQL runs on main, #1, #4 and Dependabot #68 read fixed; #2 closes when the harness release with project-harness:B-142 is reconciled; #3 needs the owner's dismissal decision (false positive). |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: B-024-T01 merged in #121 on green CI; code-scanning #1, #2, #4 and Dependabot #66-#68 fixed; #3 dismissed as false positive by the owner 2026-12-14 (B-024-T02). 2026-12-13: opened; B-024-T01 implemented in [#121](https://github.com/voidbrain/Grover/pull/121): code-scanning #1 and #4 fixed (behaviour unchanged, existing tests), Dependabot #68 by the css-what 8.1.0 lockfile bump (supersedes #119). #2 waits for the harness release with project-harness:B-142. #3 is a false positive (SHA-256 of a 192-bit random agent token, not a password): dismissal is the owner's decision, not done. 2026-12-14 (reconciliation sweep #128): B-024-T01 closed. GitHub reads code-scanning #1 and #4 fixed (2026-12-13, #121), #2 fixed (2026-12-13, Harness reconcile #123) and Dependabot #66–#68 fixed. Only #3 stays open: B-024-T02 is the owner's decision below. The record closes once #3 is dismissed or changed. ### Decision: alert #3 <a id="decision-alert-3"></a>Alert #3 (js/insufficient-password-hash, apps/hub/src/store.ts:50) flags a SHA-256 hash of a 192-bit random agent token. It is not a password, so a slow password hash adds nothing. Choose one: 1. Dismiss it as a false positive. Paste: ```bash gh api -X PATCH repos/voidbrain/Grover/code-scanning/alerts/3 -f state=dismissed -f dismissed_reason="false positive" -f dismissed_comment="SHA-256 of a 192-bit random agent token, not a password (B-024)" ``` Expected: the JSON answer shows `"state": "dismissed"`. 2. Or say in chat "B-024: change the hash", and an agent records a code step. 2026-12-14: owner decision on #3, "Dismissing it marks it 'false positive'". GitHub reads #3 dismissed as false positive (2026-12-14T08:47:57Z) with the comment "Owner 2026-12-14: SHA-256 fingerprints a random 256-bit agent token, not a user password; a slow password hash adds nothing for an unguessable token (Grover B-024)." B-024-T02 closed; no code change. Every alert of 2026-12-13 is now fixed or dismissed.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
 
 </details>
 
