@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `bda4259`. Reconciliation sweep: PRs #126–#129 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 52.75 h agent + 11.5 h owner across 59 open steps of 24 features and 4 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 52.5 h agent + 11.5 h owner across 58 open steps of 24 features and 3 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -517,47 +517,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-13 |
 | Verification | Pending |
 | Reviewed | 2026-12-13 |
-
-</details>
-
----
-
-### <a id="b-027"></a>[🐞 B-027](#top)
-
-**A real tailnet host name is committed in an acceptance page of this public repository**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-027-T01 — Replace the tailnet name with a placeholder; ask the owner whether history should be rewritten (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | docs/acceptance/b-015-calendar-fields.md:32 names the owner's tailnet host (the Pi's MagicDNS name under ts.net), committed 2026-11-26 in 3f4a0aa; the repository is public and the other acceptance pages write <calvary>.ts.net so the real name stays out of Git (docs/acceptance/hub-on-calvary.md). Not a secret (the tailnet still needs a login), but network metadata the privacy rule keeps out. Found by the full audit of 2026-12-14 |
-| **Reproduce** | git grep -n 'ts.net' docs/acceptance lists one line with a real tailnet name rather than a placeholder |
-| **Check** | The page uses a placeholder such as <pi-name>.<tailnet>.ts.net; git grep for the real tailnet label finds nothing on main. Rewriting published history to remove it from older commits is the owner's decision (asks first), recorded on the step |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-027-t01"></a>B-027-T01 — Replace the tailnet name with a placeholder; ask the owner whether history should be rewritten | — | 0 h | 0.25 h | Implemented; verification pending | maintenance | [PR #125](https://github.com/voidbrain/Grover/pull/125) recorded by the full audit; [PR #131](https://github.com/voidbrain/Grover/pull/131) placeholder; owner decision |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-027.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-027-T01: [PR #125](https://github.com/voidbrain/Grover/pull/125) recorded by the full audit; [PR #131](https://github.com/voidbrain/Grover/pull/131) placeholder; owner decision. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-14 |
-| Verification | Pending |
-| Reviewed | 2026-12-14 |
 
 </details>
 
