@@ -2,6 +2,12 @@ import type { FeedView } from '@grover/contracts';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
+/** A point's own label (readout, data table): local `yyyy-MM-dd HH:mm`; bricks' own readout shows only `MM-DD` beyond 48 h. */
+export function localStamp(ms: number): string {
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 /** The feed mL keys a dose chart shows, in order: nutrients and pH down; water is the "L given" tile. */
 const DOSE_KEYS = ['grow', 'micro', 'bloom', 'ripen', 'phDown'] as const;
 

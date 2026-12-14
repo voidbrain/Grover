@@ -21,7 +21,7 @@ import {
   linearDomain,
 } from '@voidbrain/bricks/components';
 import { Hub } from '../hub';
-import { dosesPerDay } from './plant-charts';
+import { dosesPerDay, localStamp } from './plant-charts';
 
 const RANGES: { id: PlantReportRange; label: string }[] = [
   { id: 'day', label: 'Today' },
@@ -186,7 +186,7 @@ export class PlantPage {
       return {
         title,
         unit,
-        series: [{ name: title, points: points.map((p) => ({ x: p.at, y: p.value })) }],
+        series: [{ name: title, points: points.map((p) => ({ x: p.at, y: p.value, label: localStamp(p.at) })) }],
         bands: b,
         markers,
         domain,

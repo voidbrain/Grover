@@ -1,5 +1,5 @@
 import type { FeedView } from '@grover/contracts';
-import { dosesPerDay } from './plant-charts';
+import { dosesPerDay, localStamp } from './plant-charts';
 
 /** Local wall-clock instants, so these checks hold in any browser time zone. */
 const at = (day: number, hour: number, minute = 0) => new Date(2026, 10, day, hour, minute).getTime();
@@ -26,6 +26,10 @@ const feed = (over: Partial<FeedView>): FeedView => ({
 });
 
 describe('plant chart data', () => {
+  it('stamps a point with its local date and time', () => {
+    expect(localStamp(at(2, 7, 5))).toBe('2026-11-02 07:05');
+  });
+
   it('sums what finished feeds gave per local day and per tank, without water', () => {
     const feeds = [
       feed({ requestedAt: at(1, 8), ml: { water: 1400, grow: 10, micro: 6 } }),
