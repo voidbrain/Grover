@@ -1,6 +1,7 @@
-import { copyFileSync, constants, existsSync, mkdirSync, statSync } from 'node:fs';
+import { copyFileSync, constants, existsSync, mkdirSync, renameSync, rmSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { MIGRATIONS } from './db.ts';
 
 /**
  * Writes a consistent copy of the hub database to `file` with SQLite `VACUUM INTO`, safe while the hub runs.
@@ -23,7 +24,9 @@ export function backupDb(dbPath: string, file: string): string {
 
 /**
  * Restores a backup copy to `dbPath`, the file the hub opens (GROVER_DB).
- * Refuses a missing, empty or corrupt copy, and a `dbPath` that already holds a database: nothing is overwritten.
+ * Refuses a missing, empty or corrupt copy, a copy from no or a newer schema, and a `dbPath` that already holds a
+ * database or its WAL side files (SQLite would replay a leftover `-wal` into the restored copy): nothing is overwritten.
+ * The copy goes to a temporary file next to `dbPath` and is renamed into place, so a failed copy leaves no database.
  */
 export function restoreDb(copy: string, dbPath: string): string {
   const source = resolve(copy);
@@ -32,8 +35,18 @@ export function restoreDb(copy: string, dbPath: string): string {
   if (statSync(source).size === 0) throw new Error(`${source} is empty: choose another copy`);
   if (!isGroverDb(source)) throw new Error(`${source} is not a valid Grover database: choose another copy`);
   if (existsSync(target)) throw new Error(`${target} already exists: restore into a new data folder`);
+  for (const side of ['-wal', '-shm']) {
+    if (existsSync(target + side)) throw new Error(`${target + side} is left from the old database: move it aside`);
+  }
   mkdirSync(dirname(target), { recursive: true });
-  copyFileSync(source, target, constants.COPYFILE_EXCL);
+  const partial = `${target}.restoring`;
+  try {
+    copyFileSync(source, partial, constants.COPYFILE_EXCL);
+    if (existsSync(target)) throw new Error(`${target} already exists: restore into a new data folder`);
+    renameSync(partial, target);
+  } finally {
+    rmSync(partial, { force: true });
+  }
   return target;
 }
 
@@ -42,8 +55,8 @@ function isGroverDb(file: string): boolean {
   try {
     db = new DatabaseSync(file, { readOnly: true });
     const check = db.prepare('PRAGMA integrity_check').get() as { integrity_check: string };
-    const version = db.prepare('SELECT version FROM schema_version').get();
-    return check.integrity_check === 'ok' && version !== undefined;
+    const row = db.prepare('SELECT version FROM schema_version').get() as { version: number } | undefined;
+    return check.integrity_check === 'ok' && !!row && row.version >= 1 && row.version <= MIGRATIONS.length;
   } catch {
     return false;
   } finally {
