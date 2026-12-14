@@ -50,6 +50,12 @@ export class Language {
     return this.t('ago.d', { n: Math.round(s / 86_400) });
   }
 
+  /** A probe name that already says "shared", in either language (a hub-named "pH (shared)" stays once). */
+  saysShared(title: string): boolean {
+    const t = title.toLowerCase();
+    return t.includes(messages.it['tile.sharedWord']) || t.includes(messages.en['tile.sharedWord']);
+  }
+
   /** An operating mode's name: normal, silent, off. */
   mode(m: OperatingMode): string {
     return this.t(`mode.${m}`);

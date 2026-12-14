@@ -61,4 +61,23 @@ describe('Language', () => {
     );
     expect(l.time(new Date(2026, 10, 27, 14, 5, 9).getTime())).toBe('14:05:09');
   });
+
+  it('words how long ago, plant generations and shared probes in both languages (F-104-T02)', () => {
+    const l = TestBed.inject(Language);
+    expect(l.ago(null, 0)).toBe('mai');
+    expect(l.ago(0, 90_000)).toBe('2 min fa');
+    expect(l.ago(0, 3 * 86_400_000)).toBe('3 gg fa');
+    expect(l.generation(0)).toBe('da seme');
+    expect(l.generation(1)).toBe('1ª talea');
+    expect(l.saysShared('pH (condiviso)')).toBe(true);
+    expect(l.saysShared('pH (Shared)')).toBe(true);
+    expect(l.saysShared('pH')).toBe(false);
+    l.set('en');
+    expect(l.ago(null, 0)).toBe('never');
+    expect(l.ago(0, 90_000)).toBe('2 min ago');
+    expect(l.generation(0)).toBe('from seed');
+    expect(l.generation(2)).toBe('2nd cutting');
+    expect(l.generation(11)).toBe('11th cutting');
+    expect(l.mode('silent')).toBe('silent');
+  });
 });

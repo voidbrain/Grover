@@ -205,10 +205,10 @@
                   <p>
                     {{
                       lang.t('room.previewPh', {
-                        ec: pv.ec ?? '?',
-                        ecTo: pv.expected.ec ?? '?',
-                        ph: pv.ph ?? '?',
-                        phTo: pv.expected.ph ?? '?',
+                        ec: pv.ec === null ? '?' : lang.num(pv.ec),
+                        ecTo: pv.expected.ec === null ? '?' : lang.num(pv.expected.ec),
+                        ph: pv.ph === null ? '?' : lang.num(pv.ph),
+                        phTo: pv.expected.ph === null ? '?' : lang.num(pv.expected.ph),
                       })
                     }}
                     <span class="muted">{{ lang.t('room.expected') }}</span>
@@ -310,7 +310,7 @@
     <a [routerLink]="['/probes', t.probe.id]" class="probe-link">
       <span class="probe-name"
         >{{ t.title }}
-        @if (t.shared && !t.title.toLowerCase().includes(lang.t('tile.sharedWord'))) {
+        @if (t.shared && !lang.saysShared(t.title)) {
           <span class="muted"> {{ lang.t('tile.shared') }}</span>
         }
       </span>
@@ -323,7 +323,7 @@
       </span>
       <span class="probe-meta">
         @if (t.range) {
-          {{ lang.t('tile.target', { min: t.range.min, max: t.range.max }) }} ·
+          {{ lang.t('tile.target', { min: lang.num(t.range.min), max: lang.num(t.range.max) }) }} ·
         }
         {{ t.ago }}
         @if (t.health === 'low' || t.health === 'high' || t.health === 'stale') {

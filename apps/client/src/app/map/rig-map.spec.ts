@@ -47,7 +47,7 @@ describe('RigMap', () => {
     const grow = node('.node.tank', 'Grow');
     expect(grow.textContent).toContain('In esaurimento: riempi');
     expect(node('.node.tank', 'Micro').textContent).toContain('Nessuna pompa');
-    expect(el.querySelector('.node.mix')!.textContent).toContain('Inattiva');
+    expect(el.querySelector('.node.mix')!.textContent).toContain('Inattivo');
     expect(el.textContent).not.toContain('Low: refill');
   });
 

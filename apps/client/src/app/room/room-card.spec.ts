@@ -130,5 +130,6 @@ describe('RoomCard', () => {
     expect([...pumps.querySelectorAll('button')].some((b) => b.textContent!.trim() === 'Avvia')).toBe(true);
     expect(el.querySelector(`[data-testid="timer-${firstSwitch.id}"]`)!.textContent).toContain('1 h 30 min rimanenti');
     expect(el.textContent).not.toContain(' min left');
+    expect(el.textContent).toContain('Agente pi-1 online');
   });
 });

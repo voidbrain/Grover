@@ -201,7 +201,7 @@
   <div class="tile" [attr.data-health]="t.health">
     <a [routerLink]="['/probes', t.probe.id]" class="tile-name"
       >{{ t.title }}
-      @if (t.shared && !t.title.toLowerCase().includes(lang.t('tile.sharedWord'))) {
+      @if (t.shared && !lang.saysShared(t.title)) {
         <span class="hint">{{ lang.t('tile.shared') }}</span>
       }
     </a>
