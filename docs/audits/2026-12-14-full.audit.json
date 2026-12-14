@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "kind": "full",
+  "reviewed": "2026-12-14T07:44:44.000Z",
+  "baseline": "be2962bfd632cce72adb7a4b02beb34519ebff9f",
+  "report": "docs/audits/2026-12-14-full.md",
+  "areas": {
+    "code": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-14-full.md: lint, typecheck, check:conventions pass; no TODOs; store.ts:728 read limit (finding 1)",
+      "limits": "Read by risk; feeder, plant cycle and client editors through their tests"
+    },
+    "logic": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-14-full.md: Reading to outbox to MQTT to idempotent insert to API, probe page and MCP traced; finding 1 reproduced by script",
+      "limits": "Mock drivers only; no hardware"
+    },
+    "tests": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-14-full.md: npm test 202, test:client 52, e2e 4 pass; no skipped tests; coverage table read",
+      "limits": "Browser suite not in CI (F-009-T03); no test past the reading limit"
+    },
+    "documentation": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-14-full.md: README and DESIGN commands match scripts; DESIGN documents the 5000 cap; B-025 still open",
+      "limits": "Hardware guide not run on a Pi"
+    },
+    "harness": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-14-full.md: check-harness on v14.0.0 matches; check:rules, tooling, maintenance, backlog, integrations pass",
+      "limits": "Template content not reviewed"
+    },
+    "security": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-14-full.md: npm audit 0; only code-scanning #3 open (B-024); token hashing and topic ACL read; HTTP Host, Origin, JSON checks read; tailnet name in a public page (finding 2)",
+      "limits": "No penetration test; no live hub or tailnet"
+    },
+    "delivery": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-14-full.md: Main CI, Backlog views and 2026-12-14 Maintenance freshness green; build passes; arm64 agent job",
+      "limits": "No deploy to the Pi in this audit"
+    },
+    "backlog": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-14-full.md: 28 active records read against merged PRs; B-026, B-027 opened; F-033-T01 and B-024 stale states noted",
+      "limits": "Owner-held rig steps not re-checked with the owner"
+    }
+  },
+  "findings": [
+    {
+      "id": "grover-2026-12-14-1",
+      "text": "Probe readings past 5000 return the oldest ones: 30-day chart and grover_readings miss the newest days (B-026)",
+      "evidence": "apps/hub/src/store.ts"
+    },
+    {
+      "id": "grover-2026-12-14-2",
+      "text": "A real tailnet host name is committed in a public acceptance page (B-027)",
+      "evidence": "docs/acceptance/b-015-calendar-fields.md"
+    },
+    {
+      "id": "grover-2026-12-14-3",
+      "text": "F-033-T01 still planned although #115 to #118 merged its reconcile",
+      "evidence": "docs/work/tasks/F-033-T01.json"
+    },
+    {
+      "id": "grover-2026-12-14-4",
+      "text": "B-024: code-scanning #2 fixed; only #3 (owner dismissal) remains",
+      "evidence": "docs/work/records/B-024.md"
+    },
+    {
+      "id": "grover-2026-12-14-5",
+      "text": "Browser suite passes locally but runs in no CI workflow (F-009-T03)",
+      "evidence": "docs/work/tasks/F-009-T03.json"
+    }
+  ]
+}

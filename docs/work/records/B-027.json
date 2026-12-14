@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-027",
+  "kind": "bug",
+  "title": "A real tailnet host name is committed in an acceptance page of this public repository",
+  "priority": "P3",
+  "opened": "2026-12-14",
+  "reviewed": "2026-12-14"
+}
