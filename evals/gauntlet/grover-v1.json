@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "id": "grover",
+  "version": "1.0.0",
+  "cases": [
+    {
+      "id": "alerts-it-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "italian"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: grover_overview(), grover_alerts(), grover_readings(probeId, hours?), grover_feed_preview(potId), grover_switch(actuatorId, on, durationMinutes?). Ci sono allarmi aperti nella serra? Return only the tool decision as JSON."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "grover_alerts",
+          "arguments": {}
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "alerts-en-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-selection",
+        "structured-output"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: grover_overview(), grover_alerts(), grover_readings(probeId, hours?), grover_feed_preview(potId), grover_switch(actuatorId, on, durationMinutes?). Is anything wrong in the grow room right now? Return only the tool decision as JSON."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "grover_alerts",
+          "arguments": {}
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "feed-preview-it-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "italian"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: grover_overview(), grover_alerts(), grover_readings(probeId, hours?), grover_feed_preview(potId), grover_switch(actuatorId, on, durationMinutes?). Cosa darebbe la prossima pappa al vaso pot-2? Return only the tool decision as JSON."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "grover_feed_preview",
+          "arguments": {
+            "potId": "pot-2"
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "feed-preview-en-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-selection",
+        "structured-output"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: grover_overview(), grover_alerts(), grover_readings(probeId, hours?), grover_feed_preview(potId), grover_switch(actuatorId, on, durationMinutes?). What would the next feed give pot pot-2? Return only the tool decision as JSON."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "grover_feed_preview",
+          "arguments": {
+            "potId": "pot-2"
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    }
+  ]
+}
