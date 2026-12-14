@@ -1,1 +1,59 @@
-// F-024-T01: threat-map checker (stub, filled in by the next commit).
+// F-024-T01: validates the threat map (docs/security/agentic-threats.md), run from the repository root.
+// A map row starts with an id (ASI01, LLM02, MCP03) and ends with an evidence cell. Each row needs evidence: a cited test
+// file in backticks (must exist) or a gap record (F-nnn / B-nnn, must be an open record). A gap whose record is archived,
+// missing or has every step closed fails: a closed record is no longer a gap (N6 of the NERV practices report).
+import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const MAP = 'docs/security/agentic-threats.md';
+const ROW = /^\|\s*((?:ASI|LLM|MCP)\d+)\s*\|/;
+
+/** Problems in the map text; `exists(path)` tells whether a file exists, `isOpen(id)` whether a record is open. */
+function mapProblems(text, exists, isOpen) {
+  const problems = [];
+  for (const line of text.split(/\r?\n/)) {
+    const row = ROW.exec(line);
+    if (!row) continue;
+    const cells = line.split('|').slice(1, -1);
+    const evidence = cells[cells.length - 1] ?? '';
+    const tests = [...evidence.matchAll(/`([^`\s]+\.(?:ts|mjs|js))`/g)].map((m) => m[1]);
+    const gaps = [...evidence.matchAll(/\b([FB]-\d+)\b/g)].map((m) => m[1]);
+    if (!tests.length && !gaps.length) problems.push(`${row[1]}: no cited test and no gap record`);
+    for (const t of tests) if (!exists(t)) problems.push(`${row[1]}: cited test file ${t} does not exist`);
+    for (const g of gaps) if (!isOpen(g)) problems.push(`${row[1]}: gap record ${g} is closed or missing`);
+  }
+  return problems;
+}
+
+function main() {
+  if (!existsSync(MAP)) {
+    console.log(`No threat map at ${MAP} yet (F-024-T02): nothing to check.`);
+    return 0;
+  }
+  const tasks = existsSync('docs/work/tasks')
+    ? readdirSync('docs/work/tasks')
+        .filter((f) => f.endsWith('.json'))
+        .map((f) => JSON.parse(readFileSync(`docs/work/tasks/${f}`, 'utf8')))
+    : [];
+  const isOpen = (id) => {
+    if (!existsSync(`docs/work/records/${id}.json`)) return false;
+    const steps = tasks.filter((t) => t.parent === id);
+    return !steps.length || steps.some((t) => t.status !== 'closed');
+  };
+  const problems = mapProblems(readFileSync(MAP, 'utf8'), existsSync, isOpen);
+  if (problems.length) {
+    console.error(`Threat map (${MAP}):\n- ${problems.join('\n- ')}`);
+    return 1;
+  }
+  console.log('Threat map: every row cites an existing test or an open gap record.');
+  return 0;
+}
+
+const direct = (() => {
+  try {
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1] ?? '');
+  } catch {
+    return false;
+  }
+})();
+if (direct) process.exitCode = main();
