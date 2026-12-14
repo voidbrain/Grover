@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { TIMER_PROTOCOL } from '@grover/contracts';
 import { AgentLink, AgentOffline } from '../src/agents.ts';
 import { Alerts } from '../src/alerts.ts';
 import { Commands, Refused } from '../src/commands.ts';
@@ -176,8 +177,8 @@ test('a revert the mode refuses closes the timer with the reason', async () => {
   assert.equal(r.store.getTimer(1).outcome, 'not reverted: room is off');
 });
 
-// F-032-T01: the agent acts on window edges and knows nothing of timers, so while a timer is open the hub withholds
-// that actuator's schedules from the config it publishes. The real AgentLink, a fake broker and a fake command path.
+// F-032-T01: the config carries the open timers (protocol 7), republished whenever one opens or closes, and before
+// the command that closes one. The real AgentLink, a fake broker and a fake command path.
 function configRig() {
   const store = new Store(openDb(':memory:'));
   seedDemo(store, 'pi-1');
@@ -185,11 +186,12 @@ function configRig() {
   const bus = new Bus();
   const link = new AgentLink(store, bus, { timezone: 'UTC', commandTimeoutMs: 1000 });
   const log: string[] = [];
-  const published: { schedules: { id: string; target: { type: string; actuatorId?: string } }[] }[] = [];
+  const published: { timers: { actuatorId: string; until: number }[]; schedules: unknown[] }[] = [];
   (link as unknown as { broker: unknown }).broker = {
-    publish: (p: { payload: Buffer }) => {
+    publish: (p: { payload: Buffer }, done: () => void) => {
       log.push('config');
       published.push(JSON.parse(p.payload.toString()));
+      done();
     },
   };
   link.command = (async () => {
@@ -203,41 +205,67 @@ function configRig() {
     schedules: (roomId) => store.roomSchedules(roomId),
     now: () => clock.now,
   });
-  const fanSchedules = () =>
-    published.at(-1)!.schedules.filter((s) => s.target.type === 'actuator' && s.target.actuatorId === 'fan').length;
-  return { store, clock, log, published, commands, timers, fanSchedules };
+  const sent = () => published.at(-1)!.timers;
+  return { store, clock, log, published, commands, timers, sent };
 }
 
-test('while a timer is open the agent gets no schedule for that actuator, and the schedule returns when it closes', async () => {
+test('the config carries an open timer with its due time, and drops it once the timer is closed', async () => {
   const r = configRig();
   r.commands.setMode('grow-1', 'normal'); // publishes the plain config
-  const others = r.published.at(-1)!.schedules.filter((s) => !(s.target.actuatorId === 'fan')).length;
-  assert.equal(r.fanSchedules(), 1, 'the demo fan has its window');
+  const schedules = r.published.at(-1)!.schedules.length;
   await r.commands.switch('fan', false, 'mcp', 120);
-  assert.equal(r.fanSchedules(), 0, 'withheld: the window edge inside the timed period cannot switch it');
-  assert.equal(r.published.at(-1)!.schedules.length, others, 'every other schedule is kept');
-  assert.deepEqual(r.log.slice(-2), ['config', 'command'], 'the agent hears it before the switch');
-  // The revert still follows the schedule: the hub reads the full schedules, not the withheld ones.
+  assert.deepEqual(r.sent(), [{ actuatorId: 'fan', until: r.clock.now + 120 * MIN }]);
+  assert.equal(r.published.at(-1)!.schedules.length, schedules, 'every schedule is still sent');
+  assert.deepEqual(r.log.slice(-2), ['config', 'command'], 'the agent hears of the timer before the switch');
   r.clock.now += 120 * MIN;
   await r.timers.check();
-  assert.equal(r.fanSchedules(), 1, 'back once the timer is closed');
+  assert.deepEqual(r.sent(), [], 'gone once reverted');
   assert.equal(r.store.getTimer(1).outcome, 'reverted: on');
 });
 
-test('Stop all, a mode change and a later switch give the schedule back before they act', async () => {
+test('Stop all, a mode change and a later switch drop the timer from the config before they act', async () => {
   const r = configRig();
   r.commands.setMode('grow-1', 'normal');
   await r.commands.switch('fan', false, 'mcp', 120);
-  assert.equal(r.fanSchedules(), 0);
   await r.commands.switch('fan', true, 'manual');
-  assert.equal(r.fanSchedules(), 1, 'a later switch cancels the timer');
-  assert.deepEqual(r.log.slice(-2), ['config', 'command'], 'the schedule comes back before the manual switch');
+  assert.deepEqual(r.sent(), [], 'a later switch cancels the timer');
+  assert.deepEqual(r.log.slice(-2), ['config', 'command'], 'the config comes before the manual switch');
   await r.commands.switch('fan', false, 'mcp', 120);
   await r.commands.stopAll('grow-1', 'manual');
-  assert.equal(r.fanSchedules(), 1, 'Stop all cancels it');
+  assert.deepEqual(r.sent(), [], 'Stop all cancels it');
+  assert.deepEqual(r.log.slice(-2), ['config', 'command']);
   await r.commands.switch('fan', false, 'mcp', 120);
   r.commands.setMode('grow-1', 'silent');
-  assert.equal(r.fanSchedules(), 1, 'a mode change cancels it');
+  assert.deepEqual(r.sent(), [], 'a mode change cancels it');
+});
+
+test('a timed switch is refused while the agent runs a protocol older than the timer one, with what to do', async () => {
+  const r = configRig();
+  r.store.issueAgentToken('pi-1'); // the agent's row, where its status is kept
+  const status = (protocol: number) =>
+    r.store.recordAgentStatus('pi-1', {
+      state: 'online',
+      protocol,
+      version: 't',
+      configHash: null,
+      mode: 'normal',
+      active: [],
+      feed: null,
+      queued: 0,
+      at: r.clock.now,
+    });
+  status(TIMER_PROTOCOL - 1);
+  await assert.rejects(r.commands.switch('fan', false, 'mcp', 120), (e: Error) => {
+    assert.ok(e instanceof Refused);
+    assert.match(e.message, /too old for a timed switch.*update it/);
+    return true;
+  });
+  assert.equal(r.store.openTimers().length, 0, 'no timer recorded');
+  await r.commands.switch('fan', false, 'manual');
+  assert.equal(r.log.at(-1), 'command', 'a plain switch still goes through');
+  status(TIMER_PROTOCOL);
+  await r.commands.switch('fan', false, 'mcp', 120);
+  assert.equal(r.store.openTimers().length, 1);
 });
 
 test('a pump never takes a duration, and a timer lasts 1 minute to 24 hours', async () => {

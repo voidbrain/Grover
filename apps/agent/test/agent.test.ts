@@ -531,3 +531,138 @@ for (const [name, protocol] of [
     assert.equal(faults[0]!.type === 'fault' && faults[0]!.subject, 'config');
   });
 }
+
+// F-032-T01: the config carries the open timers (protocol 7). A timer holds its actuator across its schedule edges;
+// opening or closing one touches only its actuator; a command right after the config that closed a timer is the last
+// word; past its due time with no hub to revert it, the actuator catches up to its schedules.
+function timerRig() {
+  const clock = { t: Date.parse('2026-06-01T07:00:00Z') };
+  const sw = (id: string, kind: Actuator['kind']): Actuator => ({ ...pump(id, kind), maxRunMs: 0, mlPerSecond: null });
+  const win = (id: string, actuatorId: string) => ({
+    id,
+    roomId: 'r',
+    name: id,
+    enabled: true,
+    target: { type: 'actuator' as const, actuatorId },
+    rule: { kind: 'window' as const, from: '08:00', to: '20:00' },
+  });
+  const config = (timers: { actuatorId: string; until: number }[] = []) =>
+    AgentConfig.parse({
+      protocol: PROTOCOL_VERSION,
+      agentId: 'pi-1',
+      roomId: 'r',
+      timezone: 'UTC',
+      issuedAt: 1,
+      mode: 'normal',
+      probes: [],
+      actuators: [sw('fan', 'fan'), sw('light', 'light')],
+      schedules: [win('w-fan', 'fan'), win('w-light', 'light')],
+      timers,
+    });
+  const deliver = (agent: Agent, topic: 'config' | 'commands', body: unknown) =>
+    (agent as unknown as { onMessage(t: string, p: string): Promise<void> }).onMessage(
+      `grover/agents/pi-1/${topic}`,
+      JSON.stringify(body),
+    );
+  const command = (body: object) => ({ id: crypto.randomUUID(), source: 'manual', ...body });
+  const at = (hhmm: string) => Date.parse(`2026-06-01T${hhmm}:00Z`);
+  return { clock, config, deliver, command, at };
+}
+
+async function timerAgent(r: ReturnType<typeof timerRig>, drivers: MockDrivers) {
+  const agent = await agentWith(r.config(), drivers, () => r.clock.t);
+  // As over MQTT: the first config the hub sends, so later ones are compared with it.
+  await r.deliver(agent, 'config', { ...r.config(), issuedAt: 2 });
+  return agent;
+}
+
+test('an open timer holds its switch across a window edge, and the timer config leaves the other switches alone (F-032)', async () => {
+  const r = timerRig();
+  r.clock.t = r.at('09:00');
+  const drivers = new MockDrivers();
+  const agent = await timerAgent(r, drivers);
+  try {
+    assert.equal(drivers.states.get('light'), true, 'the light window is on');
+    await r.deliver(agent, 'commands', r.command({ kind: 'switch', actuatorId: 'light', on: false }));
+    await r.deliver(agent, 'commands', r.command({ kind: 'switch', actuatorId: 'fan', on: false }));
+    await r.deliver(agent, 'config', r.config([{ actuatorId: 'fan', until: r.at('21:00') }]));
+    assert.equal(drivers.states.get('light'), false, 'opening the fan timer did not switch the light back on');
+    assert.equal(drivers.states.get('fan'), false, 'nor the fan');
+    r.clock.t = r.at('20:00');
+    await agent.tick();
+    r.clock.t = r.at('20:30');
+    await r.deliver(agent, 'commands', r.command({ kind: 'switch', actuatorId: 'fan', on: true }));
+    await agent.tick();
+    assert.equal(drivers.states.get('fan'), true, 'the 20:00 edge did not act on the timed fan');
+    await r.deliver(agent, 'config', r.config()); // the hub closed it (cancelled)
+    assert.equal(drivers.states.get('fan'), true, 'closing the timer does not switch the fan: the hub decides that');
+    assert.equal(drivers.states.get('light'), false, 'nor the light');
+  } finally {
+    await agent.stop();
+  }
+});
+
+for (const [name, body] of [
+  ['a manual switch-off', { kind: 'switch', actuatorId: 'fan', on: false }],
+  ['Stop all', { kind: 'stop_all' }],
+] as const) {
+  test(`${name} right after the config that closes a timer is the last word (F-032)`, async () => {
+    const r = timerRig();
+    r.clock.t = r.at('07:00');
+    const drivers = new MockDrivers();
+    const agent = await timerAgent(r, drivers);
+    try {
+      // Timed off from 07:00 to 09:00, across the 08:00 edge; at 08:30 the owner cancels it.
+      await r.deliver(agent, 'config', r.config([{ actuatorId: 'fan', until: r.at('09:00') }]));
+      r.clock.t = r.at('08:30');
+      await agent.tick();
+      assert.equal(drivers.states.get('fan'), false, 'held off across the edge');
+      // Back to back, as MQTT delivers them: the config first (the hub publishes it before the command).
+      await Promise.all([r.deliver(agent, 'config', r.config()), r.deliver(agent, 'commands', r.command(body))]);
+      await agent.tick();
+      assert.equal(drivers.states.get('fan'), false, 'no window catch-up undid the command');
+      if (body.kind === 'stop_all')
+        assert.equal(drivers.states.get('light'), false, 'Stop all holds for the light too');
+    } finally {
+      await agent.stop();
+    }
+  });
+}
+
+test('past its due time with no hub to revert it, the timed switch catches up to its window (F-032)', async () => {
+  const r = timerRig();
+  r.clock.t = r.at('07:00');
+  const drivers = new MockDrivers();
+  const agent = await timerAgent(r, drivers);
+  try {
+    await r.deliver(agent, 'config', r.config([{ actuatorId: 'fan', until: r.at('09:00') }]));
+    r.clock.t = r.at('08:30');
+    await agent.tick();
+    assert.equal(drivers.states.get('fan'), false, 'held');
+    assert.equal(drivers.states.get('light'), true, 'the light window is not held');
+    r.clock.t = r.at('09:01');
+    await agent.tick();
+    assert.equal(drivers.states.get('fan'), true, 'due: back to its window');
+  } finally {
+    await agent.stop();
+  }
+});
+
+test('a command right after a config runs after that config is applied: its window catch-up cannot undo it (F-032)', async () => {
+  const r = timerRig();
+  r.clock.t = r.at('09:00');
+  const drivers = new MockDrivers();
+  const agent = await timerAgent(r, drivers);
+  try {
+    await r.deliver(agent, 'commands', r.command({ kind: 'switch', actuatorId: 'fan', on: false }));
+    const edited = r.config();
+    edited.schedules[0]!.rule = { kind: 'window', from: '08:00', to: '21:00' };
+    await Promise.all([
+      r.deliver(agent, 'config', edited),
+      r.deliver(agent, 'commands', r.command({ kind: 'switch', actuatorId: 'fan', on: false })),
+    ]);
+    assert.equal(drivers.states.get('fan'), false, 'the edited window caught up first, then the switch');
+  } finally {
+    await agent.stop();
+  }
+});
