@@ -38,5 +38,11 @@
   "category": "docs",
   "areas": [
     "alerts"
+  ],
+  "prs": [
+    {
+      "pr": 154,
+      "note": "record"
+    }
   ]
 }
