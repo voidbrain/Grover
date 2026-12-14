@@ -1,11 +1,13 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { BxAlert } from '@voidbrain/bricks/components';
 import { Hub } from './hub';
 import type { Lang } from './i18n';
 import { Language } from './language';
+import { Notices, whenText } from './nerv-notice';
 
 @Component({
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, BxAlert],
   selector: 'gr-root',
   template: `
     <a class="skip" href="#main">{{ i18n.t('shell.skip') }}</a>
@@ -34,6 +36,16 @@ import { Language } from './language';
         {{ hub.connected() ? i18n.t('shell.live') : i18n.t('shell.offline') }}
       </span>
     </header>
+    @if (hub.snapshot()?.nerv; as nerv) {
+      @if (nerv.silent && nerv.lastReadAt !== null) {
+        <bx-alert class="nerv" tone="warn" announce="polite">
+          {{ i18n.t('nerv.silent', { when: when(nerv.lastReadAt) }) }} {{ i18n.t('nerv.silentHint') }}
+          @if (notices.permission() === 'default') {
+            <button type="button" class="ghost small" (click)="notices.enable()">{{ i18n.t('nerv.enable') }}</button>
+          }
+        </bx-alert>
+      }
+    }
     @if (hub.lastError(); as err) {
       <div class="alert" role="alert">
         <span>{{ err }}</span>
@@ -100,6 +112,10 @@ import { Language } from './language';
         background: color-mix(in srgb, var(--bx-warn) 22%, transparent);
       }
     }
+    bx-alert.nerv {
+      display: block;
+      margin-bottom: var(--bx-space-4);
+    }
     .alert {
       display: flex;
       justify-content: space-between;
@@ -119,5 +135,9 @@ import { Language } from './language';
 export class App {
   protected readonly hub = inject(Hub);
   protected readonly i18n = inject(Language);
+  protected readonly notices = inject(Notices);
   protected readonly langs: readonly Lang[] = ['it', 'en'];
+  protected when(ms: number): string {
+    return whenText(ms, this.i18n);
+  }
 }

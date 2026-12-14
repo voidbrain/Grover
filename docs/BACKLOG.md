@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `bda4259`. Reconciliation sweep: PRs #126–#129 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 76.5 h agent + 11.5 h owner across 67 open steps of 26 features and 4 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 76 h agent + 11.5 h owner across 68 open steps of 26 features and 4 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -288,9 +288,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 3.5 h agent + 0.25 h owner | `nerv:F-122-T02` | — | 🤖 | ⏳ 🧑‍🔧 | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 3 h agent + 0.25 h owner | `nerv:F-122-T02` | — | 🤖 | ⏳ 🧑‍🔧 | — |
 
-💻 **→** Next: F-008-T05 — Tell the owner when NERV stops reading alerts (Planned).
+💻 **→** Next: F-008-T05 — Tell the owner when NERV stops reading alerts (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -302,10 +302,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-008-t05"></a>F-008-T05 — Tell the owner when NERV stops reading alerts | — | 0 h | 3 h | Planned | — | — | alerts | 🤖 | [PR #126](https://github.com/voidbrain/Grover/pull/126) record |
-| 🟢 Small | <a id="f-008-t06"></a>F-008-T06 — Probe alerts carry context.probeKind | — | 0 h | 0.5 h | Planned | — | — | alerts | 🤖 | [PR #126](https://github.com/voidbrain/Grover/pull/126) record |
+| 🟢 Small | <a id="f-008-t05"></a>F-008-T05 — Tell the owner when NERV stops reading alerts | 3 h | 0 h | 0 h | Implemented; verification pending | — | [F-008-T07](#f-008-t07) | alerts | 🤖 | [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature |
+| 🟢 Small | <a id="f-008-t06"></a>F-008-T06 — Probe alerts carry context.probeKind | 0.5 h | 0 h | 0 h | Implemented; verification pending | — | — | alerts | 🤖 | [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature |
 | 🟢 Small | <a id="f-008-t03"></a>F-008-T03 — Owner sees a Grover alert delivered by NERV (waits on nerv:F-122-T02) | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | `nerv:F-122-T02` | — | alerts | ⏳ 🧑‍🔧 | — |
-| 🟡 Medium | **Total** | 3 h (3 of 6 steps) | 0 h (0 of 6 steps recorded) | 3.5 h agent + 0.25 h owner | 3 of 6 completed | | | | | |
+| 🟡 Medium | <a id="f-008-t07"></a>F-008-T07 — Notify the owner with Grover closed (Web Push) | — | 0 h | 3 h | Planned | [F-008-T05](#f-008-t05) | — | alerts | ⏳ 🤖 | [PR #140](https://github.com/voidbrain/Grover/pull/140) record |
+| 🟡 Medium | **Total** | 6.5 h (5 of 7 steps) | 0 h (0 of 7 steps recorded) | 3 h agent + 0.25 h owner | 3 of 7 completed | | | | | |
 
 <details><summary>Done steps (3)</summary>
 
@@ -324,7 +325,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-008-T01: [PR #17](https://github.com/voidbrain/Grover/pull/17) implementation · F-008-T02: [PR #35](https://github.com/voidbrain/Grover/pull/35) feature · F-008-T04: [PR #53](https://github.com/voidbrain/Grover/pull/53) feature · F-008-T05: [PR #126](https://github.com/voidbrain/Grover/pull/126) record · F-008-T06: [PR #126](https://github.com/voidbrain/Grover/pull/126) record. — |
+| PR / evidence | Steps: F-008-T01: [PR #17](https://github.com/voidbrain/Grover/pull/17) implementation · F-008-T02: [PR #35](https://github.com/voidbrain/Grover/pull/35) feature · F-008-T04: [PR #53](https://github.com/voidbrain/Grover/pull/53) feature · F-008-T05: [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature · F-008-T06: [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature · F-008-T07: [PR #140](https://github.com/voidbrain/Grover/pull/140) record. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-24 |

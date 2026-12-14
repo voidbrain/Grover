@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, Service, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { Notices } from './nerv-notice';
 import type {
   Actuation,
   Actuator,
@@ -16,6 +17,7 @@ import type {
   Alert,
   FeedView,
   LiveEvent,
+  NervWatchView,
   OperatingMode,
   Phase,
   Pot,
@@ -63,6 +65,8 @@ export interface Snapshot {
   agents: AgentView[];
   latest: Reading[];
   alerts: Alert[];
+  /** Whether NERV reads the alerts (F-008-T05); absent in a snapshot cached before it. */
+  nerv?: NervWatchView;
   timers?: SwitchTimerView[];
   feeds: FeedView[];
   /** The phase each pot is fed for: its plant's own, or the tent's (null: none). */
@@ -91,6 +95,7 @@ function readCache(): Snapshot | null {
 @Service()
 export class Hub {
   private readonly http = inject(HttpClient);
+  private readonly notices = inject(Notices);
   private socket: WebSocket | null = null;
   private retry: ReturnType<typeof setTimeout> | null = null;
 
@@ -190,6 +195,10 @@ export class Hub {
         break;
       case 'fault':
         this.lastError.set(`${ev.subject}: ${ev.message}`);
+        break;
+      case 'nerv':
+        this.snapshot.set({ ...snap, nerv: ev.watch });
+        if (ev.notice) void this.notices.show(ev.notice);
         break;
     }
   }
