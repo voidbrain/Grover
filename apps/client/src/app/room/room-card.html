@@ -2,14 +2,16 @@
 <section class="room" [attr.aria-labelledby]="'room-' + r.id">
   <header class="room-head">
     <div>
-      <h2 [id]="'room-' + r.id">{{ r.name }} <a class="map-link" [routerLink]="['/rooms', r.id, 'map']">Map</a></h2>
+      <h2 [id]="'room-' + r.id">
+        {{ r.name }} <a class="map-link" [routerLink]="['/rooms', r.id, 'map']">{{ lang.t('room.map') }}</a>
+      </h2>
       <p class="meta">
         @if (r.phase) {
-          {{ r.phase.phase.name }} · day {{ r.phase.day }}
+          {{ lang.t('room.phaseDay', { phase: r.phase.phase.name, day: r.phase.day }) }}
         } @else {
-          No active grow calendar
+          {{ lang.t('room.noCalendar') }}
         }
-        · auto-feed {{ r.autoFeed ? 'on' : 'off' }}
+        · {{ lang.t(r.autoFeed ? 'room.autoFeedOn' : 'room.autoFeedOff') }}
       </p>
       @if (lightLabel(); as l) {
         <p class="meta">{{ l }}</p>
@@ -20,7 +22,7 @@
     </div>
     <div class="room-actions">
       <fieldset class="segmented" [disabled]="!online() || busy('room:' + r.id)">
-        <legend class="sr-only">Operating mode</legend>
+        <legend class="sr-only">{{ lang.t('room.mode') }}</legend>
         @for (m of modes; track m) {
           <label [class.selected]="r.mode === m">
             <input
@@ -30,18 +32,18 @@
               [checked]="r.mode === m"
               (change)="hub.setMode(r.id, m)"
             />
-            {{ m }}
+            {{ lang.mode(m) }}
           </label>
         }
       </fieldset>
       <button type="button" class="danger" [disabled]="!online() || busy('room:' + r.id)" (click)="hub.stop(r.id)">
-        Stop all
+        {{ lang.t('room.stopAll') }}
       </button>
     </div>
   </header>
 
   @if (alerts().length) {
-    <ul class="alerts" aria-label="Alerts">
+    <ul class="alerts" [attr.aria-label]="lang.t('room.alerts')">
       @for (a of alerts(); track a.key) {
         <li [attr.data-level]="a.level">{{ a.message }}</li>
       }
@@ -50,7 +52,7 @@
 
   @if (tentTiles().length) {
     <section aria-labelledby="tent-{{ r.id }}">
-      <h3 id="tent-{{ r.id }}">Tent</h3>
+      <h3 id="tent-{{ r.id }}">{{ lang.t('room.tent') }}</h3>
       <ul class="tiles">
         @for (t of tentTiles(); track t.probe.id) {
           <ng-container *ngTemplateOutlet="tileTpl; context: { $implicit: t }" />
@@ -61,7 +63,7 @@
 
   @if (tankTiles().length) {
     <section aria-labelledby="tanks-{{ r.id }}">
-      <h3 id="tanks-{{ r.id }}">Tanks</h3>
+      <h3 id="tanks-{{ r.id }}">{{ lang.t('room.tanks') }}</h3>
       <ul class="tanks">
         @for (t of tankTiles(); track t.probe.id) {
           <li class="tank" [class.low]="t.low">
@@ -74,13 +76,13 @@
               >
               <span class="tank-value">
                 @if (t.value !== undefined) {
-                  {{ t.value | number: '1.0-1' }}<small>{{ t.unit }}</small>
+                  {{ lang.num(t.value, 1) }}<small>{{ t.unit }}</small>
                 } @else {
                   —
                 }
               </span>
               @if (t.low) {
-                <strong>Low: refill</strong>
+                <strong>{{ lang.t('room.lowRefill') }}</strong>
               }
             </a>
           </li>
@@ -91,16 +93,16 @@
 
   @if (pots().length) {
     <section aria-labelledby="pots-{{ r.id }}">
-      <h3 id="pots-{{ r.id }}">Pots</h3>
+      <h3 id="pots-{{ r.id }}">{{ lang.t('room.pots') }}</h3>
       <ul class="pots">
         @for (p of pots(); track p.pot.id) {
           <li class="pot">
             <div class="pot-head">
               <h4>{{ p.pot.name }}</h4>
               @if (p.loop) {
-                <span class="loop" [class.on]="hub.active().has(p.loop.id)"
-                  >loop {{ hub.active().has(p.loop.id) ? 'on' : 'off' }}</span
-                >
+                <span class="loop" [class.on]="hub.active().has(p.loop.id)">{{
+                  lang.t(hub.active().has(p.loop.id) ? 'room.loopOn' : 'room.loopOff')
+                }}</span>
               }
             </div>
             @for (pl of p.plants; track pl.id) {
@@ -119,7 +121,7 @@
                     [disabled]="!hub.connected() || busy('plant:' + pl.id)"
                     (click)="bloom(pl.id, pl.name)"
                   >
-                    Switch to bloom
+                    {{ lang.t('room.bloom') }}
                   </button>
                 }
                 @if (pl.canFlush) {
@@ -129,7 +131,7 @@
                     [disabled]="!hub.connected() || busy('plant:' + pl.id)"
                     (click)="flush(pl.id, pl.name)"
                   >
-                    Start flush
+                    {{ lang.t('room.flush') }}
                   </button>
                 }
                 <button
@@ -138,7 +140,7 @@
                   [disabled]="!hub.connected() || busy('plant:' + pl.id)"
                   (click)="cuttings(pl.id, pl.name)"
                 >
-                  Take cuttings
+                  {{ lang.t('room.cuttings') }}
                 </button>
                 <button
                   type="button"
@@ -146,7 +148,7 @@
                   [disabled]="!hub.connected() || busy('plant:' + pl.id)"
                   (click)="harvest(pl.id, pl.name)"
                 >
-                  Harvest
+                  {{ lang.t('room.harvest') }}
                 </button>
                 <button
                   type="button"
@@ -154,13 +156,15 @@
                   [disabled]="!hub.connected() || busy('plant:' + pl.id)"
                   (click)="endPlant(pl.id, pl.name)"
                 >
-                  End
+                  {{ lang.t('room.end') }}
                 </button>
               </div>
             } @empty {
               @if (nursery().length) {
                 <div class="pot-actions">
-                  <label class="sr-only" [for]="'place-' + p.pot.id">Plant to place in {{ p.pot.name }}</label>
+                  <label class="sr-only" [for]="'place-' + p.pot.id">{{
+                    lang.t('room.placeLabel', { pot: p.pot.name })
+                  }}</label>
                   <select [id]="'place-' + p.pot.id" (change)="choose(p.pot.id, $any($event.target).value)">
                     @for (n of nursery(); track n.id) {
                       <option [value]="n.id">{{ n.name }}</option>
@@ -172,11 +176,11 @@
                     [disabled]="!hub.connected() || busy('pot:' + p.pot.id)"
                     (click)="place(p.pot)"
                   >
-                    Place in pot
+                    {{ lang.t('room.place') }}
                   </button>
                 </div>
               } @else {
-                <p class="muted">Empty. No plant is growing elsewhere to place here.</p>
+                <p class="muted">{{ lang.t('room.emptyNoPlant') }}</p>
               }
             }
             @if (p.phaseLabel) {
@@ -193,19 +197,27 @@
             @if (previews()[p.pot.id]; as pv) {
               <div class="preview" role="status">
                 @if (pv === 'loading') {
-                  Working out the batch…
+                  {{ lang.t('room.previewLoading') }}
                 } @else if (pv.ok) {
-                  <p>{{ pv.batchLiters }} L: {{ previewLines(pv).join(' · ') }}</p>
                   <p>
-                    EC {{ pv.ec ?? '?' }} → {{ pv.expected.ec ?? '?' }} · pH {{ pv.ph ?? '?' }} →
-                    {{ pv.expected.ph ?? '?' }}
-                    <span class="muted">(expected)</span>
+                    {{ lang.t('room.previewBatch', { liters: lang.num(pv.batchLiters), lines: previewLines(pv).join(' · ') }) }}
+                  </p>
+                  <p>
+                    {{
+                      lang.t('room.previewPh', {
+                        ec: pv.ec ?? '?',
+                        ecTo: pv.expected.ec ?? '?',
+                        ph: pv.ph ?? '?',
+                        phTo: pv.expected.ph ?? '?',
+                      })
+                    }}
+                    <span class="muted">{{ lang.t('room.expected') }}</span>
                   </p>
                   @for (n of pv.notes; track $index) {
                     <p class="muted">{{ n }}</p>
                   }
                 } @else {
-                  <p>Would be refused: {{ pv.reason }}</p>
+                  <p>{{ lang.t('room.refused', { reason: pv.reason }) }}</p>
                 }
               </div>
             }
@@ -217,7 +229,7 @@
                   [disabled]="!hub.connected()"
                   (click)="previews()[p.pot.id] ? closePreview(p.pot) : preview(p.pot)"
                 >
-                  {{ previews()[p.pot.id] ? 'Hide preview' : 'Preview feed' }}
+                  {{ lang.t(previews()[p.pot.id] ? 'room.hidePreview' : 'room.preview') }}
                 </button>
                 <button
                   type="button"
@@ -225,10 +237,10 @@
                   [disabled]="!canAct() || feedRunning() || busy('feed:' + p.pot.id)"
                   (click)="feed(p.pot)"
                 >
-                  Feed now
+                  {{ lang.t('room.feedNow') }}
                 </button>
               } @else {
-                <span class="muted">No feed pump: add a transfer pump to this pot in Setup.</span>
+                <span class="muted">{{ lang.t('room.noFeedPump') }}</span>
               }
             </div>
           </li>
@@ -238,8 +250,8 @@
   }
 
   <div class="controls">
-    <section aria-label="Switches">
-      <h3>Switches</h3>
+    <section [attr.aria-label]="lang.t('room.switches')">
+      <h3>{{ lang.t('room.switches') }}</h3>
       <ul class="list">
         @for (a of switches(); track a.id) {
           <li>
@@ -252,10 +264,10 @@
                     type="button"
                     class="ghost small"
                     [disabled]="busy('timer:' + a.id)"
-                    [attr.aria-label]="'Cancel timer for ' + a.name"
+                    [attr.aria-label]="lang.t('room.cancelTimer', { name: a.name })"
                     (click)="hub.cancelTimer(a.id)"
                   >
-                    Cancel
+                    {{ lang.t('room.cancel') }}
                   </button>
                 </span>
               }
@@ -268,25 +280,25 @@
               [disabled]="!online() || busy('act:' + a.id) || (!hub.active().has(a.id) && !canSwitchOn(a))"
               (click)="hub.switch(a.id, !hub.active().has(a.id))"
             >
-              <span class="sr-only">{{ a.name }}</span>{{ hub.active().has(a.id) ? 'On' : 'Off' }}
+              <span class="sr-only">{{ a.name }}</span>{{ lang.t(hub.active().has(a.id) ? 'toggle.on' : 'toggle.off') }}
             </button>
           </li>
         } @empty {
-          <li class="empty">None.</li>
+          <li class="empty">{{ lang.t('room.none') }}</li>
         }
       </ul>
     </section>
 
-    <section aria-label="Pumps">
-      <h3>Pumps, by hand</h3>
-      <p class="muted">Supply pumps fill the mixing tank: a feed will not start until it is empty again.</p>
+    <section [attr.aria-label]="lang.t('room.pumps')">
+      <h3>{{ lang.t('room.pumpsHand') }}</h3>
+      <p class="muted">{{ lang.t('room.pumpsHint') }}</p>
       <ul class="list">
         @for (a of pumps(); track a.id) {
           <li>
             <gr-pump-control [pump]="a" [allowed]="canAct()" [colour]="pumpColour(a)" />
           </li>
         } @empty {
-          <li class="empty">None.</li>
+          <li class="empty">{{ lang.t('room.none') }}</li>
         }
       </ul>
     </section>
@@ -298,24 +310,24 @@
     <a [routerLink]="['/probes', t.probe.id]" class="probe-link">
       <span class="probe-name"
         >{{ t.title }}
-        @if (t.shared && !t.title.toLowerCase().includes('shared')) {
-          <span class="muted"> (shared)</span>
+        @if (t.shared && !t.title.toLowerCase().includes(lang.t('tile.sharedWord'))) {
+          <span class="muted"> {{ lang.t('tile.shared') }}</span>
         }
       </span>
       <span class="probe-value">
         @if (t.value !== undefined) {
-          {{ t.value | number: '1.0-2' }}<small>{{ t.unit }}</small>
+          {{ lang.num(t.value, 2) }}<small>{{ t.unit }}</small>
         } @else {
           —
         }
       </span>
       <span class="probe-meta">
         @if (t.range) {
-          target {{ t.range.min }}–{{ t.range.max }} ·
+          {{ lang.t('tile.target', { min: t.range.min, max: t.range.max }) }} ·
         }
         {{ t.ago }}
         @if (t.health === 'low' || t.health === 'high' || t.health === 'stale') {
-          · <strong>{{ t.health }}</strong>
+          · <strong>{{ lang.health(t.health) }}</strong>
         }
       </span>
     </a>
@@ -324,9 +336,9 @@
       class="ghost small"
       [disabled]="!online() || room().mode === 'off' || busy('probe:' + t.probe.id)"
       (click)="hub.read(t.probe.id)"
-      [attr.aria-label]="'Read ' + t.title + ' now'"
+      [attr.aria-label]="lang.t('tile.readNow', { title: t.title })"
     >
-      Read
+      {{ lang.t('tile.read') }}
     </button>
   </li>
 </ng-template>

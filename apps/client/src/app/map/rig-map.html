@@ -1,20 +1,23 @@
-<p><a routerLink="/">← All rooms</a></p>
+<p>
+  <a routerLink="/">{{ lang.t('probe.back') }}</a>
+</p>
 @if (room(); as r) {
   <header class="head">
-    <h1>{{ r.name }}: map</h1>
+    <h1>{{ lang.t('map.title', { room: r.name }) }}</h1>
     <span class="muted">
-      {{ online() ? 'Agent online' : 'Agent offline' }} · mode {{ r.mode }}
+      {{ online() ? lang.t('map.agentOnline') : lang.t('map.agentOffline') }} ·
+      {{ lang.t('map.mode', { mode: lang.mode(r.mode) }) }}
       @if (r.phase; as ph) {
-        · {{ ph.phase.name }}, day {{ ph.day }}
+        · {{ lang.t('map.phase', { phase: ph.phase.name, day: ph.day }) }}
       }
     </span>
     <button type="button" class="danger" [disabled]="!online() || hub.busy().has('room:' + r.id)" (click)="stopAll()">
-      Stop all
+      {{ lang.t('room.stopAll') }}
     </button>
   </header>
 
   @if (tentAlerts().length) {
-    <ul class="alerts" aria-label="Alerts">
+    <ul class="alerts" [attr.aria-label]="lang.t('room.alerts')">
       @for (a of tentAlerts(); track a.key) {
         <li [attr.data-level]="a.level">{{ a.message }}</li>
       }
@@ -22,7 +25,7 @@
   }
 
   <section class="stage" aria-labelledby="tent-h">
-    <h2 id="tent-h" class="label">Tent</h2>
+    <h2 id="tent-h" class="label">{{ lang.t('room.tent') }}</h2>
     <div class="row">
       @for (a of tent().switches; track a.id) {
         <div class="node switch">
@@ -35,7 +38,7 @@
             [disabled]="!canSwitch(a)"
             (click)="toggle(a)"
           >
-            <span class="sr-only">{{ a.name }}: </span>{{ hub.active().has(a.id) ? 'On' : 'Off' }}
+            <span class="sr-only">{{ a.name }}: </span>{{ lang.t(hub.active().has(a.id) ? 'toggle.on' : 'toggle.off') }}
           </button>
         </div>
       }
@@ -46,27 +49,30 @@
   </section>
 
   <section class="stage" aria-labelledby="supply-h">
-    <h2 id="supply-h" class="label">Supply tanks → mixing tank</h2>
+    <h2 id="supply-h" class="label">{{ lang.t('map.supply') }}</h2>
     <div class="row supply">
       @for (t of tanks(); track t.role) {
         <div class="node tank" [attr.data-alert]="t.worst">
           <span class="node-title"><span class="swatch" [style.background]="t.colour"></span> {{ t.title }}</span>
           @if (t.tile; as tile) {
             <a class="value-link" [routerLink]="['/probes', tile.probe.id]" [attr.data-health]="tile.health">
-              <span class="value">{{ tile.value === undefined ? '–' : (tile.value | number: '1.0-1') }}</span>
+              <span class="value">{{ tile.value === undefined ? '–' : lang.num(tile.value, 1) }}</span>
               <span class="unit">{{ tile.unit }}</span>
             </a>
-            <span
-              class="hint"
-              >{{ t.low && !t.alerts.length ? 'Low: refill' : tile.health === 'stale' ? 'stale, ' + tile.ago : tile.ago }}</span
-            >
+            <span class="hint">{{
+              t.low && !t.alerts.length
+                ? lang.t('room.lowRefill')
+                : tile.health === 'stale'
+                  ? lang.t('map.stale', { ago: tile.ago })
+                  : tile.ago
+            }}</span>
           } @else {
-            <span class="hint">No level probe</span>
+            <span class="hint">{{ lang.t('map.noLevel') }}</span>
           }
           @if (t.pump; as p) {
             <gr-pump-control [pump]="p" [allowed]="canAct()" [showName]="false" idPrefix="map-" />
           } @else {
-            <span class="hint">No pump</span>
+            <span class="hint">{{ lang.t('map.noPump') }}</span>
           }
           @for (a of t.alerts; track a.key) {
             <span class="alert-line" [attr.data-level]="a.level">{{ a.message }}</span>
@@ -76,19 +82,19 @@
     </div>
     <div class="pipe" aria-hidden="true"></div>
     <div class="node mix" [attr.data-alert]="mix().worst">
-      <span class="node-title">Mixing tank</span>
+      <span class="node-title">{{ lang.tank('mix') }}</span>
       @if (mix().tile; as tile) {
         <span>
-          <span class="value">{{ tile.value === undefined ? '–' : (tile.value | number: '1.0-1') }}</span>
+          <span class="value">{{ tile.value === undefined ? '–' : lang.num(tile.value, 1) }}</span>
           <span class="unit">{{ tile.unit }}</span>
         </span>
       }
       <!-- One live region that stays, so a feed starting or ending is announced. -->
       <span role="status">
         @if (feed(); as f) {
-          <span class="feeding">Feeding {{ feedingPot() }}: {{ f.message }}</span>
+          <span class="feeding">{{ lang.t('map.feeding', { pot: feedingPot() ?? '', message: f.message }) }}</span>
         } @else {
-          <span class="hint">Idle</span>
+          <span class="hint">{{ lang.t('map.idle') }}</span>
         }
       </span>
       @for (a of mix().alerts; track a.key) {
@@ -99,7 +105,7 @@
   </section>
 
   <section class="stage" aria-labelledby="pots-h">
-    <h2 id="pots-h" class="label">Feed pumps → pots</h2>
+    <h2 id="pots-h" class="label">{{ lang.t('map.potsHead') }}</h2>
     <div class="row pots">
       @for (p of pots(); track p.pot.id) {
         <div class="node pot" [attr.data-alert]="p.worst" [attr.data-feeding]="p.feeding">
@@ -107,7 +113,7 @@
           @if (p.plant; as pl) {
             <a [routerLink]="['/plants', pl.id]">{{ pl.name }}</a>
           } @else {
-            <span class="hint">Empty</span>
+            <span class="hint">{{ lang.t('map.empty') }}</span>
           }
           @if (p.phase) {
             <span class="hint">{{ p.phase }}</span>
@@ -117,13 +123,13 @@
           }
           @if (p.feedPump; as fp) {
             <div class="part">
-              <span class="part-title">Feed pump</span>
+              <span class="part-title">{{ lang.t('map.feedPump') }}</span>
               <gr-pump-control [pump]="fp" [allowed]="canAct()" [showName]="false" idPrefix="map-" />
             </div>
           }
           @if (p.loop; as l) {
             <div class="part">
-              <span class="part-title">Loop</span>
+              <span class="part-title">{{ lang.t('map.loop') }}</span>
               <button
                 type="button"
                 class="toggle small"
@@ -132,7 +138,8 @@
                 [disabled]="!canSwitch(l)"
                 (click)="toggle(l)"
               >
-                <span class="sr-only">{{ l.name }}: </span>{{ hub.active().has(l.id) ? 'On' : 'Off' }}
+                <span class="sr-only">{{ l.name }}: </span
+                >{{ lang.t(hub.active().has(l.id) ? 'toggle.on' : 'toggle.off') }}
               </button>
             </div>
           }
@@ -148,22 +155,20 @@
               [disabled]="!canAct() || !!feed() || hub.busy().has('feed:' + p.pot.id)"
               (click)="feedNow(p.pot.id, p.pot.name)"
             >
-              {{ p.feeding ? 'Feeding…' : 'Feed now' }}
+              {{ p.feeding ? lang.t('map.feedingBtn') : lang.t('room.feedNow') }}
             </button>
           }
         </div>
       } @empty {
-        <p class="muted">No pots in this tent.</p>
+        <p class="muted">{{ lang.t('map.noPots') }}</p>
       }
     </div>
   </section>
 
   @if (others().length) {
     <section class="stage others" aria-labelledby="others-h">
-      <h2 id="others-h" class="label">Other parts</h2>
-      <p class="hint">
-        Switches and pumps the drawing has no place for (a second pump of the same kind, a feed pump without a pot).
-      </p>
+      <h2 id="others-h" class="label">{{ lang.t('map.others') }}</h2>
+      <p class="hint">{{ lang.t('map.othersHint') }}</p>
       <div class="row">
         @for (a of others(); track a.id) {
           <div class="node">
@@ -179,7 +184,8 @@
                 [disabled]="!canSwitch(a)"
                 (click)="toggle(a)"
               >
-                <span class="sr-only">{{ a.name }}: </span>{{ hub.active().has(a.id) ? 'On' : 'Off' }}
+                <span class="sr-only">{{ a.name }}: </span
+                >{{ lang.t(hub.active().has(a.id) ? 'toggle.on' : 'toggle.off') }}
               </button>
             }
           </div>
@@ -188,26 +194,26 @@
     </section>
   }
 } @else {
-  <p>Unknown tent.</p>
+  <p>{{ lang.t('map.unknown') }}</p>
 }
 
 <ng-template #tileTpl let-t>
   <div class="tile" [attr.data-health]="t.health">
     <a [routerLink]="['/probes', t.probe.id]" class="tile-name"
       >{{ t.title }}
-      @if (t.shared && !t.title.toLowerCase().includes('shared')) {
-        <span class="hint">(shared)</span>
+      @if (t.shared && !t.title.toLowerCase().includes(lang.t('tile.sharedWord'))) {
+        <span class="hint">{{ lang.t('tile.shared') }}</span>
       }
     </a>
     <span>
-      <span class="value">{{ t.value === undefined ? '–' : (t.value | number: '1.0-2') }}</span>
+      <span class="value">{{ t.value === undefined ? '–' : lang.num(t.value, 2) }}</span>
       <span class="unit">{{ t.unit }}</span>
       @if (t.health !== 'ok' && t.health !== 'unknown') {
-        <span class="health">{{ t.health }}</span>
+        <span class="health">{{ lang.health(t.health) }}</span>
       }
     </span>
     <button type="button" class="ghost small" [disabled]="!canRead() || reading(t)" (click)="read(t)">
-      <span class="sr-only">{{ t.title }}: </span>Read
+      <span class="sr-only">{{ t.title }}: </span>{{ lang.t('tile.read') }}
     </button>
   </div>
 </ng-template>
