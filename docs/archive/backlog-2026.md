@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 3 | 5 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 6 | 6 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 6 | 8 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 5 | 15 |
 <!-- archive-recap:end -->
@@ -1487,6 +1487,150 @@ nerv chat "quali genetiche ho?"
 | Opened | 2026-12-14 |
 | Verification | Pending |
 | Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### B-030
+
+**Dev stack crashes on shutdown: the agent closes its outbox twice**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: PR #149 merged, green CI (main run 49318625424: e2e 19 passed, test fails before the fix).
+
+| | |
+|---|---|
+| **Issue** | Stopping npm run dev (Playwright sends SIGINT at the end of npm run e2e) throws 'Error: database is not open' (ERR_INVALID_STATE) from Outbox.close via Agent.stop: tools/dev.ts runs agent.stop() on every SIGINT, and a second SIGINT (npm forwards the signal it also receives) closes the already closed outbox. Seen 2026-12-14 in 2 of 3 full e2e runs (F-009-T02). |
+| **Reproduce** | npm run e2e (all specs) and read the [WebServer] lines after the run; or start npm run dev and send SIGINT twice |
+| **Check** | A failing test first: a second Agent.stop() (or a second SIGINT in dev.ts) does not throw; the e2e run ends without the error |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: PR #149 merged, green CI (main run 49318625424: e2e 19 passed, test fails before the fix). 2026-12-14: opened; first step B-030-T01. 2026-12-14: B-030-T01 ([#149](https://github.com/voidbrain/Grover/pull/149), a NERV API job started it): test in apps/agent/test/agent.test.ts failed with 'database is not open' on a second stop(); Agent.stop() now runs once and a repeat call returns the same promise; tools/dev.ts shuts down once (SIGINT or SIGTERM). The e2e run (CI only) still has to confirm the [WebServer] error is gone.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### F-105
+
+**Reconcile Harness 14.1.0 -> 14.2.0**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: PR #138 merged, green CI; check-harness --strict matches v14.2.0.
+
+| | |
+|---|---|
+| **Issue** | Harness v14.2.0 (2026-12-14) is a minor: the copied docs/agents/skills.md gains "Adopted external skills" (modern-web-guidance pinned to 1.0.4, telemetry off) and tools/behaviour.mjs a grader fix. This repository is on 14.1.0 |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update |
+| **Check** | check-harness --strict matches v14.2.0; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: PR #138 merged, green CI; check-harness --strict matches v14.2.0. 2026-12-14: opened; first step F-105-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### F-021
+
+**Full audit and audit enforcement**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: PR #129 merged, green CI; audit.enforce on, check:audits and check:freshness pass.
+
+| | |
+|---|---|
+| **Issue** | Grover has a rebuild baseline (2026-11-24) and a delivery report (2026-11-25, scoped), but no report of manifest kind `full`, and `audit.enforce` is off. The 2026-11-26 cross-project audit (coordinator, docs/audits/2026-11-26-cross-project.md, proposal 16) proposes a full audit, then enforcement. |
+| **Reproduce** | No `docs/audits/*.audit.json` has `"kind": "full"`; `.harness.json` has `"audit": {"enforce": false}`. |
+| **Check** | A report with manifest `kind: full` passes `npm run check:audits`, and `audit.enforce` is true. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: PR #129 merged, green CI; audit.enforce on, check:audits and check:freshness pass. 2026-11-26: step plan adopted with the record. The owner accepted all 17 cross-project audit proposals in chat on 2026-11-26 ("accept all 17 proposals"); this is proposal 16: F-021-T01, F-021-T02. PR [#49](https://github.com/voidbrain/Grover/pull/49). PR / evidence: [#49](https://github.com/voidbrain/Grover/pull/49) (green CI)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-26 |
+| Verification | Pending |
+| Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### F-009
+
+**Browser tests and accessibility checks for the client**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: PRs #144 and #148 merged, green CI; the e2e job runs 19 browser tests on every PR (main run 49318625424).
+
+| | |
+|---|---|
+| **Issue** | The client has unit tests only; no browser test exercises the dashboard against a running hub, and the AXE requirement in the Angular rules is unchecked. |
+| **Reproduce** | `npm run test:client` runs Vitest only; CI has no browser job. |
+| **Check** | A Playwright suite starts `npm run dev`, checks the dashboard renders the demo room, runs a pump and switches the mode, and passes an axe scan; CI runs it. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: PRs #144 and #148 merged, green CI; the e2e job runs 19 browser tests on every PR (main run 49318625424). 2026-12-14: F-009-T02 implemented: `e2e/controls.spec.ts` (a pump run, a mode switch that reaches agent pi-1) and `e2e/axe.spec.ts` (dashboard, map and setup in light/dark and en/it, plus a seeded violation the scan must report), with `@axe-core/playwright`; the config pins English unless a test picks a language. 19 e2e tests passed locally. Found B-030 (the dev stack closes the agent outbox twice on shutdown). Next: F-009-T03. 2026-11-26: F-009-T01 implemented: `npm run e2e` builds the client and starts `npm run dev` through Playwright's web server on a free HTTP port (MQTT on any free port) with a fresh temporary data folder (`GROVER_DEV_DIR`, new in `tools/dev.ts`), then `e2e/dashboard.spec.ts` checks the demo tent renders: its heading, "Agent pi-1 online", the Tent, Tanks and Pots sections and Pots 1 to 4. Passed headless locally (macOS, Chromium, 1 test, 3.4 s); a deliberately wrong pot name failed it. Not in CI yet (F-009-T03). Next: F-009-T02. 2026-11-24: step plan adopted (owner decision, `workItems.featurePlans`): F-009-T01, F-009-T02, F-009-T03. The template's e2e CI job was left out until this exists. Verification: Browser/accessibility · 2026-11-26 · F-009-T01 `e2e/dashboard.spec.ts` passed headless locally (Chromium), #48 CI 45784861970 green; axe and controls · 2026-12-14 · F-009-T02 passed headless locally (Chromium); CI e2e · Pending (F-009-T03) PR / evidence: [#144](https://github.com/voidbrain/Grover/pull/144); [#30](https://github.com/voidbrain/Grover/pull/30); [#48](https://github.com/voidbrain/Grover/pull/48) (CI 45784861970 green)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-24 |
+| Verification | Pending |
+| Reviewed | 2026-11-27 |
 
 </details>
 
