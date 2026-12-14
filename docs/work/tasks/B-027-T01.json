@@ -39,6 +39,10 @@
     {
       "pr": 131,
       "note": "placeholder; owner decision"
+    },
+    {
+      "pr": 132,
+      "note": "closure"
     }
   ],
   "areas": [
