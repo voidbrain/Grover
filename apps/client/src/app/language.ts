@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { Injectable, inject, signal } from '@angular/core';
 import type { OperatingMode } from '@grover/contracts';
 import type { TankRoleId } from '@grover/contracts/kinds';
-import { type Lang, type MessageKey, messages } from './i18n';
+import { type Lang, type MessageKey, messages, translate } from './i18n';
 
 const KEY = 'grover.lang';
 
@@ -37,7 +37,7 @@ export class Language {
 
   /** The text for `key` in the chosen language, with `{name}` placeholders filled. Reads the signal, so templates update. */
   t(key: MessageKey, params: Record<string, string | number> = {}): string {
-    return messages[this.lang()][key].replace(/\{(\w+)\}/g, (_, k: string) => String(params[k] ?? `{${k}}`));
+    return translate(this.lang(), key, params);
   }
 
   /** How long ago `at` was, "2 min ago" / "2 min fa"; "never" for no time at all. */

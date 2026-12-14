@@ -9,6 +9,7 @@ export const messages = {
     'shell.offline': 'Offline: ultimi dati noti',
     'shell.dismiss': 'Chiudi',
     'shell.language': 'Lingua',
+    'form.check': 'Controlla questo valore',
     'pair.missing': 'Questo dispositivo non è ancora collegato all’hub.',
     'pair.wrong': 'Il token di questo dispositivo non è valido: forse è stato sostituito.',
     'pair.how': 'Sull’hub esegui il comando qui sotto, poi apri qui il link che stampa, oppure incolla il token:',
@@ -187,6 +188,7 @@ export const messages = {
     'shell.offline': 'Offline: last known data',
     'shell.dismiss': 'Dismiss',
     'shell.language': 'Language',
+    'form.check': 'Check this value',
     'pair.missing': 'This device is not paired with the hub yet.',
     'pair.wrong': 'This device’s token is not valid: it may have been replaced.',
     'pair.how': 'On the hub run the command below, then open the link it prints here, or paste the token:',
@@ -353,3 +355,13 @@ export const messages = {
 
 export type Lang = keyof typeof messages;
 export type MessageKey = keyof (typeof messages)['en'];
+
+export type Translate = (key: MessageKey, params?: Record<string, string | number>) => string;
+
+/** The text for `key` in `lang`, with `{name}` placeholders filled from `params`. */
+export function translate(lang: Lang, key: MessageKey, params: Record<string, string | number> = {}): string {
+  return messages[lang][key].replace(/\{(\w+)\}/g, (_, k: string) => String(params[k] ?? `{${k}}`));
+}
+
+/** Whether `text` is a message key: validation messages are written as keys and shown in the chosen language. */
+export const isMessageKey = (text: string): text is MessageKey => Object.hasOwn(messages.en, text);
