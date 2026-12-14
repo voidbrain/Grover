@@ -8,7 +8,8 @@
   "acceptance": [
     "`docs/security/threats.md` has one row per applicable Agentic, LLM and MCP top 10 risk: what reaches the model, a tool or a key, the control, the test that proves it or the gap record (a real record id) that owns the fix",
     "Every gap opens or cites a record with an owner; the checker passes in CI",
-    "No secret values or personal data in the page"
+    "No secret values or personal data in the page",
+    "Once the map exists, tools/check-threat-map.mjs no longer passes when docs/security/agentic-threats.md is missing (F-024-T01 passes then only until this step writes it)"
   ],
   "dependsOn": [
     "F-024-T01"
