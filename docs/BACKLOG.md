@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `bda4259`. Reconciliation sweep: PRs #126–#129 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 67.25 h agent + 11.5 h owner across 68 open steps of 27 features and 2 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 60 h agent + 11.5 h owner across 55 open steps of 24 features and 1 other record. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -162,9 +162,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 3.25 h | — | [F-028-T04](#f-028-t04) | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2.5 h | — | [F-028-T04](#f-028-t04) | 🤖 | — | — |
 
-💻 **→** Next: F-027-T01 — Pin gauntlet-protocol, validate in CI, tool-name test and recorded skips (Implemented; verification pending).
+💻 **→** Next: F-027-T02 — Tool-choice, approval and argument cases, Italian and English (Planned).
 
 | | |
 |---|---|
@@ -176,10 +176,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-027-t01"></a>F-027-T01 — Pin gauntlet-protocol, validate in CI, tool-name test and recorded skips | 0.75 h | 0 h | 0.75 h | Implemented; verification pending | — | [F-027-T02](#f-027-t02) | maintenance | [PR #54](https://github.com/voidbrain/Grover/pull/54) plan; [PR #143](https://github.com/voidbrain/Grover/pull/143) implemented; awaiting CI |
-| 🟡 Medium | <a id="f-027-t02"></a>F-027-T02 — Tool-choice, approval and argument cases, Italian and English | 1.5 h | 0 h | 1.5 h | Planned | [F-027-T01](#f-027-t01) | [F-027-T03](#f-027-t03), [F-028-T04](#f-028-t04) | maintenance | [PR #54](https://github.com/voidbrain/Grover/pull/54) plan; [PR #56](https://github.com/voidbrain/Grover/pull/56) timed-switch case note |
+| 🟡 Medium | <a id="f-027-t02"></a>F-027-T02 — Tool-choice, approval and argument cases, Italian and English | 1.5 h | 0 h | 1.5 h | Planned | — | [F-027-T03](#f-027-t03), [F-028-T04](#f-028-t04) | maintenance | [PR #54](https://github.com/voidbrain/Grover/pull/54) plan; [PR #56](https://github.com/voidbrain/Grover/pull/56) timed-switch case note |
 | 🟢 Small | <a id="f-027-t03"></a>F-027-T03 — Answer-from-result cases on overview and alerts payloads, Italian and English | 1 h | 0 h | 1 h | Planned | [F-027-T02](#f-027-t02) | — | maintenance | [PR #54](https://github.com/voidbrain/Grover/pull/54) plan |
-| 🟡 Medium | **Total** | 3.25 h | 0 h (0 of 3 steps recorded) | 3.25 h | 0 of 3 completed | | | | |
+| 🟡 Medium | **Total** | 3.25 h | 0 h (0 of 3 steps recorded) | 2.5 h | 1 of 3 completed | | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-027-t01"></a>F-027-T01 — Pin gauntlet-protocol, validate in CI, tool-name test and recorded skips | 0.75 h | 0 h | Completed | [PR #54](https://github.com/voidbrain/Grover/pull/54) plan; [PR #143](https://github.com/voidbrain/Grover/pull/143) implemented; awaiting CI |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -205,9 +212,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-103-T01 — Copy the changed files from v14.1.0, carry the adapted diffs, move the stamp (Implemented; verification pending).
+💻 **→** Next: F-103-T02 — Point conventions.uiRoles at Bricks' role map and write the first docs/ui-baseline.json (Planned).
 
 | | |
 |---|---|
@@ -219,9 +226,16 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-103-t01"></a>F-103-T01 — Copy the changed files from v14.1.0, carry the adapted diffs, move the stamp | — | 0 h | 0.5 h | Implemented; verification pending | maintenance | [PR #130](https://github.com/voidbrain/Grover/pull/130) Harness v14.1.0 reconcile |
 | 🟢 Small | <a id="f-103-t02"></a>F-103-T02 — Point conventions.uiRoles at Bricks' role map and write the first docs/ui-baseline.json | — | 0 h | 0.5 h | Planned | bricks-adoption | [PR #130](https://github.com/voidbrain/Grover/pull/130) Harness v14.1.0 reconcile |
-| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 1 h | 0 of 2 completed | | |
+| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0.5 h | 1 of 2 completed | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-103-t01"></a>F-103-T01 — Copy the changed files from v14.1.0, carry the adapted diffs, move the stamp | — | 0 h | Completed | [PR #130](https://github.com/voidbrain/Grover/pull/130) Harness v14.1.0 reconcile |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -249,7 +263,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟡 Medium | 3 h agent + 0.25 h owner | `nerv:F-122-T02` | — | 🤖 | ⏳ 🧑‍🔧 | — |
 
-💻 **→** Next: F-008-T05 — Tell the owner when NERV stops reading alerts (Implemented; verification pending).
+💻 **→** Next: F-008-T07 — Notify the owner with Grover closed (Web Push) (Planned).
 
 | | |
 |---|---|
@@ -261,19 +275,19 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-008-t05"></a>F-008-T05 — Tell the owner when NERV stops reading alerts | 3 h | 0 h | 0 h | Implemented; verification pending | — | [F-008-T07](#f-008-t07) | alerts | 🤖 | [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature |
-| 🟢 Small | <a id="f-008-t06"></a>F-008-T06 — Probe alerts carry context.probeKind | 0.5 h | 0 h | 0 h | Implemented; verification pending | — | — | alerts | 🤖 | [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature |
+| 🟡 Medium | <a id="f-008-t07"></a>F-008-T07 — Notify the owner with Grover closed (Web Push) | — | 0 h | 3 h | Planned | — | — | alerts | 🤖 | [PR #140](https://github.com/voidbrain/Grover/pull/140) record |
 | 🟢 Small | <a id="f-008-t03"></a>F-008-T03 — Owner sees a Grover alert delivered by NERV (waits on nerv:F-122-T02) | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | `nerv:F-122-T02` | — | alerts | ⏳ 🧑‍🔧 | — |
-| 🟡 Medium | <a id="f-008-t07"></a>F-008-T07 — Notify the owner with Grover closed (Web Push) | — | 0 h | 3 h | Planned | [F-008-T05](#f-008-t05) | — | alerts | ⏳ 🤖 | [PR #140](https://github.com/voidbrain/Grover/pull/140) record |
-| 🟡 Medium | **Total** | 6.5 h (5 of 7 steps) | 0 h (0 of 7 steps recorded) | 3 h agent + 0.25 h owner | 3 of 7 completed | | | | | |
+| 🟡 Medium | **Total** | 6.5 h (5 of 7 steps) | 0 h (0 of 7 steps recorded) | 3 h agent + 0.25 h owner | 5 of 7 completed | | | | | |
 
-<details><summary>Done steps (3)</summary>
+<details><summary>Done steps (5)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-008-t01"></a>F-008-T01 — Build Grover-side alerts (thresholds, feeds, offline agents) | — | 0 h | Completed | [PR #17](https://github.com/voidbrain/Grover/pull/17) implementation |
 | — | <a id="f-008-t02"></a>F-008-T02 — Hysteresis at alert thresholds | 1.5 h | 0 h | Completed | [PR #35](https://github.com/voidbrain/Grover/pull/35) feature |
 | — | <a id="f-008-t04"></a>F-008-T04 — Write the alert contract for NERV | 1.5 h | 0 h | Completed | [PR #53](https://github.com/voidbrain/Grover/pull/53) feature |
+| — | <a id="f-008-t05"></a>F-008-T05 — Tell the owner when NERV stops reading alerts | 3 h | 0 h | Completed | [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature |
+| — | <a id="f-008-t06"></a>F-008-T06 — Probe alerts carry context.probeKind | 0.5 h | 0 h | Completed | [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature |
 
 </details>
 
@@ -301,9 +315,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 3 h agent + 0.75 h owner | — | — | 🤖 | ⏳ 🧑‍🔧 | ⏳ 🤔 |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 3 h agent + 0.75 h owner | — | — | 🤖 | ⏳ 🧑‍🔧 | 🤔 |
 
-💻 **→** Next: F-026-T01 — Scheduled backup with retention (Implemented; verification pending).
+💻 **→** Next: F-026-T02 — Restore drill as an automated test (Planned).
 
 | | |
 |---|---|
@@ -315,12 +329,19 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-026-t01"></a>F-026-T01 — Scheduled backup with retention | 2 h | 0 h | 0 h | Implemented; verification pending | — | [F-026-T02](#f-026-t02), [F-026-T03](#f-026-t03) | maintenance | 🤖 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #141](https://github.com/voidbrain/Grover/pull/141) implemented; awaiting CI |
-| 🟡 Medium | <a id="f-026-t02"></a>F-026-T02 — Restore drill as an automated test | 1.5 h | 0 h | 1.5 h | Planned | [F-026-T01](#f-026-t01) | [F-026-T05](#f-026-t05) | maintenance | ⏳ 🤖 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
-| 🟢 Small | <a id="f-026-t03"></a>F-026-T03 — Owner: choose where the off-host copy goes | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | [F-026-T01](#f-026-t01) | [F-026-T04](#f-026-t04) | maintenance | ⏳ 🤔 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
+| 🟡 Medium | <a id="f-026-t02"></a>F-026-T02 — Restore drill as an automated test | 1.5 h | 0 h | 1.5 h | Planned | — | [F-026-T05](#f-026-t05) | maintenance | 🤖 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
+| 🟢 Small | <a id="f-026-t03"></a>F-026-T03 — Owner: choose where the off-host copy goes | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | — | [F-026-T04](#f-026-t04) | maintenance | [🤔](decisions/off-host-backup.md) | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
 | 🟡 Medium | <a id="f-026-t04"></a>F-026-T04 — Off-host copy of the backup | 1.5 h | 0 h | 1.5 h | Planned | [F-026-T03](#f-026-t03) | [F-026-T05](#f-026-t05) | maintenance | ⏳ 🤖 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
 | 🟢 Small | <a id="f-026-t05"></a>F-026-T05 — Owner: restore once on the Pi from the off-host copy | 0 h | 0 h | 0 h agent + 0.5 h owner | Planned | [F-026-T02](#f-026-t02), [F-026-T04](#f-026-t04) | — | maintenance | ⏳ 🧑‍🔧 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
-| 🟡 Medium | **Total** | 5 h | 0 h (0 of 5 steps recorded) | 3 h agent + 0.75 h owner | 0 of 5 completed | | | | | |
+| 🟡 Medium | **Total** | 5 h | 0 h (0 of 5 steps recorded) | 3 h agent + 0.75 h owner | 1 of 5 completed | | | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-026-t01"></a>F-026-T01 — Scheduled backup with retention | 2 h | 0 h | Completed | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #141](https://github.com/voidbrain/Grover/pull/141) implemented; awaiting CI |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -346,7 +367,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟣 Very large | 23 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟣 Very large | 20 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-104-T01 — Language service and it/en messages (NERV's pattern), Italian default with a saved header switch; app shell, dashboard and probe page translated; a test that both languages have the same keys (Implemented; verification pending).
 
@@ -360,14 +381,21 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-104-t01"></a>F-104-T01 — Language service and it/en messages (NERV's pattern), Italian default with a saved header switch; app shell, dashboard and probe page translated; a test that both languages have the same keys | — | 0 h | 3 h | Implemented; verification pending | — | [F-104-T02](#f-104-t02), [F-104-T03](#f-104-t03), [F-104-T04](#f-104-t04), [F-104-T05](#f-104-t05), [F-104-T06](#f-104-t06) | app | [PR #135](https://github.com/voidbrain/Grover/pull/135) recorded; [PR #137](https://github.com/voidbrain/Grover/pull/137) built by a NERV API job (claude-sdk, Sonnet) |
-| 🟡 Medium | <a id="f-104-t02"></a>F-104-T02 — Room card, pump control and rig map in Italian and English | — | 0 h | 3 h | Implemented; verification pending | [F-104-T01](#f-104-t01) | [F-104-T07](#f-104-t07) | app | [PR #139](https://github.com/voidbrain/Grover/pull/139) started by a NERV API job (timed out); finished after review |
+| 🟡 Medium | <a id="f-104-t01"></a>F-104-T01 — Language service and it/en messages (NERV's pattern), Italian default with a saved header switch; app shell, dashboard and probe page translated; a test that both languages have the same keys | — | 0 h | 3 h | Implemented; verification pending | — | [F-104-T03](#f-104-t03), [F-104-T04](#f-104-t04), [F-104-T05](#f-104-t05), [F-104-T06](#f-104-t06) | app | [PR #135](https://github.com/voidbrain/Grover/pull/135) recorded; [PR #137](https://github.com/voidbrain/Grover/pull/137) built by a NERV API job (claude-sdk, Sonnet) |
 | 🟡 Medium | <a id="f-104-t03"></a>F-104-T03 — Plant page and its charts in Italian and English, numbers and dates by language | — | 0 h | 3 h | Planned | [F-104-T01](#f-104-t01) | [F-104-T07](#f-104-t07) | app | — |
 | 🟡 Medium | <a id="f-104-t04"></a>F-104-T04 — Setup page, rooms, calendars, schedules, pots and actuators in Italian and English | — | 0 h | 4 h | Planned | [F-104-T01](#f-104-t01) | [F-104-T07](#f-104-t07) | app | — |
 | 🟡 Medium | <a id="f-104-t05"></a>F-104-T05 — Probe editor and calibration, plants and strains, form errors in Italian and English | — | 0 h | 4 h | Planned | [F-104-T01](#f-104-t01) | [F-104-T07](#f-104-t07) | app | — |
 | 🟡 Medium | <a id="f-104-t06"></a>F-104-T06 — Hub-made texts the client shows in Italian: alerts, refusals, probe kind names | — | 0 h | 4 h | Planned | [F-104-T01](#f-104-t01) | [F-104-T07](#f-104-t07) | app | — |
-| 🟡 Medium | <a id="f-104-t07"></a>F-104-T07 — Italian sweep: no English left, style guide voice, screenshots in both languages | — | 0 h | 2 h | Planned | [F-104-T02](#f-104-t02), [F-104-T03](#f-104-t03), [F-104-T04](#f-104-t04), [F-104-T05](#f-104-t05), [F-104-T06](#f-104-t06) | — | app | — |
-| 🟣 Very large | **Total** | — | 0 h (0 of 7 steps recorded) | 23 h | 0 of 7 completed | | | | |
+| 🟡 Medium | <a id="f-104-t07"></a>F-104-T07 — Italian sweep: no English left, style guide voice, screenshots in both languages | — | 0 h | 2 h | Planned | [F-104-T03](#f-104-t03), [F-104-T04](#f-104-t04), [F-104-T05](#f-104-t05), [F-104-T06](#f-104-t06) | — | app | — |
+| 🟣 Very large | **Total** | — | 0 h (0 of 7 steps recorded) | 20 h | 1 of 7 completed | | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-104-t02"></a>F-104-T02 — Room card, pump control and rig map in Italian and English | — | 0 h | Completed | [PR #139](https://github.com/voidbrain/Grover/pull/139) started by a NERV API job (timed out); finished after review |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -488,62 +516,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-020"></a>[✨ F-020](#top)
-
-**Adopt 🧱 bricks in the client**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟣 Very large | 15.5 h agent + 0.5 h owner | `bricks:F-003-T02`, `bricks:F-003-T04`, `bricks:F-003-T06`, `bricks:F-003-T05` | [F-029-T05](#f-029-t05) | 🤖 | ⏳ 🧑‍🔧 | — |
-
-💻 **→** Next: F-020-T09 — Move the client from bricks 0.5.0 to the current release (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | `apps/client` (Angular 22) styles and builds every control itself: its own tokens in `src/styles.scss`, global buttons, fields, switch and segmented control, and per-page cards and tiles. The solution's shared Angular UI library 🧱 bricks (`voidbrain/bricks`, package `@voidbrain/bricks`: tokens primitive → semantic → component, themes base, plain and eva, foundations, components, patterns, genUI surfaces, a live-view helper) is being built (coordinator [coordinator:F-012](https://github.com/voidbrain/coordinator/blob/main/docs/BACKLOG.md#f-012)). Owner request 2026-11-25. Rules: Grover restyles by theme, never by overriding a bricks component; a component joins bricks only once a project needs it; one-offs stay here. |
-| **Reproduce** | `apps/client/src/styles.scss` defines `--bg`, `--surface`, `--accent`, `--ok`/`--warn`/`--bad`, radii, spacing and font locally; `package.json` has no `@voidbrain/bricks`. |
-| **Check** | The client pins one `@voidbrain/bricks` release and takes its tokens with a Grover theme (light and dark, the current green palette); every piece mapped below uses its bricks token, component or pattern, with no local override of a bricks component; Grover-only pieces stay and are listed in `docs/STYLE-GUIDE.md`; each generic piece bricks lacked is a merged bricks PR that the client then uses; client specs, build and CI pass; the owner's look on phone and desktop. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-020-t09"></a>F-020-T09 — Move the client from bricks 0.5.0 to the current release | — | 0 h | 1.5 h | Implemented; verification pending | — | [F-020-T03](#f-020-t03), [F-029-T05](#f-029-t05) | bricks-adoption | 🤖 | [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16; [PR #142](https://github.com/voidbrain/Grover/pull/142) bricks 0.33.0 |
-| 🟡 Medium | <a id="f-020-t03"></a>F-020-T03 — Primitives: buttons, inputs, selects, switch and badges | 3 h | 0 h | 3 h | Planned | [F-020-T09](#f-020-t09) | [F-020-T04](#f-020-t04) | bricks-adoption | ⏳ 🤖 | [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16 |
-| 🟡 Medium | <a id="f-020-t04"></a>F-020-T04 — Setup pages: form field, data table, card and confirm dialog | 3 h | 0 h | 3 h | Planned | [F-020-T03](#f-020-t03), `bricks:F-003-T02`, `bricks:F-003-T04`, `bricks:F-003-T06` | [F-020-T05](#f-020-t05) | bricks-adoption | ⏳ 🤖 | — |
-| 🟡 Medium | <a id="f-020-t05"></a>F-020-T05 — Dashboard and room card: card, status rows, empty state, dialog | 3 h | 0 h | 3 h | Planned | [F-020-T04](#f-020-t04), `bricks:F-003-T04`, `bricks:F-003-T05` | [F-020-T06](#f-020-t06) | bricks-adoption | ⏳ 🤖 | — |
-| 🟡 Medium | <a id="f-020-t06"></a>F-020-T06 — Plant page, probe page and rig map on bricks | 2 h | 0 h | 2 h | Planned | [F-020-T05](#f-020-t05) | [F-020-T07](#f-020-t07) | bricks-adoption | ⏳ 🤖 | — |
-| 🟡 Medium | <a id="f-020-t07"></a>F-020-T07 — Contribute segmented control and stat tile to bricks, then use them | 3 h | 0 h | 3 h | Planned | [F-020-T06](#f-020-t06) | [F-020-T08](#f-020-t08) | bricks-adoption | ⏳ 🤖 | — |
-| 🟢 Small | <a id="f-020-t08"></a>F-020-T08 — Owner: look at the client on bricks, phone and desktop | 0 h | 0 h | 0 h agent + 0.5 h owner | Planned | [F-020-T07](#f-020-t07) | — | bricks-adoption | ⏳ 🧑‍🔧 | — |
-| 🟣 Very large | **Total** | 17 h (8 of 9 steps) | 0 h (0 of 9 steps recorded) | 15.5 h agent + 0.5 h owner | 2 of 9 completed | | | | | |
-
-<details><summary>Done steps (2)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-020-t01"></a>F-020-T01 — Check the bricks mapping against its first release | 1 h | 0 h | Completed | [PR #41](https://github.com/voidbrain/Grover/pull/41) mapping check |
-| — | <a id="f-020-t02"></a>F-020-T02 — Pin @voidbrain/bricks and adopt its tokens with a Grover theme | 2 h | 0 h | Completed | [PR #42](https://github.com/voidbrain/Grover/pull/42) tokens and Grover theme |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-020.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-020-T01: [PR #41](https://github.com/voidbrain/Grover/pull/41) mapping check · F-020-T02: [PR #42](https://github.com/voidbrain/Grover/pull/42) tokens and Grover theme · F-020-T03: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16 · F-020-T09: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16; [PR #142](https://github.com/voidbrain/Grover/pull/142) bricks 0.33.0. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-11-25 |
-| Verification | Pending |
-| Reviewed | 2026-12-06 |
-
-</details>
-
----
-
 ### <a id="b-025"></a>[🐞 B-025](#top)
 
 **README's agent registration curl is refused with 415**
@@ -580,146 +552,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-13 |
 | Verification | Pending |
 | Reviewed | 2026-12-13 |
-
-</details>
-
----
-
-### <a id="b-030"></a>[🐞 B-030](#top)
-
-**Dev stack crashes on shutdown: the agent closes its outbox twice**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-030-T01 — Failing test, then stop the agent once (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Stopping npm run dev (Playwright sends SIGINT at the end of npm run e2e) throws 'Error: database is not open' (ERR_INVALID_STATE) from Outbox.close via Agent.stop: tools/dev.ts runs agent.stop() on every SIGINT, and a second SIGINT (npm forwards the signal it also receives) closes the already closed outbox. Seen 2026-12-14 in 2 of 3 full e2e runs (F-009-T02). |
-| **Reproduce** | npm run e2e (all specs) and read the [WebServer] lines after the run; or start npm run dev and send SIGINT twice |
-| **Check** | A failing test first: a second Agent.stop() (or a second SIGINT in dev.ts) does not throw; the e2e run ends without the error |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-030-t01"></a>B-030-T01 — Failing test, then stop the agent once | — | 0 h | 1 h | Implemented; verification pending | app | [PR #144](https://github.com/voidbrain/Grover/pull/144) recorded; [PR #149](https://github.com/voidbrain/Grover/pull/149) implemented; started by a NERV API job; e2e to be seen clean in CI |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-030.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-030-T01: [PR #144](https://github.com/voidbrain/Grover/pull/144) recorded; [PR #149](https://github.com/voidbrain/Grover/pull/149) implemented; started by a NERV API job; e2e to be seen clean in CI. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-14 |
-| Verification | Pending |
-| Reviewed | 2026-12-14 |
-
-</details>
-
----
-
-### <a id="f-009"></a>[✨ F-009](#top)
-
-**Browser tests and accessibility checks for the client**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-009-T02 — Browser scenarios: run a pump, switch the mode, axe scan (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | The client has unit tests only; no browser test exercises the dashboard against a running hub, and the AXE requirement in the Angular rules is unchecked. |
-| **Reproduce** | `npm run test:client` runs Vitest only; CI has no browser job. |
-| **Check** | A Playwright suite starts `npm run dev`, checks the dashboard renders the demo room, runs a pump and switches the mode, and passes an axe scan; CI runs it. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-009-t02"></a>F-009-T02 — Browser scenarios: run a pump, switch the mode, axe scan | 2 h | 0 h | 0 h | Implemented; verification pending | — | [F-009-T03](#f-009-t03) | maintenance | [PR #144](https://github.com/voidbrain/Grover/pull/144) browser scenarios and axe scan |
-| 🟢 Small | <a id="f-009-t03"></a>F-009-T03 — Run the browser suite in CI | 1 h | 0 h | 0 h | Implemented; verification pending | [F-009-T02](#f-009-t02) | — | maintenance | [PR #148](https://github.com/voidbrain/Grover/pull/148) e2e job in CI; [PR #147](https://github.com/voidbrain/Grover/pull/147) throwaway: deliberate failure proves the job fails, closed unmerged |
-| 🟢 Small | **Total** | 5 h | 0 h (0 of 3 steps recorded) | 0 h | 1 of 3 completed | | | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-009-t01"></a>F-009-T01 — Playwright against the dev stack: the dashboard renders the demo tent | 2 h | 0 h | Completed | [PR #48](https://github.com/voidbrain/Grover/pull/48) npm run e2e and the dashboard test |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-009.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-009-T01: [PR #48](https://github.com/voidbrain/Grover/pull/48) npm run e2e and the dashboard test · F-009-T02: [PR #144](https://github.com/voidbrain/Grover/pull/144) browser scenarios and axe scan · F-009-T03: [PR #148](https://github.com/voidbrain/Grover/pull/148) e2e job in CI; [PR #147](https://github.com/voidbrain/Grover/pull/147) throwaway: deliberate failure proves the job fails, closed unmerged. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-11-24 |
-| Verification | Pending |
-| Reviewed | 2026-11-27 |
-
-</details>
-
----
-
-### <a id="f-021"></a>[✨ F-021](#top)
-
-**Full audit and audit enforcement**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-021-T02 — Turn audit.enforce on (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Grover has a rebuild baseline (2026-11-24) and a delivery report (2026-11-25, scoped), but no report of manifest kind `full`, and `audit.enforce` is off. The 2026-11-26 cross-project audit (coordinator, docs/audits/2026-11-26-cross-project.md, proposal 16) proposes a full audit, then enforcement. |
-| **Reproduce** | No `docs/audits/*.audit.json` has `"kind": "full"`; `.harness.json` has `"audit": {"enforce": false}`. |
-| **Check** | A report with manifest `kind: full` passes `npm run check:audits`, and `audit.enforce` is true. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-021-t02"></a>F-021-T02 — Turn audit.enforce on | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | maintenance | [PR #129](https://github.com/voidbrain/Grover/pull/129) audit.enforce on |
-| 🟢 Small | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 0.5 h | 1 of 2 completed | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-021-t01"></a>F-021-T01 — Next audit as kind full | 3 h | 0 h | Completed | [PR #125](https://github.com/voidbrain/Grover/pull/125) full audit |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-021.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-021-T01: [PR #125](https://github.com/voidbrain/Grover/pull/125) full audit · F-021-T02: [PR #129](https://github.com/voidbrain/Grover/pull/129) audit.enforce on. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-11-26 |
-| Verification | Pending |
-| Reviewed | 2026-11-27 |
 
 </details>
 
@@ -826,47 +658,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-105"></a>[✨ F-105](#top)
-
-**Reconcile Harness 14.1.0 -> 14.2.0**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-105-T01 — Copy the changed files from v14.2.0 and move the stamp (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Harness v14.2.0 (2026-12-14) is a minor: the copied docs/agents/skills.md gains "Adopted external skills" (modern-web-guidance pinned to 1.0.4, telemetry off) and tools/behaviour.mjs a grader fix. This repository is on 14.1.0 |
-| **Reproduce** | node tools/check-harness.mjs lists the copied files to update |
-| **Check** | check-harness --strict matches v14.2.0; checks and CI green |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-105-t01"></a>F-105-T01 — Copy the changed files from v14.2.0 and move the stamp | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #138](https://github.com/voidbrain/Grover/pull/138) Harness v14.2.0 reconcile |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-105.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-105-T01: [PR #138](https://github.com/voidbrain/Grover/pull/138) Harness v14.2.0 reconcile. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-14 |
-| Verification | Pending |
-| Reviewed | 2026-12-14 |
-
-</details>
-
----
-
 ### <a id="f-106"></a>[✨ F-106](#top)
 
 **Reconcile Harness 14.2.0 -> 14.2.1**
@@ -958,7 +749,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-024-T01 — Threat-map checker with the closed-gap rule (Implemented; verification pending).
+💻 **→** Next: F-024-T02 — Write the threat map (Planned).
 
 | | |
 |---|---|
@@ -968,11 +759,18 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-024-t01"></a>F-024-T01 — Threat-map checker with the closed-gap rule | 1 h | 0 h | 0 h | Implemented; verification pending | — | [F-024-T02](#f-024-t02) | maintenance | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #145](https://github.com/voidbrain/Grover/pull/145) implemented; awaiting CI |
-| 🟡 Medium | <a id="f-024-t02"></a>F-024-T02 — Write the threat map | 1.5 h | 0 h | 1.5 h | Planned | [F-024-T01](#f-024-t01) | — | maintenance | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
-| 🟡 Medium | **Total** | 2.5 h | 0 h (0 of 2 steps recorded) | 1.5 h | 0 of 2 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-024-t02"></a>F-024-T02 — Write the threat map | 1.5 h | 0 h | 1.5 h | Planned | maintenance | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
+| 🟡 Medium | **Total** | 2.5 h | 0 h (0 of 2 steps recorded) | 1.5 h | 1 of 2 completed | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-024-t01"></a>F-024-T01 — Threat-map checker with the closed-gap rule | 1 h | 0 h | Completed | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #145](https://github.com/voidbrain/Grover/pull/145) implemented; awaiting CI |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -998,7 +796,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | [F-020-T09](#f-020-t09) | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-029-T03 — Update the Calvary hub to the merged main (Planned).
 
@@ -1013,8 +811,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-029-t03"></a>F-029-T03 — Update the Calvary hub to the merged main | 0.25 h | 0 h | 0.25 h | Planned | — | [F-029-T04](#f-029-t04) | bricks-adoption | — |
+| 🟢 Small | <a id="f-029-t05"></a>F-029-T05 — Drop the local-time shift: bx-line-chart timeZone local | — | 0 h | 1 h | Planned | — | — | bricks-adoption | [PR #142](https://github.com/voidbrain/Grover/pull/142) recorded |
 | 🟢 Small | <a id="f-029-t04"></a>F-029-T04 — Agent looks at the plant page charts on Calvary, light and dark | 0.25 h | 0 h | 0.25 h | Planned | [F-029-T03](#f-029-t03) | — | bricks-adoption | [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work |
-| 🟢 Small | <a id="f-029-t05"></a>F-029-T05 — Drop the local-time shift: bx-line-chart timeZone local | — | 0 h | 1 h | Planned | [F-020-T09](#f-020-t09) | — | bricks-adoption | [PR #142](https://github.com/voidbrain/Grover/pull/142) recorded |
 | 🟡 Medium | **Total** | 3.5 h (4 of 5 steps) | 0 h (0 of 5 steps recorded) | 1.5 h | 2 of 5 completed | | | | |
 
 <details><summary>Done steps (2)</summary>
@@ -1121,6 +919,62 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-10 |
 | Verification | Pending |
 | Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### <a id="f-020"></a>[✨ F-020](#top)
+
+**Adopt 🧱 bricks in the client**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟣 Very large | 14 h agent + 0.5 h owner | `bricks:F-003-T02`, `bricks:F-003-T04`, `bricks:F-003-T06`, `bricks:F-003-T05` | — | 🤖 | ⏳ 🧑‍🔧 | — |
+
+💻 **→** Next: F-020-T03 — Primitives: buttons, inputs, selects, switch and badges (Planned).
+
+| | |
+|---|---|
+| **Issue** | `apps/client` (Angular 22) styles and builds every control itself: its own tokens in `src/styles.scss`, global buttons, fields, switch and segmented control, and per-page cards and tiles. The solution's shared Angular UI library 🧱 bricks (`voidbrain/bricks`, package `@voidbrain/bricks`: tokens primitive → semantic → component, themes base, plain and eva, foundations, components, patterns, genUI surfaces, a live-view helper) is being built (coordinator [coordinator:F-012](https://github.com/voidbrain/coordinator/blob/main/docs/BACKLOG.md#f-012)). Owner request 2026-11-25. Rules: Grover restyles by theme, never by overriding a bricks component; a component joins bricks only once a project needs it; one-offs stay here. |
+| **Reproduce** | `apps/client/src/styles.scss` defines `--bg`, `--surface`, `--accent`, `--ok`/`--warn`/`--bad`, radii, spacing and font locally; `package.json` has no `@voidbrain/bricks`. |
+| **Check** | The client pins one `@voidbrain/bricks` release and takes its tokens with a Grover theme (light and dark, the current green palette); every piece mapped below uses its bricks token, component or pattern, with no local override of a bricks component; Grover-only pieces stay and are listed in `docs/STYLE-GUIDE.md`; each generic piece bricks lacked is a merged bricks PR that the client then uses; client specs, build and CI pass; the owner's look on phone and desktop. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟡 Medium | <a id="f-020-t03"></a>F-020-T03 — Primitives: buttons, inputs, selects, switch and badges | 3 h | 0 h | 3 h | Planned | — | [F-020-T04](#f-020-t04) | bricks-adoption | 🤖 | [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16 |
+| 🟡 Medium | <a id="f-020-t04"></a>F-020-T04 — Setup pages: form field, data table, card and confirm dialog | 3 h | 0 h | 3 h | Planned | [F-020-T03](#f-020-t03), `bricks:F-003-T02`, `bricks:F-003-T04`, `bricks:F-003-T06` | [F-020-T05](#f-020-t05) | bricks-adoption | ⏳ 🤖 | — |
+| 🟡 Medium | <a id="f-020-t05"></a>F-020-T05 — Dashboard and room card: card, status rows, empty state, dialog | 3 h | 0 h | 3 h | Planned | [F-020-T04](#f-020-t04), `bricks:F-003-T04`, `bricks:F-003-T05` | [F-020-T06](#f-020-t06) | bricks-adoption | ⏳ 🤖 | — |
+| 🟡 Medium | <a id="f-020-t06"></a>F-020-T06 — Plant page, probe page and rig map on bricks | 2 h | 0 h | 2 h | Planned | [F-020-T05](#f-020-t05) | [F-020-T07](#f-020-t07) | bricks-adoption | ⏳ 🤖 | — |
+| 🟡 Medium | <a id="f-020-t07"></a>F-020-T07 — Contribute segmented control and stat tile to bricks, then use them | 3 h | 0 h | 3 h | Planned | [F-020-T06](#f-020-t06) | [F-020-T08](#f-020-t08) | bricks-adoption | ⏳ 🤖 | — |
+| 🟢 Small | <a id="f-020-t08"></a>F-020-T08 — Owner: look at the client on bricks, phone and desktop | 0 h | 0 h | 0 h agent + 0.5 h owner | Planned | [F-020-T07](#f-020-t07) | — | bricks-adoption | ⏳ 🧑‍🔧 | — |
+| 🟣 Very large | **Total** | 17 h (8 of 9 steps) | 0 h (0 of 9 steps recorded) | 14 h agent + 0.5 h owner | 3 of 9 completed | | | | | |
+
+<details><summary>Done steps (3)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-020-t01"></a>F-020-T01 — Check the bricks mapping against its first release | 1 h | 0 h | Completed | [PR #41](https://github.com/voidbrain/Grover/pull/41) mapping check |
+| — | <a id="f-020-t02"></a>F-020-T02 — Pin @voidbrain/bricks and adopt its tokens with a Grover theme | 2 h | 0 h | Completed | [PR #42](https://github.com/voidbrain/Grover/pull/42) tokens and Grover theme |
+| — | <a id="f-020-t09"></a>F-020-T09 — Move the client from bricks 0.5.0 to the current release | — | 0 h | Completed | [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16; [PR #142](https://github.com/voidbrain/Grover/pull/142) bricks 0.33.0 |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-020.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-020-T01: [PR #41](https://github.com/voidbrain/Grover/pull/41) mapping check · F-020-T02: [PR #42](https://github.com/voidbrain/Grover/pull/42) tokens and Grover theme · F-020-T03: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16 · F-020-T09: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16; [PR #142](https://github.com/voidbrain/Grover/pull/142) bricks 0.33.0. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-25 |
+| Verification | Pending |
+| Reviewed | 2026-12-06 |
 
 </details>
 

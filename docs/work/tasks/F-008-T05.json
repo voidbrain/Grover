@@ -4,7 +4,7 @@
   "parent": "F-008",
   "title": "Tell the owner when NERV stops reading alerts",
   "goal": "A stopped NERV no longer silences Grover's alerts: Grover tells the owner itself",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Proposal 10 of 🚦 Coordinator:F-018-T03 (docs/proposals/alert-contract-side-changes.md), accepted. Owner 2026-12-14 in 🚦 Coordinator:F-018-T03: \"alert-contract ok\" (to \"ok alerts = all the recommendations, with yes on 4 and 5\"). Issue: Grover's alerts reach the owner only through NERV, so a stopped NERV silences them and nothing says so.",
     "Check: the hub stores lastReadAt durably on each successful grover_alerts call; after 30 minutes without one, Grover's own client shows a banner and sends one notice \"NERV has not read Grover's alerts since <time>\" listing the open serious alerts, at once if one is serious, otherwise at 07:00 during quiet hours (22:00 to 07:00); a new serious alert during the outage gets its own notice; one notice when reads return; an unread alert is never dropped; tests with a fake clock for the 30-minute limit, quiet hours and the return notice"
@@ -26,7 +26,7 @@
   "effort": {
     "size": "medium",
     "estimate": "0 remaining",
-    "basis": "Implemented 2026-12-14 in #140: nerv-watch.ts (heartbeat, 30-minute limit, quiet hours, notices), client banner and notifications; tests nerv-watch.test.ts and nerv-notice.spec.ts. Assumption: notices show while the client runs; Web Push with the app closed is F-008-T07. No actual: agent session without job timing.",
+    "basis": "Implemented 2026-12-14 in #140: nerv-watch.ts (heartbeat, 30-minute limit, quiet hours, notices), client banner and notifications; tests nerv-watch.test.ts and nerv-notice.spec.ts. Assumption: notices show while the client runs; Web Push with the app closed is F-008-T07. No actual: agent session without job timing. Closed 2026-12-14.",
     "reviewed": "2026-12-14",
     "agentHours": 0,
     "estimateAgentHours": 3
