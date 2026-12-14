@@ -119,13 +119,14 @@ export class Hub {
     const linked = /^#token=([\w-]+)$/.exec(location.hash)?.[1];
     if (linked) {
       history.replaceState(null, '', location.pathname + location.search);
-      void this.pair(linked);
+      // The live socket opens once the cookie is set, so it does not wait for a retry.
+      void this.pair(linked).then(() => this.connect());
     } else {
       void this.refresh();
       // Each visit renews the cookie on the hub, so a paired device stays paired.
       this.http.get('/api/session').subscribe({ error: () => undefined });
+      this.connect();
     }
-    this.connect();
     inject(DestroyRef).onDestroy(() => {
       if (this.retry) clearTimeout(this.retry);
       this.socket?.close();

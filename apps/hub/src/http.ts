@@ -121,12 +121,11 @@ export async function createHttp(hub: Hub): Promise<FastifyInstance> {
     new RegExp(`(?:^|;\\s*)${COOKIE}=([^;]+)`).exec(req.headers.cookie ?? '')?.[1] ?? null;
   const bearer = (req: FastifyRequest): string | null =>
     /^Bearer (\S+)$/i.exec(req.headers.authorization ?? '')?.[1] ?? null;
-  const sessionCookie = (req: FastifyRequest, token: string): string => {
-    const host = (req.headers.host ?? '').toLowerCase().replace(/:\d+$/, '');
-    // Over `tailscale serve` the browser is on https; plain http is left only on loopback (development).
-    const secure = ['127.0.0.1', 'localhost', '[::1]'].includes(host) ? '' : '; Secure';
-    return `${COOKIE}=${token}; Path=/; Max-Age=${COOKIE_MAX_AGE}; HttpOnly; SameSite=Strict${secure}`;
-  };
+  // Secure whenever the hub is published (`tailscale serve` gives the browser https); decided by the configuration,
+  // not by the request's Host, which a caller chooses. Plain http stays only for local development.
+  const secure = config.allowedHosts.length > 0 ? '; Secure' : '';
+  const sessionCookie = (token: string): string =>
+    `${COOKIE}=${token}; Path=/; Max-Age=${COOKIE_MAX_AGE}; HttpOnly; SameSite=Strict${secure}`;
   app.decorateRequest('apiClient', null);
   app.addHook('onRequest', async (req, reply) => {
     const route = req.routeOptions.url ?? '';
@@ -150,12 +149,12 @@ export async function createHttp(hub: Hub): Promise<FastifyInstance> {
     const { token } = SessionRequest.parse(req.body);
     const client = store.apiClient(token);
     if (!client) return reply.code(401).send({ error: 'this token is not known to the hub', reason: 'wrong' });
-    return reply.header('set-cookie', sessionCookie(req, token)).send(client);
+    return reply.header('set-cookie', sessionCookie(token)).send(client);
   });
   /** Who is calling; a browser's cookie is renewed for another 400 days. */
   app.get('/api/session', async (req, reply) => {
     const fromCookie = bearer(req) ? null : cookieToken(req);
-    if (fromCookie) reply.header('set-cookie', sessionCookie(req, fromCookie));
+    if (fromCookie) reply.header('set-cookie', sessionCookie(fromCookie));
     return req.apiClient;
   });
 

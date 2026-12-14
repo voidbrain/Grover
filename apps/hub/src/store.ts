@@ -699,6 +699,7 @@ export class Store {
    * `token` is given only by the browser tests' dev stack, which must know it before the hub starts.
    */
   issueApiToken(name: string, scope: ApiScope, token = randomBytes(32).toString('base64url')): string {
+    if (token.length < 32) throw new Error('an API token has at least 32 characters');
     this.db
       .prepare(
         'INSERT INTO api_tokens (name, token_hash, scope, created_at) VALUES (?, ?, ?, ?) ON CONFLICT(name) DO UPDATE SET token_hash = excluded.token_hash, scope = excluded.scope, created_at = excluded.created_at',

@@ -60,6 +60,7 @@ test('a token is stored only as its hash, and issuing it again replaces it', () 
   const first = store.issueApiToken('dashboard', 'full');
   const second = store.issueApiToken('dashboard', 'read');
   assert.equal(store.apiClient(first), null, 'the old token stops working');
+  assert.throws(() => store.issueApiToken('dev', 'full', 'short'), /32 characters/, 'a given token is never weak');
   assert.deepEqual(store.apiClient(second), { name: 'dashboard', scope: 'read' });
 });
 
@@ -142,6 +143,14 @@ test('pairing through the tailnet name marks the cookie Secure', async () => {
     });
     assert.equal(res.statusCode, 200);
     assert.match(String(res.headers['set-cookie']), /; Secure/);
+    // A caller that claims a loopback Host still gets a Secure cookie: the configuration decides, not the request.
+    const local = await tailnet.http.inject({
+      method: 'POST',
+      url: '/api/session',
+      headers: { host: `127.0.0.1:${tailnet.httpPort}`, 'content-type': 'application/json' },
+      payload: JSON.stringify({ token }),
+    });
+    assert.match(String(local.headers['set-cookie']), /; Secure/);
   } finally {
     await tailnet.close();
   }
