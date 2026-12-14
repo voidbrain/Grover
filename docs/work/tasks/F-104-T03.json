@@ -4,9 +4,10 @@
   "parent": "F-104",
   "title": "Plant page and its charts in Italian and English, numbers and dates by language",
   "goal": "Plant page and its charts in Italian and English, numbers and dates by language",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "Every string of apps/client/src/app/plant/ comes from the messages, Bricks chart words (labels, emptyText, headers) included; Angular's it locale data registered so DecimalPipe and dates follow the language; specs check both"
+    "Every string of apps/client/src/app/plant/ comes from the messages, Bricks chart words (labels, emptyText, headers) included; Angular's it locale data registered so DecimalPipe and dates follow the language; specs check both",
+    "2026-12-14, implemented: plant/ strings from the messages, Italian locale data registered and passed to the number and percent pipes, days and instants by language; specs check both."
   ],
   "dependsOn": [
     "F-104-T01"
