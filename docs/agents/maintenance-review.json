@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-14T15:15:59.608Z",
+  "reviewed": "2026-12-15T08:34:28.824Z",
   "policy": "c50cdd8a8ec26a97b4f7468a9afa31723943db2d9260b2c1a50fd84c878f925e",
   "inputs": {
-    "AGENTS.md": "bfd8a86ec21de25cfc2db73db695605ce029084ce96daa94f78b714407cda7c5",
+    "AGENTS.md": "d0e8997902b0ddf62c0a578b2391797d2ac18d4222718099753d8921adab19de",
     "docs/BACKLOG-RULES.md": "97403969cc526db6b8e9099de807a662f5ab666168cfd6aeff5c957bbe76056c",
     "docs/agents/architecture-review.md": "510f31a98b5d3baf8ea2a86609588c81d67b55c49918f70e9aeb05c9d9b9af5b",
     "docs/agents/areas.md": "e48a189d78ce80980c4f71e163fb4d745fcc7ec9f99532c92e8a6fed9ebf3855",
@@ -127,6 +127,12 @@
       "disposition": "no-change",
       "target": "tools/work-items.mjs",
       "evidence": "F-106-T01: Harness 14.2.0 -> 14.2.1 copied tools/work-items.mjs (work:pr refuses a record ID unless --all-steps), tools/verification.mjs (JSDoc) and docs/agents/pull-requests.md byte for byte; no project rule changes."
+    },
+    {
+      "kind": "none",
+      "disposition": "no-change",
+      "target": "AGENTS.md",
+      "evidence": "F-108-T01: Harness 14.2.2 -> 14.4.0 copied tools/guard.mjs, tools/new.mjs, tools/ci-status.mjs, tools/check-freshness.mjs, tools/merge-when-green.mjs and tools/check-conventions.mjs byte for byte and carried the template's AGENTS.md push-guard sentence and the angular.md public-API sentence; no project rule changes."
     }
   ]
 }
