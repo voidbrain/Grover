@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `bda4259`. Reconciliation sweep: PRs #126–#129 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 62.25 h agent + 12 h owner across 60 open steps of 24 features and 2 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 62 h agent + 12 h owner across 59 open steps of 24 features and 2 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -156,65 +156,13 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-028"></a>[✨ F-028](#top)
-
-**Timed switch: "spegni il ventilatore per 2 ore", reverted by the hub**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | [F-027-T02](#f-027-t02) | [F-027-T04](#f-027-t04) | 🤖 | — | — |
-
-💻 **→** Next: F-028-T04 — grover-v1 timed cases, Italian and English (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner decision 2026-11-26 in chat: "yes to both", including a timed switch in Grover ("spegni il ventilatore per 2 ore") via MCP behind NERV's approval. `grover_switch` takes only `actuatorId` and `on` (`apps/hub/src/mcp.ts`), so a timed request can only switch and leave it. The owner uses all modules in Italian. |
-| **Reproduce** | Ask NERV "spegni il ventilatore per 2 ore": at best the fan goes off and stays off; nothing turns it back on. |
-| **Check** | A written design (F-028-T01); the hub stores the timer and reverts on time even with NERV offline and after a hub restart, cancels on a later command, retries and alerts when the agent is offline (F-028-T02); `grover_switch` gains an optional bounded `durationMinutes`, still a hardware tool behind NERV's approval, with the timer shown and cancellable in the client (F-028-T03); grover-v1 cases in Italian and English (F-028-T04). |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-028-t04"></a>F-028-T04 — grover-v1 timed cases, Italian and English | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | [F-027-T02](#f-027-t02) | [F-027-T04](#f-027-t04) | app | 🤖 | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented |
-| 🟢 Small | **Total** | 4.5 h (4 of 5 steps) | 2 h (2 of 5 steps recorded) | 0.5 h | 4 of 5 completed | | | | | |
-
-<details><summary>Done steps (4)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-028-t01"></a>F-028-T01 — Design the timed switch in docs/DESIGN.md | 0.5 h | 0.5 h (stated) | Completed | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan |
-| — | <a id="f-028-t02"></a>F-028-T02 — Hub timers: store, revert, cancel, restart | 2 h | 1.5 h (stated) | Completed | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #108](https://github.com/voidbrain/Grover/pull/108) feature; [PR #109](https://github.com/voidbrain/Grover/pull/109) closed |
-| — | <a id="f-028-t03"></a>F-028-T03 — MCP argument, REST and client: set, show and cancel a timer | 1.5 h | 0 h | Completed | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #111](https://github.com/voidbrain/Grover/pull/111) implemented |
-| — | <a id="f-028-t05"></a>F-028-T05 — Owner answers the four timed-switch questions | — | 0 h | Completed | [PR #99](https://github.com/voidbrain/Grover/pull/99); [PR #106](https://github.com/voidbrain/Grover/pull/106) |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-028.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-028-T01: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan · F-028-T02: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #108](https://github.com/voidbrain/Grover/pull/108) feature; [PR #109](https://github.com/voidbrain/Grover/pull/109) closed · F-028-T03: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #111](https://github.com/voidbrain/Grover/pull/111) implemented · F-028-T04: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented · F-028-T05: [PR #99](https://github.com/voidbrain/Grover/pull/99); [PR #106](https://github.com/voidbrain/Grover/pull/106). — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-11-26 |
-| Verification | Pending |
-| Reviewed | 2026-11-27 |
-
-</details>
-
----
-
 ### <a id="f-027"></a>[✨ F-027](#top)
 
 **Gauntlet pack for the hub's MCP tools (grover-v1), Italian and English**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2.75 h | [F-028-T04](#f-028-t04) | [F-028-T04](#f-028-t04) | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2.5 h | — | [F-028-T04](#f-028-t04) | 🤖 | — | — |
 
 💻 **→** Next: F-027-T02 — Tool-choice, approval and argument cases, Italian and English (Implemented; verification pending).
 
@@ -229,15 +177,15 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-027-t02"></a>F-027-T02 — Tool-choice, approval and argument cases, Italian and English | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | [F-027-T03](#f-027-t03), [F-028-T04](#f-028-t04) | maintenance | [PR #54](https://github.com/voidbrain/Grover/pull/54) plan; [PR #56](https://github.com/voidbrain/Grover/pull/56) timed-switch case note; [PR #158](https://github.com/voidbrain/Grover/pull/158) implemented; awaiting CI |
-| 🟢 Small | <a id="f-027-t03"></a>F-027-T03 — Answer-from-result cases on overview and alerts payloads, Italian and English | 1 h | 0 h | 1 h | Implemented; verification pending | [F-027-T02](#f-027-t02) | [F-027-T04](#f-027-t04) | maintenance | [PR #54](https://github.com/voidbrain/Grover/pull/54) plan; [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented |
-| 🟢 Small | <a id="f-027-t04"></a>F-027-T04 — Tag the grover-v1 pack release so NERV can run it | — | 0 h | 0.25 h | Planned | [F-027-T03](#f-027-t03), [F-028-T04](#f-028-t04) | — | maintenance | [PR #176](https://github.com/voidbrain/Grover/pull/176) opened |
-| 🟡 Medium | **Total** | 3.25 h (3 of 4 steps) | 0 h (0 of 4 steps recorded) | 2.75 h | 1 of 4 completed | | | | |
+| 🟢 Small | <a id="f-027-t03"></a>F-027-T03 — Answer-from-result cases on overview and alerts payloads, Italian and English | 1 h | 0 h | 1 h | Implemented; verification pending | [F-027-T02](#f-027-t02) | — | maintenance | [PR #54](https://github.com/voidbrain/Grover/pull/54) plan; [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented |
+| 🟡 Medium | **Total** | 3.5 h | 0 h (0 of 4 steps recorded) | 2.5 h | 2 of 4 completed | | | | |
 
-<details><summary>Done steps (1)</summary>
+<details><summary>Done steps (2)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-027-t01"></a>F-027-T01 — Pin gauntlet-protocol, validate in CI, tool-name test and recorded skips | 0.75 h | 0 h | Completed | [PR #54](https://github.com/voidbrain/Grover/pull/54) plan; [PR #143](https://github.com/voidbrain/Grover/pull/143) implemented; awaiting CI |
+| — | <a id="f-027-t04"></a>F-027-T04 — Tag the grover-v1 pack release so NERV can run it | 0.25 h | 0 h | Completed | [PR #176](https://github.com/voidbrain/Grover/pull/176) opened; [PR #178](https://github.com/voidbrain/Grover/pull/178) closed: tag named |
 
 </details>
 
@@ -248,7 +196,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-027-T01: [PR #54](https://github.com/voidbrain/Grover/pull/54) plan; [PR #143](https://github.com/voidbrain/Grover/pull/143) implemented; awaiting CI · F-027-T02: [PR #54](https://github.com/voidbrain/Grover/pull/54) plan; [PR #56](https://github.com/voidbrain/Grover/pull/56) timed-switch case note; [PR #158](https://github.com/voidbrain/Grover/pull/158) implemented; awaiting CI · F-027-T03: [PR #54](https://github.com/voidbrain/Grover/pull/54) plan; [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented · F-027-T04: [PR #176](https://github.com/voidbrain/Grover/pull/176) opened. — |
+| PR / evidence | Steps: F-027-T01: [PR #54](https://github.com/voidbrain/Grover/pull/54) plan; [PR #143](https://github.com/voidbrain/Grover/pull/143) implemented; awaiting CI · F-027-T02: [PR #54](https://github.com/voidbrain/Grover/pull/54) plan; [PR #56](https://github.com/voidbrain/Grover/pull/56) timed-switch case note; [PR #158](https://github.com/voidbrain/Grover/pull/158) implemented; awaiting CI · F-027-T03: [PR #54](https://github.com/voidbrain/Grover/pull/54) plan; [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented · F-027-T04: [PR #176](https://github.com/voidbrain/Grover/pull/176) opened; [PR #178](https://github.com/voidbrain/Grover/pull/178) closed: tag named. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-26 |
@@ -279,7 +227,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-103-t02"></a>F-103-T02 — Point conventions.uiRoles at Bricks' role map and write the first docs/ui-baseline.json | — | 0 h | 0.5 h | Planned | bricks-adoption | [PR #130](https://github.com/voidbrain/Grover/pull/130) Harness v14.1.0 reconcile |
+| 🟢 Small | <a id="f-103-t02"></a>F-103-T02 — Point conventions.uiRoles at Bricks' role map and write the first docs/ui-baseline.json | — | 0 h | 0.5 h | Planned | bricks-adoption | [PR #130](https://github.com/voidbrain/Grover/pull/130) Harness v14.1.0 reconcile; [PR #178](https://github.com/voidbrain/Grover/pull/178) recorded |
 | 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0.5 h | 1 of 2 completed | | |
 
 <details><summary>Done steps (1)</summary>
@@ -297,7 +245,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-103-T01: [PR #130](https://github.com/voidbrain/Grover/pull/130) Harness v14.1.0 reconcile · F-103-T02: [PR #130](https://github.com/voidbrain/Grover/pull/130) Harness v14.1.0 reconcile. — |
+| PR / evidence | Steps: F-103-T01: [PR #130](https://github.com/voidbrain/Grover/pull/130) Harness v14.1.0 reconcile · F-103-T02: [PR #130](https://github.com/voidbrain/Grover/pull/130) Harness v14.1.0 reconcile; [PR #178](https://github.com/voidbrain/Grover/pull/178) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
@@ -423,7 +371,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟣 Very large | 17 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟣 Very large | 17 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-104-T03 — Plant page and its charts in Italian and English, numbers and dates by language (Implemented; verification pending).
 
@@ -441,7 +389,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | 🟡 Medium | <a id="f-104-t04"></a>F-104-T04 — Setup page, rooms, calendars, schedules, pots and actuators in Italian and English | — | 0 h | 4 h | Implemented; verification pending | — | [F-104-T07](#f-104-t07) | app | [PR #172](https://github.com/voidbrain/Grover/pull/172) recorded |
 | 🟡 Medium | <a id="f-104-t05"></a>F-104-T05 — Probe editor and calibration, plants and strains, form errors in Italian and English | — | 0 h | 4 h | Implemented; verification pending | — | [F-104-T07](#f-104-t07) | app | [PR #173](https://github.com/voidbrain/Grover/pull/173) recorded |
 | 🟡 Medium | <a id="f-104-t06"></a>F-104-T06 — Hub-made texts the client shows in Italian: alerts, refusals, probe kind names | — | 0 h | 4 h | Implemented; verification pending | — | [F-104-T07](#f-104-t07) | app | [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented |
-| 🟡 Medium | <a id="f-104-t07"></a>F-104-T07 — Italian sweep: no English left, style guide voice, screenshots in both languages | — | 0 h | 2 h | Planned | [F-104-T03](#f-104-t03), [F-104-T04](#f-104-t04), [F-104-T05](#f-104-t05), [F-104-T06](#f-104-t06) | — | app | — |
+| 🟡 Medium | <a id="f-104-t07"></a>F-104-T07 — Italian sweep: no English left, style guide voice, screenshots in both languages | — | 0 h | 2 h | Implemented; verification pending | [F-104-T03](#f-104-t03), [F-104-T04](#f-104-t04), [F-104-T05](#f-104-t05), [F-104-T06](#f-104-t06) | — | app | [PR #178](https://github.com/voidbrain/Grover/pull/178) recorded |
 | 🟣 Very large | **Total** | — | 0 h (0 of 7 steps recorded) | 17 h | 2 of 7 completed | | | | |
 
 <details><summary>Done steps (2)</summary>
@@ -460,7 +408,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-104-T01: [PR #135](https://github.com/voidbrain/Grover/pull/135) recorded; [PR #137](https://github.com/voidbrain/Grover/pull/137) built by a NERV API job (claude-sdk, Sonnet) · F-104-T02: [PR #139](https://github.com/voidbrain/Grover/pull/139) started by a NERV API job (timed out); finished after review · F-104-T03: [PR #171](https://github.com/voidbrain/Grover/pull/171) recorded · F-104-T04: [PR #172](https://github.com/voidbrain/Grover/pull/172) recorded · F-104-T05: [PR #173](https://github.com/voidbrain/Grover/pull/173) recorded · F-104-T06: [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented. — |
+| PR / evidence | Steps: F-104-T01: [PR #135](https://github.com/voidbrain/Grover/pull/135) recorded; [PR #137](https://github.com/voidbrain/Grover/pull/137) built by a NERV API job (claude-sdk, Sonnet) · F-104-T02: [PR #139](https://github.com/voidbrain/Grover/pull/139) started by a NERV API job (timed out); finished after review · F-104-T03: [PR #171](https://github.com/voidbrain/Grover/pull/171) recorded · F-104-T04: [PR #172](https://github.com/voidbrain/Grover/pull/172) recorded · F-104-T05: [PR #173](https://github.com/voidbrain/Grover/pull/173) recorded · F-104-T06: [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented · F-104-T07: [PR #178](https://github.com/voidbrain/Grover/pull/178) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
@@ -608,6 +556,58 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-13 |
 | Verification | Pending |
 | Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### <a id="f-028"></a>[✨ F-028](#top)
+
+**Timed switch: "spegni il ventilatore per 2 ore", reverted by the hub**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | [F-027-T02](#f-027-t02) | — | 🤖 | — | — |
+
+💻 **→** Next: F-028-T04 — grover-v1 timed cases, Italian and English (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Owner decision 2026-11-26 in chat: "yes to both", including a timed switch in Grover ("spegni il ventilatore per 2 ore") via MCP behind NERV's approval. `grover_switch` takes only `actuatorId` and `on` (`apps/hub/src/mcp.ts`), so a timed request can only switch and leave it. The owner uses all modules in Italian. |
+| **Reproduce** | Ask NERV "spegni il ventilatore per 2 ore": at best the fan goes off and stays off; nothing turns it back on. |
+| **Check** | A written design (F-028-T01); the hub stores the timer and reverts on time even with NERV offline and after a hub restart, cancels on a later command, retries and alerts when the agent is offline (F-028-T02); `grover_switch` gains an optional bounded `durationMinutes`, still a hardware tool behind NERV's approval, with the timer shown and cancellable in the client (F-028-T03); grover-v1 cases in Italian and English (F-028-T04). |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-028-t04"></a>F-028-T04 — grover-v1 timed cases, Italian and English | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | [F-027-T02](#f-027-t02) | — | app | 🤖 | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented |
+| 🟢 Small | **Total** | 4.5 h (4 of 5 steps) | 2 h (2 of 5 steps recorded) | 0.5 h | 4 of 5 completed | | | | | |
+
+<details><summary>Done steps (4)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-028-t01"></a>F-028-T01 — Design the timed switch in docs/DESIGN.md | 0.5 h | 0.5 h (stated) | Completed | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan |
+| — | <a id="f-028-t02"></a>F-028-T02 — Hub timers: store, revert, cancel, restart | 2 h | 1.5 h (stated) | Completed | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #108](https://github.com/voidbrain/Grover/pull/108) feature; [PR #109](https://github.com/voidbrain/Grover/pull/109) closed |
+| — | <a id="f-028-t03"></a>F-028-T03 — MCP argument, REST and client: set, show and cancel a timer | 1.5 h | 0 h | Completed | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #111](https://github.com/voidbrain/Grover/pull/111) implemented |
+| — | <a id="f-028-t05"></a>F-028-T05 — Owner answers the four timed-switch questions | — | 0 h | Completed | [PR #99](https://github.com/voidbrain/Grover/pull/99); [PR #106](https://github.com/voidbrain/Grover/pull/106) |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-028.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-028-T01: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan · F-028-T02: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #108](https://github.com/voidbrain/Grover/pull/108) feature; [PR #109](https://github.com/voidbrain/Grover/pull/109) closed · F-028-T03: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #111](https://github.com/voidbrain/Grover/pull/111) implemented · F-028-T04: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented · F-028-T05: [PR #99](https://github.com/voidbrain/Grover/pull/99); [PR #106](https://github.com/voidbrain/Grover/pull/106). — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-26 |
+| Verification | Pending |
+| Reviewed | 2026-11-27 |
 
 </details>
 
@@ -999,7 +999,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-023-T01 — Axe pass per main route in the Playwright e2e (Implemented; verification pending).
 
@@ -1014,7 +1014,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-023-t01"></a>F-023-T01 — Axe pass per main route in the Playwright e2e | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | — | [F-023-T02](#f-023-t02) | maintenance | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented |
-| 🟡 Medium | <a id="f-023-t02"></a>F-023-T02 — Put the e2e suite, with axe, into CI | 1.5 h | 0 h | 1.5 h | Planned | [F-023-T01](#f-023-t01) | — | maintenance | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
+| 🟡 Medium | <a id="f-023-t02"></a>F-023-T02 — Put the e2e suite, with axe, into CI | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | [F-023-T01](#f-023-t01) | — | maintenance | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #178](https://github.com/voidbrain/Grover/pull/178) recorded |
 | 🟡 Medium | **Total** | 4 h | 0 h (0 of 2 steps recorded) | 4 h | 0 of 2 completed | | | | |
 
 <details>
@@ -1024,7 +1024,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-023-T01: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented · F-023-T02: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan. — |
+| PR / evidence | Steps: F-023-T01: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented · F-023-T02: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #178](https://github.com/voidbrain/Grover/pull/178) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-26 |

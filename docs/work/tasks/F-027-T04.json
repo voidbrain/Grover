@@ -4,12 +4,13 @@
   "parent": "F-027",
   "title": "Tag the grover-v1 pack release so NERV can run it",
   "goal": "NERV takes grover-v1 from a tagged Grover release (nerv:F-120-T11)",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "Found 2026-12-15 while implementing F-027-T03: its \"the pack is tagged so NERV can run it\" needs a release tag, which a queue does not publish",
     "A Grover git tag (name agreed with nerv:F-120-T11) points at a main commit whose evals/gauntlet/grover-v1.json validates; the tag and pack version are named in docs/work/records/F-027.md",
     "A release needs the owner's ok for that version in chat before the tag is pushed",
-    "Owner 2026-12-15 in chat: \"grover-v1: ok\" = release approved; the coordinator pushes the tag"
+    "Owner 2026-12-15 in chat: \"grover-v1: ok\" = release approved; the coordinator pushes the tag",
+    "Done 2026-12-15: tag grover-v1-1.3.0 pushed by the coordinator at main 87013a3 (pack version 1.3.0, 37 cases), after the owner's ok; checked with git ls-remote"
   ],
   "dependsOn": [
     "F-027-T03",
@@ -31,16 +32,22 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
-    "basis": "Estimated 2026-12-15: one tag after the pack lands. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15: one tag after the pack lands. Not a measurement. Closed 2026-12-15.",
     "reviewed": "2026-12-15",
-    "agentHours": 0.25
+    "agentHours": 0,
+    "baselineAgentHours": 0.25,
+    "estimateAgentHours": 0.25
   },
   "category": "code",
   "prs": [
     {
       "pr": 176,
       "note": "opened"
+    },
+    {
+      "pr": 178,
+      "note": "closed: tag named"
     }
   ],
   "areas": [

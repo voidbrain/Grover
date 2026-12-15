@@ -4,7 +4,7 @@
   "parent": "F-023",
   "title": "Put the e2e suite, with axe, into CI",
   "goal": "The Playwright e2e (including axe) runs on every PR, which also closes dormant check T3",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "`ci.yml` installs the Playwright browser and runs `npm run e2e`; the existing flaky feed e2e (B-008) stays reliable over three consecutive runs",
     "The coverage table and the CI step list name the suite"
@@ -43,6 +43,10 @@
     {
       "pr": 52,
       "note": "plan"
+    },
+    {
+      "pr": 178,
+      "note": "recorded"
     }
   ],
   "areas": [
