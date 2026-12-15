@@ -38,5 +38,6 @@
   ],
   "areas": [
     "bricks-adoption"
-  ]
+  ],
+  "notes": "2026-12-15 queue/gr-1215: skipped, waits on Bricks. @voidbrain/bricks 0.33.0 (latest on npm, the version Grover installs) ships no ui-roles.json (checked with npm pack); Bricks#338 only recorded 🧱 Bricks:F-062. Needs a Bricks release that ships ui-roles.json in the package (🧱 Bricks:F-062-T01), then a Grover bump to it."
 }
