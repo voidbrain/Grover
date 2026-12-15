@@ -142,6 +142,10 @@ export const MIGRATIONS: readonly string[] = [
     created_at INTEGER NOT NULL
   );
   `,
+  // 14: an alert's text as a code and its values (F-104-T06), JSON; the client words it in the owner's language.
+  `
+  ALTER TABLE alerts ADD COLUMN text TEXT;
+  `,
 ];
 
 export function openDb(path: string): DatabaseSync {

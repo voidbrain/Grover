@@ -75,6 +75,7 @@ export class BackupSchedule {
         potId: null,
         level: 'bad',
         message: `The daily backup failed: ${reason}. The hub tries again every minute; the last good copy is in ${this.dir}.`,
+        text: { code: 'alert.backupFailed', params: { reason, dir: this.dir } },
       });
       return;
     }

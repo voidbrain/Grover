@@ -254,6 +254,7 @@ export class Feeder {
           potId,
           level: 'warn',
           message: `${pot.name} needs a feed but it was refused: ${reason}.`,
+          text: { code: 'alert.feedRefused', params: { pot: pot.name, reason } },
         });
       return feed;
     };
@@ -311,6 +312,7 @@ export class Feeder {
             potId,
             level: 'warn',
             message: `${pot.name} needs a feed but the agent refused it: ${ack.error}.`,
+            text: { code: 'alert.feedAgentRefused', params: { pot: pot.name, reason: ack.error ?? '' } },
           });
       }
     } catch (err) {
@@ -341,6 +343,7 @@ export class Feeder {
         potId: feed.potId,
         level: 'bad',
         message: `${pot?.name ?? feed.potId}: feed stopped, ${feed.message}. Everything was switched off; check the mixing tank.`,
+        text: { code: 'alert.feedStopped', params: { pot: pot?.name ?? feed.potId, reason: feed.message } },
       });
   }
 

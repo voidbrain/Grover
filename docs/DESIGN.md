@@ -75,7 +75,7 @@ Protocol version 7 (2 added feeds, 3 the `dark` rule, 4 probe calibration: the h
 | `GET /api/probes/<id>/stats` | `since`, `until` (default: the last 24 h) | `{ n, min, avg, max }` over every stored reading in the range, or `null` when there is none: the probe page's stats, exact where the readings above are downsampled (B-028) |
 | `GET /api/actuations` | `since` (default: the last 24 h), `actuatorId` | `Actuation[]`, newest first, at most 500 |
 | `GET /api/faults` | `since` (default: the last 7 days) | `{ agentId, at, subject, message }[]`, newest first, at most 200 |
-| `GET /api/alerts` | | `Alert[]` ("Alert contract" below) |
+| `GET /api/alerts` | | `Alert[]` ("Alert contract" below), each with its `text` code ("Hub texts in the owner's language") |
 | `GET /api/feeds` | `since` (default: the last 7 days), `potId` | `FeedView[]`, newest first, at most 200 |
 | `GET /api/pots/<id>/feed` | | the feed the hub would run now: plan or refusal, with the pot's EC and pH |
 | `GET /api/plants/<id>/report` | `range`: `day`, `week`, `month` or `all` (default) | `PlantReport` |
@@ -210,6 +210,14 @@ What NERV reads from `grover_alerts` and classifies by (nerv:F-122, [grover-aler
 **Lifecycle.** An episode is `(key, since)`. Raise: the key appears with a new `since`. Refresh: the same key keeps its `since`; its `message` and `level` update (a refused feed followed by a stopped one under `feed:<potId>` rises from `warn` to `bad` in the same episode; a threshold alert's message tracks the latest reading while held). Clear: the row is deleted when the condition clears (a threshold alert only past its hysteresis margin; `feed:<potId>` when a feed for the pot finishes; `agent:<agentId>` when the agent is back online). There is no history: a clear is the key's absence, and the same key raised later is a new episode with a new `since`. A refused manual feed raises nothing (its reason is the answer).
 
 **Mapping onto `alerts/1`.** Today the tool answers the bare array above, which a consumer reads as the legacy form of `alerts/1` from producer `grover`: `roomId` becomes `scope`; `potId` becomes `subject` `{type: "pot", id}` when set, else `{type: "probe"}` or `{type: "agent"}` from the key; `roomId` and `potId` also go in `context`, beside the alert's own `probeKind`; `repeat` is never sent; `announceClear` is `true`. `key`, `since`, `level` and `message` are the same fields. Answering with the envelope (`contract`, `producer: "grover"`, `alerts`) is optional and not built; doing so is a change under the rule above.
+
+### Hub texts in the owner's language
+
+F-104-T06 (decided 2026-12-15, no owner question: the step leaves the choice to the agent). The hub keeps one language, English, for its `message` and refusal `error` (NERV, logs and scripts read them), and gives each owner-facing text a code with its values beside it: `text: { code, params }` ([`HUB_TEXT_CODES`](../packages/contracts/src/kinds.ts)). The client words a code in the chosen language (`hub.<code>` in `apps/client/src/app/i18n.ts`, `Language.hub`), writes numbers by language and names a `tank` value; a code it does not know, or none, shows the English text, so an older client still reads a newer hub. Chosen over telling the hub a language: the dashboard switches language without asking the hub again, and the stored alert stays one row for every reader.
+
+- **Alerts:** every alert the hub raises has a code (stored in the `text` column, migration 14), in `GET /api/snapshot`, `GET /api/alerts` and the live `alert` events. `grover_alerts` and `grover_overview` leave it out: the alert contract above is unchanged.
+- **Refusals:** a command `Refused` by the hub (409) answers `{ error, text }`. Not coded yet: a reason the agent gives (its own English text), feed refusal reasons (they stay inside the alert's `reason` value), zod issue lines and the calibration problem.
+- **Probe kind names** never come from the hub's `PROBE_KINDS.title`: the client names each kind id with its `probeKind.<id>` message (F-104-T04, T05).
 
 ### When NERV stops reading
 

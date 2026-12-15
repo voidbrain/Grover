@@ -45,7 +45,7 @@
   @if (alerts().length) {
     <ul class="alerts" [attr.aria-label]="lang.t('room.alerts')">
       @for (a of alerts(); track a.key) {
-        <li [attr.data-level]="a.level">{{ a.message }}</li>
+        <li [attr.data-level]="a.level">{{ lang.hub(a.message, a.text) }}</li>
       }
     </ul>
   }

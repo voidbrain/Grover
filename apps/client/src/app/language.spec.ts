@@ -28,6 +28,15 @@ describe('messages', () => {
 describe('Language', () => {
   beforeEach(() => localStorage.removeItem('grover.lang'));
 
+  it('words a hub text by its code in the chosen language, and keeps the hub message for no code', () => {
+    const l = TestBed.inject(Language);
+    const text = { code: 'alert.probeAbove', params: { probe: 'Air temp', value: 31.5, threshold: 30 } } as const;
+    expect(l.hub('Air temp at 31.5, above 30.', text)).toBe('Air temp a 31,5, sopra 30.');
+    l.set('en');
+    expect(l.hub('Air temp at 31.5, above 30.', text)).toBe('Air temp at 31.5, above 30.');
+    expect(l.hub('the agent could not read the probe')).toBe('the agent could not read the probe');
+  });
+
   it('is Italian by default', () => {
     const l = TestBed.inject(Language);
     expect(l.lang()).toBe('it');

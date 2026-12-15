@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { Actuation, OperatingMode, Reading, type ProbeKind } from './domain.ts';
 import { AgentStatus } from './mqtt.ts';
+import type { HubText } from './kinds.ts';
 import type { PhaseSpan, PlantStats } from './plant-report.ts';
 
 /** HTTP API request bodies (hub). Shared by the client, MCP tools and NERV. */
@@ -51,6 +52,8 @@ export interface Alert {
   potId: string | null;
   level: 'warn' | 'bad';
   message: string;
+  /** The message as a code and its values, for the client to word in the owner's language (F-104-T06). */
+  text?: HubText;
   since: number;
   /** Probe alerts only (F-008-T06): the probe's kind, as `grover_overview` names it, for NERV's night class. */
   context?: { probeKind: ProbeKind };

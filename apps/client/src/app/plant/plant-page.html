@@ -35,7 +35,7 @@
     @if (r.alerts.length) {
       <ul class="alerts" role="status">
         @for (a of r.alerts; track a.key) {
-          <li [class.bad]="a.level === 'bad'">{{ a.message }}</li>
+          <li [class.bad]="a.level === 'bad'">{{ lang.hub(a.message, a.text) }}</li>
         }
       </ul>
     }

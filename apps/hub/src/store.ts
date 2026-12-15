@@ -23,6 +23,7 @@ import {
   isPlantClosed,
   type ActuationSource,
   type Alert,
+  type HubText,
   NervNoticeAlert,
   type NervNotice,
   type FeedView,
@@ -1035,11 +1036,16 @@ export class Store {
   // ── alerts ─────────────────────────────────────────────────────────────────
   /** Raises an alert; false when it was already active (nothing new to tell). */
   raiseAlert(a: Alert): boolean {
+    const text = a.text ? JSON.stringify(a.text) : null;
     const res = this.db
-      .prepare('INSERT OR IGNORE INTO alerts (key, room_id, pot_id, level, message, since) VALUES (?, ?, ?, ?, ?, ?)')
-      .run(a.key, a.roomId, a.potId, a.level, a.message, a.since);
+      .prepare(
+        'INSERT OR IGNORE INTO alerts (key, room_id, pot_id, level, message, text, since) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      )
+      .run(a.key, a.roomId, a.potId, a.level, a.message, text, a.since);
     if (Number(res.changes) > 0) return true;
-    this.db.prepare('UPDATE alerts SET message = ?, level = ? WHERE key = ?').run(a.message, a.level, a.key);
+    this.db
+      .prepare('UPDATE alerts SET message = ?, text = ?, level = ? WHERE key = ?')
+      .run(a.message, text, a.level, a.key);
     return false;
   }
   /** Clears an alert; returns it when it was active. */
@@ -1055,6 +1061,7 @@ export class Store {
       potId: r['pot_id'] == null ? null : String(r['pot_id']),
       level: r['level'] as Alert['level'],
       message: String(r['message']),
+      ...(r['text'] == null ? {} : { text: JSON.parse(String(r['text'])) as HubText }),
       since: Number(r['since']),
     }));
   }
