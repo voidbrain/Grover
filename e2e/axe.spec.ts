@@ -2,22 +2,31 @@ import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-// F-009-T02: an axe scan of the dashboard, map and setup pages, light and dark, English and Italian, finds no serious
-// or critical issue (WCAG 2.x A and AA rules). The last test seeds a violation, so a scan that finds nothing is
-// known to be looking.
+// F-009-T02, F-023-T01: an axe scan of every client route, light and dark, English and Italian, finds no serious or
+// critical issue (WCAG 2.x A and AA rules); moderate and minor ones are listed in the test's annotations. Seeded
+// violations prove a scan that finds nothing is looking.
 const pages = [
   { name: 'dashboard', path: '/', ready: (p: Page) => p.getByRole('heading', { level: 2, name: /Tent 1/ }) },
   { name: 'map', path: '/rooms/grow-1/map', ready: (p: Page) => p.getByRole('heading', { level: 1 }) },
   { name: 'setup', path: '/setup', ready: (p: Page) => p.getByRole('heading', { level: 1 }) },
+  { name: 'probe', path: '/probes/ec', ready: (p: Page) => p.getByRole('heading', { level: 1 }) },
+  { name: 'plant', path: '/plants/nl5h-gen2', ready: (p: Page) => p.getByRole('heading', { level: 1 }) },
+  { name: 'room setup', path: '/setup/rooms/grow-1', ready: (p: Page) => p.getByRole('heading', { level: 1 }) },
+  { name: 'calendar', path: '/setup/calendars/default', ready: (p: Page) => p.getByRole('heading', { level: 1 }) },
+  { name: 'plants', path: '/setup/plants', ready: (p: Page) => p.getByRole('heading', { level: 1 }) },
 ] as const;
 
-/** The serious and critical axe findings on the page as it is now, as `rule: target` lines. */
-async function seriousIssues(page: Page): Promise<string[]> {
+/** The axe findings on the page as it is now, as `rule: target` lines: serious and critical, and the others. */
+async function scan(page: Page): Promise<{ serious: string[]; other: string[] }> {
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-  return result.violations
-    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-    .flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')}`));
+  const lines = (serious: boolean) =>
+    result.violations
+      .filter((v) => (v.impact === 'serious' || v.impact === 'critical') === serious)
+      .flatMap((v) => v.nodes.map((n) => `${v.id}${serious ? '' : ` (${v.impact})`}: ${n.target.join(' ')}`));
+  return { serious: lines(true), other: lines(false) };
 }
+
+const seriousIssues = async (page: Page): Promise<string[]> => (await scan(page)).serious;
 
 for (const lang of ['en', 'it'] as const)
   for (const colorScheme of ['light', 'dark'] as const)
@@ -28,7 +37,9 @@ for (const lang of ['en', 'it'] as const)
         await page.goto(p.path);
         await expect(p.ready(page)).toBeVisible();
         await expect(page.locator('html')).toHaveAttribute('lang', lang);
-        expect(await seriousIssues(page)).toEqual([]);
+        const { serious, other } = await scan(page);
+        for (const line of other) test.info().annotations.push({ type: 'axe (not failing)', description: line });
+        expect(serious).toEqual([]);
       });
 
 test('axe: a seeded violation fails the scan', async ({ page }) => {

@@ -4,12 +4,13 @@
   "parent": "F-023",
   "title": "Axe pass per main route in the Playwright e2e",
   "goal": "The e2e runs axe on each main route",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "`e2e/` runs axe on the eight client routes and fails on serious or critical violations; moderate ones are listed",
     "A seeded fixture (an unlabeled input on a test-only page) proves the test fails when it should; findings on real routes are fixed here or recorded with ids",
     "Fixture data is invented",
-    "Failing test committed first: the seeded-violation fixture expects a failure before the axe pass is wired; the change never edits that test to pass"
+    "Failing test committed first: the seeded-violation fixture expects a failure before the axe pass is wired; the change never edits that test to pass",
+    "2026-12-15, implemented on branch queue/grv-2026-12-15: e2e/axe.spec.ts scans all eight client routes (read from app.routes.ts, so a new route fails the coverage test), light and dark, English and Italian; serious and critical fail, moderate and minor are listed as test annotations; a seeded unlabeled input and a seeded unnamed button fail the scan. Local run: 35 of 35 passed, no findings on real routes."
   ],
   "dependsOn": [],
   "resources": [
