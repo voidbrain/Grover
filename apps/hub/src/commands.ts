@@ -7,13 +7,25 @@ import {
   usableTemp,
   type ActuationSource,
   type CommandResult,
+  type HubText,
+  type HubTextCode,
   type OperatingMode,
 } from '@grover/contracts';
 import type { AgentLink } from './agents.ts';
 import type { Bus } from './events.ts';
 import type { Store } from './store.ts';
 
-export class Refused extends Error {}
+/** A command the hub will not send, with its reason in English and as a code the client words (F-104-T06). */
+export class Refused extends Error {
+  readonly text?: HubText;
+  constructor(message: string, text?: HubText) {
+    super(message);
+    this.text = text;
+  }
+}
+
+const refused = (message: string, code: HubTextCode, params: HubText['params'] = {}): Refused =>
+  new Refused(message, { code, params });
 
 /** The longest timed switch (F-028, owner 2026-12-05: "24 h, longer with confirmation"). */
 export const MAX_TIMER_MINUTES = 1440;
@@ -38,14 +50,14 @@ export class Commands {
 
   private agentFor(roomId: string): string {
     const room = this.store.getRoom(roomId);
-    if (!room.agentId) throw new Refused(`room ${room.id} has no agent`);
+    if (!room.agentId) throw refused(`room ${room.id} has no agent`, 'refuse.noAgent', { room: room.name });
     return room.agentId;
   }
 
   async readProbe(probeId: string): Promise<CommandResult> {
     const probe = this.store.getProbe(probeId);
-    if (!probe.enabled) throw new Refused(`probe ${probeId} is disabled`);
-    if (this.store.getRoom(probe.roomId).mode === 'off') throw new Refused('room is off');
+    if (!probe.enabled) throw refused(`probe ${probeId} is disabled`, 'refuse.probeDisabled', { probe: probe.name });
+    if (this.store.getRoom(probe.roomId).mode === 'off') throw refused('room is off', 'refuse.roomOff');
     const ack = await this.agents.command(this.agentFor(probe.roomId), { kind: 'read', probeId, raw: false });
     // Made with another calibration than the current one (the new one has not reached the agent yet): other units.
     if (ack.ok && ack.calibratedAt !== (probe.calibration?.calibratedAt ?? null))
@@ -71,8 +83,8 @@ export class Commands {
    */
   async readRaw(probeId: string): Promise<{ raw: number; tempC: number | null }> {
     const probe = this.store.getProbe(probeId);
-    if (!probe.enabled) throw new Refused(`probe ${probeId} is disabled`);
-    if (this.store.getRoom(probe.roomId).mode === 'off') throw new Refused('room is off');
+    if (!probe.enabled) throw refused(`probe ${probeId} is disabled`, 'refuse.probeDisabled', { probe: probe.name });
+    if (this.store.getRoom(probe.roomId).mode === 'off') throw refused('room is off', 'refuse.roomOff');
     const ack = await this.agents.command(this.agentFor(probe.roomId), { kind: 'read', probeId, raw: true });
     if (!ack.ok || ack.value === null) throw new Refused(ack.error ?? 'the agent could not read the probe');
     const tempProbe = probe.calibration?.tempProbeId ?? this.store.roomWaterTemp(probe);
@@ -89,19 +101,30 @@ export class Commands {
   ): Promise<CommandResult> {
     const a = this.store.getActuator(actuatorId);
     const room = this.store.getRoom(a.roomId);
-    if (!a.enabled) throw new Refused(`actuator ${a.id} is disabled`);
-    if (!isPump(a.kind)) throw new Refused(`${a.id} is a ${a.kind}: switch it on or off instead`);
-    if (room.mode !== 'normal') throw new Refused(`room ${room.id} is ${room.mode}: pumps only run in normal mode`);
+    if (!a.enabled) throw refused(`actuator ${a.id} is disabled`, 'refuse.actuatorDisabled', { actuator: a.name });
+    if (!isPump(a.kind))
+      throw refused(`${a.id} is a ${a.kind}: switch it on or off instead`, 'refuse.notPump', { actuator: a.name });
+    if (room.mode !== 'normal')
+      throw refused(`room ${room.id} is ${room.mode}: pumps only run in normal mode`, 'refuse.notNormal', {
+        room: room.name,
+      });
     if (this.store.openFeeds(room.id).length)
-      throw new Refused('a feed is running in this tent: wait for it, or Stop all');
+      throw refused('a feed is running in this tent: wait for it, or Stop all', 'refuse.feedRunning');
     let durationMs = req.durationMs;
     if (req.ml !== undefined) {
-      if (!a.mlPerSecond) throw new Refused(`${a.id} is not calibrated (mlPerSecond missing)`);
+      if (!a.mlPerSecond)
+        throw refused(`${a.id} is not calibrated (mlPerSecond missing)`, 'refuse.notCalibrated', {
+          actuator: a.name,
+        });
       durationMs = Math.round((req.ml / a.mlPerSecond) * 1000);
     }
-    if (!durationMs || durationMs <= 0) throw new Refused('nothing to run');
+    if (!durationMs || durationMs <= 0) throw refused('nothing to run', 'refuse.nothingToRun');
     if (a.maxRunMs > 0 && durationMs > a.maxRunMs)
-      throw new Refused(`${durationMs} ms exceeds the ${a.maxRunMs} ms cap of ${a.id}`);
+      throw refused(`${durationMs} ms exceeds the ${a.maxRunMs} ms cap of ${a.id}`, 'refuse.overCap', {
+        ms: durationMs,
+        cap: a.maxRunMs,
+        actuator: a.name,
+      });
     const ack = await this.agents.command(this.agentFor(a.roomId), { kind: 'run', actuatorId, durationMs, source });
     return { commandId: ack.id, ok: ack.ok, error: ack.error, value: ack.value };
   }
@@ -119,20 +142,27 @@ export class Commands {
   ): Promise<CommandResult> {
     const a = this.store.getActuator(actuatorId);
     const room = this.store.getRoom(a.roomId);
-    if (!a.enabled) throw new Refused(`actuator ${a.id} is disabled`);
+    if (!a.enabled) throw refused(`actuator ${a.id} is disabled`, 'refuse.actuatorDisabled', { actuator: a.name });
     if (durationMinutes !== undefined) {
-      if (isPump(a.kind)) throw new Refused(`${a.id} is a pump: it takes a bounded run, not a timed switch`);
+      if (isPump(a.kind))
+        throw refused(`${a.id} is a pump: it takes a bounded run, not a timed switch`, 'refuse.timedPump', {
+          actuator: a.name,
+        });
       if (!Number.isInteger(durationMinutes) || durationMinutes < 1)
-        throw new Refused('a timed switch lasts a whole number of minutes, at least 1');
+        throw refused('a timed switch lasts a whole number of minutes, at least 1', 'refuse.timerMinutes');
       if (durationMinutes > MAX_TIMER_MINUTES)
-        throw new Refused(
+        throw refused(
           `a timed switch lasts at most 24 hours (${MAX_TIMER_MINUTES} minutes); a longer one needs the owner's confirmation`,
+          'refuse.timerMax',
+          { max: MAX_TIMER_MINUTES },
         );
       // An older agent would not get the timer (it refuses the newer config), so its schedules would undo it (F-032).
       const status = room.agentId ? this.store.listAgents().find((x) => x.id === room.agentId)?.status : null;
       if (status && status.protocol < TIMER_PROTOCOL)
-        throw new Refused(
+        throw refused(
           `the agent on the Pi is too old for a timed switch (protocol ${status.protocol}, needs ${TIMER_PROTOCOL}): update it`,
+          'refuse.agentTooOld',
+          { protocol: status.protocol, needs: TIMER_PROTOCOL },
         );
       // Dark wins over a timer, never over a direct command (owner 2026-12-14, F-032): the agent would keep it off.
       if (on && room.agentId) {
@@ -147,15 +177,18 @@ export class Commands {
             scheduleOnDay(s, day, minuteOfDay),
         );
         if (dark)
-          throw new Refused(
+          throw refused(
             `${a.id} is in a dark period: a timer cannot switch it on; switch it on without a duration`,
+            'refuse.darkPeriod',
+            { actuator: a.name },
           );
       }
     }
-    if (isPump(a.kind) && on) throw new Refused(`${a.id} is a pump: use a bounded run`);
-    if (on && room.mode === 'off') throw new Refused('room is off');
+    if (isPump(a.kind) && on)
+      throw refused(`${a.id} is a pump: use a bounded run`, 'refuse.pumpOn', { actuator: a.name });
+    if (on && room.mode === 'off') throw refused('room is off', 'refuse.roomOff');
     if (on && room.mode === 'silent' && a.kind !== 'light')
-      throw new Refused('room is silent: only lights can switch on');
+      throw refused('room is silent: only lights can switch on', 'refuse.roomSilent');
     let timerId: number | null = null;
     let timersChanged = false;
     if (source !== 'timer') {

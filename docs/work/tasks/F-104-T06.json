@@ -4,9 +4,10 @@
   "parent": "F-104",
   "title": "Hub-made texts the client shows in Italian: alerts, refusals, probe kind names",
   "goal": "Hub-made texts the client shows in Italian: alerts, refusals, probe kind names",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "Decide and record how hub texts (Alert messages, command refusals, PROBE_KINDS names) reach the client in Italian (codes with client-side messages, or a language the hub is told); implement it with a test across hub and client"
+    "Decide and record how hub texts (Alert messages, command refusals, PROBE_KINDS names) reach the client in Italian (codes with client-side messages, or a language the hub is told); implement it with a test across hub and client",
+    "2026-12-15, implemented on branch queue/grv-2026-12-15 (#176): codes with client-side messages (docs/DESIGN.md, \"Hub texts in the owner's language\"): alerts and hub command refusals carry text {code, params} beside the English message; the client words them in Italian and English; probe kind names come from the client's probeKind messages. Test across hub and client: apps/hub/test/hub-texts.test.ts."
   ],
   "dependsOn": [
     "F-104-T01"
@@ -32,7 +33,12 @@
     "agentHours": 4
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 176,
+      "note": "implemented"
+    }
+  ],
   "areas": [
     "app"
   ]

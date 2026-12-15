@@ -32,7 +32,7 @@ One Pi runs the hub and the agent as two services (so the agent's safety does no
 2. Clone, `npm ci`, `npm run build`. On the Pi, `npm install i2c-bus` builds the I²C driver.
 3. Copy [`deploy/grover-hub.service`](deploy/grover-hub.service) and [`deploy/grover-agent.service`](deploy/grover-agent.service) to `/etc/systemd/system/`, adjust the paths and user, then `sudo systemctl enable --now grover-hub`.
 4. Make the tokens (B-031; every `/api` and `/mcp` call needs one), with the hub's environment: `set -a && . /etc/grover/hub.env && set +a && npm run hub -- token phone && npm run hub -- token nerv --read-only`. Each is shown once; running the command again for a name replaces that token. A lost phone: run it again for that name, and the old token stops working (pair the other devices again). Open the printed link once on each phone or computer (it names the first `GROVER_ALLOWED_HOSTS` entry, step 8; without one, or in an installed app, paste the token where the dashboard asks); NERV sends its token as `Authorization: Bearer <token>`.
-5. Register the agent: on the Setup page, "Register" `pi-1` (or `curl -X POST -H "Authorization: Bearer <token>" localhost:8080/api/agents/pi-1/token`); the token is shown once. Put `GROVER_AGENT_ID=pi-1`, `GROVER_AGENT_TOKEN=…` and `GROVER_DRIVERS=hardware` in `/etc/grover/agent.env`, then `sudo systemctl enable --now grover-agent`.
+5. Register the agent: on the Setup page, "Register" `pi-1` (or `curl -X POST -H "Authorization: Bearer <token>" -H 'content-type: application/json' -d '{}' localhost:8080/api/agents/pi-1/token`); the token is shown once. Put `GROVER_AGENT_ID=pi-1`, `GROVER_AGENT_TOKEN=…` and `GROVER_DRIVERS=hardware` in `/etc/grover/agent.env`, then `sudo systemctl enable --now grover-agent`.
 6. Optional, once: bring over the old Grover's plants and strains: `git show legacy-v1:Documentation/MYSQL-DB/Sql_backup_2024_07_25.sql > /tmp/old.sql && npm run hub -- import-legacy /tmp/old.sql` (with the hub's `GROVER_DB`). Then assign pots in Setup → Plants and strains.
 7. Open the client's **Setup** page: add the room, its probes, pumps and switches with their wiring, and schedules. (The same is possible through the API, `PUT /api/<rooms|probes|actuators|schedules>/<id>` with the bodies in `packages/contracts/src/domain.ts`; `apps/hub/src/seed.ts` is a full example.)
 8. Publish the hub on your tailnet: `sudo tailscale serve --bg 8080`, and put `GROVER_ALLOWED_HOSTS=<pi-name>.<tailnet>.ts.net` in `/etc/grover/hub.env` (the hub refuses host names it does not know). Open `https://<pi-name>.<tailnet>.ts.net` from any device on the tailnet (paired in step 4). NERV connects to `https://<pi-name>.<tailnet>.ts.net/mcp` with its token.
@@ -49,6 +49,23 @@ sudo systemctl start grover-hub
 ```
 
 Expected: `restored /var/lib/grover/backups/hub-<date>.sqlite to /var/lib/grover/hub.sqlite`, and the hub starts with the rooms and readings of that day. The restore refuses a copy that is missing, empty, corrupt or from another schema version, and says which; pick the next older copy then. A test (`apps/hub/test/restore-drill.test.ts`) runs the scheduled backup, restores the newest copy into a fresh folder and starts a hub on it.
+
+**Off-host copy** ([decision](docs/decisions/off-host-backup.md)). The Mac pulls the Pi's newest daily copy over SSH into iCloud Drive; the Pi encrypts it first with your public key, so iCloud only holds ciphertext. The private key stays in your password manager. Make the key pair once on the Mac and put the public half on the Pi (for example `/etc/grover/backup-public.pem`, readable by `grover`):
+
+```bash
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out grover-backup-private.pem
+openssl pkey -in grover-backup-private.pem -pubout -out grover-backup-public.pem
+```
+
+Then, from the Mac's Grover checkout (`<pi>` is the Pi's SSH host on the tailnet):
+
+```bash
+npm run hub -- backup-pull --pi <pi> --key /etc/grover/backup-public.pem \
+  --hub "cd /opt/grover && sudo -u grover env GROVER_DB=/var/lib/grover/hub.sqlite GROVER_BACKUP_DIR=/var/lib/grover/backups npm run -s hub --" \
+  --to "$HOME/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/grover"
+```
+
+Expected: `saved …/NERV-backups/grover/hub-<date>.sqlite.enc`. It keeps the newest 7 there (`--keep`). Once a copy has left the Pi, the hub raises the alert `backup-offhost` when none has left for two days; it clears after the next good pull. A failed pull leaves no part file and runs again next time. Running it on a schedule is F-026-T06 (not set up yet). To restore from it: `npm run hub -- backup-decrypt <copy.enc> hub-restored.sqlite --key grover-backup-private.pem`, then restore `hub-restored.sqlite` as above.
 
 The hub listens on loopback only; `tailscale serve` is what makes it reachable, and only from your tailnet; every caller also shows a token (step 4). A second Pi runs only the agent, with `GROVER_HUB_MQTT=mqtt://<hub-pi>:1883` and the hub's `GROVER_MQTT_HOST` set to its Tailscale IP.
 

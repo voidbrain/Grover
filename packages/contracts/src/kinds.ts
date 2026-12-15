@@ -278,3 +278,48 @@ export function applyCalibration(raw: number, c: CalibrationData, tempC: number 
   else if (c.compensation === 'ec') value = value / (1 + 0.02 * (t - 25));
   return Math.round(value * 1000) / 1000;
 }
+
+/**
+ * Texts the hub makes for the owner (F-104-T06): alerts and command refusals carry a code and its values next to the
+ * English `message` (which NERV and the logs read); the client words each code in the owner's language and falls back
+ * to the message for a code it does not know. Values are names, numbers and English reasons; a `tank` value is a tank
+ * role, named by the client.
+ */
+export const HUB_TEXT_CODES = [
+  'alert.agentOffline',
+  'alert.tankLow',
+  'alert.tankHeld',
+  'alert.probeBelow',
+  'alert.probeBelowHeld',
+  'alert.probeAbove',
+  'alert.probeAboveHeld',
+  'alert.timerLateOn',
+  'alert.timerLateOff',
+  'alert.feedRefused',
+  'alert.feedAgentRefused',
+  'alert.feedStopped',
+  'alert.backupFailed',
+  'alert.backupOffhost',
+  'refuse.noAgent',
+  'refuse.probeDisabled',
+  'refuse.roomOff',
+  'refuse.actuatorDisabled',
+  'refuse.notPump',
+  'refuse.notNormal',
+  'refuse.feedRunning',
+  'refuse.notCalibrated',
+  'refuse.nothingToRun',
+  'refuse.overCap',
+  'refuse.timedPump',
+  'refuse.timerMinutes',
+  'refuse.timerMax',
+  'refuse.agentTooOld',
+  'refuse.darkPeriod',
+  'refuse.pumpOn',
+  'refuse.roomSilent',
+] as const;
+export type HubTextCode = (typeof HUB_TEXT_CODES)[number];
+export interface HubText {
+  code: HubTextCode;
+  params: Record<string, string | number>;
+}

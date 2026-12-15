@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, Service, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { Language } from './language';
 import { Notices } from './nerv-notice';
 import type {
   ApiClient,
@@ -97,6 +98,7 @@ function readCache(): Snapshot | null {
 export class Hub {
   private readonly http = inject(HttpClient);
   private readonly notices = inject(Notices);
+  private readonly lang = inject(Language);
   private socket: WebSocket | null = null;
   private retry: ReturnType<typeof setTimeout> | null = null;
 
@@ -246,7 +248,7 @@ export class Hub {
       return out;
     } catch (err) {
       const e = err as HttpErrorResponse;
-      this.lastError.set(e.error?.error ?? e.message);
+      this.lastError.set(this.lang.hub(e.error?.error ?? e.message, e.error?.text));
       return null;
     } finally {
       this.busy.update((s) => {

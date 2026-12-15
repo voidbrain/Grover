@@ -4,7 +4,7 @@
   "parent": "F-026",
   "title": "Encrypted off-host copy of the backup into iCloud Drive (NERV-backups/grover), pulled by the Mac",
   "goal": "Each backup is copied to the chosen destination",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-14 in chat, asked where the off-host backup copies go: \"iCloud Drive\"",
     "Owner 2026-12-14 in chat, asked whether the Mac can reach the Pi over SSH or Tailscale: \"yes\". The Mac pull stands",
@@ -12,7 +12,8 @@
     "Encrypted before it leaves the Pi, with a public key (as NERV's backups, nerv:F-062); the private key is never on the Pi, in iCloud or in Git. Reason: the database names strains, breeders and plants and holds agent token hashes, and Apple holds the keys to iCloud Drive unless Advanced Data Protection is on",
     "A copy not fetched for more than 36 h raises a hub alert, and the next run retries (assumption, cheap to undo: the hub sees the fetch); a test with a fake destination covers success and failure",
     "Failing test committed first: the failed-destination case expects an alert against the current scheduler; the change never edits that test to pass",
-    "README names the folder, the key and the restore with decryption; the owner's one-time setup is F-026-T06"
+    "README names the folder, the key and the restore with decryption; the owner's one-time setup is F-026-T06",
+    "2026-12-15, implemented on branch queue/grv-2026-12-15 (#176), copy script only (the scheduled job is F-026-T06): npm run hub -- backup-pull on the Mac asks the Pi over SSH for its newest copy, encrypted there with the owner's public key (backup-send), saves it as <name>.enc in the destination, records it sent (backup-sent) and keeps the newest 7; the hub raises backup-offhost when no copy has left for two days once one has, and clears it after the next pull; a failed pull leaves no part file and records nothing, so the next run retries. Tests with a fake destination and a stand-in ssh: backup-pull.test.ts, backup-offhost.test.ts (committed first, d6c53ed2)."
   ],
   "dependsOn": [
     "F-026-T03"
@@ -51,6 +52,10 @@
     {
       "pr": 161,
       "note": "owner answer 2026-12-14 recorded"
+    },
+    {
+      "pr": 176,
+      "note": "implemented"
     }
   ],
   "areas": [
