@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -36,4 +37,22 @@ test('axe: a seeded violation fails the scan', async ({ page }) => {
   // A button with no accessible name: axe's button-name rule, critical.
   await page.evaluate(`document.querySelector('main').insertAdjacentHTML('beforeend', '<button></button>')`);
   expect(await seriousIssues(page)).toContainEqual(expect.stringMatching(/^button-name: /));
+});
+
+// F-023-T01: every route of the client is scanned. The routes are read from app.routes.ts, so a new one fails here.
+test('axe: the scan covers every client route', () => {
+  const source = readFileSync(new URL('../apps/client/src/app/app.routes.ts', import.meta.url), 'utf8');
+  const routes = [...source.matchAll(/path: '([^']*)'/g)].map((m) => m[1]).filter((r) => r !== '**');
+  const covers = (route: string) =>
+    pages.some((p) => new RegExp(`^/${route.replace(/:[a-z]+/g, '[^/]+')}$`).test(p.path));
+  expect(routes.length).toBeGreaterThanOrEqual(8);
+  expect(routes.filter((r) => !covers(r))).toEqual([]);
+});
+
+test('axe: a seeded unlabeled input fails the scan', async ({ page }) => {
+  await page.goto('/');
+  await expect(pages[0].ready(page)).toBeVisible();
+  // A test-only fixture: an input with no label, axe's label rule (critical).
+  await page.evaluate(`document.querySelector('main').insertAdjacentHTML('beforeend', '<input type="text">')`);
+  expect(await seriousIssues(page)).toContainEqual(expect.stringMatching(/^label: /));
 });
