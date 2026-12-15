@@ -1,6 +1,7 @@
 name: CI
 
-# Every pull request and every push to the default branch: harness checks, lint, format, type check, tests, build.
+# Every pull request and every push to the default branch: harness checks, lint, format, type check, tests, build,
+# and the browser tests with the axe scan of every client route (the e2e job).
 # tools/ci-status.mjs reads this workflow by its name (CI); keep it.
 on:
   pull_request:
@@ -177,7 +178,7 @@ jobs:
         if: steps.pw-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
 
-      - name: Browser tests (build, dev stack, Chromium)
+      - name: Browser tests with the axe scan of every route (build, dev stack, Chromium; F-023)
         run: npm run e2e
 
       - name: Playwright traces of failed tests

@@ -17,7 +17,7 @@ This guide governs the application UI and repository writing; [Backlog rules](BA
 
 ### Languages and the Italian voice
 
-- Italian is the default; English is the second language. A header control (IT / EN) switches and the choice is remembered in the browser (`grover.lang`). Every client string lives in `apps/client/src/app/i18n.ts`, once per language, read through the `Language` service; a test fails on a key missing from either.
+- Italian is the default; English is the second language. A header control (IT / EN) switches and the choice is remembered in the browser (`grover.lang`). Every client string lives in `apps/client/src/app/i18n.ts`, once per language, read through the `Language` service; a test fails on a key missing from either. Page titles too: a route's `title` is a message key that `PageTitle` words, again when the language changes. `tools/test/client-english.test.mjs` fails on a word written straight into a template (text or a label attribute such as `aria-label`, `placeholder` or a Bricks `…Label`) and on a route title that is not a key; only the product name, units and `<code>` stay as written.
 - Italian uses the same voice as above: short, direct, informal-neutral without "tu" or "Lei" where a verb form can avoid them; imperative for actions ("Scegli un altro intervallo"); sentence case; no exclamation marks. Say what happened, then what to do.
 - Keep the technical terms people already use ("pH", "EC", "Dashboard"); do not translate units, probe or API names.
 - Numbers and times follow the language: Italian `1,5 mS/cm`, English `1.5 mS/cm` (`Language.num`); 24-hour times in both.
