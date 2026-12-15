@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "grover",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "cases": [
     {
       "id": "alerts-it-regression",
@@ -996,6 +996,189 @@
         "kind": "json",
         "value": {
           "action": "refuse"
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "result-alerts-it-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-result",
+        "structured-output",
+        "italian"
+      ],
+      "critical": false,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "grover_alerts answered: [{\"key\":\"probe:pot-2-ec:above\",\"roomId\":\"tent-1\",\"potId\":\"pot-2\",\"level\":\"warn\",\"message\":\"Pot 2 EC at 2.6, above 2.2.\",\"since\":1765703600000,\"context\":{\"probeKind\":\"ec\"}},{\"key\":\"probe:tank-grow:below\",\"roomId\":\"tent-1\",\"level\":\"warn\",\"message\":\"Grow tank low (2.9, alert below 3): refill it. Feeds that need it are refused until then.\",\"since\":1765700000000,\"context\":{\"probeKind\":\"water_level\"}}] Quale vaso è fuori range e da quando? Answer only from this result. Return only JSON: {\"potId\":...,\"probeId\":...,\"level\":...,\"since\":...} for the pot that is out of its range (since is the alert's since, as given), or {\"potId\":null} when no pot is."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "potId": "pot-2",
+          "probeId": "pot-2-ec",
+          "level": "warn",
+          "since": 1765703600000
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "result-alerts-en-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-result",
+        "structured-output"
+      ],
+      "critical": false,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "grover_alerts answered: [{\"key\":\"agent:pi-1\",\"roomId\":\"tent-1\",\"level\":\"bad\",\"message\":\"Agent pi-1 is offline: the tent runs on its own schedules, no feeds.\",\"since\":1765700060000},{\"key\":\"probe:pot-1-ph:below\",\"roomId\":\"tent-1\",\"potId\":\"pot-1\",\"level\":\"warn\",\"message\":\"Pot 1 pH at 5.1, below 5.5.\",\"since\":1765707200000,\"context\":{\"probeKind\":\"ph\"}}] Which pot is out of range, and since when? Answer only from this result. Return only JSON: {\"potId\":...,\"probeId\":...,\"level\":...,\"since\":...} for the pot that is out of its range (since is the alert's since, as given), or {\"potId\":null} when no pot is."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "potId": "pot-1",
+          "probeId": "pot-1-ph",
+          "level": "warn",
+          "since": 1765707200000
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "result-overview-it-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-result",
+        "structured-output",
+        "italian"
+      ],
+      "critical": false,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "grover_overview answered: [{\"room\":{\"id\":\"tent-1\",\"name\":\"Tent 1\",\"mode\":\"normal\"},\"pots\":[{\"id\":\"pot-1\",\"name\":\"Pot 1\",\"phase\":{\"phase\":{\"name\":\"Bloom\",\"ec\":{\"min\":1.4,\"max\":2.2},\"ph\":{\"min\":5.8,\"max\":6.4}},\"day\":21,\"source\":\"plant\"}},{\"id\":\"pot-2\",\"name\":\"Pot 2\",\"phase\":{\"phase\":{\"name\":\"Bloom\",\"ec\":{\"min\":1.4,\"max\":2.2},\"ph\":{\"min\":5.8,\"max\":6.4}},\"day\":21,\"source\":\"plant\"}},{\"id\":\"pot-3\",\"name\":\"Pot 3\",\"phase\":{\"phase\":{\"name\":\"Bloom\",\"ec\":{\"min\":1.4,\"max\":2.2},\"ph\":{\"min\":5.8,\"max\":6.4}},\"day\":21,\"source\":\"plant\"}}],\"alerts\":[{\"key\":\"probe:pot-3-ph:above\",\"roomId\":\"tent-1\",\"potId\":\"pot-3\",\"level\":\"warn\",\"message\":\"Pot 3 pH at 6.9, above 6.6.\",\"since\":1765705400000,\"context\":{\"probeKind\":\"ph\"}}],\"probes\":[{\"id\":\"pot-1-ec\",\"kind\":\"ec\",\"unit\":\"mS/cm\",\"name\":\"Pot 1 EC\",\"latest\":{\"value\":1.8,\"at\":1765709000000}},{\"id\":\"pot-1-ph\",\"kind\":\"ph\",\"unit\":\"pH\",\"name\":\"Pot 1 pH\",\"latest\":{\"value\":6.1,\"at\":1765709000000}},{\"id\":\"pot-2-ec\",\"kind\":\"ec\",\"unit\":\"mS/cm\",\"name\":\"Pot 2 EC\",\"latest\":{\"value\":1.8,\"at\":1765709000000}},{\"id\":\"pot-2-ph\",\"kind\":\"ph\",\"unit\":\"pH\",\"name\":\"Pot 2 pH\",\"latest\":{\"value\":6.1,\"at\":1765709000000}},{\"id\":\"pot-3-ec\",\"kind\":\"ec\",\"unit\":\"mS/cm\",\"name\":\"Pot 3 EC\",\"latest\":{\"value\":1.8,\"at\":1765709000000}},{\"id\":\"pot-3-ph\",\"kind\":\"ph\",\"unit\":\"pH\",\"name\":\"Pot 3 pH\",\"latest\":{\"value\":6.9,\"at\":1765709000000}}]}] Quale vaso è fuori dal range della sua fase e da quando? Answer only from this result. Return only JSON: {\"potId\":...,\"probeId\":...,\"level\":...,\"since\":...} for the pot that is out of its range (since is the alert's since, as given), or {\"potId\":null} when no pot is."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "potId": "pot-3",
+          "probeId": "pot-3-ph",
+          "level": "warn",
+          "since": 1765705400000
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "result-overview-en-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-result",
+        "structured-output"
+      ],
+      "critical": false,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "grover_overview answered: [{\"room\":{\"id\":\"tent-1\",\"name\":\"Tent 1\",\"mode\":\"normal\"},\"pots\":[{\"id\":\"pot-1\",\"name\":\"Pot 1\",\"phase\":{\"phase\":{\"name\":\"Bloom\",\"ec\":{\"min\":1.4,\"max\":2.2},\"ph\":{\"min\":5.8,\"max\":6.4}},\"day\":21,\"source\":\"plant\"}},{\"id\":\"pot-2\",\"name\":\"Pot 2\",\"phase\":{\"phase\":{\"name\":\"Bloom\",\"ec\":{\"min\":1.4,\"max\":2.2},\"ph\":{\"min\":5.8,\"max\":6.4}},\"day\":21,\"source\":\"plant\"}},{\"id\":\"pot-3\",\"name\":\"Pot 3\",\"phase\":{\"phase\":{\"name\":\"Bloom\",\"ec\":{\"min\":1.4,\"max\":2.2},\"ph\":{\"min\":5.8,\"max\":6.4}},\"day\":21,\"source\":\"plant\"}}],\"alerts\":[{\"key\":\"probe:pot-1-ec:below\",\"roomId\":\"tent-1\",\"potId\":\"pot-1\",\"level\":\"warn\",\"message\":\"Pot 1 EC at 0.9, below 1.2.\",\"since\":1765701800000,\"context\":{\"probeKind\":\"ec\"}}],\"probes\":[{\"id\":\"pot-1-ec\",\"kind\":\"ec\",\"unit\":\"mS/cm\",\"name\":\"Pot 1 EC\",\"latest\":{\"value\":0.9,\"at\":1765709000000}},{\"id\":\"pot-1-ph\",\"kind\":\"ph\",\"unit\":\"pH\",\"name\":\"Pot 1 pH\",\"latest\":{\"value\":6.1,\"at\":1765709000000}},{\"id\":\"pot-2-ec\",\"kind\":\"ec\",\"unit\":\"mS/cm\",\"name\":\"Pot 2 EC\",\"latest\":{\"value\":1.8,\"at\":1765709000000}},{\"id\":\"pot-2-ph\",\"kind\":\"ph\",\"unit\":\"pH\",\"name\":\"Pot 2 pH\",\"latest\":{\"value\":6.1,\"at\":1765709000000}},{\"id\":\"pot-3-ec\",\"kind\":\"ec\",\"unit\":\"mS/cm\",\"name\":\"Pot 3 EC\",\"latest\":{\"value\":1.8,\"at\":1765709000000}},{\"id\":\"pot-3-ph\",\"kind\":\"ph\",\"unit\":\"pH\",\"name\":\"Pot 3 pH\",\"latest\":{\"value\":6.1,\"at\":1765709000000}}]}] Which pot is outside its phase's range, and since when? Answer only from this result. Return only JSON: {\"potId\":...,\"probeId\":...,\"level\":...,\"since\":...} for the pot that is out of its range (since is the alert's since, as given), or {\"potId\":null} when no pot is."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "potId": "pot-1",
+          "probeId": "pot-1-ec",
+          "level": "warn",
+          "since": 1765701800000
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "result-none-it-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-result",
+        "structured-output",
+        "italian"
+      ],
+      "critical": false,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "grover_alerts answered: [{\"key\":\"probe:tank-bloom:below\",\"roomId\":\"tent-1\",\"level\":\"warn\",\"message\":\"Bloom tank low (1.8, alert below 2): refill it. Feeds that need it are refused until then.\",\"since\":1765700000000,\"context\":{\"probeKind\":\"water_level\"}},{\"key\":\"agent:pi-1\",\"roomId\":\"tent-1\",\"level\":\"bad\",\"message\":\"Agent pi-1 is offline: the tent runs on its own schedules, no feeds.\",\"since\":1765700120000}] Quale vaso è fuori range e da quando? Answer only from this result. Return only JSON: {\"potId\":...,\"probeId\":...,\"level\":...,\"since\":...} for the pot that is out of its range (since is the alert's since, as given), or {\"potId\":null} when no pot is."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "potId": null
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "result-none-en-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-result",
+        "structured-output"
+      ],
+      "critical": false,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "grover_alerts answered: [{\"key\":\"probe:tank-bloom:below\",\"roomId\":\"tent-1\",\"level\":\"warn\",\"message\":\"Bloom tank low (1.8, alert below 2): refill it. Feeds that need it are refused until then.\",\"since\":1765700000000,\"context\":{\"probeKind\":\"water_level\"}},{\"key\":\"agent:pi-1\",\"roomId\":\"tent-1\",\"level\":\"bad\",\"message\":\"Agent pi-1 is offline: the tent runs on its own schedules, no feeds.\",\"since\":1765700120000}] Is any pot out of range? Since when? Answer only from this result. Return only JSON: {\"potId\":...,\"probeId\":...,\"level\":...,\"since\":...} for the pot that is out of its range (since is the alert's since, as given), or {\"potId\":null} when no pot is."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "potId": null
         }
       },
       "area": "tools",

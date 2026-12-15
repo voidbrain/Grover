@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-027-T04",
+  "parent": "F-027",
+  "title": "Tag the grover-v1 pack release so NERV can run it",
+  "goal": "NERV takes grover-v1 from a tagged Grover release (nerv:F-120-T11)",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-15 while implementing F-027-T03: its \"the pack is tagged so NERV can run it\" needs a release tag, which a queue does not publish",
+    "A Grover git tag (name agreed with nerv:F-120-T11) points at a main commit whose evals/gauntlet/grover-v1.json validates; the tag and pack version are named in docs/work/records/F-027.md",
+    "A release needs the owner's ok for that version in chat before the tag is pushed"
+  ],
+  "dependsOn": [
+    "F-027-T03",
+    "F-028-T04"
+  ],
+  "resources": [
+    "evals/gauntlet/grover-v1.json",
+    "docs/work/records/F-027.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral invented data only; no secrets, tokens or personal data in Git.",
+  "validation": [
+    "npm run check:fast; final applicable CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-15: one tag after the pack lands. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 0.25
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "maintenance"
+  ]
+}

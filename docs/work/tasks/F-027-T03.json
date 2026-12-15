@@ -4,11 +4,12 @@
   "parent": "F-027",
   "title": "Answer-from-result cases on overview and alerts payloads, Italian and English",
   "goal": "A model reads a tool result correctly",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner decision 2026-11-26 in chat: \"ok to all\" (accepts proposal 1 of the shared-asset review, coordinator:F-016-T04); same message: \"nerv and all modules will need to work with Italian\".",
     "Cases give a grover_overview or grover_alerts payload in the prompt and ask which pot is out of its phase range, since when, in Italian (\"quale vaso è fuori range e da quando?\") and English; exact-json on the pot, probe and level",
-    "The pack is tagged so NERV can run it (nerv:F-120-T11)"
+    "The pack is tagged so NERV can run it (nerv:F-120-T11)",
+    "2026-12-15, implemented on branch queue/grv-2026-12-15: six answer-from-result cases in evals/gauntlet/grover-v1.json (1.3.0): grover_alerts and grover_overview payloads in the prompt, 'quale vaso è fuori range e da quando?' in Italian and English, exact-json on potId, probeId, level and since, and a no-pot answer; regression and holdout. The release tag NERV reads is F-027-T04 (a release, not done in a queue). No model run."
   ],
   "dependsOn": [
     "F-027-T02"
