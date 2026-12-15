@@ -2,8 +2,9 @@ import { DOCUMENT, registerLocaleData } from '@angular/common';
 import localeIt from '@angular/common/locales/it';
 import { Injectable, inject, signal } from '@angular/core';
 import type { OperatingMode } from '@grover/contracts';
+import type { HubText } from '@grover/contracts/kinds';
 import type { TankRoleId } from '@grover/contracts/kinds';
-import { type Lang, type MessageKey, messages, translate } from './i18n';
+import { type Lang, type MessageKey, hubText, messages, translate } from './i18n';
 
 // DecimalPipe, PercentPipe and DatePipe read this when a template passes the chosen language as their locale.
 registerLocaleData(localeIt, 'it');
@@ -42,6 +43,11 @@ export class Language {
   /** The text for `key` in the chosen language, with `{name}` placeholders filled. Reads the signal, so templates update. */
   t(key: MessageKey, params: Record<string, string | number> = {}): string {
     return translate(this.lang(), key, params);
+  }
+
+  /** A text the hub made (an alert, a refusal) in the chosen language; its English message for an unknown code. */
+  hub(message: string, text?: HubText): string {
+    return hubText(this.lang(), message, text);
   }
 
   /** How long ago `at` was, "2 min ago" / "2 min fa"; "never" for no time at all. */

@@ -4,9 +4,10 @@
   "parent": "B-025",
   "title": "Correct README step 4's registration command",
   "goal": "Correct README step 4's registration command",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A failing test or command shows the README command refused, then README step 4 sends -H 'content-type: application/json' -d '{}' and the same command issues a token"
+    "A failing test or command shows the README command refused, then README step 4 sends -H 'content-type: application/json' -d '{}' and the same command issues a token",
+    "2026-12-15, implemented on branch queue/grv-2026-12-15: README step 5 (was step 4) sends -H 'content-type: application/json' -d '{}'; apps/hub/test/readme-commands.test.ts replays the README command against a hub, refused with 415 before (cbebb084), issues a token after."
   ],
   "dependsOn": [],
   "resources": [
@@ -34,6 +35,10 @@
     {
       "pr": 122,
       "note": "2026-12-13 gap review proposals 6, 16"
+    },
+    {
+      "pr": 176,
+      "note": "implemented"
     }
   ],
   "areas": [

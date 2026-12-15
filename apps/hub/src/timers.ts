@@ -88,6 +88,7 @@ export class Timers {
           potId: null,
           level: 'warn',
           message: `${name} should have switched ${target ? 'on' : 'off'} at ${due}, but the agent did not answer: retrying every minute.`,
+          text: { code: target ? 'alert.timerLateOn' : 'alert.timerLateOff', params: { actuator: name, due } },
         });
         return;
       }

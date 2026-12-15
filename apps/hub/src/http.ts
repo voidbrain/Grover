@@ -58,7 +58,9 @@ export async function createHttp(hub: Hub): Promise<FastifyInstance> {
     if (err instanceof ZodError) return reply.code(400).send({ error: 'invalid', issues: err.issues });
     if (err instanceof NotFound) return reply.code(404).send({ error: err.message });
     if (err instanceof BadReference) return reply.code(400).send({ error: err.message });
-    if (err instanceof Refused || err instanceof InUse) return reply.code(409).send({ error: err.message });
+    if (err instanceof Refused)
+      return reply.code(409).send({ error: err.message, ...(err.text && { text: err.text }) });
+    if (err instanceof InUse) return reply.code(409).send({ error: err.message });
     if (err instanceof AgentOffline) return reply.code(503).send({ error: err.message });
     if (err instanceof CommandTimeout) return reply.code(504).send({ error: err.message });
     const sqlite =
@@ -185,7 +187,7 @@ export async function createHttp(hub: Hub): Promise<FastifyInstance> {
     plants: store.listPlants(),
     agents: agents.views(),
     latest: store.latestReadings(),
-    alerts: alerts.list(),
+    alerts: alerts.forClient(),
     nerv: hub.nerv.view(),
     timers: store.openTimers().map(({ id, actuatorId, roomId, onDuring, createdAt, dueAt }) => ({
       id,
@@ -222,7 +224,7 @@ export async function createHttp(hub: Hub): Promise<FastifyInstance> {
   app.get<{ Querystring: { since?: string } }>('/api/faults', async (req) =>
     store.faults(Number(req.query.since ?? Date.now() - 7 * 86_400_000)),
   );
-  app.get('/api/alerts', async () => alerts.list());
+  app.get('/api/alerts', async () => alerts.forClient());
   app.get<{ Querystring: { since?: string; potId?: string } }>('/api/feeds', async (req) =>
     store.feeds(Number(req.query.since ?? Date.now() - 7 * 86_400_000), req.query.potId),
   );

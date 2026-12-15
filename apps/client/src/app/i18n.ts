@@ -1,3 +1,5 @@
+import type { HubText } from '@grover/contracts/kinds';
+
 /** Every user-facing string of the client, once per language. Placeholders are `{name}`. Italian is the default. */
 export const messages = {
   it: {
@@ -645,6 +647,46 @@ export const messages = {
     'plant.log': 'Registro',
     'plant.nothing': 'Ancora niente.',
     'plant.unknown': 'Pianta sconosciuta.',
+    'hub.alert.agentOffline': 'L’agente {agent} è offline: la tenda segue i suoi orari, niente alimentazioni.',
+    'hub.alert.tankLow':
+      'Serbatoio {tank} basso ({value}, avviso sotto {threshold}): riempilo. Fino ad allora le alimentazioni che lo usano vengono rifiutate.',
+    'hub.alert.tankHeld':
+      'Serbatoio {tank} a {value} (soglia {threshold}, avviso attivo almeno fino a {clear}): riempilo.',
+    'hub.alert.probeBelow': '{probe} a {value}, sotto {threshold}.',
+    'hub.alert.probeBelowHeld': '{probe} a {value} (soglia {threshold}, avviso attivo almeno fino a {clear}).',
+    'hub.alert.probeAbove': '{probe} a {value}, sopra {threshold}.',
+    'hub.alert.probeAboveHeld': '{probe} a {value} (soglia {threshold}, avviso attivo finché non scende a {clear}).',
+    'hub.alert.timerLateOn':
+      '{actuator} doveva accendersi alle {due}, ma l’agente non ha risposto: nuovo tentativo ogni minuto.',
+    'hub.alert.timerLateOff':
+      '{actuator} doveva spegnersi alle {due}, ma l’agente non ha risposto: nuovo tentativo ogni minuto.',
+    'hub.alert.feedRefused': '{pot} ha bisogno di un’alimentazione, ma è stata rifiutata: {reason}.',
+    'hub.alert.feedAgentRefused': '{pot} ha bisogno di un’alimentazione, ma l’agente l’ha rifiutata: {reason}.',
+    'hub.alert.feedStopped':
+      '{pot}: alimentazione fermata, {reason}. È stato spento tutto; controlla il serbatoio di miscela.',
+    'hub.alert.backupFailed':
+      'Il backup giornaliero non è riuscito: {reason}. L’hub riprova ogni minuto; l’ultima copia buona è in {dir}.',
+    'hub.alert.backupOffhost':
+      'Nessuna copia del backup è uscita dal Pi dal {since} ({name}): controlla il job di copia sul Mac e iCloud Drive. Il Mac riprova alla prossima esecuzione.',
+    'hub.refuse.noAgent': 'La stanza {room} non ha un agente.',
+    'hub.refuse.probeDisabled': 'La sonda {probe} è disattivata.',
+    'hub.refuse.roomOff': 'La stanza è spenta.',
+    'hub.refuse.actuatorDisabled': '{actuator} è disattivato.',
+    'hub.refuse.notPump': '{actuator} non è una pompa: va acceso o spento.',
+    'hub.refuse.notNormal': 'La stanza {room} non è in modalità normale: le pompe funzionano solo in modalità normale.',
+    'hub.refuse.feedRunning': 'In questa tenda è in corso un’alimentazione: aspetta che finisca, oppure Ferma tutto.',
+    'hub.refuse.notCalibrated': '{actuator} non è calibrata (manca la portata, mL/s).',
+    'hub.refuse.nothingToRun': 'Niente da erogare.',
+    'hub.refuse.overCap': '{ms} ms superano il limite di {cap} ms di {actuator}.',
+    'hub.refuse.timedPump': '{actuator} è una pompa: gira per un tempo limitato, non con un timer.',
+    'hub.refuse.timerMinutes': 'Un timer dura un numero intero di minuti, almeno 1.',
+    'hub.refuse.timerMax':
+      'Un timer dura al massimo 24 ore ({max} minuti); uno più lungo richiede la conferma del proprietario.',
+    'hub.refuse.agentTooOld':
+      'L’agente sul Pi è troppo vecchio per un timer (protocollo {protocol}, serve {needs}): aggiornalo.',
+    'hub.refuse.darkPeriod': '{actuator} è in un periodo di buio: un timer non può accenderlo; accendilo senza durata.',
+    'hub.refuse.pumpOn': '{actuator} è una pompa: usa un’erogazione a tempo limitato.',
+    'hub.refuse.roomSilent': 'La stanza è in modalità silenziosa: si accendono solo le luci.',
   },
   en: {
     'shell.skip': 'Skip to content',
@@ -1279,6 +1321,46 @@ export const messages = {
     'plant.log': 'Log',
     'plant.nothing': 'Nothing yet.',
     'plant.unknown': 'Unknown plant.',
+    'hub.alert.agentOffline': 'Agent {agent} is offline: the tent runs on its own schedules, no feeds.',
+    'hub.alert.tankLow':
+      '{tank} tank low ({value}, alert below {threshold}): refill it. Feeds that need it are refused until then.',
+    'hub.alert.tankHeld':
+      '{tank} tank at {value} (threshold {threshold}, alert held until at least {clear}): refill it.',
+    'hub.alert.probeBelow': '{probe} at {value}, below {threshold}.',
+    'hub.alert.probeBelowHeld': '{probe} at {value} (threshold {threshold}, alert held until at least {clear}).',
+    'hub.alert.probeAbove': '{probe} at {value}, above {threshold}.',
+    'hub.alert.probeAboveHeld': '{probe} at {value} (threshold {threshold}, alert held until at most {clear}).',
+    'hub.alert.timerLateOn':
+      '{actuator} should have switched on at {due}, but the agent did not answer: retrying every minute.',
+    'hub.alert.timerLateOff':
+      '{actuator} should have switched off at {due}, but the agent did not answer: retrying every minute.',
+    'hub.alert.feedRefused': '{pot} needs a feed but it was refused: {reason}.',
+    'hub.alert.feedAgentRefused': '{pot} needs a feed but the agent refused it: {reason}.',
+    'hub.alert.feedStopped': '{pot}: feed stopped, {reason}. Everything was switched off; check the mixing tank.',
+    'hub.alert.backupFailed':
+      'The daily backup failed: {reason}. The hub tries again every minute; the last good copy is in {dir}.',
+    'hub.alert.backupOffhost':
+      'No backup copy has left the Pi since {since} ({name}): check the Mac’s copy job and iCloud Drive. The Mac retries at its next run.',
+    'hub.refuse.noAgent': 'Room {room} has no agent.',
+    'hub.refuse.probeDisabled': 'Probe {probe} is disabled.',
+    'hub.refuse.roomOff': 'The room is off.',
+    'hub.refuse.actuatorDisabled': '{actuator} is disabled.',
+    'hub.refuse.notPump': '{actuator} is not a pump: switch it on or off instead.',
+    'hub.refuse.notNormal': 'Room {room} is not in normal mode: pumps only run in normal mode.',
+    'hub.refuse.feedRunning': 'A feed is running in this tent: wait for it, or Stop all.',
+    'hub.refuse.notCalibrated': '{actuator} is not calibrated (no flow rate, mL/s).',
+    'hub.refuse.nothingToRun': 'Nothing to run.',
+    'hub.refuse.overCap': '{ms} ms exceeds the {cap} ms cap of {actuator}.',
+    'hub.refuse.timedPump': '{actuator} is a pump: it takes a bounded run, not a timer.',
+    'hub.refuse.timerMinutes': 'A timer lasts a whole number of minutes, at least 1.',
+    'hub.refuse.timerMax':
+      'A timer lasts at most 24 hours ({max} minutes); a longer one needs the owner’s confirmation.',
+    'hub.refuse.agentTooOld':
+      'The agent on the Pi is too old for a timer (protocol {protocol}, needs {needs}): update it.',
+    'hub.refuse.darkPeriod':
+      '{actuator} is in a dark period: a timer cannot switch it on; switch it on without a duration.',
+    'hub.refuse.pumpOn': '{actuator} is a pump: use a bounded run.',
+    'hub.refuse.roomSilent': 'The room is silent: only lights can switch on.',
   },
 } as const;
 
@@ -1294,3 +1376,21 @@ export function translate(lang: Lang, key: MessageKey, params: Record<string, st
 
 /** Whether `text` is a message key: validation messages are written as keys and shown in the chosen language. */
 export const isMessageKey = (text: string): text is MessageKey => Object.hasOwn(messages.en, text);
+
+/**
+ * A text the hub made (an alert, a refusal), in `lang` (F-104-T06): its code's message with numbers written by the
+ * language and a tank role named; the hub's English `message` when it gave no code or one this client does not know.
+ */
+export function hubText(lang: Lang, message: string, text?: HubText): string {
+  const key = text && `hub.${text.code}`;
+  if (!text || !key || !isMessageKey(key)) return message;
+  const num = new Intl.NumberFormat(lang, { maximumFractionDigits: 2 });
+  const params = Object.fromEntries(
+    Object.entries(text.params).map(([k, v]) => {
+      if (typeof v === 'number') return [k, num.format(v)];
+      if (k === 'tank' && isMessageKey(`tank.${v}`)) return [k, translate(lang, `tank.${v}` as MessageKey)];
+      return [k, v];
+    }),
+  );
+  return translate(lang, key, params);
+}

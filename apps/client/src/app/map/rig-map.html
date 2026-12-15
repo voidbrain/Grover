@@ -19,7 +19,7 @@
   @if (tentAlerts().length) {
     <ul class="alerts" [attr.aria-label]="lang.t('room.alerts')">
       @for (a of tentAlerts(); track a.key) {
-        <li [attr.data-level]="a.level">{{ a.message }}</li>
+        <li [attr.data-level]="a.level">{{ lang.hub(a.message, a.text) }}</li>
       }
     </ul>
   }
@@ -75,7 +75,7 @@
             <span class="hint">{{ lang.t('map.noPump') }}</span>
           }
           @for (a of t.alerts; track a.key) {
-            <span class="alert-line" [attr.data-level]="a.level">{{ a.message }}</span>
+            <span class="alert-line" [attr.data-level]="a.level">{{ lang.hub(a.message, a.text) }}</span>
           }
         </div>
       }
@@ -98,7 +98,7 @@
         }
       </span>
       @for (a of mix().alerts; track a.key) {
-        <span class="alert-line" [attr.data-level]="a.level">{{ a.message }}</span>
+        <span class="alert-line" [attr.data-level]="a.level">{{ lang.hub(a.message, a.text) }}</span>
       }
     </div>
     <div class="pipe" aria-hidden="true"></div>
@@ -119,7 +119,7 @@
             <span class="hint">{{ p.phase }}</span>
           }
           @for (a of p.alerts; track a.key) {
-            <span class="alert-line" [attr.data-level]="a.level">{{ a.message }}</span>
+            <span class="alert-line" [attr.data-level]="a.level">{{ lang.hub(a.message, a.text) }}</span>
           }
           @if (p.feedPump; as fp) {
             <div class="part">

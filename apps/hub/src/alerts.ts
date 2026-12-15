@@ -1,4 +1,4 @@
-import { TANK_TITLES, alertMargin, type Alert, type Probe, type Reading } from '@grover/contracts';
+import { TANK_TITLES, alertMargin, type Alert, type HubText, type Probe, type Reading } from '@grover/contracts';
 import type { Bus } from './events.ts';
 import type { Store } from './store.ts';
 
@@ -34,6 +34,7 @@ export class Alerts {
             potId: null,
             level: 'bad',
             message: `Agent ${ev.agent.agentId} is offline: the tent runs on its own schedules, no feeds.`,
+            text: { code: 'alert.agentOffline', params: { agent: ev.agent.agentId } },
           });
       }
     });
@@ -43,8 +44,20 @@ export class Alerts {
     this.off();
   }
 
-  /** The open alerts, newest first; a probe alert carries its probe's kind in `context` (F-008-T06). */
+  /**
+   * The open alerts as NERV reads them (docs/DESIGN.md, "Alert contract"), newest first; a probe alert carries its
+   * probe's kind in `context` (F-008-T06). The text code the client words (F-104-T06) is not part of the contract.
+   */
   list(): Alert[] {
+    return this.forClient().map((a) => {
+      const contract = { ...a };
+      delete contract.text;
+      return contract;
+    });
+  }
+
+  /** The open alerts as the client gets them: with each one's text code (F-104-T06). */
+  forClient(): Alert[] {
     return this.store.alerts().map((a) => {
       const probeId = /^probe:(.+):(?:below|above)$/.exec(a.key)?.[1];
       if (probeId === undefined) return a;
@@ -91,7 +104,7 @@ export class Alerts {
           roomId: probe.roomId,
           potId: probe.potId,
           level: 'warn',
-          message: belowMessage(probe, r.value, held, clearAt),
+          ...belowMessage(probe, r.value, held, clearAt),
         });
       } else {
         this.clear(below);
@@ -109,7 +122,7 @@ export class Alerts {
           roomId: probe.roomId,
           potId: probe.potId,
           level: 'warn',
-          message: aboveMessage(probe, r.value, held, clearAt),
+          ...aboveMessage(probe, r.value, held, clearAt),
         });
       } else {
         this.clear(above);
@@ -124,28 +137,49 @@ const EPSILON = 1e-9;
 /** Strips IEEE-754 rounding noise (e.g. 0.30000000000000004 -> 0.3) from formatted values and bounds. */
 const clean = (n: number): number => Number(n.toPrecision(12));
 
-function belowMessage(probe: Probe, value: number, held: boolean, clearAt: number): string {
+type Worded = { message: string; text: HubText };
+
+function belowMessage(probe: Probe, value: number, held: boolean, clearAt: number): Worded {
   const v = clean(value);
   const threshold = clean(probe.alertBelow!);
   const clear = clean(clearAt);
   if (probe.tank && probe.tank !== 'mix') {
+    const tank = probe.tank;
     if (held) {
-      return `${TANK_TITLES[probe.tank]} tank at ${v} (threshold ${threshold}, alert held until at least ${clear}): refill it.`;
+      return {
+        message: `${TANK_TITLES[tank]} tank at ${v} (threshold ${threshold}, alert held until at least ${clear}): refill it.`,
+        text: { code: 'alert.tankHeld', params: { tank, value: v, threshold, clear } },
+      };
     }
-    return `${TANK_TITLES[probe.tank]} tank low (${v}, alert below ${threshold}): refill it. Feeds that need it are refused until then.`;
+    return {
+      message: `${TANK_TITLES[tank]} tank low (${v}, alert below ${threshold}): refill it. Feeds that need it are refused until then.`,
+      text: { code: 'alert.tankLow', params: { tank, value: v, threshold } },
+    };
   }
   if (held) {
-    return `${probe.name} at ${v} (threshold ${threshold}, alert held until at least ${clear}).`;
+    return {
+      message: `${probe.name} at ${v} (threshold ${threshold}, alert held until at least ${clear}).`,
+      text: { code: 'alert.probeBelowHeld', params: { probe: probe.name, value: v, threshold, clear } },
+    };
   }
-  return `${probe.name} at ${v}, below ${threshold}.`;
+  return {
+    message: `${probe.name} at ${v}, below ${threshold}.`,
+    text: { code: 'alert.probeBelow', params: { probe: probe.name, value: v, threshold } },
+  };
 }
 
-function aboveMessage(probe: Probe, value: number, held: boolean, clearAt: number): string {
+function aboveMessage(probe: Probe, value: number, held: boolean, clearAt: number): Worded {
   const v = clean(value);
   const threshold = clean(probe.alertAbove!);
   const clear = clean(clearAt);
   if (held) {
-    return `${probe.name} at ${v} (threshold ${threshold}, alert held until at most ${clear}).`;
+    return {
+      message: `${probe.name} at ${v} (threshold ${threshold}, alert held until at most ${clear}).`,
+      text: { code: 'alert.probeAboveHeld', params: { probe: probe.name, value: v, threshold, clear } },
+    };
   }
-  return `${probe.name} at ${v}, above ${threshold}.`;
+  return {
+    message: `${probe.name} at ${v}, above ${threshold}.`,
+    text: { code: 'alert.probeAbove', params: { probe: probe.name, value: v, threshold } },
+  };
 }

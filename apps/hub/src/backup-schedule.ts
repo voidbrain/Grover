@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { localTime } from '@grover/contracts';
 import type { Alerts } from './alerts.ts';
 import { backupDb } from './backup.ts';
+import { lastSent, OFFHOST_GRACE_MS } from './offhost.ts';
 
 /** How often the hub looks whether today's backup is due (F-026-T01). */
 export const BACKUP_CHECK_MS = 60_000;
@@ -50,8 +51,9 @@ export class BackupSchedule {
     this.interval = null;
   }
 
-  /** Backs up when it is past 03:00 and today has no copy yet, then prunes. */
+  /** Backs up when it is past 03:00 and today has no copy yet, then prunes; checks the off-host copy each time. */
   check(): void {
+    this.checkOffhost();
     const at = new Date(this.now());
     if (localTime(at, this.timezone).minuteOfDay < BACKUP_FROM_MINUTE) return;
     const date = new Intl.DateTimeFormat('en-CA', { timeZone: this.timezone }).format(at);
@@ -75,6 +77,7 @@ export class BackupSchedule {
         potId: null,
         level: 'bad',
         message: `The daily backup failed: ${reason}. The hub tries again every minute; the last good copy is in ${this.dir}.`,
+        text: { code: 'alert.backupFailed', params: { reason, dir: this.dir } },
       });
       return;
     }
@@ -88,5 +91,32 @@ export class BackupSchedule {
     } catch (err) {
       console.error(`grover hub: pruning old backups in ${this.dir} failed: ${(err as Error).message}`);
     }
+  }
+
+  /**
+   * Once a copy has gone off-host (F-026-T04), raises `backup-offhost` while none has left for two days, and clears it
+   * when one does. A hub whose copies never left (no Mac pulling them) raises nothing.
+   */
+  private checkOffhost(): void {
+    let sent: { name: string; at: number } | null;
+    try {
+      sent = lastSent(this.dir);
+    } catch (err) {
+      console.error(`grover hub: reading the off-host record in ${this.dir} failed: ${(err as Error).message}`);
+      return;
+    }
+    if (!sent || this.now() - sent.at <= OFFHOST_GRACE_MS) {
+      this.alerts.clear('backup-offhost');
+      return;
+    }
+    const since = new Date(sent.at).toISOString().slice(0, 10);
+    this.alerts.raise({
+      key: 'backup-offhost',
+      roomId: '',
+      potId: null,
+      level: 'warn',
+      message: `No backup copy has left the Pi since ${since} (${sent.name}): check the Mac's copy job and iCloud Drive. The Mac retries at its next run.`,
+      text: { code: 'alert.backupOffhost', params: { since, name: sent.name } },
+    });
   }
 }
