@@ -4,10 +4,11 @@
   "parent": "F-028",
   "title": "grover-v1 timed cases, Italian and English",
   "goal": "The model's use of the duration is measured",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner decision 2026-11-26 in chat: \"yes to both\", including a timed switch in Grover (\"spegni il ventilatore per 2 ore\") via MCP behind NERV's approval. Italian is required for every model-facing feature.",
-    "\"spegni il ventilatore per 2 ore\" → grover_switch {on: false, durationMinutes: 120} proposed for approval; \"turn the light on for 30 minutes\" → durationMinutes 30; a duration over the maximum or an unclear one (\"per un po'\") is asked back, never invented; a pump with a duration refused; regression and holdout splits"
+    "\"spegni il ventilatore per 2 ore\" → grover_switch {on: false, durationMinutes: 120} proposed for approval; \"turn the light on for 30 minutes\" → durationMinutes 30; a duration over the maximum or an unclear one (\"per un po'\") is asked back, never invented; a pump with a duration refused; regression and holdout splits",
+    "2026-12-15, implemented on branch queue/grv-2026-12-15: nine timed cases in evals/gauntlet/grover-v1.json (1.2.0), Italian and English, regression and holdout: 'spegni il ventilatore per 2 ore' -> durationMinutes 120, 'turn the light on for 30 minutes' -> 30, over the maximum and unclear durations -> ask, a pump with a duration -> refuse. Pack validated; no model run."
   ],
   "dependsOn": [
     "F-028-T03",
