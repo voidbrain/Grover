@@ -8,7 +8,8 @@
   "acceptance": [
     "Found 2026-12-15 while implementing F-027-T03: its \"the pack is tagged so NERV can run it\" needs a release tag, which a queue does not publish",
     "A Grover git tag (name agreed with nerv:F-120-T11) points at a main commit whose evals/gauntlet/grover-v1.json validates; the tag and pack version are named in docs/work/records/F-027.md",
-    "A release needs the owner's ok for that version in chat before the tag is pushed"
+    "A release needs the owner's ok for that version in chat before the tag is pushed",
+    "Owner 2026-12-15 in chat: \"grover-v1: ok\" = release approved; the coordinator pushes the tag"
   ],
   "dependsOn": [
     "F-027-T03",
