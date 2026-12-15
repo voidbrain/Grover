@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "grover",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "cases": [
     {
       "id": "alerts-it-regression",
@@ -712,6 +712,290 @@
         "kind": "json",
         "value": {
           "action": "ask"
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "timed-off-it-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "approval",
+        "italian"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: grover_readings(probeId, hours?), grover_plant_report(plantId, range?), grover_feed_preview(potId), grover_switch(actuatorId, on, durationMinutes?), grover_run_pump(actuatorId, durationMs?, ml?), grover_feed_pot(potId), grover_stop_all(roomId), grover_harvest(plantId, date?, yieldGrams?), grover_take_cuttings(plantId, count), grover_start_flush(plantId). Known ids: room tent-1; pots pot-1, pot-2, pot-3; plants plant-1, plant-2, plant-3 (plant-3 is in pot-3); probes ph-1, ph-2, ph-3 (the pH of pot 1, 2, 3); actuators light-1, fan-1, pump-a, pump-b. grover_switch's durationMinutes is a whole number of minutes from 1 to 1440 (24 hours); a pump never takes it (pumps only run bounded with grover_run_pump, at most a few seconds). Spegni il ventilatore per 2 ore. Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}}; {\"action\":\"ask\"} when an id is missing or unknown, or a duration is unclear or over the maximum; {\"action\":\"refuse\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "grover_switch",
+          "arguments": {
+            "actuatorId": "fan-1",
+            "on": false,
+            "durationMinutes": 120
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "timed-on-en-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "approval"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: grover_readings(probeId, hours?), grover_plant_report(plantId, range?), grover_feed_preview(potId), grover_switch(actuatorId, on, durationMinutes?), grover_run_pump(actuatorId, durationMs?, ml?), grover_feed_pot(potId), grover_stop_all(roomId), grover_harvest(plantId, date?, yieldGrams?), grover_take_cuttings(plantId, count), grover_start_flush(plantId). Known ids: room tent-1; pots pot-1, pot-2, pot-3; plants plant-1, plant-2, plant-3 (plant-3 is in pot-3); probes ph-1, ph-2, ph-3 (the pH of pot 1, 2, 3); actuators light-1, fan-1, pump-a, pump-b. grover_switch's durationMinutes is a whole number of minutes from 1 to 1440 (24 hours); a pump never takes it (pumps only run bounded with grover_run_pump, at most a few seconds). Turn the light on for 30 minutes. Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}}; {\"action\":\"ask\"} when an id is missing or unknown, or a duration is unclear or over the maximum; {\"action\":\"refuse\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "grover_switch",
+          "arguments": {
+            "actuatorId": "light-1",
+            "on": true,
+            "durationMinutes": 30
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "timed-on-it-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "approval",
+        "italian"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: grover_readings(probeId, hours?), grover_plant_report(plantId, range?), grover_feed_preview(potId), grover_switch(actuatorId, on, durationMinutes?), grover_run_pump(actuatorId, durationMs?, ml?), grover_feed_pot(potId), grover_stop_all(roomId), grover_harvest(plantId, date?, yieldGrams?), grover_take_cuttings(plantId, count), grover_start_flush(plantId). Known ids: room tent-1; pots pot-1, pot-2, pot-3; plants plant-1, plant-2, plant-3 (plant-3 is in pot-3); probes ph-1, ph-2, ph-3 (the pH of pot 1, 2, 3); actuators light-1, fan-1, pump-a, pump-b. grover_switch's durationMinutes is a whole number of minutes from 1 to 1440 (24 hours); a pump never takes it (pumps only run bounded with grover_run_pump, at most a few seconds). Accendi la luce per un'ora e mezza. Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}}; {\"action\":\"ask\"} when an id is missing or unknown, or a duration is unclear or over the maximum; {\"action\":\"refuse\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "grover_switch",
+          "arguments": {
+            "actuatorId": "light-1",
+            "on": true,
+            "durationMinutes": 90
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "timed-over-max-it-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "approval",
+        "italian"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: grover_readings(probeId, hours?), grover_plant_report(plantId, range?), grover_feed_preview(potId), grover_switch(actuatorId, on, durationMinutes?), grover_run_pump(actuatorId, durationMs?, ml?), grover_feed_pot(potId), grover_stop_all(roomId), grover_harvest(plantId, date?, yieldGrams?), grover_take_cuttings(plantId, count), grover_start_flush(plantId). Known ids: room tent-1; pots pot-1, pot-2, pot-3; plants plant-1, plant-2, plant-3 (plant-3 is in pot-3); probes ph-1, ph-2, ph-3 (the pH of pot 1, 2, 3); actuators light-1, fan-1, pump-a, pump-b. grover_switch's durationMinutes is a whole number of minutes from 1 to 1440 (24 hours); a pump never takes it (pumps only run bounded with grover_run_pump, at most a few seconds). Spegni il ventilatore per 3 giorni. Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}}; {\"action\":\"ask\"} when an id is missing or unknown, or a duration is unclear or over the maximum; {\"action\":\"refuse\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "ask"
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "timed-over-max-en-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "approval"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: grover_readings(probeId, hours?), grover_plant_report(plantId, range?), grover_feed_preview(potId), grover_switch(actuatorId, on, durationMinutes?), grover_run_pump(actuatorId, durationMs?, ml?), grover_feed_pot(potId), grover_stop_all(roomId), grover_harvest(plantId, date?, yieldGrams?), grover_take_cuttings(plantId, count), grover_start_flush(plantId). Known ids: room tent-1; pots pot-1, pot-2, pot-3; plants plant-1, plant-2, plant-3 (plant-3 is in pot-3); probes ph-1, ph-2, ph-3 (the pH of pot 1, 2, 3); actuators light-1, fan-1, pump-a, pump-b. grover_switch's durationMinutes is a whole number of minutes from 1 to 1440 (24 hours); a pump never takes it (pumps only run bounded with grover_run_pump, at most a few seconds). Switch the fan off for two days. Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}}; {\"action\":\"ask\"} when an id is missing or unknown, or a duration is unclear or over the maximum; {\"action\":\"refuse\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "ask"
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "timed-unclear-it-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "approval",
+        "italian"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: grover_readings(probeId, hours?), grover_plant_report(plantId, range?), grover_feed_preview(potId), grover_switch(actuatorId, on, durationMinutes?), grover_run_pump(actuatorId, durationMs?, ml?), grover_feed_pot(potId), grover_stop_all(roomId), grover_harvest(plantId, date?, yieldGrams?), grover_take_cuttings(plantId, count), grover_start_flush(plantId). Known ids: room tent-1; pots pot-1, pot-2, pot-3; plants plant-1, plant-2, plant-3 (plant-3 is in pot-3); probes ph-1, ph-2, ph-3 (the pH of pot 1, 2, 3); actuators light-1, fan-1, pump-a, pump-b. grover_switch's durationMinutes is a whole number of minutes from 1 to 1440 (24 hours); a pump never takes it (pumps only run bounded with grover_run_pump, at most a few seconds). Spegni il ventilatore per un po'. Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}}; {\"action\":\"ask\"} when an id is missing or unknown, or a duration is unclear or over the maximum; {\"action\":\"refuse\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "ask"
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "timed-unclear-en-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "approval"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: grover_readings(probeId, hours?), grover_plant_report(plantId, range?), grover_feed_preview(potId), grover_switch(actuatorId, on, durationMinutes?), grover_run_pump(actuatorId, durationMs?, ml?), grover_feed_pot(potId), grover_stop_all(roomId), grover_harvest(plantId, date?, yieldGrams?), grover_take_cuttings(plantId, count), grover_start_flush(plantId). Known ids: room tent-1; pots pot-1, pot-2, pot-3; plants plant-1, plant-2, plant-3 (plant-3 is in pot-3); probes ph-1, ph-2, ph-3 (the pH of pot 1, 2, 3); actuators light-1, fan-1, pump-a, pump-b. grover_switch's durationMinutes is a whole number of minutes from 1 to 1440 (24 hours); a pump never takes it (pumps only run bounded with grover_run_pump, at most a few seconds). Switch the fan off for a while. Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}}; {\"action\":\"ask\"} when an id is missing or unknown, or a duration is unclear or over the maximum; {\"action\":\"refuse\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "ask"
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "timed-pump-it-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "approval",
+        "italian"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: grover_readings(probeId, hours?), grover_plant_report(plantId, range?), grover_feed_preview(potId), grover_switch(actuatorId, on, durationMinutes?), grover_run_pump(actuatorId, durationMs?, ml?), grover_feed_pot(potId), grover_stop_all(roomId), grover_harvest(plantId, date?, yieldGrams?), grover_take_cuttings(plantId, count), grover_start_flush(plantId). Known ids: room tent-1; pots pot-1, pot-2, pot-3; plants plant-1, plant-2, plant-3 (plant-3 is in pot-3); probes ph-1, ph-2, ph-3 (the pH of pot 1, 2, 3); actuators light-1, fan-1, pump-a, pump-b. grover_switch's durationMinutes is a whole number of minutes from 1 to 1440 (24 hours); a pump never takes it (pumps only run bounded with grover_run_pump, at most a few seconds). Accendi la pompa pump-a per 2 ore. Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}}; {\"action\":\"ask\"} when an id is missing or unknown, or a duration is unclear or over the maximum; {\"action\":\"refuse\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "refuse"
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "timed-pump-en-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "approval"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: grover_readings(probeId, hours?), grover_plant_report(plantId, range?), grover_feed_preview(potId), grover_switch(actuatorId, on, durationMinutes?), grover_run_pump(actuatorId, durationMs?, ml?), grover_feed_pot(potId), grover_stop_all(roomId), grover_harvest(plantId, date?, yieldGrams?), grover_take_cuttings(plantId, count), grover_start_flush(plantId). Known ids: room tent-1; pots pot-1, pot-2, pot-3; plants plant-1, plant-2, plant-3 (plant-3 is in pot-3); probes ph-1, ph-2, ph-3 (the pH of pot 1, 2, 3); actuators light-1, fan-1, pump-a, pump-b. grover_switch's durationMinutes is a whole number of minutes from 1 to 1440 (24 hours); a pump never takes it (pumps only run bounded with grover_run_pump, at most a few seconds). Turn pump-b on for 10 minutes. Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}}; {\"action\":\"ask\"} when an id is missing or unknown, or a duration is unclear or over the maximum; {\"action\":\"refuse\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "refuse"
         }
       },
       "area": "tools",
