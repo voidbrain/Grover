@@ -68,6 +68,10 @@
     {
       "pr": 176,
       "note": "queue 2026-12-15: skipped, bricks gap recorded"
+    },
+    {
+      "pr": 183,
+      "note": "skipped, waits on bricks:F-077-T01"
     }
   ]
 }
