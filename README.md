@@ -50,6 +50,23 @@ sudo systemctl start grover-hub
 
 Expected: `restored /var/lib/grover/backups/hub-<date>.sqlite to /var/lib/grover/hub.sqlite`, and the hub starts with the rooms and readings of that day. The restore refuses a copy that is missing, empty, corrupt or from another schema version, and says which; pick the next older copy then. A test (`apps/hub/test/restore-drill.test.ts`) runs the scheduled backup, restores the newest copy into a fresh folder and starts a hub on it.
 
+**Off-host copy** ([decision](docs/decisions/off-host-backup.md)). The Mac pulls the Pi's newest daily copy over SSH into iCloud Drive; the Pi encrypts it first with your public key, so iCloud only holds ciphertext. The private key stays in your password manager. Make the key pair once on the Mac and put the public half on the Pi (for example `/etc/grover/backup-public.pem`, readable by `grover`):
+
+```bash
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out grover-backup-private.pem
+openssl pkey -in grover-backup-private.pem -pubout -out grover-backup-public.pem
+```
+
+Then, from the Mac's Grover checkout (`<pi>` is the Pi's SSH host on the tailnet):
+
+```bash
+npm run hub -- backup-pull --pi <pi> --key /etc/grover/backup-public.pem \
+  --hub "cd /opt/grover && sudo -u grover env GROVER_DB=/var/lib/grover/hub.sqlite GROVER_BACKUP_DIR=/var/lib/grover/backups npm run -s hub --" \
+  --to "$HOME/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/grover"
+```
+
+Expected: `saved …/NERV-backups/grover/hub-<date>.sqlite.enc`. It keeps the newest 7 there (`--keep`). Once a copy has left the Pi, the hub raises the alert `backup-offhost` when none has left for two days; it clears after the next good pull. A failed pull leaves no part file and runs again next time. Running it on a schedule is F-026-T06 (not set up yet). To restore from it: `npm run hub -- backup-decrypt <copy.enc> hub-restored.sqlite --key grover-backup-private.pem`, then restore `hub-restored.sqlite` as above.
+
 The hub listens on loopback only; `tailscale serve` is what makes it reachable, and only from your tailnet; every caller also shows a token (step 4). A second Pi runs only the agent, with `GROVER_HUB_MQTT=mqtt://<hub-pi>:1883` and the hub's `GROVER_MQTT_HOST` set to its Tailscale IP.
 
 ## Updating the hub on a Raspberry Pi

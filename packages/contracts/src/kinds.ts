@@ -299,6 +299,7 @@ export const HUB_TEXT_CODES = [
   'alert.feedAgentRefused',
   'alert.feedStopped',
   'alert.backupFailed',
+  'alert.backupOffhost',
   'refuse.noAgent',
   'refuse.probeDisabled',
   'refuse.roomOff',
