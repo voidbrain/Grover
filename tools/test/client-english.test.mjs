@@ -48,9 +48,10 @@ function literals(template) {
       .map((w) => w.replace(/^[(«"']+|[)».,:;!?"']+$/g, ''))
       .filter((w) => /^[A-Za-zÀ-ÿ’']{2,}$/.test(w) && !KEEP.has(w));
   const s = strip(template);
-  const tag = /<\/?[a-zA-Z][^\s>/]*((?:\s+[^\s=>]+(?:=(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*\/?>/g;
+  // Attribute names and unquoted values never hold quotes, `=` or `/`, so each tag parses one way only (no backtracking).
+  const tag = /<\/?[a-zA-Z][^\s>/]*((?:\s+[^\s"'=<>/]+(?:=(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*\/?>/g;
   for (const m of s.matchAll(tag))
-    for (const a of m[1].matchAll(/\s+([^\s=>]+)(?:=(?:"([^"]*)"|'([^']*)'))?/g))
+    for (const a of m[1].matchAll(/\s+([^\s"'=<>/]+)(?:=(?:"([^"]*)"|'([^']*)'))?/g))
       if (READ_ATTR.test(a[1])) for (const w of words(a[2] ?? a[3] ?? '')) found.push(`${a[1]}: ${w}`);
   for (const w of words(s.replace(tag, ' ').replace(/[{}]/g, ' '))) found.push(`text: ${w}`);
   return found;
