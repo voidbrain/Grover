@@ -50,6 +50,10 @@ h3 {
   gap: var(--bx-space-3);
   flex-wrap: wrap;
 }
+// Mode names are lower case for use inside sentences; as choices they start with a capital.
+.segmented label {
+  text-transform: capitalize;
+}
 .tiles {
   list-style: none;
   margin: 0;

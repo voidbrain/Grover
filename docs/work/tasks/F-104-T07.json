@@ -4,7 +4,7 @@
   "parent": "F-104",
   "title": "Italian sweep: no English left, style guide voice, screenshots in both languages",
   "goal": "Italian sweep: no English left, style guide voice, screenshots in both languages",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A check finds no English user-facing literal left in client templates; STYLE-GUIDE.md gains the Italian voice and the language control; screenshots of dashboard, probe page, plant page and setup in Italian and English attached to the PR"
   ],

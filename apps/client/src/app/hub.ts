@@ -244,7 +244,7 @@ export class Hub {
     try {
       const out = await call();
       const result = out as Partial<CommandResult> | null;
-      if (result && result.ok === false) this.lastError.set(result.error ?? 'refused by the agent');
+      if (result && result.ok === false) this.lastError.set(result.error ?? this.lang.t('shell.agentRefused'));
       return out;
     } catch (err) {
       const e = err as HttpErrorResponse;
@@ -326,7 +326,7 @@ export class Hub {
   feed(potId: string) {
     return this.act(`feed:${potId}`, async () => {
       const feed = await firstValueFrom(this.http.post<FeedView>(`/api/pots/${potId}/feed`, {}));
-      if (feed.state === 'refused') this.lastError.set(`Feed refused: ${feed.message}`);
+      if (feed.state === 'refused') this.lastError.set(this.lang.t('shell.feedRefused', { reason: feed.message }));
       return feed;
     });
   }
@@ -336,7 +336,7 @@ export class Hub {
         this.http.post<{ plants: Plant[]; warning: string | null }>(`/api/plants/${plantId}/cuttings`, { count }),
       );
       await this.refresh();
-      if (r.warning) this.lastError.set(`Cuttings recorded. Note: ${r.warning}.`);
+      if (r.warning) this.lastError.set(this.lang.t('shell.cuttingsNote', { note: r.warning }));
       return r;
     });
   }

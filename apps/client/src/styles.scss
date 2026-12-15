@@ -89,7 +89,6 @@ input[type='number'] {
     padding: var(--bx-space-1) var(--bx-space-3);
     border-radius: calc(var(--bx-radius) - var(--bx-space-1) / 2);
     font-size: 0.875rem;
-    text-transform: capitalize;
     cursor: pointer;
     &.selected {
       background: var(--bx-accent);
