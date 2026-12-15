@@ -1226,7 +1226,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟣 Very large | 14 h agent + 0.5 h owner | `bricks:F-003-T02`, `bricks:F-003-T04`, `bricks:F-003-T06`, `bricks:F-003-T05` | — | 🤖 | ⏳ 🧑‍🔧 | — |
+| 🔴 Open | 🔹 P3 | 🟣 Very large | 14 h agent + 0.5 h owner | `bricks:F-077-T01`, `bricks:F-003-T02`, `bricks:F-003-T04`, `bricks:F-003-T06`, `bricks:F-003-T05` | — | ⏳ | ⏳ 🧑‍🔧 | — |
 
 💻 **→** Next: F-020-T03 — Primitives: buttons, inputs, selects, switch and badges (Planned).
 
@@ -1240,7 +1240,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-020-t03"></a>F-020-T03 — Primitives: buttons, inputs, selects, switch and badges | 3 h | 0 h | 3 h | Planned | — | [F-020-T04](#f-020-t04) | bricks-adoption | 🤖 | [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16; [PR #176](https://github.com/voidbrain/Grover/pull/176) queue 2026-12-15: skipped, bricks gap recorded |
+| 🟡 Medium | <a id="f-020-t03"></a>F-020-T03 — Primitives: buttons, inputs, selects, switch and badges | 3 h | 0 h | 3 h | Planned | `bricks:F-077-T01` | [F-020-T04](#f-020-t04) | bricks-adoption | ⏳ 🤖 | [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16; [PR #176](https://github.com/voidbrain/Grover/pull/176) queue 2026-12-15: skipped, bricks gap recorded; [PR #183](https://github.com/voidbrain/Grover/pull/183) skipped, waits on bricks:F-077-T01 |
 | 🟡 Medium | <a id="f-020-t04"></a>F-020-T04 — Setup pages: form field, data table, card and confirm dialog | 3 h | 0 h | 3 h | Planned | [F-020-T03](#f-020-t03), `bricks:F-003-T02`, `bricks:F-003-T04`, `bricks:F-003-T06` | [F-020-T05](#f-020-t05) | bricks-adoption | ⏳ 🤖 | — |
 | 🟡 Medium | <a id="f-020-t05"></a>F-020-T05 — Dashboard and room card: card, status rows, empty state, dialog | 3 h | 0 h | 3 h | Planned | [F-020-T04](#f-020-t04), `bricks:F-003-T04`, `bricks:F-003-T05` | [F-020-T06](#f-020-t06) | bricks-adoption | ⏳ 🤖 | — |
 | 🟡 Medium | <a id="f-020-t06"></a>F-020-T06 — Plant page, probe page and rig map on bricks | 2 h | 0 h | 2 h | Planned | [F-020-T05](#f-020-t05) | [F-020-T07](#f-020-t07) | bricks-adoption | ⏳ 🤖 | — |
@@ -1265,7 +1265,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-020-T01: [PR #41](https://github.com/voidbrain/Grover/pull/41) mapping check · F-020-T02: [PR #42](https://github.com/voidbrain/Grover/pull/42) tokens and Grover theme · F-020-T03: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16; [PR #176](https://github.com/voidbrain/Grover/pull/176) queue 2026-12-15: skipped, bricks gap recorded · F-020-T09: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16; [PR #142](https://github.com/voidbrain/Grover/pull/142) bricks 0.33.0. — |
+| PR / evidence | Steps: F-020-T01: [PR #41](https://github.com/voidbrain/Grover/pull/41) mapping check · F-020-T02: [PR #42](https://github.com/voidbrain/Grover/pull/42) tokens and Grover theme · F-020-T03: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16; [PR #176](https://github.com/voidbrain/Grover/pull/176) queue 2026-12-15: skipped, bricks gap recorded; [PR #183](https://github.com/voidbrain/Grover/pull/183) skipped, waits on bricks:F-077-T01 · F-020-T09: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16; [PR #142](https://github.com/voidbrain/Grover/pull/142) bricks 0.33.0. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-25 |
