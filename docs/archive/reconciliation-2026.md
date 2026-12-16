@@ -101,3 +101,7 @@ Merge train #174: #171, #172, #173, merged together from main and tested by one 
 ## 2026-12-16 — harness v14.8.0
 
 PR #184 (F-112-T01) reconciles the harness to v14.8.0 (from 14.5.2): 17 copied tools and two procedure pages re-copied, parallel-work-tasks.md (copied) and records-json.md (adapted) added, the AGENTS.md style-guide line, BACKLOG-RULES.md, records.md, STYLE-GUIDE.md (`<!-- style-entries -->`) and the CI concurrency block carried over by hand. `liveIndex.repo` and `lander.gateJobs` not set. CI pending at this entry.
+
+## 2026-12-16 — closing sweep, main `eeb8a22`
+
+PRs #130 to #184 merged on green CI; each is named by a record or step except the merge trains #146, #162, #168, #170 and #174 (they carry the PRs they list, each named by its own record), the records-only #153 (closing sweep 2026-12-14) and #136 (step categories written for Harness:F-127-T03, a project-wide task migration). Closed: 18 steps (B-025-T01, B-031-T02, F-008-T08, F-023-T01 and T02, F-024-T02, F-026-T02, F-027-T02 and T03, F-028-T04, F-032-T01 and T03, F-104-T03 to T07, F-112-T01) and 13 records (B-025, F-023, F-024, F-027, F-028, F-104, F-106 to F-112), each on its PR, a named test or file, and green CI (the e2e job green in every recent run). Kept open: F-026-T04 (the Mac job is loaded in F-026-T06), F-029-T05 and F-030-T02 (owner decides), F-033-T01 (UI baseline), and every owner step.

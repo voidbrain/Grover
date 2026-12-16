@@ -4,7 +4,7 @@
   "parent": "B-031",
   "title": "Require a token for /mcp and the API, read-only scope for a model client",
   "goal": "A caller of /mcp and the API is identified, and a model client can be limited to read tools",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "B-031-T01 chose A (owner 2026-12-14)",
     "A failing test first: a call to `/mcp` or the API without the token is refused; a read-only token cannot call a write tool",
@@ -28,10 +28,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-14",
-    "agentHours": 2
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement. Closed 2026-12-16 (closing sweep): #164; apps/hub/test/api-auth.test.ts, threat-map rows cite it. No actual: the step was not timed.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

@@ -4,7 +4,7 @@
   "parent": "F-008",
   "title": "Evaluate sharing NERV's Web Push code with Grover (blocks criterion) before the port",
   "goal": "A recorded outcome: the push code becomes the first 🧊 Blocks package, or Grover keeps a copy with a test that both stay equal",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner, 2026-12-14 (chat): \"Built-in node:crypto, porting 𖣂 NERV's own code. evaluate if blocks, shared code.\" and \"bricks is for shared UI parts, blocks would be for shared logic\"",
     "Applies the blocks criterion of 🚦 Coordinator docs/DOMAINS.md (\"The blocks criterion\", coordinator:F-012): code imported by two or more projects goes to a blocks package; before then it stays in the project that has it. NERV's `src/push.ts` (VAPID signing, aes128gcm with node:crypto) plus Grover's port would be the same code in two projects",
@@ -32,10 +32,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Reading NERV's push.ts and its tests, applying the DOMAINS criterion, writing the outcome. Estimated 2026-12-14 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-14",
-    "agentHours": 1
+    "estimate": "0 remaining",
+    "basis": "Reading NERV's push.ts and its tests, applying the DOMAINS criterion, writing the outcome. Estimated 2026-12-14 at agent speed. Not a measurement. Closed 2026-12-16 (closing sweep): #155; docs/decisions/web-push-shared-code.md. No actual: the step was not timed.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0
   },
   "category": "docs",
   "areas": [

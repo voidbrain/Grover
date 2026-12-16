@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 6 | 7 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 18 | 8 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 6 | 8 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 5 | 15 |
 <!-- archive-recap:end -->
@@ -1667,6 +1667,476 @@ nerv chat "quali genetiche ho?"
 | Opened | 2026-12-14 |
 | Verification | Pending |
 | Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+## Closed 2026-12-16
+
+### B-025
+
+**README's agent registration curl is refused with 415**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: #176 merged on green CI; readme-commands.test.ts.
+
+| | |
+|---|---|
+| **Issue** | README, Deploying on a Raspberry Pi, step 4, registers the agent with curl -X POST localhost:8080/api/agents/pi-1/token, which sends no content-type; the hub refuses every POST without application/json with 415 (apps/hub/src/http.ts:95-99). Found 2026-12-13 while writing F-100's rotation commands |
+| **Reproduce** | On a running hub: curl -s -o /dev/null -w '%{http_code}' -X POST localhost:8080/api/agents/pi-1/token prints 415 |
+| **Check** | A failing test or command shows the README command refused, then README step 4 sends -H 'content-type: application/json' -d '{}' and the same command issues a token |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: #176 merged on green CI; readme-commands.test.ts. 2026-12-15: B-025-T01 implemented on branch `queue/grv-2026-12-15` ([#176](https://github.com/voidbrain/Grover/pull/176)). The registration command is now README step 5 (step 4 makes the API tokens). `apps/hub/test/readme-commands.test.ts` reads the README line and replays its curl command (method, headers, body) against a running hub: committed first, it failed with 415 "send JSON"; with `-H 'content-type: application/json' -d '{}'` added the same command returns the agent token. Not checked: the command on the Pi. 2026-12-13: found while writing F-100-T01. Next: B-025-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### F-023
+
+**Axe accessibility pass per main route in the browser suite**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: #176 and #178 merged on green CI; e2e job green across recent CI runs on main.
+
+| | |
+|---|---|
+| **Issue** | NERV, bricks and openbando run axe in browser tests; Grover has no accessibility check beyond contrast, so a missing label, a keyboard trap or a bad ARIA role would pass CI. The Playwright suite exists (`e2e/dashboard.spec.ts`) but is not in CI (dormant check T3 of the 2026-11-26 sweep, "already known"). Evidence: [NERV practices transfer report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md), inventory 13; class A item A10; missing practice M12. Owner decision 2026-11-26 in chat: "NERV practices inventory accept all" (all 22 proposals of the [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); this record is proposal 17). |
+| **Reproduce** | Read the CI workflow and the test scripts of Grover: no axe run. Main routes: `/`, `probes/:id`, `rooms/:id/map`, `plants/:id`, `setup`, `setup/rooms/:id`, `setup/calendars/:id`, `setup/plants`. |
+| **Check** | One axe pass per main route (`/`, `probes/:id`, `rooms/:id/map`, `plants/:id`, `setup`, `setup/rooms/:id`, `setup/calendars/:id`, `setup/plants`) fails on serious and critical violations and reports moderate ones, proved by a seeded-violation fixture that fails first (F-023-T01); CI runs it on every PR (F-023-T02). |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: #176 and #178 merged on green CI; e2e job green across recent CI runs on main. 2026-12-15: F-023-T02 implemented on branch `queue/gr-1215` ([#178](https://github.com/voidbrain/Grover/pull/178)). The workflow part was already on main: F-009-T03 (679bec17) added the `e2e` job (cached Chromium headless shell, `npm run e2e`), so the axe scan of every route from F-023-T01 runs on every PR and push to main. Evidence of three consecutive green runs with the suite and the backend feed e2e (B-008): CI on main 49386639577 (1ddd4dc), 49389824001 (d95ceb6), 49393906664 (7086783) and 49437714845 (87013a3, after F-023-T01 landed), every job green. This step names the suite: docs/DESIGN.md "Tests" gains the `e2e/` line and no longer lists browser and accessibility tests as not covered; ci.yml's header and the e2e step name say axe. Project-only edits to two adapted harness files (Grover's own job and test list). Checks run: check:fast. 2026-12-15: F-023-T01 implemented on branch `queue/grv-2026-12-15` ([#176](https://github.com/voidbrain/Grover/pull/176)). `e2e/axe.spec.ts` (axe was already wired for the dashboard, map and setup by F-009-T02) now scans all eight client routes (dashboard, probe, map, plant, setup, room setup, calendar, plants and strains) in light and dark, English and Italian. A coverage test reads the routes from `apps/client/src/app/app.routes.ts`, so a route added later without a scan fails; committed first, it failed naming the five unscanned routes. Serious and critical findings fail; moderate and minor ones are listed as the test's annotations ("axe (not failing)"). Seeded fixtures: an unlabeled input (label, critical) and the existing unnamed button. Local run under the shared lock: 35 of 35 passed, no findings of any level on the real routes, so nothing to fix or record. Fixture data is the dev stack's invented demo. 2026-11-26: opened from the NERV practices transfer report, accepted by the owner in chat. Planning only: no code, tool or template text changed. Source to port: nerv `test/*.browser.mjs` (four use axe), bricks and openbando as second examples; the Angular template helper arrives with project-harness F-109 and is adopted by a later reconcile and is independent of this record. Next: F-023-T01. PR / evidence: [#52](https://github.com/voidbrain/Grover/pull/52) (plan, green CI); [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-26 |
+| Verification | Pending |
+| Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### F-024
+
+**Threat map with the NERV checker**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: #145 and #156 merged on green CI; check:threat-map in CI.
+
+| | |
+|---|---|
+| **Issue** | Grover: an agent app: the hub reads probe data and an LLM-facing MCP server is planned (nerv:F-123), so external input can reach a model or a tool. NERV keeps a threat map (OWASP Agentic, LLM and MCP top 10 rows, each citing a test or a gap record) and a checker (`tools/check-threat-map.mjs`, `docs/security/agentic-threats.md`); no other repository has either. NERV's map still cites closed records as gaps (report N6), so the checker here also fails on a gap that cites a closed record. Evidence: [NERV practices transfer report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md), inventory 10; class B item B1; N6. Owner decision 2026-11-26 in chat: "NERV practices inventory accept all" (all 22 proposals of the [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); this record is proposal 18). |
+| **Reproduce** | Search Grover for a threat map or a security page naming prompt injection, tool or key misuse: none. |
+| **Check** | A short threat map lists each applicable Agentic, LLM and MCP top 10 risk with the test or the gap record that covers it, and a checker in CI fails on a row without either and on a gap that cites a closed record (F-024-T01, F-024-T02). |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: #145 and #156 merged on green CI; check:threat-map in CI. 2026-12-14: F-024-T02 implemented: `docs/security/threats.md` has a row per applicable Agentic, LLM and MCP top 10 risk (25 rows; ASI10, LLM04, LLM07, LLM08 and LLM09 are listed as not applicable with the reason), each citing a test or a gap: B-031 (`/mcp` and the API have no caller authentication beyond the host allowlist and Tailscale; owner decision B-031-T01) and B-032 (the dependency audit only warns; owner decision B-032-T01). The map lives at `threats.md`, as the step names: the checker now reads it and fails when it is missing (fixtures renamed, a no-map test added). Stewarding (the API job coding-f-024-t02-c3bfd213 started it): rows whose cited test did not prove the claim now have one: ASI02 and MCP05 (destructive annotations, invalid and over-cap MCP runs refused), ASI07 (a foreign MQTT subscribe or publish drops the connection), LLM02 and MCP01 (only the token hash is stored), MCP10 (no token in read answers). Not checked: CI run. 2026-12-14: F-024-T01 implemented in #145: `tools/check-threat-map.mjs` (`npm run check:threat-map`, in `check:fast` and CI) reads `docs/security/agentic-threats.md`; a row (`ASI`/`LLM`/`MCP` id) needs a cited test file in backticks that exists or a gap record (F-nnn/B-nnn) that is open; a record is closed when it has no `docs/work/records` file or every step is closed. Fixtures and test in `tools/test` (added to `npm test`), committed failing against an empty tool first. Assumption, cheap to undo: the row format is mine, the NERV source was not readable here; while the map file is absent (until F-024-T02) the checker passes with a note. Not checked: CI run. Review fixes: a map with no risk row, a misspelt id (`ASI-01`, bold) and a row without a trailing pipe now fail or read correctly; a test cited with a line (`a.test.ts:12`) counts; another repository's record (`nerv:F-123`) is not a gap here. Harness files `package.json` and `.github/workflows/ci.yml` (adapted) are changed for this project only: the threat map is Grover's. Started by a NERV API job. 2026-11-26: opened from the NERV practices transfer report, accepted by the owner in chat. Planning only: no code, tool or template text changed. Source to port: nerv `tools/check-threat-map.mjs`, its test and `docs/security/agentic-threats.md` at origin/main (read only); a shared form may later become a coordinator:F-016 asset. Next: F-024-T01. PR / evidence: [#52](https://github.com/voidbrain/Grover/pull/52) (plan, green CI); [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-26 |
+| Verification | Pending |
+| Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### F-027
+
+**Gauntlet pack for the hub's MCP tools (grover-v1), Italian and English**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: #143, #158, #176 merged on green CI; pack 1.3.0 tagged grover-v1-1.3.0.
+
+| | |
+|---|---|
+| **Issue** | NERV's models call 19 Grover tools, four of which move hardware, and no case checks that a model picks the right tool and arguments, leaves hardware to approval and answers from the tool result. The tool-use general pack uses invented tools only. The owner uses NERV and all modules in Italian, so every case set includes Italian phrasings. Owner decision 2026-11-26 in chat: "ok to all" (accepts proposal 1 of the shared-asset review, coordinator:F-016-T04); same message: "nerv and all modules will need to work with Italian". |
+| **Reproduce** | `ls evals/gauntlet` finds nothing; `grep gauntlet package.json` finds no pin; `apps/hub/src/mcp.ts` registers 19 tools with no case naming any. |
+| **Check** | `evals/gauntlet/grover-v1.json`, model layer, regression and holdout splits, Italian and English requests, exact-json (json-match once released), invented data; `gauntlet validate` runs in CI from a pinned `@voidbrain/gauntlet-protocol` devDependency; a test fails when a case names a tool or argument that `mcp.ts` does not register; the skips are recorded in `docs/DESIGN.md`, "NERV"; NERV runs the pack against its models (nerv:F-120-T11). |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: #143, #158, #176 merged on green CI; pack 1.3.0 tagged grover-v1-1.3.0. 2026-12-15: F-027-T04 closed on branch `queue/gr-1215` ([#178](https://github.com/voidbrain/Grover/pull/178)). Release tag `grover-v1-1.3.0` (annotated) points at main 87013a3, whose `evals/gauntlet/grover-v1.json` is pack version 1.3.0 with 37 cases; the coordinator pushed it 2026-12-15 after the owner's "grover-v1: ok". NERV runs the pack from that tag (nerv:F-120-T11). Checked: `git ls-remote --tags origin` lists it at 87013a3; the pack at that commit reads version 1.3.0, 37 cases. 2026-12-15, owner answer on F-027-T04 (chat, PR #177): "grover-v1: ok" = the release tag for the grover-v1 pack is approved. Note only: the coordinator tags it. 2026-12-15: F-027-T03 implemented on branch `queue/grv-2026-12-15` ([#176](https://github.com/voidbrain/Grover/pull/176)): six answer-from-result cases (version 1.3.0, 37 cases). Two give a `grover_alerts` answer (a pot EC or pH alert beside a tank or agent alert) and two a compact `grover_overview` answer (three pots in Bloom with their phase EC and pH ranges, every probe's latest reading and the room's one pot alert); each asks "quale vaso è fuori range e da quando?" or its English, and expects exact JSON `{potId, probeId, level, since}` copied from the alert. Two more give only a tank and an agent alert and expect `{potId: null}`. Italian and English in both splits; capability `tool-result`, area `tools` (the protocol's area list has no tool-result area). The "tagged so NERV can run it" part needs a release tag, which this queue does not publish: new step F-027-T04 (tag after this branch and F-028-T04 land). Checks: `npm run check:gauntlet`, `gauntlet-pack.test.ts`. No model run. 2026-11-26: opened from the shared-asset review of coordinator:F-016 ([page](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-shared-assets/gauntlet-grover.md)), accepted by the owner in chat. Planning only: no code changed. Next: F-027-T01. 2026-12-14: F-027-T01 implemented in #143 (a NERV API job stopped on the install, which jobs cannot run; finished by a stewarding session): `@voidbrain/gauntlet-protocol` pinned exactly as the vendored 0.11.1 artifact NERV uses (`vendor/`, same sha256; the package is not on the npm registry); `npm run check:gauntlet` validates `evals/gauntlet/grover-v1.json` in CI (four starter cases, Italian and English, regression and holdout; F-027-T02 and T03 add the rest); `apps/hub/test/gauntlet-pack.test.ts` (committed first; it failed then only because the pack did not exist) lists the tools over MCP and fails on a tool or argument mcp.ts does not register, or an expected call without a required argument; skips in `docs/DESIGN.md`, "NERV". 2026-12-14: F-027-T02 ([#158](https://github.com/voidbrain/Grover/pull/158)) adds 18 cases to the pack (22 in all, version 1.1.0): read-tool choice and arguments (`grover_readings`, `grover_plant_report`), `grover_switch` on and off, "controlla se è richiesta un'altra dose" to `grover_feed_preview`, `grover_stop_all` on an emergency phrase, record tools (`grover_harvest`, `grover_take_cuttings`, `grover_start_flush`) and three asks (an unknown pump, an unknown pot, and the same in English), each in Italian and English across the regression and holdout splits. Assumptions: a case's answer is `{"action":"ask"}` when an id is unknown, and approval is NERV's gate on the hardware call, so a hardware case expects the call itself and nothing runs in the pack. The timed "spegni il ventilatore per 2 ore" case is not here: the step's acceptance gives it to F-028-T04 (`grover_switch` has had `durationMinutes` since F-028-T03, so T04 expects the off call with `durationMinutes: 120`). Review changes (fresh context; a NERV API job started the step): "quanto ha bevuto ieri la pianta 3" became "oggi", because `grover_plant_report` has no yesterday range and `range: day` would grade a guess; the dose-check cases (read-only `grover_feed_preview`) lost the `approval` tag, which marks only hardware calls. No model run yet. PR / evidence: [#54](https://github.com/voidbrain/Grover/pull/54) (plan, green CI); [#59](https://github.com/voidbrain/Grover/pull/59) (coordinator prefix, green CI); [review page](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-shared-assets/gauntlet-grover.md); owner decision 2026-11-26
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-26 |
+| Verification | Pending |
+| Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### F-028
+
+**Timed switch: "spegni il ventilatore per 2 ore", reverted by the hub**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: #176 merged on green CI; check:gauntlet in CI.
+
+| | |
+|---|---|
+| **Issue** | Owner decision 2026-11-26 in chat: "yes to both", including a timed switch in Grover ("spegni il ventilatore per 2 ore") via MCP behind NERV's approval. `grover_switch` takes only `actuatorId` and `on` (`apps/hub/src/mcp.ts`), so a timed request can only switch and leave it. The owner uses all modules in Italian. |
+| **Reproduce** | Ask NERV "spegni il ventilatore per 2 ore": at best the fan goes off and stays off; nothing turns it back on. |
+| **Check** | A written design (F-028-T01); the hub stores the timer and reverts on time even with NERV offline and after a hub restart, cancels on a later command, retries and alerts when the agent is offline (F-028-T02); `grover_switch` gains an optional bounded `durationMinutes`, still a hardware tool behind NERV's approval, with the timer shown and cancellable in the client (F-028-T03); grover-v1 cases in Italian and English (F-028-T04). |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: #176 merged on green CI; check:gauntlet in CI. 2026-12-15: F-028-T04 implemented on branch `queue/grv-2026-12-15` ([#176](https://github.com/voidbrain/Grover/pull/176)): nine timed cases in `evals/gauntlet/grover-v1.json` (version 1.2.0, 31 cases). "Spegni il ventilatore per 2 ore" expects `grover_switch {actuatorId: fan-1, on: false, durationMinutes: 120}`, "Turn the light on for 30 minutes" 30, "un'ora e mezza" 90; three days, two days, "per un po'" and "for a while" expect `ask`; a pump with a duration (Italian and English) expects `refuse`, a new action these prompts offer. Each prompt states the 1 to 1440 minute range and that pumps never take a duration. Split: five regression, four holdout; Italian and English in both. Checks: `npm run check:gauntlet`, `gauntlet-pack.test.ts`. Not run against a model (NERV's runner, nerv:F-120-T11). 2026-12-06: F-028-T03 implemented in #111 (Antigravity queue): `grover_switch` MCP tool and `POST /api/actuators/:id/switch` accept optional bounded `durationMinutes` (1–1440); `DELETE /api/actuators/:id/timer` cancels timers; `GET /api/snapshot` includes open timers; client `room-card` shows remaining time badge with Cancel button; `DESIGN.md`, hub e2e test and client spec updated. Next: F-028-T04. 2026-12-06: F-028-T02 implemented: hub timers (store, revert to the schedule or the state before, cancel, restart, retry with alert `timer:<actuatorId>`), 8 fake-clock tests; a new alert key shape, so the PR names nerv:F-122 and coordinator:F-018 (the coordinator's night-class table has no `timer:` row yet, so NERV would class it Serious). A window edge inside the timed period is not held: F-032. Next F-028-T03. 2026-12-05: owner answered the longest duration, "24 h, longer with confirmation"; F-028-T05 closed, F-028-T02 can start (#106). 2026-12-05: owner answered 3 of the 4 timed-switch questions (revert to the schedule, timer holds, dashboard and NERV); the longest duration is still open (F-028-T05; #99). 2026-12-05: F-028-T01 closed: the design is in docs/DESIGN.md, "Timed switch"; four choices wait for the owner in F-028-T05 (🤔), and F-028-T02 waits on it. 2026-11-26: opened from the owner's decision in chat. Planning only: no code changed. F-027-T02's case note now points here: until F-028 lands its "per 2 ore" case expects the off call with no invented duration; F-028-T04 adds the duration case. Defaults in F-028-T01 (revert target, 720-minute maximum, cancel rules) are the agent's proposal; the owner can change them. PR / evidence: Plan: [#56](https://github.com/voidbrain/Grover/pull/56) (green CI); [#92](https://github.com/voidbrain/Grover/pull/92); [#108](https://github.com/voidbrain/Grover/pull/108)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-26 |
+| Verification | Pending |
+| Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### F-104
+
+**The client in Italian and English, Italian by default**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: #139, #174, #176, #178 merged on green CI; client-english.test.mjs, hub-texts.test.ts.
+
+| | |
+|---|---|
+| **Issue** | Every user-facing string of the client (apps/client/src/app) is English only, while the owner uses everything in Italian (coordinator memory: owner uses modules in Italian). Patterns to reuse: NERV's web/src/language.ts (a Language service with a signal lang 'it'\|'en' and a computed t) over web/src/i18n.ts (one messages object with it and en keys), and Bricks components that take their words as inputs with English defaults (bx-work-graph labels: WorkGraphLabels; bx-step-card selectLabel and menuLabel), so Grover passes Italian. Hobo has no translations to reuse |
+| **Reproduce** | Open the client (dashboard, room card, probe page, plant page, setup pages): every label, hint, button and error is English, with no language choice |
+| **Check** | Every user-facing string of the client exists in Italian and English (a test fails on a key missing from either); Italian is the default and a header control switches to English and is remembered; Bricks parts get Italian words through their label inputs; numbers and dates follow the chosen language; STYLE-GUIDE.md covers the Italian voice |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: #139, #174, #176, #178 merged on green CI; client-english.test.mjs, hub-texts.test.ts. 2026-12-15: T07 implemented on branch `queue/gr-1215` ([#178](https://github.com/voidbrain/Grover/pull/178)). `tools/test/client-english.test.mjs` (in `npm test`) fails on a word written straight into a client template (text, or a label attribute: `aria-label`, `title`, `placeholder`, `alt`, a Bricks `…Label`, `emptyText`) and on a route title that is not a message key; only the product name, units and `<code>` stay as written; committed first, it failed on the English route titles. Fixed in the sweep: page titles are message keys worded by `PageTitle` (a `TitleStrategy`, again when the language changes), the shell's "Feed refused", "Cuttings recorded. Note" and "refused by the agent" lines read from the messages, the Italian agents hint had no space before "del Pi", and the global `text-transform: capitalize` on segmented controls (which gave "Ultima Settimana", "24 Ore") now applies only to the room's mode switch. STYLE-GUIDE: page titles and the check. Screenshots (dashboard, probe page, plant page, setup; Italian and English; dev stack, simulated agent) are in the PR. Still English on screen, by design: names people or the demo seed gave (probes "Pot 1 level", "Fan", phase "Veg growth", plant names) and what T06 lists as hub-made. Checks run: client tests (97), the new check, check:fast. 2026-12-15: T06 implemented on branch `queue/grv-2026-12-15` ([#176](https://github.com/voidbrain/Grover/pull/176)). Decided (the step left the choice to the agent): codes with client-side messages, not a language the hub is told, so the dashboard switches language without asking the hub and NERV keeps reading English. Every alert the hub raises (agent offline, tank low or held, probe below or above, timer late, feed refused or stopped, backup failed, and F-026-T04's off-host alert) and every `Refused` in `commands.ts` carries `text: { code, params }` (`HUB_TEXT_CODES` in contracts; migration 14 stores an alert's code); the client shows it through `Language.hub` (room card, plant page, rig map, the shell's error line) and falls back to the English message for an unknown code. `grover_alerts` and `grover_overview` leave the code out, so the alert contract (nerv:F-122) is unchanged. Probe kind names were already client messages (T04, T05). `apps/hub/test/hub-texts.test.ts` raises a low-tank alert and a silent-room refusal on a running hub and words them with the client's `i18n.ts` in Italian. Still English: reasons the agent gives, feed refusal reasons inside an alert, feed messages in the shell ("Feed refused: …"), NERV notices' alert lines, zod issues and the calibration problem. Checks run: touched hub tests, language, room, plant, map and app specs, typecheck, check:fast; no visual check (T07). 2026-12-14: opened; first step F-104-T01. 2026-12-14: plan, 7 steps, 23 h agent: T01 language service and shell (3 h), then T02 room and map (3 h), T03 plant page (3 h), T04 setup part 1 (4 h), T05 setup part 2 and form errors (4 h), T06 hub-made texts (4 h), all after T01; T07 sweep and screenshots (2 h) last. Relates to F-020-T06 (plant page, probe page and rig map on Bricks): whichever lands second carries the other's strings over. 2026-12-14: T05 implemented: probe editor and calibration, plants and strains page, the breeder, strain and plant editors, `labels.ts` (probe kinds and wiring choices) and all their validation messages read from the messages. The validation messages are message keys (`gr-field-error`, `EditorRun` from T04's first commit, carried here byte for byte). `Language.day` and `stamp` are the same text as T03's. Still as the contracts write them: the calibration problem text (`calibrationProblem` in contracts, shown after "Not saved like this"), zod issue lines and hub error texts (T06). Checks run: client tests, check:fast, conventions; no visual check yet (T07). 2026-12-14: T02 implemented in #139 (started by a NERV API job that timed out with the work uncommitted; finished and reviewed here): room card, pump control and rig map read every string from the messages; `Language` gains `ago`, `tank`, `mode`, `health`, `generation` and `saysShared` (a hub-named "pH (shared)" is labelled once in either language); targets and feed previews use `num`; specs check both languages. Change in English: feed-preview lines show title-case tank names ("Grow: 5 mL") and formatted amounts. Still English from the hub: alert texts, feed messages, phase names (T06). Checks run: room, map, language and app specs, check:fast; no visual check yet (T07). 2026-12-14: T04 implemented: setup page, room setup (form, pots, probes, actuators, schedules tables), calendar setup, schedule, pot and actuator editors read every string from the messages. New: `translate(lang, key, params)` and `isMessageKey` in i18n.ts; a validation message is written as a message key and `gr-field-error` and `EditorRun` show it in the chosen language (T05 uses the same); `describeDays`, `describeRule`, `probeWiring` and `actuatorWiring` in drafts.ts take a translator; weekday names are message keys (`WEEKDAY_KEYS`); `format.ago` removed (Language.ago replaces it). Still as the hub or the contracts write them: probe kind titles in the probes table, the nutrient palette's colour names, hub error texts. Probe editor, calibration, plants, strains and the form errors of drafts.ts are T05. Checks run: client tests, check:fast, conventions; no visual check yet (T07). 2026-12-14: T01 built on its branch (PR not yet open): `Language` service (`language.ts`, Italian default, IT/EN header control saved as `grover.lang`, `num`/`time` follow the language), `i18n.ts` messages, shell, dashboard and probe page translated, Bricks chart words passed through `tableLabel`, `legendLabel`, `emptyText` and headers, key-parity test, STYLE-GUIDE "Languages and the Italian voice". Probe page test expectations now read Italian because the default language changed. Not yet done: the room card, rig map and the rest (T02 on), `ago` and `localStamp` still English/ISO until their screens move. Checks run: client tests, lint, typecheck, conventions, backlog, build; no visual check yet. 2026-12-14: T03 implemented: the plant page reads every string from the messages (header, dates, tiles, doses, range control, chart titles and words, log, feed states); Angular's `it` locale data is registered in `language.ts` and the language is passed to the number and percent pipes; `Language.day` and `Language.stamp` write days and instants by language (20/11/2026, 2026-11-20); the doses-per-day chart names its days `DD/MM` in Italian. Still as the hub or Bricks write them: phase names (T06), and Bricks' own readout numbers and tick dates (`1.2`, `MM-DD`). Checks run: plant and language specs, check:fast, build; no visual check yet (T07).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### F-106
+
+**Reconcile Harness 14.2.0 -> 14.2.1**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: #152 merged on green CI; check-harness strict.
+
+| | |
+|---|---|
+| **Issue** | Harness v14.2.1 (2026-12-14) is a patch: the copied tools/work-items.mjs makes work:pr refuse a record ID of a JSON record unless --all-steps (B-175; a wrong call named 56 steps in one PR), tools/verification.mjs gains a JSDoc block, docs/agents/pull-requests.md names the step form. This repository is on 14.2.0 |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update |
+| **Check** | check-harness --strict matches v14.2.1; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: #152 merged on green CI; check-harness strict. 2026-12-14: opened; first step F-106-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### F-107
+
+**Reconcile Harness 14.2.1 -> 14.2.2**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: #175 merged on green CI.
+
+| | |
+|---|---|
+| **Issue** | Harness v14.2.2 (2026-12-14) is a patch, released at agent speed: the copied tools/merge-when-green.mjs regenerates the archive recap in a merge train (B-177, which broke Bricks train #384) and, in an Angular project, tools/check-conventions.mjs skips files git ignores (B-176). This repository is on 14.2.1 |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update |
+| **Check** | check-harness --strict matches v14.2.2; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: #175 merged on green CI. 2026-12-14: opened; first step F-107-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### F-108
+
+**Reconcile Harness 14.2.2 -> 14.4.0**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: #179 merged on green CI.
+
+| | |
+|---|---|
+| **Issue** | Harness v14.3.0 and v14.4.0 (2026-12-15) are minors released at agent speed: the copied tools/guard.mjs refuses an unbriefed agent, a PR update and a manual merge in the Claude Code adapter (14.3.0); tools/new.mjs skips IDs on unmerged pushed branches and scans branches about 5x faster, tools/ci-status.mjs and tools/check-freshness.mjs read optional mainWorkflows, tools/merge-when-green.mjs reads a conflict again before the PR goes back, and tools/check-conventions.mjs treats declared public API and private apps correctly (14.4.0). This repository is on 14.2.2 |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update |
+| **Check** | check-harness --strict matches v14.4.0; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: #179 merged on green CI. 2026-12-15: opened; first step F-108-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### F-109
+
+**Reconcile Harness 14.4.0 -> 14.5.0**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: #180 merged on green CI.
+
+| | |
+|---|---|
+| **Issue** | Harness v14.5.0 (2026-12-15) is a minor released at agent speed: agent lanes free their installs (parallel-work.md "Free the lane's disk", the brief rule in tools/new.mjs), a new tools/worktree-sweep.mjs (npm run worktree:sweep; --check-disk is the free-disk guard), tools/install-deps.mjs refuses below disk.minFreeGB of free disk, and tools/check-freshness.mjs lists other worktrees holding installs (F-147). This repository is on 14.4.0 |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update |
+| **Check** | check-harness --strict matches v14.5.0; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: #180 merged on green CI. 2026-12-15: opened; first step F-109-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### F-110
+
+**Reconcile Harness 14.5.0 -> 14.5.1**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: #181 merged on green CI.
+
+| | |
+|---|---|
+| **Issue** | Harness v14.5.1 (2026-12-15) is a patch released at agent speed: the lander (tools/merge-when-green.mjs) lands ready PRs within ten rounds even while other listed PRs keep getting new heads, and docs/agents/parallel-work-landing.md says so (B-184). This repository is on 14.5.0 |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update |
+| **Check** | check-harness --strict matches v14.5.1; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: #181 merged on green CI. 2026-12-15: opened; first step F-110-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### F-111
+
+**Reconcile Harness 14.5.1 -> 14.5.2**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: #182 merged on green CI.
+
+| | |
+|---|---|
+| **Issue** | Harness v14.5.2 (2026-12-15) is a patch released at agent speed: 15 copied tools (archive-recap, backlog-dependencies, backlog-queue, check-audits, code-map, friction, maintenance, new, overlap, reconcile-preview, task-claims, usage-launch, verification, work-items, work-usage) compared import.meta.url with argv[1] without realpath, so started through a symlinked path they printed nothing and exited 0; they now compare real paths (B-186). This repository is on 14.5.1 |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update |
+| **Check** | check-harness --strict matches v14.5.2; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: #182 merged on green CI. 2026-12-15: opened; first step F-111-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### F-112
+
+**Reconcile Harness 14.5.2 -> 14.8.0**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: #184 merged on green CI; check-harness --strict matches v14.8.0.
+
+| | |
+|---|---|
+| **Issue** | Harness v14.8.0 (2026-12-16) is out; this repository is on 14.5.2. 14.5.3-14.8.0 re-copy 18 tools (1 MiB buffer fixes, note fragments and style entries, the lander's gate and superseded-run rules, live-index record numbers), split records.md and parallel-work.md into records-json.md and parallel-work-tasks.md, and add the CI concurrency block |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update and the adapted files to reconcile |
+| **Check** | check-harness --strict matches v14.8.0; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: #184 merged on green CI; check-harness --strict matches v14.8.0. 2026-12-16: opened; first step F-112-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
 
 </details>
 

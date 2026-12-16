@@ -4,7 +4,7 @@
   "parent": "F-104",
   "title": "Plant page and its charts in Italian and English, numbers and dates by language",
   "goal": "Plant page and its charts in Italian and English, numbers and dates by language",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Every string of apps/client/src/app/plant/ comes from the messages, Bricks chart words (labels, emptyText, headers) included; Angular's it locale data registered so DecimalPipe and dates follow the language; specs check both",
     "2026-12-14, implemented: plant/ strings from the messages, Italian locale data registered and passed to the number and percent pipes, days and instants by language; specs check both."
@@ -27,10 +27,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-14",
-    "agentHours": 3
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement. Closed 2026-12-16 (closing sweep): #174 (#171); plant page specs in both languages. No actual: the step was not timed.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
