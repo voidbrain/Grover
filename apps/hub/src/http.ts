@@ -14,6 +14,7 @@ import {
   PROBE_KINDS,
   PlaceRequest,
   PlantReportRange,
+  PushSubscribeRequest,
   RunRequest,
   SessionRequest,
   SwitchRequest,
@@ -22,6 +23,7 @@ import { AgentOffline, CommandTimeout } from './agents.ts';
 import { Refused } from './commands.ts';
 import type { Hub } from './hub.ts';
 import { createMcpServer } from './mcp.ts';
+import { knownPushService } from './push.ts';
 import { BadReference, InUse, NotFound } from './store.ts';
 
 declare module 'fastify' {
@@ -313,6 +315,21 @@ export async function createHttp(hub: Hub): Promise<FastifyInstance> {
   app.delete<{ Params: { id: string } }>('/api/agents/:id', async (req, reply: FastifyReply) => {
     if (!store.deleteAgent(req.params.id)) throw new NotFound(`agent ${req.params.id}`);
     agents.disconnect(req.params.id);
+    return reply.code(204).send();
+  });
+
+  // ── Web Push (F-008-T07) ─────────────────────────────────────────────────
+  app.get('/api/push/key', async () => ({ publicKey: hub.push.publicKey() }));
+  /** Subscribes a device to the hub's notices; again with the same endpoint, its language and words are replaced. */
+  app.post('/api/push/subscriptions', async (req, reply: FastifyReply) => {
+    const sub = PushSubscribeRequest.parse(req.body);
+    if (hub.push.publicKey() === null)
+      return reply
+        .code(409)
+        .send({ error: 'web push is off: set GROVER_PUSH_SUBJECT or GROVER_ALLOWED_HOSTS on the hub' });
+    if (!knownPushService(sub.endpoint))
+      return reply.code(400).send({ error: 'the endpoint is not a known push service' });
+    store.putPushSubscription(sub, Date.now());
     return reply.code(204).send();
   });
 

@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { Clock } from '../clock';
 import { Hub } from '../hub';
 import { Language } from '../language';
+import { Notices } from '../nerv-notice';
 import { ID_PATTERN } from './drafts';
 import { EditorRun } from './editor-run';
 import { FieldError } from './field-error';
@@ -72,6 +73,33 @@ import { SetupApi } from './setup-api';
           </li>
         }
       </ul>
+    </section>
+
+    <section aria-labelledby="push-title">
+      <div class="section-head"><h2 id="push-title">{{ lang.t('setup.notifications') }}</h2></div>
+      <p class="hint">{{ lang.t('setup.pushHint') }}</p>
+      @switch (notices.push()) {
+        @case ('on') {
+          <p class="muted" role="status">{{ lang.t('setup.pushOn') }} {{ lang.t('setup.pushOnHint') }}</p>
+        }
+        @case ('unsupported') {
+          <p class="muted">{{ lang.t('setup.pushUnsupported') }}</p>
+        }
+        @case ('denied') {
+          <p class="muted" role="status">{{ lang.t('setup.pushDenied') }}</p>
+        }
+        @case ('unavailable') {
+          <p class="muted" role="status">{{ lang.t('setup.pushUnavailable') }}</p>
+        }
+        @case ('failed') {
+          <p class="form-errors" role="alert">{{ lang.t('setup.pushFailed') }}</p>
+        }
+      }
+      @if (notices.push() !== 'unsupported' && notices.push() !== 'checking') {
+        <div>
+          <button type="button" class="ghost small" (click)="notices.enablePush()">{{ lang.t('setup.pushEnable') }}</button>
+        </div>
+      }
     </section>
 
     <section aria-labelledby="agents-title">
@@ -217,6 +245,11 @@ export class SetupPage {
   protected readonly lang = inject(Language);
   private readonly api = inject(SetupApi);
   private readonly clock = inject(Clock);
+  protected readonly notices = inject(Notices);
+
+  constructor() {
+    void this.notices.checkPush();
+  }
 
   protected readonly rooms = computed(() => {
     const s = this.hub.snapshot();
