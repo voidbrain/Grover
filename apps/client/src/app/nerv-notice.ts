@@ -32,6 +32,15 @@ export function noticeText(n: NervNotice, i18n: Language): { title: string; body
   return { title: 'Grover', body: noticeBody(n, noticeWords(i18n), whenText(n.lastReadAt, i18n)) };
 }
 
+/** A subscription's application server key as the hub gives it (base64url, no padding). */
+function keyText(key: ArrayBuffer | null): string | null {
+  if (!key) return null;
+  return btoa(String.fromCharCode(...new Uint8Array(key)))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+}
+
 /**
  * This device's Web Push for the hub's notices (F-008-T07): `off` until turned on in Setup; `unsupported` without a
  * service worker or push (a dev build, an iPhone browser tab rather than the installed app); `denied` when the browser
@@ -87,9 +96,13 @@ export class Notices {
     try {
       const { publicKey } = await firstValueFrom(this.http.get<PushKey>('/api/push/key'));
       if (!publicKey) return this.push.set('unavailable');
-      const sub =
-        (await reg.pushManager.getSubscription()) ??
-        (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: publicKey }));
+      let sub = await reg.pushManager.getSubscription();
+      // Made with another hub key (a restore without vapid.json, new keys): the push service would refuse every push.
+      if (sub && keyText(sub.options.applicationServerKey) !== publicKey) {
+        await sub.unsubscribe();
+        sub = null;
+      }
+      sub ??= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: publicKey });
       await firstValueFrom(
         this.http.post('/api/push/subscriptions', {
           ...sub.toJSON(),

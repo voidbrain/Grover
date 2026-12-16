@@ -48,7 +48,7 @@ cd /opt/grover && sudo -u grover env GROVER_DB=/var/lib/grover/hub.sqlite npm ru
 sudo systemctl start grover-hub
 ```
 
-Expected: `restored /var/lib/grover/backups/hub-<date>.sqlite to /var/lib/grover/hub.sqlite`, and the hub starts with the rooms and readings of that day. The restore refuses a copy that is missing, empty, corrupt or from another schema version, and says which; pick the next older copy then. A test (`apps/hub/test/restore-drill.test.ts`) runs the scheduled backup, restores the newest copy into a fresh folder and starts a hub on it.
+Expected: `restored /var/lib/grover/backups/hub-<date>.sqlite to /var/lib/grover/hub.sqlite`, and the hub starts with the rooms and readings of that day. The restore refuses a copy that is missing, empty, corrupt or from another schema version, and says which; pick the next older copy then. The copies hold the database only, not the hub's Web Push keys (`vapid.json` next to `GROVER_DB`): restore onto the same data folder and they stay; on a new folder or a new Pi, copy `vapid.json` across too, or the hub makes new keys and each phone must turn notifications on again in Setup → Notifications (it then replaces its old subscription). A test (`apps/hub/test/restore-drill.test.ts`) runs the scheduled backup, restores the newest copy into a fresh folder and starts a hub on it.
 
 **Off-host copy** ([decision](docs/decisions/off-host-backup.md)). The Mac pulls the Pi's newest daily copy over SSH into iCloud Drive; the Pi encrypts it first with your public key, so iCloud only holds ciphertext. The private key stays in your password manager. Make the key pair once on the Mac and put the public half on the Pi (for example `/etc/grover/backup-public.pem`, readable by `grover`):
 

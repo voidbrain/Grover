@@ -104,7 +104,12 @@ self.addEventListener('fetch', (event) => {
 // F-008-T07: the hub's notices as Web Push, shown with the app closed. The hub words each one in the language the
 // device subscribed with; the tag is the one the open app uses, so a notice shown by both shows once.
 self.addEventListener('push', (event) => {
-  const n = event.data?.json();
+  let n;
+  try {
+    n = event.data?.json();
+  } catch {
+    return; // not a notice of the hub's
+  }
   if (!n) return;
   event.waitUntil(self.registration.showNotification(n.title, { body: n.body, tag: n.tag, icon: '/icon-192.png' }));
 });
