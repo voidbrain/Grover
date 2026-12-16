@@ -146,6 +146,13 @@ export const MIGRATIONS: readonly string[] = [
   `
   ALTER TABLE alerts ADD COLUMN text TEXT;
   `,
+  // 15: Web Push subscriptions of the owner's devices (F-008-T07), each with its language and notice words (JSON).
+  `
+  CREATE TABLE push_subscriptions (
+    endpoint TEXT PRIMARY KEY, p256dh TEXT NOT NULL, auth TEXT NOT NULL, lang TEXT NOT NULL, words TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  );
+  `,
 ];
 
 export function openDb(path: string): DatabaseSync {

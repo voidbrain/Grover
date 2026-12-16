@@ -1,3 +1,4 @@
+import { dirname } from 'node:path';
 import type { FastifyInstance } from 'fastify';
 import { DEFAULT_CALENDAR } from '@grover/contracts';
 import { AgentLink } from './agents.ts';
@@ -13,6 +14,7 @@ import { NervWatch } from './nerv-watch.ts';
 import { PlantCycle } from './plant-cycle.ts';
 import { PlantReports } from './plant-report.ts';
 import { createHttp } from './http.ts';
+import { Push, pushSubject, vapidKeys } from './push.ts';
 import { startRetention } from './retention.ts';
 import { Store } from './store.ts';
 import { Timers } from './timers.ts';
@@ -30,6 +32,7 @@ export interface Hub {
   reports: PlantReports;
   timers: Timers;
   nerv: NervWatch;
+  push: Push;
 }
 
 export interface RunningHub extends Hub {
@@ -67,6 +70,11 @@ export async function startHub(config: HubConfig): Promise<RunningHub> {
   timers.start();
   const nerv = new NervWatch(store, bus, alerts, { timezone: config.timezone });
   nerv.start();
+  const push = new Push(store, bus, {
+    keys: vapidKeys(config.dbPath === ':memory:' ? null : dirname(config.dbPath)),
+    subject: pushSubject(config.pushSubject),
+    timezone: config.timezone,
+  });
   // An in-memory database has no file to copy (tests).
   const backups = new BackupSchedule(alerts, {
     dbPath: config.dbPath,
@@ -75,7 +83,21 @@ export async function startHub(config: HubConfig): Promise<RunningHub> {
     timezone: config.timezone,
   });
   if (config.dbPath !== ':memory:') backups.start();
-  const hub: Hub = { config, store, bus, agents, commands, alerts, feeder, plants, lights, reports, timers, nerv };
+  const hub: Hub = {
+    config,
+    store,
+    bus,
+    agents,
+    commands,
+    alerts,
+    feeder,
+    plants,
+    lights,
+    reports,
+    timers,
+    nerv,
+    push,
+  };
 
   const mqttPort = await agents.listen(config.mqttHost, config.mqttPort);
   const http = await createHttp(hub);
@@ -97,6 +119,7 @@ export async function startHub(config: HubConfig): Promise<RunningHub> {
       timers.stop();
       backups.stop();
       nerv.stop();
+      await push.stop();
       stopRetention();
       feeder.stop();
       alerts.stop();

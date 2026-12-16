@@ -25,6 +25,8 @@ import {
   type Alert,
   type HubText,
   NervNoticeAlert,
+  NoticeWords,
+  type PushSubscribeRequest,
   type NervNotice,
   type FeedView,
   type ProbeKind,
@@ -1096,5 +1098,28 @@ export class Store {
       lastReadAt: Number(r['last_read_at']),
       alerts: z.array(NervNoticeAlert).parse(JSON.parse(String(r['alerts']))),
     }));
+  }
+
+  // ── Web Push subscriptions (F-008-T07) ─────────────────────────────────────
+  /** Adds a device's subscription, or replaces it (a new language or keys for the same endpoint). */
+  putPushSubscription(sub: PushSubscribeRequest, at: number): void {
+    this.db
+      .prepare(
+        `INSERT INTO push_subscriptions (endpoint, p256dh, auth, lang, words, created_at) VALUES (?, ?, ?, ?, ?, ?)
+         ON CONFLICT(endpoint) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth, lang = excluded.lang,
+         words = excluded.words`,
+      )
+      .run(sub.endpoint, sub.keys.p256dh, sub.keys.auth, sub.lang, JSON.stringify(sub.words), at);
+  }
+  pushSubscriptions(): PushSubscribeRequest[] {
+    return (this.db.prepare('SELECT * FROM push_subscriptions ORDER BY created_at').all() as Row[]).map((r) => ({
+      endpoint: String(r['endpoint']),
+      keys: { p256dh: String(r['p256dh']), auth: String(r['auth']) },
+      lang: String(r['lang']),
+      words: NoticeWords.parse(JSON.parse(String(r['words']))),
+    }));
+  }
+  deletePushSubscription(endpoint: string): void {
+    this.db.prepare('DELETE FROM push_subscriptions WHERE endpoint = ?').run(endpoint);
   }
 }

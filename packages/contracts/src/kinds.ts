@@ -1,3 +1,4 @@
+import type { NervNotice, NoticeWords } from './api.ts';
 import type { Plant, Strain } from './plants.ts';
 
 /** Zod-free constants and helpers: safe for the browser bundle (`@grover/contracts/kinds`). */
@@ -322,4 +323,18 @@ export type HubTextCode = (typeof HUB_TEXT_CODES)[number];
 export interface HubText {
   code: HubTextCode;
   params: Record<string, string | number>;
+}
+
+/**
+ * A notice's body (F-008-T05, F-008-T07) from its words in one language and `when`, NERV's last read as that language
+ * writes it: the same for the client's notification and the hub's Web Push.
+ */
+export function noticeBody(n: Pick<NervNotice, 'kind' | 'alerts'>, words: NoticeWords, when: string): string {
+  const fill = (template: string, values: Record<string, string>): string =>
+    template.replace(/\{(\w+)\}/g, (m, k: string) => values[k] ?? m);
+  const silent = fill(words.silent, { when });
+  const list = n.alerts.map((a) => a.message).join(' ');
+  if (n.kind === 'back') return words.back;
+  if (n.kind === 'alert') return `${fill(words.newSerious, { message: list })} ${silent}`;
+  return `${silent} ${list ? fill(words.serious, { list }) : words.noneSerious}`;
 }

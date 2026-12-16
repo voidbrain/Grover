@@ -82,6 +82,18 @@ export const messages = {
     'setup.addCalendar': 'Aggiungi calendario',
     'setup.calendarLine': '{phases} fasi · {days} giorni',
     'setup.agents': 'Agenti',
+    'setup.notifications': 'Notifiche',
+    'setup.pushHint':
+      'Quando NERV smette di leggere gli avvisi di Grover, l’hub avvisa questo dispositivo, anche ad app chiusa.',
+    'setup.pushEnable': 'Ricevi le notifiche su questo dispositivo',
+    'setup.pushOn': 'Notifiche attive su questo dispositivo.',
+    'setup.pushOnHint': 'Dopo un cambio di lingua, attivale di nuovo per riceverle nella nuova lingua.',
+    'setup.pushDenied': 'Notifiche bloccate da questo browser: consentile nelle sue impostazioni, poi riprova.',
+    'setup.pushUnsupported':
+      'Questo browser non riceve notifiche ad app chiusa. Su iPhone aggiungi Grover alla schermata Home e aprilo da lì.',
+    'setup.pushUnavailable':
+      'L’hub ha le notifiche spente: imposta GROVER_PUSH_SUBJECT o GROVER_ALLOWED_HOSTS sull’hub, poi riprova.',
+    'setup.pushFailed': 'Attivazione non riuscita. Controlla la connessione all’hub e riprova.',
     'setup.agentsHint1':
       'Un agente è il servizio Grover su un Raspberry Pi. Registralo qui, poi metti il suo id e il suo token nel file',
     'setup.agentsHint2': ' del Pi.',
@@ -778,6 +790,17 @@ export const messages = {
     'setup.addCalendar': 'Add calendar',
     'setup.calendarLine': '{phases} phases · {days} days',
     'setup.agents': 'Agents',
+    'setup.notifications': 'Notifications',
+    'setup.pushHint': "When NERV stops reading Grover's alerts, the hub tells this device, even with the app closed.",
+    'setup.pushEnable': 'Get notifications on this device',
+    'setup.pushOn': 'Notifications are on for this device.',
+    'setup.pushOnHint': 'After a language change, turn them on again to get them in the new language.',
+    'setup.pushDenied': 'This browser blocks notifications: allow them in its settings, then try again.',
+    'setup.pushUnsupported':
+      'This browser cannot get notifications with the app closed. On an iPhone, add Grover to the Home Screen and open it from there.',
+    'setup.pushUnavailable':
+      'The hub has notifications off: set GROVER_PUSH_SUBJECT or GROVER_ALLOWED_HOSTS on the hub, then try again.',
+    'setup.pushFailed': 'Could not turn them on. Check the connection to the hub and try again.',
     'setup.agentsHint1':
       'An agent is the Grover service on a Raspberry Pi. Register it here, then put its id and token in the Pi’s',
     'setup.agentsHint2': '.',

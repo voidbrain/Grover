@@ -69,4 +69,14 @@ describe('SetupPage', () => {
     fixture.detectChanges();
     expect(text(el)).toContain('Lettere minuscole, cifre, - e _');
   });
+
+  it('has the Notifications control (F-008-T07); a browser without push says so instead of offering it', async () => {
+    const { el, fixture } = await render('it');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const section = el.querySelector('section[aria-labelledby="push-title"]')!;
+    expect(text(section as HTMLElement)).toContain('Notifiche');
+    expect(text(section as HTMLElement)).toContain('Questo browser non riceve notifiche ad app chiusa.');
+    expect(section.querySelector('button')).toBeNull();
+  });
 });
