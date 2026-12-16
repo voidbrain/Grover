@@ -86,6 +86,44 @@ export interface NervNotice {
 export const NervNoticeAlert = z.object({ key: z.string(), since: z.number().int(), message: z.string() });
 export type NervNoticeAlert = z.infer<typeof NervNoticeAlert>;
 
+/**
+ * The words of the hub's notices in one subscriber's language (F-008-T07): the client's own message templates, with
+ * their `{when}`, `{list}` and `{message}` placeholders, sent with its Web Push subscription. The hub words a push with
+ * them (`noticeBody`), so it holds no copy of the client's texts.
+ */
+const word = z.string().min(1).max(300);
+export const NoticeWords = z.object({ silent: word, serious: word, noneSerious: word, newSerious: word, back: word });
+export type NoticeWords = z.infer<typeof NoticeWords>;
+
+const base64url = (max: number) =>
+  z
+    .string()
+    .regex(/^[A-Za-z0-9_-]+$/)
+    .max(max);
+
+/** `POST /api/push/subscriptions`: a browser's Web Push subscription (its `toJSON()`), its language and notice words. */
+export const PushSubscribeRequest = z.object({
+  endpoint: z.url({ protocol: /^https$/ }).max(2000),
+  keys: z.object({ p256dh: base64url(200), auth: base64url(100) }),
+  lang: z
+    .string()
+    .max(35)
+    .refine((l) => {
+      try {
+        return Intl.getCanonicalLocales(l).length === 1;
+      } catch {
+        return false;
+      }
+    }, 'not a language tag'),
+  words: NoticeWords,
+});
+export type PushSubscribeRequest = z.infer<typeof PushSubscribeRequest>;
+
+/** `GET /api/push/key`: the hub's VAPID public key for `applicationServerKey`; null while push is off (no subject). */
+export interface PushKey {
+  publicKey: string | null;
+}
+
 export interface FeedView {
   feedId: string;
   roomId: string;

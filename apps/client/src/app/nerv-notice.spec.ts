@@ -1,12 +1,12 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { NervNotice } from '@grover/contracts';
 import { App } from './app';
 import { Hub } from './hub';
 import { Language } from './language';
-import { noticeText } from './nerv-notice';
+import { Notices, noticeText } from './nerv-notice';
 import { snapshot } from './testing/rig-snapshot';
 
 // F-008-T05: the banner while NERV is not reading Grover's alerts, and the words of the hub's notices.
@@ -61,5 +61,62 @@ describe('NERV notices', () => {
     expect(noticeText(notice('silent', [ph]), i18n).body).toContain("NERV has not read Grover's alerts since");
     expect(noticeText(notice('silent'), i18n).body).toContain('No serious alert open');
     expect(noticeText(notice('back'), i18n).body).toBe("NERV reads Grover's alerts again.");
+  });
+
+  describe('Web Push from Setup (F-008-T07)', () => {
+    const endpoint = 'https://fcm.googleapis.com/fcm/send/phone';
+    let subscribed: PushSubscriptionOptionsInit[];
+    let existing: { toJSON: () => unknown } | null;
+    beforeEach(() => {
+      subscribed = [];
+      existing = null;
+      const sub = { toJSON: () => ({ endpoint, expirationTime: null, keys: { p256dh: 'BPk', auth: 'au' } }) };
+      const pushManager = {
+        getSubscription: async () => existing,
+        subscribe: async (o: PushSubscriptionOptionsInit) => (subscribed.push(o), sub),
+      };
+      vi.stubGlobal('PushManager', function PushManager() {});
+      vi.stubGlobal('Notification', { permission: 'default', requestPermission: async () => 'granted' });
+      Object.defineProperty(navigator, 'serviceWorker', {
+        configurable: true,
+        value: { getRegistration: async () => ({ pushManager }) },
+      });
+    });
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      Reflect.deleteProperty(navigator, 'serviceWorker');
+    });
+
+    it('asks for permission, subscribes with the hub key and sends the words of the chosen language', async () => {
+      const notices = TestBed.inject(Notices);
+      const http = TestBed.inject(HttpTestingController);
+      await notices.checkPush();
+      expect(notices.push()).toBe('off');
+      const done = notices.enablePush();
+      await vi.waitFor(() => http.expectOne('/api/push/key').flush({ publicKey: 'BKey' }));
+      await vi.waitFor(() => {
+        const req = http.expectOne('/api/push/subscriptions');
+        expect(req.request.method).toBe('POST');
+        expect(req.request.body).toMatchObject({ endpoint, keys: { p256dh: 'BPk', auth: 'au' }, lang: 'it' });
+        expect(req.request.body.words.silent).toBe('NERV non legge gli avvisi di Grover dal {when}.');
+        expect(req.request.body.words.serious).toContain('{list}');
+        req.flush(null, { status: 204, statusText: 'No Content' });
+      });
+      await done;
+      expect(subscribed).toEqual([{ userVisibleOnly: true, applicationServerKey: 'BKey' }]);
+      expect(notices.push()).toBe('on');
+    });
+
+    it('says when the hub has push off, and when the browser has no push', async () => {
+      const notices = TestBed.inject(Notices);
+      const http = TestBed.inject(HttpTestingController);
+      const done = notices.enablePush();
+      await vi.waitFor(() => http.expectOne('/api/push/key').flush({ publicKey: null }));
+      await done;
+      expect(notices.push()).toBe('unavailable');
+      vi.stubGlobal('PushManager', undefined);
+      await notices.checkPush();
+      expect(notices.push()).toBe('unsupported');
+    });
   });
 });

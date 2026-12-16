@@ -100,3 +100,20 @@ self.addEventListener('fetch', (event) => {
     caches.match(event.request).then(async (hit) => hit ?? keepFile(await caches.open(SHELL), event.request)),
   );
 });
+
+// F-008-T07: the hub's notices as Web Push, shown with the app closed. The hub words each one in the language the
+// device subscribed with; the tag is the one the open app uses, so a notice shown by both shows once.
+self.addEventListener('push', (event) => {
+  const n = event.data?.json();
+  if (!n) return;
+  event.waitUntil(self.registration.showNotification(n.title, { body: n.body, tag: n.tag, icon: '/icon-192.png' }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: 'window' })
+      .then((open) => (open.length ? open[0].focus() : self.clients.openWindow('/'))),
+  );
+});

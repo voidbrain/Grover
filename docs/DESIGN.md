@@ -88,6 +88,8 @@ Protocol version 7 (2 added feeds, 3 the `dark` rule, 4 probe calibration: the h
 | `POST /api/plants/<id>/cuttings`, `/bloom`, `/flush`, `/harvest`, `/end`; `POST /api/pots/<id>/place` | `CuttingsRequest`, none, none, `HarvestRequest`, `EndPlantRequest`, `PlaceRequest` | the plant (cuttings: `{ plants, warning }`); configs are republished |
 | `PUT`, `DELETE /api/<rooms, pots, probes, actuators, schedules, calendars, breeders, strains, plants>/<id>` | the entity (`domain.ts`, `plants.ts`) | the saved entity, or 204; configs are republished |
 | `POST /api/agents/<id>/token`, `DELETE /api/agents/<id>` | | `{ agentId, token }` (shown once), or 204; the agent's connection is dropped |
+| `GET /api/push/key` | | `PushKey`: `{ publicKey }`, the hub's VAPID key for `applicationServerKey`, `null` while push is off (F-008-T07) |
+| `POST /api/push/subscriptions` | `PushSubscribeRequest` (`endpoint`, `keys`, `lang`, `words`) | 204; again for the same endpoint replaces its language and words; 400 for an endpoint off the known push services, 409 while push is off |
 | `GET /api/live` (WebSocket) | | `LiveEvent` messages |
 
 ## Timed switch
@@ -229,7 +231,9 @@ F-104-T06 (decided 2026-12-15, no owner question: the step leaves the choice to 
 - when reads return, one notice, if the owner was told of the outage;
 - alerts are never touched: NERV's next read finds whatever is still open.
 
-The client shows each notice as a system notification while it runs (an open tab or the installed app), once the owner turns notifications on from the banner. A notification with the app closed needs Web Push (F-008-T07).
+The client shows each notice as a system notification while it runs (an open tab or the installed app), once the owner turns notifications on from the banner.
+
+With the app closed, the notices come as Web Push ([`push.ts`](../apps/hub/src/push.ts), F-008-T07), through 🧊 Blocks' `@voidbrain/web-push` (VAPID, RFC 8291 encryption, the send; [decision](decisions/web-push-shared-code.md)). Setup → Notifications asks the browser's permission and subscribes the device; the subscription carries the language and the client's own notice templates (`NoticeWords`), so the hub words each push as the client words a notification (`noticeBody`, with NERV's last read in the hub's time zone) and holds no copy of the client's texts. Turning them on again after a language change sends the new words. The hub keeps subscriptions in `push_subscriptions` and sends every `nerv_notices` row to each, once; a subscription the push service has ended (404, 410) is deleted, another failure is logged and the banner remains. Its VAPID keys are made on first start in the data folder (`vapid.json` next to `GROVER_DB`, owner-only), never in Git; new keys would end every subscription. The VAPID subject is `GROVER_PUSH_SUBJECT` (an https URL or a mailto), else `https://` and the first of `GROVER_ALLOWED_HOSTS`; with neither, or a `.local` one push services refuse, push is off and Setup says so. The hub posts only to the known push services (Google, Apple, Mozilla, Microsoft), since the endpoint comes from the subscriber. The push and the open app's notification share a tag, so a notice shows once. On an iPhone, Web Push needs the installed app (Home Screen).
 
 ## NERV
 

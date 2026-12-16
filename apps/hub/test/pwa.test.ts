@@ -192,3 +192,41 @@ test('the hub answers a missing file with 404, not with the page', async () => {
   assert.equal(res.status, 404);
   assert.equal((await fetch(`${base}/rooms/grow-1/map`)).status, 200, 'app routes still get the page');
 });
+
+test('F-008-T07: a push from the hub shows its notice with the app closed; a tap opens or focuses the app', async () => {
+  const listeners: Record<string, (ev: any) => void> = {};
+  const shown: [string, unknown][] = [];
+  const opened: string[] = [];
+  let windows: { focus: () => Promise<void> }[] = [];
+  const self: Record<string, unknown> = {
+    location: { origin: ORIGIN },
+    addEventListener: (t: string, f: (ev: any) => void) => void (listeners[t] = f),
+    registration: { showNotification: async (title: string, options: unknown) => void shown.push([title, options]) },
+    clients: {
+      matchAll: async () => windows,
+      openWindow: async (url: string) => void opened.push(url),
+    },
+  };
+  runInNewContext(readFileSync(join(pub, 'sw.js'), 'utf8'), { self, URL, caches: {}, fetch });
+  const fire = async (type: string, ev: Record<string, unknown>) => {
+    const waits: Promise<unknown>[] = [];
+    listeners[type]!({ ...ev, waitUntil: (p: Promise<unknown>) => waits.push(p) });
+    await Promise.all(waits);
+  };
+  const notice = { title: 'Grover', body: 'NERV legge di nuovo gli avvisi di Grover.', tag: 'grover-nerv-3' };
+  await fire('push', { data: { json: () => notice } });
+  // The worker's objects come from another realm: compared as JSON.
+  assert.equal(
+    JSON.stringify(shown),
+    JSON.stringify([['Grover', { body: notice.body, tag: 'grover-nerv-3', icon: '/icon-192.png' }]]),
+  );
+  await fire('push', { data: null });
+  assert.equal(shown.length, 1, 'a push without data shows nothing');
+  let closed = 0;
+  await fire('notificationclick', { notification: { close: () => closed++ } });
+  assert.deepEqual(opened, ['/']);
+  let focused = 0;
+  windows = [{ focus: async () => void focused++ }];
+  await fire('notificationclick', { notification: { close: () => closed++ } });
+  assert.deepEqual([closed, focused, opened.length], [2, 1, 1]);
+});
