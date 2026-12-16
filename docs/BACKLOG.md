@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `bda4259`. Reconciliation sweep: PRs #126–#129 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 62 h agent + 12 h owner across 59 open steps of 24 features and 2 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 62.25 h agent + 12 h owner across 59 open steps of 24 features and 2 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -908,9 +908,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: F-111-T01 — Copy the changed files from v14.5.2 and move the stamp (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -920,10 +920,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-111-t01"></a>F-111-T01 — Copy the changed files from v14.5.2 and move the stamp | — | 0 h | 0.25 h | Implemented; verification pending | maintenance | [PR #182](https://github.com/voidbrain/Grover/pull/182) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-111-t01"></a>F-111-T01 — Copy the changed files from v14.5.2 and move the stamp | — | 0 h | Completed | [PR #182](https://github.com/voidbrain/Grover/pull/182) recorded |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -938,6 +945,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-15 |
 | Verification | Pending |
 | Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### <a id="f-112"></a>[✨ F-112](#top)
+
+**Reconcile Harness 14.5.2 -> 14.8.0**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-112-T01 — Copy the changed files from v14.8.0, reconcile the adapted ones and move the stamp (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Harness v14.8.0 (2026-12-16) is out; this repository is on 14.5.2. 14.5.3-14.8.0 re-copy 18 tools (1 MiB buffer fixes, note fragments and style entries, the lander's gate and superseded-run rules, live-index record numbers), split records.md and parallel-work.md into records-json.md and parallel-work-tasks.md, and add the CI concurrency block |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update and the adapted files to reconcile |
+| **Check** | check-harness --strict matches v14.8.0; checks and CI green |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-112-t01"></a>F-112-T01 — Copy the changed files from v14.8.0, reconcile the adapted ones and move the stamp | — | 0 h | 0.5 h | Implemented; verification pending | maintenance | [PR #184](https://github.com/voidbrain/Grover/pull/184) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-112.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-112-T01: [PR #184](https://github.com/voidbrain/Grover/pull/184) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
 
 </details>
 

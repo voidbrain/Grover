@@ -74,6 +74,8 @@ Bricks' 4 px grid: `--bx-space-1` 4 px · `--bx-space-2` 8 px · `--bx-space-3` 
 
 ## Components
 
+<!-- harness: one short entry per shared component: what it is for, its source file, its variants, what not to do. Each entry is a file of its own, docs/style-guide/entries/<slug>.md holding one list item (`npm run new -- style-entry --name N --text T`), so parallel PRs that add or change entries do not edit the same file; they show at the line below in name order, and `npm run new -- style-guide` prints the guide with them. Split a long one into docs/style-guide/<Component>.md. -->
+
 - **Room card** (`apps/client/src/app/room/room-card.*`): header (name, phase and day, auto-feed, the light line when it follows the calendar, e.g. "Light: 12 h from 06:00 · Early bloom of NL5xHaze gen 2 (most advanced)", agent status, mode, Stop all), alerts (left border `--bx-warn`, or `--bx-danger` for a stopped feed or offline agent), tent probe tiles, tank levels (compact tiles; a low tank gets a `--bx-danger` border and "Low: refill"), pot cards (level, pH, EC tiles, shared probes marked "(shared)", last feed line, feed preview, "Feed now"), switches, manual pump runs. Actions disable when the hub or the agent is unreachable, or the mode does not allow them.
 - **NERV banner** (`apps/client/src/app/app.ts`, F-008-T05): under the header on every page while NERV has not read Grover's alerts for 30 minutes, the bricks `bx-alert` (`tone="warn"`, `announce="polite"`): "NERV has not read Grover's alerts since 14 Dec, 10:05. Alerts stay open here until NERV reads them." and, while the browser has not been asked, a `.ghost.small` "Turn on notifications". The hub's notices show as system notifications with the title "Grover".
 - **Segmented control** (global `.segmented`): a `fieldset` of radio inputs with a hidden legend; used for mode and chart range.
@@ -89,6 +91,10 @@ Bricks' 4 px grid: `--bx-space-1` 4 px · `--bx-space-2` 8 px · `--bx-space-3` 
 - **Plant page** (`apps/client/src/app/plant/`): header (name, strain · breeder · genetics · THC, origin with its line of mothers, pot, current phase and day, dates), the pot's open alerts, "In the tent" tiles (days, feeds, L given, EC and pH in range, yield), nutrient bars (mL per tank, `--bx-accent` on `--bx-surface-sunken`), the range control (Today, Last week, Last month, From start), four readings charts, "Given per day" and a log (newest first). Plant names on the pot card and the plants page link to it.
 - **Plant readings charts** (F-029): the bricks `bx-line-chart` on a time axis, one per probe (Level, EC, pH, Water temperature), with one target band per phase (each over its own days, bricks `ok` tone) and dashed markers for feeds, placing, bloom, flush and harvest; the latest value in the caption, a "Data table" disclosure under each. Times read the browser's local clock: the charts pass real instants and `timeZone="local"` (bricks labels time axes in UTC by default); nothing is shifted, and `localStamp` labels each point `yyyy-MM-dd HH:mm`.
 - **Given per day** (F-029): the bricks `bx-stacked-bar-chart`, mL per tank per local day from the finished feeds in the range (water left out: it is the "L given" tile). Tanks keep one tone each (Grow `green`, Micro `blue`, Bloom `orange`, Ripen `warn`, pH down `info`) and bricks adds a fill pattern per series; the owner's nutrient colours are not used there, because bricks series take tones only. "No feeds in this range." when empty.
+
+Component entries live one per file in `docs/style-guide/entries/`; `npm run new -- style-guide` prints this guide with them in place of the line below.
+
+<!-- style-entries -->
 
 ## Bricks mapping (F-020)
 
@@ -163,4 +169,4 @@ From the Bricks mapping below (F-020); 🧱 Bricks keeps its own family list.
 
 ## Keeping it in step
 
-A change that adds or alters a token, a text style, a shared component or the voice updates this guide in the same PR. A design doc that disagrees with the code becomes a backlog record.
+A change that adds or alters a token, a text style, a shared component or the voice updates this guide in the same PR (a component: its entry file under `docs/style-guide/entries/`). A design doc that disagrees with the code becomes a backlog record.
