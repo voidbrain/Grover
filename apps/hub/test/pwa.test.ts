@@ -222,6 +222,14 @@ test('F-008-T07: a push from the hub shows its notice with the app closed; a tap
   );
   await fire('push', { data: null });
   assert.equal(shown.length, 1, 'a push without data shows nothing');
+  await fire('push', {
+    data: {
+      json: () => {
+        throw new SyntaxError('Unexpected token');
+      },
+    },
+  });
+  assert.equal(shown.length, 1, 'a push that is not JSON shows nothing and does not throw');
   let closed = 0;
   await fire('notificationclick', { notification: { close: () => closed++ } });
   assert.deepEqual(opened, ['/']);

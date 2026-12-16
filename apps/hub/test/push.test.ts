@@ -10,7 +10,7 @@ import { openDb } from '../src/db.ts';
 import { Bus } from '../src/events.ts';
 import { startHub, type RunningHub } from '../src/hub.ts';
 import { NERV_SILENT_MS, NervWatch } from '../src/nerv-watch.ts';
-import { Push, pushSubject, vapidKeys } from '../src/push.ts';
+import { Push, knownPushService, pushSubject, vapidKeys } from '../src/push.ts';
 import { seedDemo } from '../src/seed.ts';
 import { Store } from '../src/store.ts';
 
@@ -53,7 +53,11 @@ const IT = {
   back: 'NERV legge di nuovo gli avvisi di Grover.',
 };
 
-function rig(status = 201, subject: string | null = 'mailto:owner@example.com') {
+/** `answer` gives each call's status, or an Error for a network failure; one number answers every call. */
+function rig(
+  answer: number | ((call: number) => number | Error) = 201,
+  subject: string | null = 'mailto:owner@example.com',
+) {
   const store = new Store(openDb(':memory:'));
   seedDemo(store, 'pi-1');
   const clock = { now: Date.parse('2026-12-07T10:00:00Z') };
@@ -63,9 +67,17 @@ function rig(status = 201, subject: string | null = 'mailto:owner@example.com') 
   const pushes: { endpoint: string; headers: Headers; body: Buffer }[] = [];
   const fetchFn = (async (url: string, init: RequestInit) => {
     pushes.push({ endpoint: url, headers: new Headers(init.headers), body: Buffer.from(init.body as Uint8Array) });
-    return new Response(null, { status });
+    const a = typeof answer === 'number' ? answer : answer(pushes.length);
+    if (a instanceof Error) throw a;
+    return new Response(null, { status: a });
   }) as typeof fetch;
-  const push = new Push(store, bus, { keys: vapidKeys(null), subject, timezone: 'UTC', fetchFn });
+  const push = new Push(store, bus, {
+    keys: vapidKeys(null),
+    subject,
+    timezone: 'UTC',
+    fetchFn,
+    retryMs: 0,
+  } as ConstructorParameters<typeof Push>[2]);
   return { store, clock, alerts, watch, push, pushes };
 }
 
@@ -120,6 +132,46 @@ test('a subscription the push service has ended is deleted; push off sends nothi
   await off.push.stop();
   assert.equal(off.push.publicKey(), null);
   assert.equal(off.pushes.length, 0);
+});
+
+/** One notice to one subscription, answered by `answer`; what was sent and what is left. */
+async function sendOnce(answer: number | ((call: number) => number | Error)) {
+  const r = rig(answer);
+  r.store.putPushSubscription({ ...device('https://fcm.googleapis.com/fcm/send/a').sub, lang: 'it', words: IT }, 0);
+  r.watch.read();
+  r.clock.now += NERV_SILENT_MS;
+  r.watch.check();
+  await r.push.stop();
+  return { calls: r.pushes.length, kept: r.store.pushSubscriptions().length };
+}
+
+test('review of #188: 404 deletes the subscription; 403 keeps it without a retry', async () => {
+  assert.deepEqual(await sendOnce(404), { calls: 1, kept: 0 });
+  assert.deepEqual(await sendOnce(403), { calls: 1, kept: 1 });
+});
+
+test('review of #188: 429, 5xx and network errors are retried twice, then the subscription is kept', async () => {
+  assert.deepEqual(await sendOnce(500), { calls: 3, kept: 1 });
+  assert.deepEqual(await sendOnce((n) => (n === 1 ? 429 : 201)), { calls: 2, kept: 1 });
+  assert.deepEqual(await sendOnce(() => new Error('fetch failed')), { calls: 3, kept: 1 });
+  assert.deepEqual(await sendOnce((n) => (n < 3 ? new Error('fetch failed') : 201)), { calls: 3, kept: 1 });
+});
+
+test('review of #188: a failure outside one send never rejects the queue (an unhandled rejection ends the hub)', async () => {
+  const r = rig();
+  r.store.pushSubscriptions = () => {
+    throw new Error('database is locked');
+  };
+  r.watch.read();
+  r.clock.now += NERV_SILENT_MS;
+  r.watch.check();
+  await r.push.stop();
+});
+
+test('review of #188: an endpoint with a port is not a known push service', () => {
+  assert.equal(knownPushService('https://fcm.googleapis.com/fcm/send/a'), true);
+  assert.equal(knownPushService('https://fcm.googleapis.com:8443/fcm/send/a'), false);
+  assert.equal(knownPushService('https://web.push.apple.com:444/x'), false);
 });
 
 test('VAPID keys are made on first start in the data folder, owner-only, and kept', () => {
