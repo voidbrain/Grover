@@ -3,7 +3,7 @@
     "path": "../project-harness",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "14.5.2",
+  "version": "14.8.0",
   "stacks": [
     "core",
     "angular"
@@ -83,7 +83,8 @@
     ".github/workflows/backlog-views.yml": "core/.github/workflows/backlog-views.yml",
     "docs/agents/parallel-work-landing.md": "core/docs/agents/parallel-work-landing.md",
     "docs/agents/parallel-work-queues.md": "core/docs/agents/parallel-work-queues.md",
-    "docs/agents/audit-outputs.md": "core/docs/agents/audit-outputs.md"
+    "docs/agents/audit-outputs.md": "core/docs/agents/audit-outputs.md",
+    "docs/agents/parallel-work-tasks.md": "core/docs/agents/parallel-work-tasks.md"
   },
   "forked": {},
   "freshness": {
@@ -245,7 +246,8 @@
     ".prettierrc.json": "core/.prettierrc.json",
     ".prettierignore": "core/prettierignore.txt",
     ".gitattributes": "core/gitattributes.txt",
-    "docs/backlog/step-fields.md": "core/docs/backlog/step-fields.md"
+    "docs/backlog/step-fields.md": "core/docs/backlog/step-fields.md",
+    "docs/backlog/records-json.md": "core/docs/backlog/records-json.md"
   },
   "ciStatus": {
     "workflow": "CI",
@@ -266,6 +268,7 @@
       "docs/backlog/ordering.md",
       "docs/backlog/ownership.md",
       "docs/backlog/records.md",
+      "docs/backlog/records-json.md",
       "docs/backlog/human-action.md",
       "docs/backlog/review.md",
       "docs/backlog/ledger-header.md",
@@ -276,6 +279,7 @@
       "docs/agents/areas.md",
       "docs/agents/maintenance.md",
       "docs/agents/rule-review.md",
+      "docs/agents/behaviour-checks.md",
       "docs/agents/coverage-guide.md",
       "docs/agents/change-impact.md",
       "docs/agents/mcp.md",
@@ -288,6 +292,7 @@
       "docs/agents/parallel-work-queues.md",
       "docs/agents/parallel-work-landing.md",
       "docs/agents/parallel-work-plans.md",
+      "docs/agents/parallel-work-tasks.md",
       "docs/agents/architecture-review.md",
       "docs/agents/procedures.md",
       "tools/work-items.mjs",
