@@ -77,6 +77,10 @@
     {
       "pr": 128,
       "note": "reconciliation sweep: implemented in part"
+    },
+    {
+      "pr": 187,
+      "note": "closing sweep 2026-12-16"
     }
   ]
 }

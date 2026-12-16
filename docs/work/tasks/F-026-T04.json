@@ -57,6 +57,10 @@
     {
       "pr": 176,
       "note": "implemented"
+    },
+    {
+      "pr": 187,
+      "note": "closing sweep 2026-12-16"
     }
   ],
   "areas": [
