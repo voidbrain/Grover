@@ -100,4 +100,4 @@ Merge train #174: #171, #172, #173, merged together from main and tested by one 
 
 ## 2026-12-16 — harness v14.8.0
 
-F-112-T01 reconciles the harness to v14.8.0 (from 14.5.2): 17 copied tools and two procedure pages re-copied, the new copied pages records-json.md and parallel-work-tasks.md added, the AGENTS.md style-guide line, BACKLOG-RULES.md, records.md, STYLE-GUIDE.md (`<!-- style-entries -->`) and the CI concurrency block carried over by hand. `liveIndex.repo` and `lander.gateJobs` not set. CI pending at this entry.
+PR #184 (F-112-T01) reconciles the harness to v14.8.0 (from 14.5.2): 17 copied tools and two procedure pages re-copied, the new copied pages records-json.md and parallel-work-tasks.md added, the AGENTS.md style-guide line, BACKLOG-RULES.md, records.md, STYLE-GUIDE.md (`<!-- style-entries -->`) and the CI concurrency block carried over by hand. `liveIndex.repo` and `lander.gateJobs` not set. CI pending at this entry.
