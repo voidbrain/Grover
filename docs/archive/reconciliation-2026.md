@@ -108,4 +108,4 @@ PRs #130 to #184 merged on green CI; each is named by a record or step except th
 
 ## 2026-12-16 - Harness 14.8.1
 
-Patch reconcile 14.8.0 -> 14.8.1 (lane HP, B-195): tools/work-items.mjs copied from the v14.8.1 tag; .harness.json lists records-json.md as adapted and parallel-work-tasks.md as copied. Maintenance review recorded; check-harness --strict matches v14.8.1.
+Patch reconcile 14.8.0 -> 14.8.1 (lane HP, B-195, #186): tools/work-items.mjs copied from the v14.8.1 tag; .harness.json lists records-json.md as adapted and parallel-work-tasks.md as copied. Maintenance review recorded; check-harness --strict matches v14.8.1.
