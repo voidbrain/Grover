@@ -211,7 +211,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 3 h agent + 0.25 h owner | `nerv:F-122-T02`, `blocks:F-001-T06` | — | ⏳ | ⏳ 🧑‍🔧 | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 3 h agent + 0.25 h owner | `nerv:F-122-T02`, `blocks:F-001-T06` | — | 🤖 | ⏳ 🧑‍🔧 | — |
 
 💻 **→** Next: F-008-T03 — Owner sees a Grover alert delivered by NERV (waits on nerv:F-122-T02) (Planned).
 
@@ -225,8 +225,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟡 Medium | <a id="f-008-t07"></a>F-008-T07 — Notify the owner with Grover closed (Web Push) | — | 0 h | 3 h | Implemented; verification pending | `blocks:F-001-T06` | — | alerts | 🤖 | [PR #140](https://github.com/voidbrain/Grover/pull/140) record; [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #188](https://github.com/voidbrain/Grover/pull/188) recorded |
 | 🟢 Small | <a id="f-008-t03"></a>F-008-T03 — Owner sees a Grover alert delivered by NERV (waits on nerv:F-122-T02) | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | `nerv:F-122-T02` | — | alerts | ⏳ 🧑‍🔧 | — |
-| 🟡 Medium | <a id="f-008-t07"></a>F-008-T07 — Notify the owner with Grover closed (Web Push) | — | 0 h | 3 h | Planned | `blocks:F-001-T06` | — | alerts | ⏳ 🤖 | [PR #140](https://github.com/voidbrain/Grover/pull/140) record; [PR #154](https://github.com/voidbrain/Grover/pull/154) record |
 | 🟡 Medium | **Total** | 6.5 h (6 of 9 steps) | 0 h (0 of 9 steps recorded) | 3 h agent + 0.25 h owner | 7 of 9 completed | | | | | |
 
 <details><summary>Done steps (7)</summary>
@@ -250,7 +250,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-008-T01: [PR #17](https://github.com/voidbrain/Grover/pull/17) implementation · F-008-T02: [PR #35](https://github.com/voidbrain/Grover/pull/35) feature · F-008-T04: [PR #53](https://github.com/voidbrain/Grover/pull/53) feature · F-008-T05: [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature · F-008-T06: [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature · F-008-T07: [PR #140](https://github.com/voidbrain/Grover/pull/140) record; [PR #154](https://github.com/voidbrain/Grover/pull/154) record · F-008-T08: [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #155](https://github.com/voidbrain/Grover/pull/155) implemented: decision note · F-008-T09: [PR #155](https://github.com/voidbrain/Grover/pull/155) record; [PR #169](https://github.com/voidbrain/Grover/pull/169) closed. — |
+| PR / evidence | Steps: F-008-T01: [PR #17](https://github.com/voidbrain/Grover/pull/17) implementation · F-008-T02: [PR #35](https://github.com/voidbrain/Grover/pull/35) feature · F-008-T04: [PR #53](https://github.com/voidbrain/Grover/pull/53) feature · F-008-T05: [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature · F-008-T06: [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature · F-008-T07: [PR #140](https://github.com/voidbrain/Grover/pull/140) record; [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #188](https://github.com/voidbrain/Grover/pull/188) recorded · F-008-T08: [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #155](https://github.com/voidbrain/Grover/pull/155) implemented: decision note · F-008-T09: [PR #155](https://github.com/voidbrain/Grover/pull/155) record; [PR #169](https://github.com/voidbrain/Grover/pull/169) closed. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-24 |

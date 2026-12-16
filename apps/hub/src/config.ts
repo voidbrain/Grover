@@ -24,6 +24,11 @@ export interface HubConfig {
   backupDir: string;
   /** How many daily copies to keep. */
   backupKeep: number;
+  /**
+   * The VAPID subject of the hub's Web Push (F-008-T07): `GROVER_PUSH_SUBJECT` (an https URL or a mailto), else the
+   * hub's own `https://` address from the first allowed host; none, and push is off.
+   */
+  pushSubject: string | null;
 }
 
 const env = (name: string): string | undefined => process.env[name] || undefined;
@@ -47,10 +52,16 @@ export function loadConfig(overrides: Partial<HubConfig> = {}): HubConfig {
     commandTimeoutMs: Number(env('GROVER_COMMAND_TIMEOUT_MS') ?? 10_000),
     backupDir: env('GROVER_BACKUP_DIR') ? resolve(env('GROVER_BACKUP_DIR')!) : '',
     backupKeep: Number(env('GROVER_BACKUP_KEEP') ?? 7),
+    pushSubject: env('GROVER_PUSH_SUBJECT') ?? null,
     ...overrides,
   };
   if (!Number.isInteger(config.backupKeep) || config.backupKeep < 1)
     throw new Error(`GROVER_BACKUP_KEEP must be a whole number of at least 1, not ${String(config.backupKeep)}`);
   // Unset: `backups` next to the database.
-  return { ...config, backupDir: config.backupDir || join(dirname(config.dbPath), 'backups') };
+  const host = config.allowedHosts[0];
+  return {
+    ...config,
+    backupDir: config.backupDir || join(dirname(config.dbPath), 'backups'),
+    pushSubject: config.pushSubject ?? (host ? `https://${host}` : null),
+  };
 }

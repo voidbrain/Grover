@@ -4,12 +4,14 @@
   "parent": "F-008",
   "title": "Notify the owner with Grover closed (Web Push)",
   "goal": "The notices of F-008-T05 reach the owner's phone when Grover's app is not open",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Follow-up of F-008-T05 (2026-12-14): its notices show as system notifications only while the client runs (an open tab or the installed app), and the permission is asked from the NERV banner. Issue: with the app closed, a night outage with a serious alert reaches nobody.",
     "Check: the client subscribes to Web Push from a Setup control (permission asked there, not only from the banner); the hub keeps the subscriptions and sends each nerv_notices row as a push (VAPID keys made on first start and kept in the data folder, never in Git); a test with a fake push service receives one push per notice; owner check: with the app closed on the phone, a stopped NERV gives one notification within 31 minutes",
     "Owner decision 2026-12-14 (chat, decided): \"Built-in node:crypto, porting 𖣂 NERV's own code. evaluate if blocks, shared code.\" No web-push dependency: the build ports NERV's `src/push.ts` (VAPID signing and aes128gcm with node:crypto), in the form F-008-T08 decides (shared 🧊 Blocks package, or a copy with an equality test)",
-    "2026-12-14, after F-008-T09 (option A): the hub imports `@voidbrain/web-push` at an exact version, once its first publish is done (blocks:F-001-T06), for VAPID keys, header, subject check, encryption and send; F-008-T07 keeps only storage, the notice payload and the Setup control. The subject is required: the hub passes its own https URL or mailto (never .local)"
+    "2026-12-14, after F-008-T09 (option A): the hub imports `@voidbrain/web-push` at an exact version, once its first publish is done (blocks:F-001-T06), for VAPID keys, header, subject check, encryption and send; F-008-T07 keeps only storage, the notice payload and the Setup control. The subject is required: the hub passes its own https URL or mailto (never .local)",
+    "2026-12-16, implemented on branch queue/x2g-1216: the hub imports @voidbrain/web-push 0.1.0 (exact) and keeps the rest (apps/hub/src/push.ts): VAPID keys made on first start in the data folder (vapid.json next to GROVER_DB, owner-only), subject GROVER_PUSH_SUBJECT or https:// plus the first GROVER_ALLOWED_HOSTS entry (none or .local: push off, Setup says so), subscriptions in push_subscriptions (migration 15), one push per nerv_notices row to each subscription, an ended one (404, 410) deleted, endpoints only at the known push services. Setup → Notifications asks the permission and subscribes (GET /api/push/key, POST /api/push/subscriptions); the subscription carries the language and the client's notice templates, so the hub words each push like the client (noticeBody in contracts). The service worker shows a push and focuses or opens the app on a tap. Tests: apps/hub/test/push.test.ts (a fake push service decrypts one push per notice), pwa.test.ts (worker push and tap), nerv-notice.spec.ts and setup-page.spec.ts. Not checked: the owner check on the phone with the app closed (stopped NERV, one notification within 31 minutes).",
+    "2026-12-16, review of #188 (fresh design review, FIX FIRST) fixed on the same branch, tests committed first: the client replaces a browser subscription made with another hub key (a restore without vapid.json); restore docs (README \"Restoring a copy\", DESIGN) say to copy vapid.json across, chosen over adding it to the backups; the send queue never rejects; 429, 5xx and network errors are retried twice; an endpoint with a port is refused; the service worker ignores a non-JSON push. Tests: push.test.ts, pwa.test.ts, nerv-notice.spec.ts."
   ],
   "dependsOn": [
     "F-008-T05",
@@ -46,6 +48,10 @@
     {
       "pr": 154,
       "note": "record"
+    },
+    {
+      "pr": 188,
+      "note": "recorded"
     }
   ],
   "areas": [
