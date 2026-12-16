@@ -84,7 +84,6 @@
     "docs/agents/parallel-work-landing.md": "core/docs/agents/parallel-work-landing.md",
     "docs/agents/parallel-work-queues.md": "core/docs/agents/parallel-work-queues.md",
     "docs/agents/audit-outputs.md": "core/docs/agents/audit-outputs.md",
-    "docs/backlog/records-json.md": "core/docs/backlog/records-json.md",
     "docs/agents/parallel-work-tasks.md": "core/docs/agents/parallel-work-tasks.md"
   },
   "forked": {},
@@ -247,7 +246,8 @@
     ".prettierrc.json": "core/.prettierrc.json",
     ".prettierignore": "core/prettierignore.txt",
     ".gitattributes": "core/gitattributes.txt",
-    "docs/backlog/step-fields.md": "core/docs/backlog/step-fields.md"
+    "docs/backlog/step-fields.md": "core/docs/backlog/step-fields.md",
+    "docs/backlog/records-json.md": "core/docs/backlog/records-json.md"
   },
   "ciStatus": {
     "workflow": "CI",
@@ -279,6 +279,7 @@
       "docs/agents/areas.md",
       "docs/agents/maintenance.md",
       "docs/agents/rule-review.md",
+      "docs/agents/behaviour-checks.md",
       "docs/agents/coverage-guide.md",
       "docs/agents/change-impact.md",
       "docs/agents/mcp.md",

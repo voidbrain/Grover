@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-16T00:26:54.255Z",
-  "policy": "6505d84dd420a304cb7578c051f57e0d2d58002d35185b5235553b2d822018d3",
+  "reviewed": "2026-12-16T00:30:00.301Z",
+  "policy": "2a22b7e664587fb22068d054a8381d867cffb35b2fd343eedf5f131d268a79b6",
   "inputs": {
     "AGENTS.md": "6cfa321f6ed14e7f1a72c3bc56f180716a38c740d5727df60af90241b6a42fb3",
     "docs/BACKLOG-RULES.md": "72b1efa6141b857a48ca62ecbe6ac6c411768cc8fac3496c312a07841b15d1d5",
@@ -9,6 +9,7 @@
     "docs/agents/areas.md": "e48a189d78ce80980c4f71e163fb4d745fcc7ec9f99532c92e8a6fed9ebf3855",
     "docs/agents/audit-outputs.md": "72ce9e97cd1942c876b2f0aec23f1b5bdc613b332e48e6f5fca82a1ada0b5d4d",
     "docs/agents/audit.md": "b9f48b2ba0da30fbcc6d20acc4d253cc93274f155e95e05a8e122d6618f6f415",
+    "docs/agents/behaviour-checks.md": "83e85b2aac7707839d4577dcca5394f41091222ccd6e2f36a2d779b74581b2ec",
     "docs/agents/change-impact.md": "dc1c473e274f76bd70a87ff57bbc53fc75dc75a35d121cf67baf163a2fd2e975",
     "docs/agents/coverage-guide.md": "3d539eb8beedfa101a5e47d9973cdf85dce197436fab2ab096f760e12d208106",
     "docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
@@ -158,7 +159,7 @@
       "kind": "none",
       "disposition": "no-change",
       "target": "AGENTS.md",
-      "evidence": "F-112-T01: Harness 14.5.2 -> 14.8.0 copied 17 tools, docs/agents/parallel-work.md and procedures.md byte for byte, added the copied pages docs/backlog/records-json.md and docs/agents/parallel-work-tasks.md (both inputs), carried the template diffs into AGENTS.md (style guide read through npm run new -- style-guide), BACKLOG-RULES.md, records.md, STYLE-GUIDE.md and ci.yml (concurrency); no project rule changes."
+      "evidence": "F-112-T01: Harness 14.5.2 -> 14.8.0 copied 17 tools, docs/agents/parallel-work.md and procedures.md byte for byte, added docs/agents/parallel-work-tasks.md (copied) and docs/backlog/records-json.md (adapted, as in core/.harness.json), both inputs, and docs/agents/behaviour-checks.md to the inputs as in the template, carried the template diffs into AGENTS.md (style guide read through npm run new -- style-guide), BACKLOG-RULES.md, records.md, STYLE-GUIDE.md and ci.yml (concurrency); no project rule changes."
     }
   ]
 }
