@@ -3,7 +3,7 @@
 Current work ledger, reviewed 16 December 2026 against main `eeb8a22`. Closing sweep: PRs #130–#184 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 29 h agent + 12 h owner across 41 open steps of 18 features and 1 other record. Generated from the task files.
+**Remaining effort:** 29.5 h agent + 12 h owner across 42 open steps of 18 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -410,6 +410,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-24 |
 | Verification | Pending |
 | Reviewed | 2026-11-24 |
+
+</details>
+
+---
+
+### <a id="b-033"></a>[🐞 B-033](#top)
+
+**Web Push follow-ups from the #188 re-review: stale key shown as on, a failed delete resends**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-033-T01 — Show off for a stale key in checkPush and take the delete out of the push retry (Planned).
+
+| | |
+|---|---|
+| **Issue** | Two follow-ups from the re-review of #188 (F-008-T07). (1) After a restore without vapid.json the hub has new keys, but checkPush (apps/client/src/app/nerv-notice.ts) never compares the browser subscription's key with the hub's, so Setup → Notifications still says on while every push is refused. (2) In Push.send (apps/hub/src/push.ts) the retry loop's catch also wraps deletePushSubscription: if that delete throws after a 404 or 410, the push is sent again up to twice. |
+| **Reproduce** | (1) Subscribe a device, replace vapid.json with new keys, restart the hub, open Setup: it says notifications are on. (2) A fake push service answering 410 and a store whose deletePushSubscription throws: three pushes are sent instead of one. |
+| **Check** | checkPush shows off when the subscription's applicationServerKey differs from GET /api/push/key (optionally the hub deletes a subscription after a 403); a delete that throws after 404 or 410 is logged and not retried; each with a test that fails first. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-033-t01"></a>B-033-T01 — Show off for a stale key in checkPush and take the delete out of the push retry | — | 0 h | 0.5 h | Planned | alerts | [PR #189](https://github.com/voidbrain/Grover/pull/189) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-033.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-033-T01: [PR #189](https://github.com/voidbrain/Grover/pull/189) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
 
 </details>
 
