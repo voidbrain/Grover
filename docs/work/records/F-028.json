@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "F-028",
-  "kind": "feature",
-  "title": "Timed switch: \"spegni il ventilatore per 2 ore\", reverted by the hub",
-  "priority": "P3",
-  "opened": "2026-11-26",
-  "reviewed": "2026-11-27"
-}

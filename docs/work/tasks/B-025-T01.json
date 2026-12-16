@@ -4,7 +4,7 @@
   "parent": "B-025",
   "title": "Correct README step 4's registration command",
   "goal": "Correct README step 4's registration command",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A failing test or command shows the README command refused, then README step 4 sends -H 'content-type: application/json' -d '{}' and the same command issues a token",
     "2026-12-15, implemented on branch queue/grv-2026-12-15: README step 5 (was step 4) sends -H 'content-type: application/json' -d '{}'; apps/hub/test/readme-commands.test.ts replays the README command against a hub, refused with 415 before (cbebb084), issues a token after."
@@ -25,10 +25,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
-    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-13",
-    "agentHours": 0.25
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement. Closed 2026-12-16 (closing sweep): #176; apps/hub/test/readme-commands.test.ts (refused 415 before, token after). No actual: the step was not timed.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0
   },
   "category": "docs",
   "prs": [

@@ -4,7 +4,7 @@
   "parent": "F-104",
   "title": "Setup page, rooms, calendars, schedules, pots and actuators in Italian and English",
   "goal": "Setup page, rooms, calendars, schedules, pots and actuators in Italian and English",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Every string of setup-page, room-setup, calendar-setup, schedule-editor (weekday names too), pot-editor and actuator-editor comes from the messages; specs check both",
     "2026-12-14, implemented: setup-page, room-setup, calendar-setup, schedule-editor (weekday names), pot-editor and actuator-editor read every string from the messages; validation messages are message keys that `gr-field-error` and `EditorRun` show in the chosen language; wiring, rule and day descriptions take a translator; specs check both languages."
@@ -27,10 +27,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "4 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-14",
-    "agentHours": 4
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement. Closed 2026-12-16 (closing sweep): #174 (#172); setup page specs in both languages. No actual: the step was not timed.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

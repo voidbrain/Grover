@@ -8,7 +8,7 @@
   "parent": "F-032",
   "title": "A direct command overrides dark; a timer never does",
   "goal": "Owner 2026-12-14: \"Dark wins (today): the light stays off but a command (not a timer) can still light up, activate etc.\"",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Failing tests first: a timed switch-on during dark is refused by the hub; a direct command during dark is obeyed and holds that day",
     "The agent keeps a timed light off under dark; once a hand-lit light is off, dark holds again"
@@ -32,13 +32,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-14: one agent rule, one hub refusal, tests. Not a measurement.",
-    "reviewed": "2026-12-14",
-    "agentHours": 1,
-    "ownerHours": 0,
-    "baselineAgentHours": 1,
-    "estimateAgentHours": 1
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14: one agent rule, one hub refusal, tests. Not a measurement. Closed 2026-12-16 (closing sweep): #166; apps/hub/test/timers.test.ts and agent.test.ts. No actual: the step was not timed.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0,
+    "baselineAgentHours": 1
   },
   "category": "code",
   "areas": [
