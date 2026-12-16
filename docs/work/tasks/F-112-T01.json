@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "F-112-T01",
+  "parent": "F-112",
+  "title": "Copy the changed files from v14.8.0, reconcile the adapted ones and move the stamp",
+  "goal": "Copy the changed files from v14.8.0, reconcile the adapted ones and move the stamp",
+  "status": "implemented",
+  "acceptance": [
+    "check-harness --strict matches v14.8.0; checks and CI green",
+    "2026-12-16, implemented: 14.5.2 -> 14.8.0; check-harness --strict matches v14.8.0. Copied byte for byte from the tag: tools/behaviour, check-backlog, check-conflict-markers, check-freshness, check-harness, check-pr-record, check-source-sizes, coverage-table, merge-backlog, merge-when-green, new, overlap, reconcile-draft, reconcile-preview, verification, work-items and worktree-sweep (.mjs), docs/agents/parallel-work.md and procedures.md; new copied pages docs/backlog/records-json.md and docs/agents/parallel-work-tasks.md (in copied and maintenance inputs). Adapted by hand: AGENTS.md style-guide line (npm run new -- style-guide), BACKLOG-RULES.md note fragments, records.md JSON section moved to its stub, STYLE-GUIDE.md style-entries line (the inline entries stay), ci.yml concurrency block (F-149-T02). Not adopted: liveIndex.repo (optional, the brief leaves it to the owner) and lander.gateJobs (CI has no gate job). Maintenance review recorded."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-16 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "maintenance"
+  ]
+}
