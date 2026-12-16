@@ -4,7 +4,7 @@
   "parent": "F-023",
   "title": "Put the e2e suite, with axe, into CI",
   "goal": "The Playwright e2e (including axe) runs on every PR, which also closes dormant check T3",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "`ci.yml` installs the Playwright browser and runs `npm run e2e`; the existing flaky feed e2e (B-008) stays reliable over three consecutive runs",
     "The coverage table and the CI step list name the suite"
@@ -31,12 +31,11 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
-    "basis": "One workflow step, a browser install and three green runs; the e2e is not in CI today, so first runs may expose environment differences. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement.",
-    "reviewed": "2026-11-26",
-    "agentHours": 1.5,
-    "baselineAgentHours": 1.5,
-    "estimateAgentHours": 1.5
+    "estimate": "0 remaining",
+    "basis": "One workflow step, a browser install and three green runs; the e2e is not in CI today, so first runs may expose environment differences. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement. Closed 2026-12-16 (closing sweep): #178; e2e job in ci.yml, green in every recent CI run on main and PRs. No actual: the step was not timed.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0,
+    "baselineAgentHours": 1.5
   },
   "category": "code",
   "prs": [

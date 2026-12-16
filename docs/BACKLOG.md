@@ -1,9 +1,9 @@
 # <a id="top"></a>Grover backlog
 
-Current work ledger, reviewed 14 December 2026 against main `bda4259`. Reconciliation sweep: PRs #126–#129 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
+Current work ledger, reviewed 16 December 2026 against main `eeb8a22`. Closing sweep: PRs #130–#184 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 62.25 h agent + 12 h owner across 59 open steps of 24 features and 2 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 29 h agent + 12 h owner across 41 open steps of 18 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -156,57 +156,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-027"></a>[✨ F-027](#top)
-
-**Gauntlet pack for the hub's MCP tools (grover-v1), Italian and English**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2.5 h | — | [F-028-T04](#f-028-t04) | 🤖 | — | — |
-
-💻 **→** Next: F-027-T02 — Tool-choice, approval and argument cases, Italian and English (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | NERV's models call 19 Grover tools, four of which move hardware, and no case checks that a model picks the right tool and arguments, leaves hardware to approval and answers from the tool result. The tool-use general pack uses invented tools only. The owner uses NERV and all modules in Italian, so every case set includes Italian phrasings. Owner decision 2026-11-26 in chat: "ok to all" (accepts proposal 1 of the shared-asset review, coordinator:F-016-T04); same message: "nerv and all modules will need to work with Italian". |
-| **Reproduce** | `ls evals/gauntlet` finds nothing; `grep gauntlet package.json` finds no pin; `apps/hub/src/mcp.ts` registers 19 tools with no case naming any. |
-| **Check** | `evals/gauntlet/grover-v1.json`, model layer, regression and holdout splits, Italian and English requests, exact-json (json-match once released), invented data; `gauntlet validate` runs in CI from a pinned `@voidbrain/gauntlet-protocol` devDependency; a test fails when a case names a tool or argument that `mcp.ts` does not register; the skips are recorded in `docs/DESIGN.md`, "NERV"; NERV runs the pack against its models (nerv:F-120-T11). |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-027-t02"></a>F-027-T02 — Tool-choice, approval and argument cases, Italian and English | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | [F-027-T03](#f-027-t03), [F-028-T04](#f-028-t04) | maintenance | [PR #54](https://github.com/voidbrain/Grover/pull/54) plan; [PR #56](https://github.com/voidbrain/Grover/pull/56) timed-switch case note; [PR #158](https://github.com/voidbrain/Grover/pull/158) implemented; awaiting CI |
-| 🟢 Small | <a id="f-027-t03"></a>F-027-T03 — Answer-from-result cases on overview and alerts payloads, Italian and English | 1 h | 0 h | 1 h | Implemented; verification pending | [F-027-T02](#f-027-t02) | — | maintenance | [PR #54](https://github.com/voidbrain/Grover/pull/54) plan; [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented |
-| 🟡 Medium | **Total** | 3.5 h | 0 h (0 of 4 steps recorded) | 2.5 h | 2 of 4 completed | | | | |
-
-<details><summary>Done steps (2)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-027-t01"></a>F-027-T01 — Pin gauntlet-protocol, validate in CI, tool-name test and recorded skips | 0.75 h | 0 h | Completed | [PR #54](https://github.com/voidbrain/Grover/pull/54) plan; [PR #143](https://github.com/voidbrain/Grover/pull/143) implemented; awaiting CI |
-| — | <a id="f-027-t04"></a>F-027-T04 — Tag the grover-v1 pack release so NERV can run it | 0.25 h | 0 h | Completed | [PR #176](https://github.com/voidbrain/Grover/pull/176) opened; [PR #178](https://github.com/voidbrain/Grover/pull/178) closed: tag named |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-027.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-027-T01: [PR #54](https://github.com/voidbrain/Grover/pull/54) plan; [PR #143](https://github.com/voidbrain/Grover/pull/143) implemented; awaiting CI · F-027-T02: [PR #54](https://github.com/voidbrain/Grover/pull/54) plan; [PR #56](https://github.com/voidbrain/Grover/pull/56) timed-switch case note; [PR #158](https://github.com/voidbrain/Grover/pull/158) implemented; awaiting CI · F-027-T03: [PR #54](https://github.com/voidbrain/Grover/pull/54) plan; [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented · F-027-T04: [PR #176](https://github.com/voidbrain/Grover/pull/176) opened; [PR #178](https://github.com/voidbrain/Grover/pull/178) closed: tag named. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-11-26 |
-| Verification | Pending |
-| Reviewed | 2026-11-27 |
-
-</details>
-
----
-
 ### <a id="f-103"></a>[✨ F-103](#top)
 
 **Reconcile Harness v14.1.0 (hand-built UI baseline)**
@@ -262,9 +211,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 4 h agent + 0.25 h owner | `nerv:F-122-T02`, `blocks:F-001-T06` | — | 🤖 | ⏳ 🧑‍🔧 | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 3 h agent + 0.25 h owner | `nerv:F-122-T02`, `blocks:F-001-T06` | — | ⏳ | ⏳ 🧑‍🔧 | — |
 
-💻 **→** Next: F-008-T08 — Evaluate sharing NERV's Web Push code with Grover (blocks criterion) before the port (Implemented; verification pending).
+💻 **→** Next: F-008-T03 — Owner sees a Grover alert delivered by NERV (waits on nerv:F-122-T02) (Planned).
 
 | | |
 |---|---|
@@ -276,12 +225,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-008-t08"></a>F-008-T08 — Evaluate sharing NERV's Web Push code with Grover (blocks criterion) before the port | — | 0 h | 1 h | Implemented; verification pending | — | [F-008-T07](#f-008-t07) | alerts | 🤖 | [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #155](https://github.com/voidbrain/Grover/pull/155) implemented: decision note |
 | 🟢 Small | <a id="f-008-t03"></a>F-008-T03 — Owner sees a Grover alert delivered by NERV (waits on nerv:F-122-T02) | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | `nerv:F-122-T02` | — | alerts | ⏳ 🧑‍🔧 | — |
-| 🟡 Medium | <a id="f-008-t07"></a>F-008-T07 — Notify the owner with Grover closed (Web Push) | — | 0 h | 3 h | Planned | [F-008-T08](#f-008-t08), `blocks:F-001-T06` | — | alerts | ⏳ 🤖 | [PR #140](https://github.com/voidbrain/Grover/pull/140) record; [PR #154](https://github.com/voidbrain/Grover/pull/154) record |
-| 🟡 Medium | **Total** | 6.5 h (6 of 9 steps) | 0 h (0 of 9 steps recorded) | 4 h agent + 0.25 h owner | 6 of 9 completed | | | | | |
+| 🟡 Medium | <a id="f-008-t07"></a>F-008-T07 — Notify the owner with Grover closed (Web Push) | — | 0 h | 3 h | Planned | `blocks:F-001-T06` | — | alerts | ⏳ 🤖 | [PR #140](https://github.com/voidbrain/Grover/pull/140) record; [PR #154](https://github.com/voidbrain/Grover/pull/154) record |
+| 🟡 Medium | **Total** | 6.5 h (6 of 9 steps) | 0 h (0 of 9 steps recorded) | 3 h agent + 0.25 h owner | 7 of 9 completed | | | | | |
 
-<details><summary>Done steps (6)</summary>
+<details><summary>Done steps (7)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
@@ -290,6 +238,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | — | <a id="f-008-t04"></a>F-008-T04 — Write the alert contract for NERV | 1.5 h | 0 h | Completed | [PR #53](https://github.com/voidbrain/Grover/pull/53) feature |
 | — | <a id="f-008-t05"></a>F-008-T05 — Tell the owner when NERV stops reading alerts | 3 h | 0 h | Completed | [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature |
 | — | <a id="f-008-t06"></a>F-008-T06 — Probe alerts carry context.probeKind | 0.5 h | 0 h | Completed | [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature |
+| — | <a id="f-008-t08"></a>F-008-T08 — Evaluate sharing NERV's Web Push code with Grover (blocks criterion) before the port | — | 0 h | Completed | [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #155](https://github.com/voidbrain/Grover/pull/155) implemented: decision note |
 | — | <a id="f-008-t09"></a>F-008-T09 — Owner chooses: Web Push as the first 🧊 Blocks package (A) or a copy in Grover (B) | 0 h | 0 h | Completed | [PR #155](https://github.com/voidbrain/Grover/pull/155) record; [PR #169](https://github.com/voidbrain/Grover/pull/169) closed |
 
 </details>
@@ -318,9 +267,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 4 h agent + 0.75 h owner | — | — | 🤖 | ⏳ 🧑‍🔧 | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2.5 h agent + 0.75 h owner | — | — | 🤖 | ⏳ 🧑‍🔧 | — |
 
-💻 **→** Next: F-026-T02 — Restore drill as an automated test (Implemented; verification pending).
+💻 **→** Next: F-026-T04 — Encrypted off-host copy of the backup into iCloud Drive (NERV-backups/grover), pulled by the Mac (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -332,17 +281,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-026-t02"></a>F-026-T02 — Restore drill as an automated test | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | [F-026-T05](#f-026-t05) | maintenance | 🤖 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #157](https://github.com/voidbrain/Grover/pull/157) implemented; awaiting CI |
 | 🟡 Medium | <a id="f-026-t04"></a>F-026-T04 — Encrypted off-host copy of the backup into iCloud Drive (NERV-backups/grover), pulled by the Mac | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | — | [F-026-T05](#f-026-t05), [F-026-T06](#f-026-t06) | maintenance | 🤖 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #161](https://github.com/voidbrain/Grover/pull/161) owner answer 2026-12-14 recorded; [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented |
 | 🟢 Small | <a id="f-026-t06"></a>F-026-T06 — Owner: turn on iCloud Drive on the Mac, keep the backup key, load the pull job | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-026-T04](#f-026-t04) | [F-026-T05](#f-026-t05) | maintenance | ⏳ 🧑‍🔧 | [PR #161](https://github.com/voidbrain/Grover/pull/161) owner answer 2026-12-14 recorded |
-| 🟢 Small | <a id="f-026-t05"></a>F-026-T05 — Owner: restore once on the Pi from the off-host copy | 0 h | 0 h | 0 h agent + 0.5 h owner | Planned | [F-026-T02](#f-026-t02), [F-026-T04](#f-026-t04), [F-026-T06](#f-026-t06) | — | maintenance | ⏳ 🧑‍🔧 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
-| 🟡 Medium | **Total** | 6 h (5 of 6 steps) | 0 h (0 of 6 steps recorded) | 4 h agent + 0.75 h owner | 2 of 6 completed | | | | | |
+| 🟢 Small | <a id="f-026-t05"></a>F-026-T05 — Owner: restore once on the Pi from the off-host copy | 0 h | 0 h | 0 h agent + 0.5 h owner | Planned | [F-026-T04](#f-026-t04), [F-026-T06](#f-026-t06) | — | maintenance | ⏳ 🧑‍🔧 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
+| 🟡 Medium | **Total** | 6 h (5 of 6 steps) | 0 h (0 of 6 steps recorded) | 2.5 h agent + 0.75 h owner | 3 of 6 completed | | | | | |
 
-<details><summary>Done steps (2)</summary>
+<details><summary>Done steps (3)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-026-t01"></a>F-026-T01 — Scheduled backup with retention | 2 h | 0 h | Completed | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #141](https://github.com/voidbrain/Grover/pull/141) implemented; awaiting CI |
+| — | <a id="f-026-t02"></a>F-026-T02 — Restore drill as an automated test | 1.5 h | 0 h | Completed | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #157](https://github.com/voidbrain/Grover/pull/157) implemented; awaiting CI |
 | — | <a id="f-026-t03"></a>F-026-T03 — Owner: choose where the off-host copy goes | 0 h | 0 h | Completed | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #161](https://github.com/voidbrain/Grover/pull/161) owner answer 2026-12-14 recorded |
 
 </details>
@@ -360,60 +309,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-27 |
-
-</details>
-
----
-
-### <a id="f-104"></a>[✨ F-104](#top)
-
-**The client in Italian and English, Italian by default**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟣 Very large | 17 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-104-T03 — Plant page and its charts in Italian and English, numbers and dates by language (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Every user-facing string of the client (apps/client/src/app) is English only, while the owner uses everything in Italian (coordinator memory: owner uses modules in Italian). Patterns to reuse: NERV's web/src/language.ts (a Language service with a signal lang 'it'\|'en' and a computed t) over web/src/i18n.ts (one messages object with it and en keys), and Bricks components that take their words as inputs with English defaults (bx-work-graph labels: WorkGraphLabels; bx-step-card selectLabel and menuLabel), so Grover passes Italian. Hobo has no translations to reuse |
-| **Reproduce** | Open the client (dashboard, room card, probe page, plant page, setup pages): every label, hint, button and error is English, with no language choice |
-| **Check** | Every user-facing string of the client exists in Italian and English (a test fails on a key missing from either); Italian is the default and a header control switches to English and is remembered; Bricks parts get Italian words through their label inputs; numbers and dates follow the chosen language; STYLE-GUIDE.md covers the Italian voice |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-104-t03"></a>F-104-T03 — Plant page and its charts in Italian and English, numbers and dates by language | — | 0 h | 3 h | Implemented; verification pending | — | [F-104-T07](#f-104-t07) | app | [PR #171](https://github.com/voidbrain/Grover/pull/171) recorded |
-| 🟡 Medium | <a id="f-104-t04"></a>F-104-T04 — Setup page, rooms, calendars, schedules, pots and actuators in Italian and English | — | 0 h | 4 h | Implemented; verification pending | — | [F-104-T07](#f-104-t07) | app | [PR #172](https://github.com/voidbrain/Grover/pull/172) recorded |
-| 🟡 Medium | <a id="f-104-t05"></a>F-104-T05 — Probe editor and calibration, plants and strains, form errors in Italian and English | — | 0 h | 4 h | Implemented; verification pending | — | [F-104-T07](#f-104-t07) | app | [PR #173](https://github.com/voidbrain/Grover/pull/173) recorded |
-| 🟡 Medium | <a id="f-104-t06"></a>F-104-T06 — Hub-made texts the client shows in Italian: alerts, refusals, probe kind names | — | 0 h | 4 h | Implemented; verification pending | — | [F-104-T07](#f-104-t07) | app | [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented |
-| 🟡 Medium | <a id="f-104-t07"></a>F-104-T07 — Italian sweep: no English left, style guide voice, screenshots in both languages | — | 0 h | 2 h | Implemented; verification pending | [F-104-T03](#f-104-t03), [F-104-T04](#f-104-t04), [F-104-T05](#f-104-t05), [F-104-T06](#f-104-t06) | — | app | [PR #178](https://github.com/voidbrain/Grover/pull/178) recorded |
-| 🟣 Very large | **Total** | — | 0 h (0 of 7 steps recorded) | 17 h | 2 of 7 completed | | | | |
-
-<details><summary>Done steps (2)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-104-t01"></a>F-104-T01 — Language service and it/en messages (NERV's pattern), Italian default with a saved header switch; app shell, dashboard and probe page translated; a test that both languages have the same keys | — | 0 h | Completed | [PR #135](https://github.com/voidbrain/Grover/pull/135) recorded; [PR #137](https://github.com/voidbrain/Grover/pull/137) built by a NERV API job (claude-sdk, Sonnet) |
-| — | <a id="f-104-t02"></a>F-104-T02 — Room card, pump control and rig map in Italian and English | — | 0 h | Completed | [PR #139](https://github.com/voidbrain/Grover/pull/139) started by a NERV API job (timed out); finished after review |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-104.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-104-T01: [PR #135](https://github.com/voidbrain/Grover/pull/135) recorded; [PR #137](https://github.com/voidbrain/Grover/pull/137) built by a NERV API job (claude-sdk, Sonnet) · F-104-T02: [PR #139](https://github.com/voidbrain/Grover/pull/139) started by a NERV API job (timed out); finished after review · F-104-T03: [PR #171](https://github.com/voidbrain/Grover/pull/171) recorded · F-104-T04: [PR #172](https://github.com/voidbrain/Grover/pull/172) recorded · F-104-T05: [PR #173](https://github.com/voidbrain/Grover/pull/173) recorded · F-104-T06: [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented · F-104-T07: [PR #178](https://github.com/voidbrain/Grover/pull/178) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-14 |
-| Verification | Pending |
-| Reviewed | 2026-12-14 |
 
 </details>
 
@@ -520,99 +415,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="b-025"></a>[🐞 B-025](#top)
-
-**README's agent registration curl is refused with 415**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-025-T01 — Correct README step 4's registration command (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | README, Deploying on a Raspberry Pi, step 4, registers the agent with curl -X POST localhost:8080/api/agents/pi-1/token, which sends no content-type; the hub refuses every POST without application/json with 415 (apps/hub/src/http.ts:95-99). Found 2026-12-13 while writing F-100's rotation commands |
-| **Reproduce** | On a running hub: curl -s -o /dev/null -w '%{http_code}' -X POST localhost:8080/api/agents/pi-1/token prints 415 |
-| **Check** | A failing test or command shows the README command refused, then README step 4 sends -H 'content-type: application/json' -d '{}' and the same command issues a token |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-025-t01"></a>B-025-T01 — Correct README step 4's registration command | — | 0 h | 0.25 h | Implemented; verification pending | maintenance | [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16; [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-025.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-025-T01: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16; [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-13 |
-| Verification | Pending |
-| Reviewed | 2026-12-13 |
-
-</details>
-
----
-
-### <a id="f-028"></a>[✨ F-028](#top)
-
-**Timed switch: "spegni il ventilatore per 2 ore", reverted by the hub**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | [F-027-T02](#f-027-t02) | — | 🤖 | — | — |
-
-💻 **→** Next: F-028-T04 — grover-v1 timed cases, Italian and English (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner decision 2026-11-26 in chat: "yes to both", including a timed switch in Grover ("spegni il ventilatore per 2 ore") via MCP behind NERV's approval. `grover_switch` takes only `actuatorId` and `on` (`apps/hub/src/mcp.ts`), so a timed request can only switch and leave it. The owner uses all modules in Italian. |
-| **Reproduce** | Ask NERV "spegni il ventilatore per 2 ore": at best the fan goes off and stays off; nothing turns it back on. |
-| **Check** | A written design (F-028-T01); the hub stores the timer and reverts on time even with NERV offline and after a hub restart, cancels on a later command, retries and alerts when the agent is offline (F-028-T02); `grover_switch` gains an optional bounded `durationMinutes`, still a hardware tool behind NERV's approval, with the timer shown and cancellable in the client (F-028-T03); grover-v1 cases in Italian and English (F-028-T04). |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-028-t04"></a>F-028-T04 — grover-v1 timed cases, Italian and English | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | [F-027-T02](#f-027-t02) | — | app | 🤖 | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented |
-| 🟢 Small | **Total** | 4.5 h (4 of 5 steps) | 2 h (2 of 5 steps recorded) | 0.5 h | 4 of 5 completed | | | | | |
-
-<details><summary>Done steps (4)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-028-t01"></a>F-028-T01 — Design the timed switch in docs/DESIGN.md | 0.5 h | 0.5 h (stated) | Completed | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan |
-| — | <a id="f-028-t02"></a>F-028-T02 — Hub timers: store, revert, cancel, restart | 2 h | 1.5 h (stated) | Completed | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #108](https://github.com/voidbrain/Grover/pull/108) feature; [PR #109](https://github.com/voidbrain/Grover/pull/109) closed |
-| — | <a id="f-028-t03"></a>F-028-T03 — MCP argument, REST and client: set, show and cancel a timer | 1.5 h | 0 h | Completed | [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #111](https://github.com/voidbrain/Grover/pull/111) implemented |
-| — | <a id="f-028-t05"></a>F-028-T05 — Owner answers the four timed-switch questions | — | 0 h | Completed | [PR #99](https://github.com/voidbrain/Grover/pull/99); [PR #106](https://github.com/voidbrain/Grover/pull/106) |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-028.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-028-T01: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan · F-028-T02: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #108](https://github.com/voidbrain/Grover/pull/108) feature; [PR #109](https://github.com/voidbrain/Grover/pull/109) closed · F-028-T03: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #111](https://github.com/voidbrain/Grover/pull/111) implemented · F-028-T04: [PR #56](https://github.com/voidbrain/Grover/pull/56) plan; [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented · F-028-T05: [PR #99](https://github.com/voidbrain/Grover/pull/99); [PR #106](https://github.com/voidbrain/Grover/pull/106). — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-11-26 |
-| Verification | Pending |
-| Reviewed | 2026-11-27 |
-
-</details>
-
----
-
 ### <a id="f-030"></a>[✨ F-030](#top)
 
 **Probe page readings chart with 🧱 bricks `bx-line-chart`**
@@ -657,476 +459,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-01 |
 | Verification | Pending |
 | Reviewed | 2026-12-01 |
-
-</details>
-
----
-
-### <a id="f-106"></a>[✨ F-106](#top)
-
-**Reconcile Harness 14.2.0 -> 14.2.1**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | Harness v14.2.1 (2026-12-14) is a patch: the copied tools/work-items.mjs makes work:pr refuse a record ID of a JSON record unless --all-steps (B-175; a wrong call named 56 steps in one PR), tools/verification.mjs gains a JSDoc block, docs/agents/pull-requests.md names the step form. This repository is on 14.2.0 |
-| **Reproduce** | node tools/check-harness.mjs lists the copied files to update |
-| **Check** | check-harness --strict matches v14.2.1; checks and CI green |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-106-t01"></a>F-106-T01 — Copy the changed files from v14.2.1 and move the stamp | — | 0 h | Completed | [PR #152](https://github.com/voidbrain/Grover/pull/152) recorded |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-106.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-106-T01: [PR #152](https://github.com/voidbrain/Grover/pull/152) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-14 |
-| Verification | Pending |
-| Reviewed | 2026-12-14 |
-
-</details>
-
----
-
-### <a id="f-107"></a>[✨ F-107](#top)
-
-**Reconcile Harness 14.2.1 -> 14.2.2**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | Harness v14.2.2 (2026-12-14) is a patch, released at agent speed: the copied tools/merge-when-green.mjs regenerates the archive recap in a merge train (B-177, which broke Bricks train #384) and, in an Angular project, tools/check-conventions.mjs skips files git ignores (B-176). This repository is on 14.2.1 |
-| **Reproduce** | node tools/check-harness.mjs lists the copied files to update |
-| **Check** | check-harness --strict matches v14.2.2; checks and CI green |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-107-t01"></a>F-107-T01 — Copy the changed files from v14.2.2 and move the stamp | — | 0 h | Completed | [PR #175](https://github.com/voidbrain/Grover/pull/175) recorded |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-107.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-107-T01: [PR #175](https://github.com/voidbrain/Grover/pull/175) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-14 |
-| Verification | Pending |
-| Reviewed | 2026-12-14 |
-
-</details>
-
----
-
-### <a id="f-108"></a>[✨ F-108](#top)
-
-**Reconcile Harness 14.2.2 -> 14.4.0**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | Harness v14.3.0 and v14.4.0 (2026-12-15) are minors released at agent speed: the copied tools/guard.mjs refuses an unbriefed agent, a PR update and a manual merge in the Claude Code adapter (14.3.0); tools/new.mjs skips IDs on unmerged pushed branches and scans branches about 5x faster, tools/ci-status.mjs and tools/check-freshness.mjs read optional mainWorkflows, tools/merge-when-green.mjs reads a conflict again before the PR goes back, and tools/check-conventions.mjs treats declared public API and private apps correctly (14.4.0). This repository is on 14.2.2 |
-| **Reproduce** | node tools/check-harness.mjs lists the copied files to update |
-| **Check** | check-harness --strict matches v14.4.0; checks and CI green |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-108-t01"></a>F-108-T01 — Copy the changed files from v14.4.0 and move the stamp | — | 0 h | Completed | [PR #179](https://github.com/voidbrain/Grover/pull/179) recorded |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-108.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-108-T01: [PR #179](https://github.com/voidbrain/Grover/pull/179) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-15 |
-| Verification | Pending |
-| Reviewed | 2026-12-15 |
-
-</details>
-
----
-
-### <a id="f-109"></a>[✨ F-109](#top)
-
-**Reconcile Harness 14.4.0 -> 14.5.0**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | Harness v14.5.0 (2026-12-15) is a minor released at agent speed: agent lanes free their installs (parallel-work.md "Free the lane's disk", the brief rule in tools/new.mjs), a new tools/worktree-sweep.mjs (npm run worktree:sweep; --check-disk is the free-disk guard), tools/install-deps.mjs refuses below disk.minFreeGB of free disk, and tools/check-freshness.mjs lists other worktrees holding installs (F-147). This repository is on 14.4.0 |
-| **Reproduce** | node tools/check-harness.mjs lists the copied files to update |
-| **Check** | check-harness --strict matches v14.5.0; checks and CI green |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-109-t01"></a>F-109-T01 — Copy the changed files from v14.5.0 and move the stamp | — | 0 h | Completed | [PR #180](https://github.com/voidbrain/Grover/pull/180) recorded |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-109.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-109-T01: [PR #180](https://github.com/voidbrain/Grover/pull/180) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-15 |
-| Verification | Pending |
-| Reviewed | 2026-12-15 |
-
-</details>
-
----
-
-### <a id="f-110"></a>[✨ F-110](#top)
-
-**Reconcile Harness 14.5.0 -> 14.5.1**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | Harness v14.5.1 (2026-12-15) is a patch released at agent speed: the lander (tools/merge-when-green.mjs) lands ready PRs within ten rounds even while other listed PRs keep getting new heads, and docs/agents/parallel-work-landing.md says so (B-184). This repository is on 14.5.0 |
-| **Reproduce** | node tools/check-harness.mjs lists the copied files to update |
-| **Check** | check-harness --strict matches v14.5.1; checks and CI green |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-110-t01"></a>F-110-T01 — Copy the changed files from v14.5.1 and move the stamp | — | 0 h | Completed | [PR #181](https://github.com/voidbrain/Grover/pull/181) recorded |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-110.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-110-T01: [PR #181](https://github.com/voidbrain/Grover/pull/181) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-15 |
-| Verification | Pending |
-| Reviewed | 2026-12-15 |
-
-</details>
-
----
-
-### <a id="f-111"></a>[✨ F-111](#top)
-
-**Reconcile Harness 14.5.1 -> 14.5.2**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | Harness v14.5.2 (2026-12-15) is a patch released at agent speed: 15 copied tools (archive-recap, backlog-dependencies, backlog-queue, check-audits, code-map, friction, maintenance, new, overlap, reconcile-preview, task-claims, usage-launch, verification, work-items, work-usage) compared import.meta.url with argv[1] without realpath, so started through a symlinked path they printed nothing and exited 0; they now compare real paths (B-186). This repository is on 14.5.1 |
-| **Reproduce** | node tools/check-harness.mjs lists the copied files to update |
-| **Check** | check-harness --strict matches v14.5.2; checks and CI green |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-111-t01"></a>F-111-T01 — Copy the changed files from v14.5.2 and move the stamp | — | 0 h | Completed | [PR #182](https://github.com/voidbrain/Grover/pull/182) recorded |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-111.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-111-T01: [PR #182](https://github.com/voidbrain/Grover/pull/182) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-15 |
-| Verification | Pending |
-| Reviewed | 2026-12-15 |
-
-</details>
-
----
-
-### <a id="f-112"></a>[✨ F-112](#top)
-
-**Reconcile Harness 14.5.2 -> 14.8.0**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-112-T01 — Copy the changed files from v14.8.0, reconcile the adapted ones and move the stamp (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Harness v14.8.0 (2026-12-16) is out; this repository is on 14.5.2. 14.5.3-14.8.0 re-copy 18 tools (1 MiB buffer fixes, note fragments and style entries, the lander's gate and superseded-run rules, live-index record numbers), split records.md and parallel-work.md into records-json.md and parallel-work-tasks.md, and add the CI concurrency block |
-| **Reproduce** | node tools/check-harness.mjs lists the copied files to update and the adapted files to reconcile |
-| **Check** | check-harness --strict matches v14.8.0; checks and CI green |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-112-t01"></a>F-112-T01 — Copy the changed files from v14.8.0, reconcile the adapted ones and move the stamp | — | 0 h | 0.5 h | Implemented; verification pending | maintenance | [PR #184](https://github.com/voidbrain/Grover/pull/184) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-112.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-112-T01: [PR #184](https://github.com/voidbrain/Grover/pull/184) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-16 |
-| Verification | Pending |
-| Reviewed | 2026-12-16 |
-
-</details>
-
----
-
-### <a id="b-031"></a>[🐞 B-031](#top)
-
-**The hub's /mcp endpoint has no caller authentication of its own**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h agent + 0.25 h owner | — | — | 🤖 | ⏳ 🧑‍🔧 | — |
-
-💻 **→** Next: B-031-T02 — Require a token for /mcp and the API, read-only scope for a model client (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found while writing the threat map (F-024-T02): `/mcp` and the HTTP API accept any caller that passes the host and origin allowlist (`hostAllowed` in `apps/hub/src/http.ts`). The only other barrier is that the hub is reached through Tailscale. Every MCP tool, including `grover_run_pump`, `grover_switch`, `grover_feed_pot` and `grover_set_mode`, is open to whoever reaches the hub, with no token, no per-tool scope and no read-only mode for a model client. The agent-side limits still hold (pump cap, one pump at a time), so the effect is bounded, but a caller is not identified. |
-| **Reproduce** | Read `apps/hub/src/http.ts` (`/mcp` route) and `apps/hub/src/mcp.ts`: no credential is checked. |
-| **Check** | A decision, recorded here: either the hub accepts a token for `/mcp` and the API (and a read-only scope for a model client), or the owner accepts Tailscale as the only barrier and says so. A failing test first for whichever is chosen. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="b-031-t02"></a>B-031-T02 — Require a token for /mcp and the API, read-only scope for a model client | — | 0 h | 2 h | Implemented; verification pending | — | [B-031-T03](#b-031-t03) | app | 🤖 | [PR #156](https://github.com/voidbrain/Grover/pull/156) record; [PR #164](https://github.com/voidbrain/Grover/pull/164) token, read-only scope, dashboard pairing, tests |
-| 🟢 Small | <a id="b-031-t03"></a>B-031-T03 — Owner: make the tokens on the hub and pair each device once | — | 0 h | 0 h agent + 0.25 h owner | Planned | [B-031-T02](#b-031-t02) | — | app | ⏳ 🧑‍🔧 | [PR #164](https://github.com/voidbrain/Grover/pull/164) owner step |
-| 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 2 h agent + 0.25 h owner | 1 of 3 completed | | | | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-031-t01"></a>B-031-T01 — Owner decides caller authentication for /mcp and the API | — | 0 h | Completed | [PR #156](https://github.com/voidbrain/Grover/pull/156) record; [PR #164](https://github.com/voidbrain/Grover/pull/164) owner answer 2026-12-14 recorded |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-031.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-031-T01: [PR #156](https://github.com/voidbrain/Grover/pull/156) record; [PR #164](https://github.com/voidbrain/Grover/pull/164) owner answer 2026-12-14 recorded · B-031-T02: [PR #156](https://github.com/voidbrain/Grover/pull/156) record; [PR #164](https://github.com/voidbrain/Grover/pull/164) token, read-only scope, dashboard pairing, tests · B-031-T03: [PR #164](https://github.com/voidbrain/Grover/pull/164) owner step. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-14 |
-| Verification | Pending |
-| Reviewed | 2026-12-14 |
-
-</details>
-
----
-
-### <a id="f-023"></a>[✨ F-023](#top)
-
-**Axe accessibility pass per main route in the browser suite**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-023-T01 — Axe pass per main route in the Playwright e2e (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | NERV, bricks and openbando run axe in browser tests; Grover has no accessibility check beyond contrast, so a missing label, a keyboard trap or a bad ARIA role would pass CI. The Playwright suite exists (`e2e/dashboard.spec.ts`) but is not in CI (dormant check T3 of the 2026-11-26 sweep, "already known"). Evidence: [NERV practices transfer report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md), inventory 13; class A item A10; missing practice M12. Owner decision 2026-11-26 in chat: "NERV practices inventory accept all" (all 22 proposals of the [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); this record is proposal 17). |
-| **Reproduce** | Read the CI workflow and the test scripts of Grover: no axe run. Main routes: `/`, `probes/:id`, `rooms/:id/map`, `plants/:id`, `setup`, `setup/rooms/:id`, `setup/calendars/:id`, `setup/plants`. |
-| **Check** | One axe pass per main route (`/`, `probes/:id`, `rooms/:id/map`, `plants/:id`, `setup`, `setup/rooms/:id`, `setup/calendars/:id`, `setup/plants`) fails on serious and critical violations and reports moderate ones, proved by a seeded-violation fixture that fails first (F-023-T01); CI runs it on every PR (F-023-T02). |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-023-t01"></a>F-023-T01 — Axe pass per main route in the Playwright e2e | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | — | [F-023-T02](#f-023-t02) | maintenance | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented |
-| 🟡 Medium | <a id="f-023-t02"></a>F-023-T02 — Put the e2e suite, with axe, into CI | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | [F-023-T01](#f-023-t01) | — | maintenance | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #178](https://github.com/voidbrain/Grover/pull/178) recorded |
-| 🟡 Medium | **Total** | 4 h | 0 h (0 of 2 steps recorded) | 4 h | 0 of 2 completed | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-023.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-023-T01: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented · F-023-T02: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #178](https://github.com/voidbrain/Grover/pull/178) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-11-26 |
-| Verification | Pending |
-| Reviewed | 2026-11-27 |
-
-</details>
-
----
-
-### <a id="f-024"></a>[✨ F-024](#top)
-
-**Threat map with the NERV checker**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-024-T02 — Write the threat map (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Grover: an agent app: the hub reads probe data and an LLM-facing MCP server is planned (nerv:F-123), so external input can reach a model or a tool. NERV keeps a threat map (OWASP Agentic, LLM and MCP top 10 rows, each citing a test or a gap record) and a checker (`tools/check-threat-map.mjs`, `docs/security/agentic-threats.md`); no other repository has either. NERV's map still cites closed records as gaps (report N6), so the checker here also fails on a gap that cites a closed record. Evidence: [NERV practices transfer report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md), inventory 10; class B item B1; N6. Owner decision 2026-11-26 in chat: "NERV practices inventory accept all" (all 22 proposals of the [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); this record is proposal 18). |
-| **Reproduce** | Search Grover for a threat map or a security page naming prompt injection, tool or key misuse: none. |
-| **Check** | A short threat map lists each applicable Agentic, LLM and MCP top 10 risk with the test or the gap record that covers it, and a checker in CI fails on a row without either and on a gap that cites a closed record (F-024-T01, F-024-T02). |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-024-t02"></a>F-024-T02 — Write the threat map | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | maintenance | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #156](https://github.com/voidbrain/Grover/pull/156) implementation |
-| 🟡 Medium | **Total** | 2.5 h | 0 h (0 of 2 steps recorded) | 1.5 h | 1 of 2 completed | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-024-t01"></a>F-024-T01 — Threat-map checker with the closed-gap rule | 1 h | 0 h | Completed | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #145](https://github.com/voidbrain/Grover/pull/145) implemented; awaiting CI |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-024.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-024-T01: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #145](https://github.com/voidbrain/Grover/pull/145) implemented; awaiting CI · F-024-T02: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #156](https://github.com/voidbrain/Grover/pull/156) implementation. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-11-26 |
-| Verification | Pending |
-| Reviewed | 2026-11-27 |
 
 </details>
 
@@ -1179,49 +511,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-27 |
-
-</details>
-
----
-
-### <a id="f-032"></a>[✨ F-032](#top)
-
-**Timed switch holds across a schedule edge**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2.5 h agent + 0.25 h owner | — | — | 🤖 | ⏳ 🧑‍🔧 | — |
-
-💻 **→** Next: F-032-T01 — Hold the timed state across a schedule edge, test first (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found 2026-12-06 building F-028-T02: owner answer 2 on the timed switch (docs/DESIGN.md, "Timed switch") is "timer holds": a schedule start or end inside the timed period must not cancel it. The hub owns the timer, but the agent acts on its window edges and knows nothing of it, so a window that starts or ends during the timed period still switches the actuator at its edge. |
-| **Reproduce** | Fan with a window from 06:00; at 05:00 switch it off for 2 hours (F-028-T02, `Commands.switch` with `durationMinutes`): at 06:00 the agent's window edge switches it on. |
-| **Check** | During an open timer the actuator stays in the timed state across a window edge, on the agent too while the hub is down; the revert still follows the schedule at its time; a test with a window edge inside the timed period; `PROTOCOL_VERSION` bumped if the agent learns of timers. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-032-t01"></a>F-032-T01 — Hold the timed state across a schedule edge, test first | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | [F-032-T02](#f-032-t02), [F-032-T03](#f-032-t03) | app | 🤖 | [PR #108](https://github.com/voidbrain/Grover/pull/108) recorded; [PR #159](https://github.com/voidbrain/Grover/pull/159) timer in the config, protocol 7 |
-| 🟢 Small | <a id="f-032-t03"></a>F-032-T03 — A direct command overrides dark; a timer never does | 1 h | 0 h | 1 h | Implemented; verification pending | [F-032-T01](#f-032-t01) | [F-032-T02](#f-032-t02) | app | 🤖 | [PR #166](https://github.com/voidbrain/Grover/pull/166) implemented |
-| 🟢 Small | <a id="f-032-t02"></a>F-032-T02 — Owner updates the hub and the tent Pi agent to protocol 7 | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-032-T01](#f-032-t01), [F-032-T03](#f-032-t03) | — | app | ⏳ 🧑‍🔧 | [PR #159](https://github.com/voidbrain/Grover/pull/159) recorded |
-| 🟡 Medium | **Total** | 2.5 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 2.5 h agent + 0.25 h owner | 0 of 3 completed | | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-032.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-032-T01: [PR #108](https://github.com/voidbrain/Grover/pull/108) recorded; [PR #159](https://github.com/voidbrain/Grover/pull/159) timer in the config, protocol 7 · F-032-T02: [PR #159](https://github.com/voidbrain/Grover/pull/159) recorded · F-032-T03: [PR #166](https://github.com/voidbrain/Grover/pull/166) implemented. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-06 |
-| Verification | Pending |
-| Reviewed | 2026-12-06 |
 
 </details>
 
@@ -1319,6 +608,56 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-25 |
 | Verification | Pending |
 | Reviewed | 2026-12-06 |
+
+</details>
+
+---
+
+### <a id="b-031"></a>[🐞 B-031](#top)
+
+**The hub's /mcp endpoint has no caller authentication of its own**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h owner | — | — | — | 🧑‍🔧 | — |
+
+🧑 **→** Next: [🧑‍🔧](work/records/B-031.md) B-031-T03 — Owner: make the tokens on the hub and pair each device once (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found while writing the threat map (F-024-T02): `/mcp` and the HTTP API accept any caller that passes the host and origin allowlist (`hostAllowed` in `apps/hub/src/http.ts`). The only other barrier is that the hub is reached through Tailscale. Every MCP tool, including `grover_run_pump`, `grover_switch`, `grover_feed_pot` and `grover_set_mode`, is open to whoever reaches the hub, with no token, no per-tool scope and no read-only mode for a model client. The agent-side limits still hold (pump cap, one pump at a time), so the effect is bounded, but a caller is not identified. |
+| **Reproduce** | Read `apps/hub/src/http.ts` (`/mcp` route) and `apps/hub/src/mcp.ts`: no credential is checked. |
+| **Check** | A decision, recorded here: either the hub accepts a token for `/mcp` and the API (and a read-only scope for a model client), or the owner accepts Tailscale as the only barrier and says so. A failing test first for whichever is chosen. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
+|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="b-031-t03"></a>B-031-T03 — Owner: make the tokens on the hub and pair each device once | — | 0 h | 0 h agent + 0.25 h owner | Planned | app | [🧑‍🔧](work/records/B-031.md) | [PR #164](https://github.com/voidbrain/Grover/pull/164) owner step |
+| 🟢 Small | **Total** | — | 0 h (0 of 3 steps recorded) | 0.25 h owner | 2 of 3 completed | | | |
+
+<details><summary>Done steps (2)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-031-t01"></a>B-031-T01 — Owner decides caller authentication for /mcp and the API | — | 0 h | Completed | [PR #156](https://github.com/voidbrain/Grover/pull/156) record; [PR #164](https://github.com/voidbrain/Grover/pull/164) owner answer 2026-12-14 recorded |
+| — | <a id="b-031-t02"></a>B-031-T02 — Require a token for /mcp and the API, read-only scope for a model client | — | 0 h | Completed | [PR #156](https://github.com/voidbrain/Grover/pull/156) record; [PR #164](https://github.com/voidbrain/Grover/pull/164) token, read-only scope, dashboard pairing, tests |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-031.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-031-T01: [PR #156](https://github.com/voidbrain/Grover/pull/156) record; [PR #164](https://github.com/voidbrain/Grover/pull/164) owner answer 2026-12-14 recorded · B-031-T02: [PR #156](https://github.com/voidbrain/Grover/pull/156) record; [PR #164](https://github.com/voidbrain/Grover/pull/164) token, read-only scope, dashboard pairing, tests · B-031-T03: [PR #164](https://github.com/voidbrain/Grover/pull/164) owner step. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
 
 </details>
 
@@ -1518,6 +857,56 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-02 |
 | Verification | Pending |
 | Reviewed | 2026-12-02 |
+
+</details>
+
+---
+
+### <a id="f-032"></a>[✨ F-032](#top)
+
+**Timed switch holds across a schedule edge**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h owner | — | — | — | 🧑‍🔧 | — |
+
+🧑 **→** Next: [🧑‍🔧](work/records/F-032.md) F-032-T02 — Owner updates the hub and the tent Pi agent to protocol 7 (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-06 building F-028-T02: owner answer 2 on the timed switch (docs/DESIGN.md, "Timed switch") is "timer holds": a schedule start or end inside the timed period must not cancel it. The hub owns the timer, but the agent acts on its window edges and knows nothing of it, so a window that starts or ends during the timed period still switches the actuator at its edge. |
+| **Reproduce** | Fan with a window from 06:00; at 05:00 switch it off for 2 hours (F-028-T02, `Commands.switch` with `durationMinutes`): at 06:00 the agent's window edge switches it on. |
+| **Check** | During an open timer the actuator stays in the timed state across a window edge, on the agent too while the hub is down; the revert still follows the schedule at its time; a test with a window edge inside the timed period; `PROTOCOL_VERSION` bumped if the agent learns of timers. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
+|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-032-t02"></a>F-032-T02 — Owner updates the hub and the tent Pi agent to protocol 7 | — | 0 h | 0 h agent + 0.25 h owner | Planned | app | [🧑‍🔧](work/records/F-032.md) | [PR #159](https://github.com/voidbrain/Grover/pull/159) recorded |
+| 🟢 Small | **Total** | 2.5 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 0.25 h owner | 2 of 3 completed | | | |
+
+<details><summary>Done steps (2)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-032-t01"></a>F-032-T01 — Hold the timed state across a schedule edge, test first | 1.5 h | 0 h | Completed | [PR #108](https://github.com/voidbrain/Grover/pull/108) recorded; [PR #159](https://github.com/voidbrain/Grover/pull/159) timer in the config, protocol 7 |
+| — | <a id="f-032-t03"></a>F-032-T03 — A direct command overrides dark; a timer never does | 1 h | 0 h | Completed | [PR #166](https://github.com/voidbrain/Grover/pull/166) implemented |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-032.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-032-T01: [PR #108](https://github.com/voidbrain/Grover/pull/108) recorded; [PR #159](https://github.com/voidbrain/Grover/pull/159) timer in the config, protocol 7 · F-032-T02: [PR #159](https://github.com/voidbrain/Grover/pull/159) recorded · F-032-T03: [PR #166](https://github.com/voidbrain/Grover/pull/166) implemented. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-06 |
+| Verification | Pending |
+| Reviewed | 2026-12-06 |
 
 </details>
 

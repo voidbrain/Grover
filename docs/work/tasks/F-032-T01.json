@@ -4,7 +4,7 @@
   "parent": "F-032",
   "title": "Hold the timed state across a schedule edge, test first",
   "goal": "A window edge inside an open timer leaves the actuator in its timed state",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A failing test first: a window edge inside the timed period switches the actuator today",
     "A short design note in docs/DESIGN.md, \"Timed switch\": the timer in the config, PROTOCOL_VERSION bumped (owner 2026-12-14, \"2 yes\"), and what happens while the hub is down",
@@ -38,12 +38,11 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-06 at agent speed: a design note, one hub or agent change and tests. Not a measurement.",
-    "reviewed": "2026-12-06",
-    "agentHours": 1.5,
-    "baselineAgentHours": 1.5,
-    "estimateAgentHours": 1.5
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-06 at agent speed: a design note, one hub or agent change and tests. Not a measurement. Closed 2026-12-16 (closing sweep): #159; apps/hub/test/timers.test.ts and agent.test.ts; deploy to Calvary is F-032-T02. No actual: the step was not timed.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0,
+    "baselineAgentHours": 1.5
   },
   "category": "code",
   "areas": [
