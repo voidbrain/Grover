@@ -421,9 +421,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-033-T01 — Show off for a stale key in checkPush and take the delete out of the push retry (Planned).
+💻 **→** Next: B-033-T01 — Show off for a stale key in checkPush and take the delete out of the push retry (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -435,7 +435,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-033-t01"></a>B-033-T01 — Show off for a stale key in checkPush and take the delete out of the push retry | — | 0 h | 0.5 h | Planned | alerts | [PR #189](https://github.com/voidbrain/Grover/pull/189) recorded |
+| 🟢 Small | <a id="b-033-t01"></a>B-033-T01 — Show off for a stale key in checkPush and take the delete out of the push retry | — | 0 h | 0.5 h | Implemented; verification pending | alerts | [PR #189](https://github.com/voidbrain/Grover/pull/189) recorded; [PR #190](https://github.com/voidbrain/Grover/pull/190) recorded |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
 
 <details>
@@ -445,7 +445,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-033-T01: [PR #189](https://github.com/voidbrain/Grover/pull/189) recorded. — |
+| PR / evidence | Steps: B-033-T01: [PR #189](https://github.com/voidbrain/Grover/pull/189) recorded; [PR #190](https://github.com/voidbrain/Grover/pull/190) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-16 |
