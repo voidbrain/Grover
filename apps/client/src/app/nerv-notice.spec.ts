@@ -139,6 +139,24 @@ describe('NERV notices', () => {
       expect(notices.push()).toBe('on');
     });
 
+    it('B-033: checkPush shows off for a subscription made with another hub key, on for the same key', async () => {
+      existing = {
+        toJSON: () => ({ endpoint, keys: { p256dh: 'BPk', auth: 'au' } }),
+        options: { applicationServerKey: keyBytes('BOldKey_') },
+        unsubscribe: async () => true,
+      };
+      const notices = TestBed.inject(Notices);
+      const http = TestBed.inject(HttpTestingController);
+      let done = notices.checkPush();
+      await vi.waitFor(() => http.expectOne('/api/push/key').flush({ publicKey: 'BNewKey-' }));
+      await done;
+      expect(notices.push()).toBe('off');
+      done = notices.checkPush();
+      await vi.waitFor(() => http.expectOne('/api/push/key').flush({ publicKey: 'BOldKey_' }));
+      await done;
+      expect(notices.push()).toBe('on');
+    });
+
     it('review of #188: a subscription made with the same key is kept', async () => {
       let unsubscribed = 0;
       existing = {
