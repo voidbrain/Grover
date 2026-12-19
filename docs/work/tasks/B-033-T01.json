@@ -4,9 +4,10 @@
   "parent": "B-033",
   "title": "Show off for a stale key in checkPush and take the delete out of the push retry",
   "goal": "Show off for a stale key in checkPush and take the delete out of the push retry",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "checkPush shows off when the subscription's applicationServerKey differs from GET /api/push/key (optionally the hub deletes a subscription after a 403); a delete that throws after 404 or 410 is logged and not retried; each with a test that fails first."
+    "checkPush shows off when the subscription's applicationServerKey differs from GET /api/push/key (optionally the hub deletes a subscription after a 403); a delete that throws after 404 or 410 is logged and not retried; each with a test that fails first.",
+    "2026-12-19, implemented on branch queue/q1-b72 (the PR number is named by the job's PR): checkPush (nerv-notice.ts) fetches GET /api/push/key when the browser has a subscription and shows off when its applicationServerKey differs (on if the key cannot be fetched); Push.send (push.ts) logs a delete that throws after 404 or 410 and does not retry. The optional hub delete after a 403 is not done. Tests committed first: push.test.ts (3 pushes instead of 1 before the fix), nerv-notice.spec.ts (not run in the job sandbox: ng test cannot load its config; CI runs it)."
   ],
   "dependsOn": [],
   "resources": [

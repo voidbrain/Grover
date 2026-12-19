@@ -81,7 +81,15 @@ export class Notices {
     const reg = await this.registration();
     if (!reg) return this.push.set('unsupported');
     if (this.permission() === 'denied') return this.push.set('denied');
-    this.push.set((await reg.pushManager.getSubscription()) ? 'on' : 'off');
+    const sub = await reg.pushManager.getSubscription();
+    if (!sub) return this.push.set('off');
+    try {
+      const { publicKey } = await firstValueFrom(this.http.get<PushKey>('/api/push/key'));
+      // Made with another hub key (a restore without vapid.json): every push would be refused.
+      this.push.set(keyText(sub.options.applicationServerKey) === publicKey ? 'on' : 'off');
+    } catch {
+      this.push.set('on');
+    }
   }
 
   /**
