@@ -109,8 +109,13 @@ export class Push {
           const retry = attempt < RETRIES;
           try {
             const res = await sendWebPush({ endpoint: sub.endpoint, ...sub.keys }, payload, vapid, this.fetchFn);
-            if (res.expired) this.store.deletePushSubscription(sub.endpoint);
-            else if (!res.ok && retry && (res.status === 429 || res.status >= 500)) {
+            if (res.expired) {
+              try {
+                this.store.deletePushSubscription(sub.endpoint);
+              } catch (err) {
+                console.warn(`web push: subscription not deleted: ${(err as Error).message}`);
+              }
+            } else if (!res.ok && retry && (res.status === 429 || res.status >= 500)) {
               await setTimeout(this.retryMs);
               continue;
             } else if (!res.ok) console.warn(`web push refused (${res.status}${res.reason ? ` ${res.reason}` : ''})`);

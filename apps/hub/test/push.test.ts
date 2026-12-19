@@ -157,6 +157,24 @@ test('review of #188: 429, 5xx and network errors are retried twice, then the su
   assert.deepEqual(await sendOnce((n) => (n < 3 ? new Error('fetch failed') : 201)), { calls: 3, kept: 1 });
 });
 
+test('B-033: a delete that throws after 404 or 410 is logged, not retried', async (t) => {
+  const warn = t.mock.method(console, 'warn', () => {});
+  for (const status of [404, 410]) {
+    const r = rig(status);
+    r.store.putPushSubscription({ ...device('https://fcm.googleapis.com/fcm/send/a').sub, lang: 'it', words: IT }, 0);
+    r.store.deletePushSubscription = () => {
+      throw new Error('database is locked');
+    };
+    r.watch.read();
+    r.clock.now += NERV_SILENT_MS;
+    r.watch.check();
+    await r.push.stop();
+    assert.equal(r.pushes.length, 1);
+  }
+  assert.equal(warn.mock.callCount(), 2);
+  assert.match(String(warn.mock.calls[0]!.arguments[0]), /database is locked/);
+});
+
 test('review of #188: a failure outside one send never rejects the queue (an unhandled rejection ends the hub)', async () => {
   const r = rig();
   r.store.pushSubscriptions = () => {
