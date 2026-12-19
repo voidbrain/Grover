@@ -4,7 +4,7 @@
   "parent": "B-033",
   "title": "Show off for a stale key in checkPush and take the delete out of the push retry",
   "goal": "Show off for a stale key in checkPush and take the delete out of the push retry",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "checkPush shows off when the subscription's applicationServerKey differs from GET /api/push/key (optionally the hub deletes a subscription after a 403); a delete that throws after 404 or 410 is logged and not retried; each with a test that fails first."
   ],
@@ -33,6 +33,10 @@
   "prs": [
     {
       "pr": 189,
+      "note": "recorded"
+    },
+    {
+      "pr": 190,
       "note": "recorded"
     }
   ],
