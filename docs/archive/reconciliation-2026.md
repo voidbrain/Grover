@@ -109,3 +109,13 @@ PRs #130 to #184 merged on green CI; each is named by a record or step except th
 ## 2026-12-16 - Harness 14.8.1
 
 Patch reconcile 14.8.0 -> 14.8.1 (lane HP, B-195, #186): tools/work-items.mjs copied from the v14.8.1 tag; .harness.json lists records-json.md as adapted and parallel-work-tasks.md as copied. Maintenance review recorded; check-harness --strict matches v14.8.1.
+
+## Archived Other changes
+
+Moved verbatim from the ledger's Other changes on 2026-12-21 (backlog reconcile, PR #PRNUM):
+
+**Reconciliation, 2026-12-05 (main `87c13fe`).** PRs #76–#103 merged on green CI; ten records closed on agent tries and merged fixes (F-006, F-007, F-011, F-013, B-012, B-018–B-022); B-023 opened for the Dependabot alerts.
+
+## 2026-12-21 — main `6299a47`
+
+Backlog reconcile (PR #PRNUM, records only). PRs #185–#190 merged on green CI (ci:status 2026-12-21). F-033 closed: its Check met by #118, #123, #124; the UI baseline part moves to F-103-T02 (Bricks 0.38.0 still ships no ui-roles.json), Bricks per screen stays with F-020. Notes older than the last reconcile moved verbatim from F-020 and F-026 to evidence-2026.md (record budget). B-033-T01 is left to the derived-closing PR #191. Kept open with reasons already in their steps: F-008-T07 and F-026-T04 (owner check, and the 36 h threshold and plist parts), F-029-T05 (owner decides), F-030-T02 (not checked on Calvary), every owner step.
