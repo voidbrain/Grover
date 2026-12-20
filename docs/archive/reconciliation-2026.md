@@ -112,4 +112,4 @@ Patch reconcile 14.8.0 -> 14.8.1 (lane HP, B-195, #186): tools/work-items.mjs co
 
 ## 2026-12-20 - Harness 14.9.0
 
-Minor reconcile 14.8.1 -> 14.9.0 (F-113-T01, PR #PRNUM), 14.8.2 included; the owner's full maintenance sweep of 2026-12-20 ("full sweep, all repos, distributed") authorises it although the template backlog is not empty. 13 copied files re-copied from the tag; the adapted backlog pages, AGENTS.md (sweep exception) and angular.md carried by three-way merge, every project line kept. UI baseline still waits on Bricks' role map (F-103-T02). CI pending at this entry.
+Minor reconcile 14.8.1 -> 14.9.0 (F-113-T01, PR #192), 14.8.2 included; the owner's full maintenance sweep of 2026-12-20 ("full sweep, all repos, distributed") authorises it although the template backlog is not empty. 13 copied files re-copied from the tag; the adapted backlog pages, AGENTS.md (sweep exception) and angular.md carried by three-way merge, every project line kept. UI baseline still waits on Bricks' role map (F-103-T02). CI pending at this entry.
