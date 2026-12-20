@@ -3,7 +3,7 @@
 Current work ledger, reviewed 16 December 2026 against main `eeb8a22`. Closing sweep: PRs #130–#184 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 29.5 h agent + 12 h owner across 42 open steps of 18 features and 2 other records. Generated from the task files.
+**Remaining effort:** 30.5 h agent + 12 h owner across 43 open steps of 19 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -200,6 +200,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-14 |
 | Verification | Pending |
 | Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### <a id="f-113"></a>[✨ F-113](#top)
+
+**Reconcile the harness to v14.9.0**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-113-T01 — Copy the changed files from v14.9.0, reconcile the adapted ones and move the stamp (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Grover is on harness 14.8.1; 14.8.2 and 14.9.0 changed copied tools (merge-when-green records-only trains, work-items, rule-load, check-conventions shared-import registry) and the backlog pages (F-154 closing rule, F-152 later checks, sweep exception). |
+| **Reproduce** | node tools/reconcile-preview.mjs --template=../project-harness lists 13 copy-updates and 12 changed adapted files to reconcile from 14.8.1 to v14.9.0 |
+| **Check** | check-harness --strict matches v14.9.0; check:fast, check:maintenance and the tests pass |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-113-t01"></a>F-113-T01 — Copy the changed files from v14.9.0, reconcile the adapted ones and move the stamp | — | 0 h | 1 h | Implemented; verification pending | maintenance | [PR #192](https://github.com/voidbrain/Grover/pull/192) Harness v14.9.0 reconcile |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-113.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-113-T01: [PR #192](https://github.com/voidbrain/Grover/pull/192) Harness v14.9.0 reconcile. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-20 |
+| Verification | Pending |
+| Reviewed | 2026-12-20 |
 
 </details>
 
