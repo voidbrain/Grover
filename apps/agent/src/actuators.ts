@@ -37,10 +37,13 @@ export class Actuators {
   private epoch = 0;
   private readonly emit: (a: Actuation) => void;
   private readonly now: () => number;
+  private readonly fault: (message: string) => void;
 
-  constructor(emit: (a: Actuation) => void, now: () => number = Date.now) {
+  /** `fault` reports a failure that must not stop a switch-off (a throwing `emit`: the outbox insert, B-035). */
+  constructor(emit: (a: Actuation) => void, now: () => number = Date.now, fault: (message: string) => void = () => {}) {
     this.emit = emit;
     this.now = now;
+    this.fault = fault;
   }
 
   async load(entries: { actuator: Actuator; driver: ActuatorDriver }[]): Promise<void> {
@@ -220,7 +223,7 @@ export class Actuators {
     slot.since = at;
     slot.source = source;
     slot.commandId = commandId;
-    this.emit({ actuatorId: slot.actuator.id, state: 'on', at, ranMs: null, source, commandId });
+    this.report({ actuatorId: slot.actuator.id, state: 'on', at, ranMs: null, source, commandId });
     return true;
   }
 
@@ -248,8 +251,21 @@ export class Actuators {
     slot.since = null;
     slot.source = source;
     slot.commandId = commandId;
-    this.emit({ actuatorId: slot.actuator.id, state: 'off', at, ranMs, source, commandId });
+    this.report({ actuatorId: slot.actuator.id, state: 'off', at, ranMs, source, commandId });
     this.settle(slot, true);
+  }
+
+  /** The relay is already switched: a failing event sink (the outbox insert) is reported, never allowed to unwind. */
+  private report(a: Actuation): void {
+    try {
+      this.emit(a);
+    } catch (err) {
+      try {
+        this.fault(`${a.actuatorId} switched ${a.state}, but the event was not recorded: ${(err as Error).message}`);
+      } catch {
+        // The fault sink may share the failing outbox: nothing more can be done here.
+      }
+    }
   }
 
   private settle(slot: Slot, ran: boolean): void {
