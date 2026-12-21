@@ -83,3 +83,52 @@ test('a command the hub timed out on does not run when the agent reconnects (B-0
     'the pump ran for a command the hub had reported as failed',
   );
 });
+
+// B-039, owner decision 2026-12-21: Stop all keeps reliable delivery (QoS 1), so one sent while the agent is gone still
+// turns everything off when it reconnects; every other command is QoS 0.
+test('Stop all is sent at QoS 1 and delivered on reconnect; an ordinary command is QoS 0 (B-039)', async () => {
+  type Packet = { topic: string; payload: Buffer; qos: number };
+  const broker = (hub.agents as unknown as { broker: { publish: (p: Packet, cb: () => void) => void } }).broker;
+  const sent: { kind: string; id: string; qos: number }[] = [];
+  const publish = broker.publish.bind(broker);
+  broker.publish = (p, cb) => {
+    if (p.topic.endsWith('/commands')) {
+      const cmd = JSON.parse(p.payload.toString()) as { kind: string; id: string };
+      sent.push({ kind: cmd.kind, id: cmd.id, qos: p.qos });
+    }
+    publish(p, cb);
+  };
+  const acked = new Set<string>();
+  const onPublish = (p: Packet): void => {
+    if (p.topic.endsWith('/acks')) acked.add((JSON.parse(p.payload.toString()) as { id: string }).id);
+  };
+  const events = broker as unknown as {
+    on(e: 'publish', f: (p: Packet) => void): void;
+    off(e: 'publish', f: (p: Packet) => void): void;
+  };
+  events.on('publish', onPublish);
+  try {
+    await until(() => agent.state.connected, 'the agent to be connected', 16_000);
+    await hub.agents.command('pi-1', { kind: 'switch', actuatorId: 'pump-grow', on: false, source: 'manual' });
+
+    const stream = (agent as unknown as { client: { stream: Duplex } }).client.stream;
+    stream.pause();
+    await assert.rejects(hub.agents.command('pi-1', { kind: 'stop_all', source: 'manual' }), CommandTimeout);
+    stream.destroy();
+    await until(() => !agent.state.connected, 'the agent to see the drop', 2000);
+    await until(() => agent.state.connected, 'the agent to reconnect', 16_000);
+
+    assert.deepEqual(
+      sent.map((s) => [s.kind, s.qos]),
+      [
+        ['switch', 0],
+        ['stop_all', 1],
+      ],
+    );
+    const stop = sent[1]!;
+    await until(() => acked.has(stop.id), 'the agent to run the Stop all sent while it was gone', 5000);
+  } finally {
+    broker.publish = publish;
+    events.off('publish', onPublish);
+  }
+});
