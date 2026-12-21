@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "The diagnostic test is committed: if the command runs late, a failing test first, then the agent refuses a command older than the hub's timeout (or the hub sends commands non-persistent); otherwise the record closes with the test as evidence; npm test and CI pass",
-    "2026-12-21, implemented on branch queue/q3-b29 (not pushed; NERV pushes and opens the PR): the diagnostic test apps/hub/test/reconnect.test.ts failed first (747ea1ac: the pump ran late on reconnect in most runs), then the hub sends commands at QoS 0 so the broker keeps none for a dropped agent; the test passes, npm test passes. CI is the remaining check."
+    "2026-12-21, implemented on branch coding/b-039-t01-037f7c21, PR #197: the diagnostic test apps/hub/test/reconnect.test.ts failed first (747ea1ac: the pump ran late on reconnect in most runs), then the hub sends commands at QoS 0 so the broker keeps none for a dropped agent; the test passes, npm test passes. CI is the remaining check.",
+    "Owner decision 2026-12-21 (chat): keep reliable delivery (QoS 1) for Stop all; only ordinary commands move to QoS 0. A test committed first (5fde2fe6) shows Stop all is published at QoS 1, an ordinary command at QoS 0, and a Stop all sent while the agent was gone reaches it on reconnect; docs/DESIGN.md states the rule."
   ],
   "dependsOn": [],
   "resources": [
