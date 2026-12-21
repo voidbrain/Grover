@@ -3,7 +3,7 @@
 Current work ledger, reviewed 21 December 2026 against main `6299a47`. Reconcile #193: PRs #185–#190 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 33.75 h agent + 12 h owner across 48 open steps of 18 features and 8 other records. Generated from the task files.
+**Remaining effort:** 33.25 h agent + 12 h owner across 47 open steps of 18 features and 7 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -585,9 +585,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: B-033-T01 — Show off for a stale key in checkPush and take the delete out of the push retry (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -597,10 +597,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-033-t01"></a>B-033-T01 — Show off for a stale key in checkPush and take the delete out of the push retry | — | 0 h | 0.5 h | Implemented; verification pending | alerts | [PR #189](https://github.com/voidbrain/Grover/pull/189) recorded; [PR #190](https://github.com/voidbrain/Grover/pull/190) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-033-t01"></a>B-033-T01 — Show off for a stale key in checkPush and take the delete out of the push retry | — | 0 h | Completed | [PR #189](https://github.com/voidbrain/Grover/pull/189) recorded; [PR #190](https://github.com/voidbrain/Grover/pull/190) recorded; [PR #191](https://github.com/voidbrain/Grover/pull/191) derived closing 2026-12-20 |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -609,7 +616,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-033-T01: [PR #189](https://github.com/voidbrain/Grover/pull/189) recorded; [PR #190](https://github.com/voidbrain/Grover/pull/190) recorded. — |
+| PR / evidence | Steps: B-033-T01: [PR #189](https://github.com/voidbrain/Grover/pull/189) recorded; [PR #190](https://github.com/voidbrain/Grover/pull/190) recorded; [PR #191](https://github.com/voidbrain/Grover/pull/191) derived closing 2026-12-20. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-16 |
