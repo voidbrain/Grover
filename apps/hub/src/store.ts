@@ -733,6 +733,14 @@ export class Store {
   }
 
   // ── telemetry ──────────────────────────────────────────────────────────────
+  /** Whether the probe, actuator or feed is in a room of the agent; false for an unknown id too (B-036). */
+  agentOwns(agentId: string, table: 'probes' | 'actuators' | 'feeds', id: string): boolean {
+    return (
+      this.db
+        .prepare(`SELECT 1 FROM ${table} t JOIN rooms r ON r.id = t.room_id WHERE t.id = ? AND r.agent_id = ?`)
+        .get(id, agentId) !== undefined
+    );
+  }
   /**
    * Stores a reading the agent made with calibration `calibratedAt` (null: none) only if that is the probe's current
    * calibration: a reading made before the agent had a new calibration (or after it was removed) is in other units.

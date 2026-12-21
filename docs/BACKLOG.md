@@ -544,9 +544,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-037-T01 — Run tools/test/&#42;.test.mjs in CI (Ready).
+💻 **→** Next: B-037-T01 — Run tools/test/&#42;.test.mjs in CI (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -558,7 +558,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-037-t01"></a>B-037-T01 — Run tools/test/&#42;.test.mjs in CI | — | 0 h | 0.5 h | Ready | maintenance | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #203](https://github.com/voidbrain/Grover/pull/203) set ready |
+| 🟢 Small | <a id="b-037-t01"></a>B-037-T01 — Run tools/test/&#42;.test.mjs in CI | — | 0 h | 0.5 h | Implemented; verification pending | maintenance | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #203](https://github.com/voidbrain/Grover/pull/203) set ready; [PR #205](https://github.com/voidbrain/Grover/pull/205) fix |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
 
 <details>
@@ -568,7 +568,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-037-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #203](https://github.com/voidbrain/Grover/pull/203) set ready. — |
+| PR / evidence | Steps: B-037-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #203](https://github.com/voidbrain/Grover/pull/203) set ready; [PR #205](https://github.com/voidbrain/Grover/pull/205) fix. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-20 |
@@ -675,9 +675,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-036-T01 — Failing test first, then check event payload ids against the publishing agent's rooms (Ready).
+💻 **→** Next: B-036-T01 — Failing test first, then check event payload ids against the publishing agent's rooms (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -689,7 +689,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-036-t01"></a>B-036-T01 — Failing test first, then check event payload ids against the publishing agent's rooms | — | 0 h | 1.5 h | Ready | maintenance | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #203](https://github.com/voidbrain/Grover/pull/203) set ready |
+| 🟡 Medium | <a id="b-036-t01"></a>B-036-T01 — Failing test first, then check event payload ids against the publishing agent's rooms | — | 0 h | 1.5 h | Implemented; verification pending | maintenance | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #203](https://github.com/voidbrain/Grover/pull/203) set ready; [PR #204](https://github.com/voidbrain/Grover/pull/204) fix |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>
@@ -699,7 +699,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-036-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #203](https://github.com/voidbrain/Grover/pull/203) set ready. — |
+| PR / evidence | Steps: B-036-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #203](https://github.com/voidbrain/Grover/pull/203) set ready; [PR #204](https://github.com/voidbrain/Grover/pull/204) fix. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-20 |
