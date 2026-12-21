@@ -195,7 +195,9 @@ export class AgentLink {
       () =>
         new Promise<void>((resolve) =>
           this.broker.publish(
-            { cmd: 'publish', topic, payload: Buffer.from(payload), qos: 1, retain, dup: false },
+            // A command is QoS 0 (B-039): the broker keeps none for a dropped agent, so one the hub has given up on
+            // (its timeout told the user it failed) never runs when the agent reconnects. A config is QoS 1 and retained.
+            { cmd: 'publish', topic, payload: Buffer.from(payload), qos: retain ? 1 : 0, retain, dup: false },
             () => resolve(),
           ),
         ),
