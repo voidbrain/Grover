@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-038-T01",
+  "parent": "B-038",
+  "title": "Document the timed switch route and field in DESIGN",
+  "goal": "Document the timed switch route and field in DESIGN",
+  "status": "planned",
+  "acceptance": [
+    "DESIGN's HTTP API table lists DELETE /api/actuators/<id>/timer and SwitchRequest (on, durationMinutes); the Timed switch paragraph says what is built; check:fast passes"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-20 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-20",
+    "agentHours": 0.25
+  },
+  "category": "docs",
+  "prs": [
+    {
+      "pr": 194,
+      "note": "recorded by the 2026-12-20 full audit"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}

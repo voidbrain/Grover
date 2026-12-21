@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "kind": "full",
+  "reviewed": "2026-12-20T23:35:13.000Z",
+  "baseline": "6299a47b95180783c545181c8780e1af204c8a04",
+  "report": "docs/audits/2026-12-20-full.md",
+  "areas": {
+    "code": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-20-full.md: lint, typecheck, format, check:conventions (42 files, no unused exports) pass; no skip/only/TODO; findings 1, 2, 3, 12, 13 re-read in the code",
+      "limits": "Read by risk; legacy, seed, lights, plant-cycle, plant-report, retention, most of feeder and store, mock drivers and several client pages not read line by line"
+    },
+    "logic": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-20-full.md: agent stop, turnOff/outbox, agent event to acceptReading and alerts, timed switch and NERV watch traced; findings 1, 2, 3, 6",
+      "limits": "Mock drivers only; no Pi; finding 6 not reproduced"
+    },
+    "tests": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-20-full.md: npm test 297, test:client 104, e2e 41 pass; coverage 96.5 % lines; e2e runs in CI; finding 4 (tools/test not in CI)",
+      "limits": "No device run; no test for a command after stop, a throwing outbox or a foreign payload id"
+    },
+    "documentation": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-20-full.md: DESIGN API table compared route by route with http.ts (finding 5); README commands tested; STYLE-GUIDE UI families behind Bricks (finding 11)",
+      "limits": "Hardware guide not run on a Pi; translations read only for push keys"
+    },
+    "harness": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-20-full.md: check-harness --strict matches v14.9.0 at #192's head; check:rules, tooling, integrations, maintenance, backlog, work, threat-map pass; rule-load warnings only; finding 14 (template's)",
+      "limits": "Template content is the template's to audit; reconcile timing undercounted"
+    },
+    "security": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-20-full.md: npm audit 0; no open code-scanning, Dependabot or secret-scanning alert; no host names or keys in the tree; findings 3, 6, 7, 8",
+      "limits": "No penetration test, no live hub, tailnet or NERV; B-031-T03 not re-checked"
+    },
+    "delivery": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-20-full.md: CI (check, e2e, agent-arm64), CodeQL and Backlog views green on 6299a47; Maintenance freshness green daily 12-14 to 12-20; build passes",
+      "limits": "No deploy to the Pi or Calvary in this audit"
+    },
+    "backlog": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-20-full.md: 20 active records and 42 open steps read; #185-#190 green; check:overlap clean; prior findings reconciled; B-034 to B-039 opened, note on F-020",
+      "limits": "Owner-held rig steps not re-checked with the owner"
+    }
+  },
+  "findings": [
+    {
+      "id": "grover-2026-12-20-1",
+      "text": "The agent still runs commands and configs after stop() switched everything off (B-034)",
+      "evidence": "apps/agent/src/agent.ts"
+    },
+    {
+      "id": "grover-2026-12-20-2",
+      "text": "A throwing outbox insert cuts allOff short and stalls the pump queue (B-035)",
+      "evidence": "apps/agent/src/actuators.ts"
+    },
+    {
+      "id": "grover-2026-12-20-3",
+      "text": "An agent's event payload ids are trusted: readings for another agent's or unknown probes are stored (B-036)",
+      "evidence": "apps/hub/src/agents.ts"
+    },
+    {
+      "id": "grover-2026-12-20-4",
+      "text": "tools/test/*.test.mjs never run in CI (B-037)",
+      "evidence": ".github/workflows/ci.yml"
+    },
+    {
+      "id": "grover-2026-12-20-5",
+      "text": "DESIGN's HTTP API table misses DELETE /api/actuators/<id>/timer and durationMinutes (B-038)",
+      "evidence": "docs/DESIGN.md"
+    },
+    {
+      "id": "grover-2026-12-20-6",
+      "text": "Hypothesis: a command queued for a dropped agent may run on reconnect (B-039)",
+      "evidence": "apps/agent/src/agent.ts"
+    },
+    {
+      "id": "grover-2026-12-20-7",
+      "text": "Hypothesis: any MCP caller's grover_alerts counts as NERV's heartbeat (report only)",
+      "evidence": "apps/hub/src/mcp.ts"
+    },
+    {
+      "id": "grover-2026-12-20-8",
+      "text": "Proposal: require a 16-byte GCM tag for off-host copies",
+      "evidence": "apps/hub/src/offhost.ts"
+    },
+    {
+      "id": "grover-2026-12-20-11",
+      "text": "STYLE-GUIDE UI families table behind the installed Bricks; 18 native confirm() calls (F-020)",
+      "evidence": "docs/STYLE-GUIDE.md"
+    }
+  ]
+}
