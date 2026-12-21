@@ -2,4 +2,4 @@
 
 | ID | Risk | Evidence |
 | --- | --- | --- |
-| **ASI-01** | Invented goal hijack | |
+| **ASI01** | Invented goal hijack | |

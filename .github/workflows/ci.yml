@@ -137,6 +137,11 @@ jobs:
       - name: Backend tests, with coverage (includes hub + agent end to end over MQTT)
         run: npm run test:coverage
 
+      # Project step (B-037): test:coverage leaves out the tests of the project's own tools (threat map, client
+      # English, dependency audit, dev); npm test runs them locally, this runs them in CI.
+      - name: Tools tests (tools/test)
+        run: node --test 'tools/test/*.test.mjs'
+
       - name: Code coverage table (enforced since 2026-11-26)
         run: node tools/coverage-table.mjs --check --github
 
