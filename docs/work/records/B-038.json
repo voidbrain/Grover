@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-038",
+  "kind": "bug",
+  "title": "DESIGN's HTTP API table misses the timed switch: DELETE /api/actuators/<id>/timer and durationMinutes",
+  "priority": "P3",
+  "opened": "2026-12-20",
+  "reviewed": "2026-12-20"
+}
