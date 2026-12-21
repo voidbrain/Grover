@@ -3,7 +3,7 @@
 Current work ledger, reviewed 21 December 2026 against main `6299a47`. Reconcile #193: PRs #185–#190 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 32.25 h agent + 12 h owner across 46 open steps of 17 features and 7 other records. Generated from the task files.
+**Remaining effort:** 35.75 h agent + 12 h owner across 48 open steps of 17 features and 9 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -585,9 +585,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-038-T01 — Document the timed switch route and field in DESIGN (Ready).
+💻 **→** Next: B-038-T01 — Document the timed switch route and field in DESIGN (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -599,7 +599,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-038-t01"></a>B-038-T01 — Document the timed switch route and field in DESIGN | — | 0 h | 0.25 h | Ready | maintenance | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #203](https://github.com/voidbrain/Grover/pull/203) set ready |
+| 🟢 Small | <a id="b-038-t01"></a>B-038-T01 — Document the timed switch route and field in DESIGN | — | 0 h | 0.25 h | Implemented; verification pending | maintenance | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #203](https://github.com/voidbrain/Grover/pull/203) set ready; [PR #206](https://github.com/voidbrain/Grover/pull/206) fix |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
 
 <details>
@@ -609,7 +609,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-038-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #203](https://github.com/voidbrain/Grover/pull/203) set ready. — |
+| PR / evidence | Steps: B-038-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #203](https://github.com/voidbrain/Grover/pull/203) set ready; [PR #206](https://github.com/voidbrain/Grover/pull/206) fix. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-20 |
@@ -705,6 +705,88 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-20 |
 | Verification | Pending |
 | Reviewed | 2026-12-20 |
+
+</details>
+
+---
+
+### <a id="b-040"></a>[🐞 B-040](#top)
+
+**The dashboard cannot set a timed switch, though the owner chose dashboard and NERV**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-040-T01 — Failing spec first, then the room card offers a timed switch (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner answer 4 of F-028-T05 (2026-12-05, "both"): a timed switch is possible from the dashboard and by asking NERV. F-028-T03 (#111, closed 2026-12-16) built the MCP argument, the REST field and, in the client, only the badge with the time left and its Cancel button: the room card and the rig map switch an actuator on or off with no duration (`hub.switch(a.id, …)` without `durationMinutes`, apps/client/src/app/room/room-card.html and map/rig-map.ts), although `HubService.switch` takes one. Found 2026-12-21 while documenting the timed switch for B-038-T01. |
+| **Reproduce** | In the client, open a room card: a switch has no way to choose a duration; grep `durationMinutes` in apps/client/src/app: only hub.ts and the spec name it. |
+| **Check** | A failing client spec committed first: the room card offers a timed switch (a duration, bounded 1 to 1440 minutes, for a light, fan or other switch, never a pump) that calls hub.switch with durationMinutes; DESIGN's Timed switch section says so; test:client, npm test and CI pass; the owner's look on a phone stays an owner check |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-040-t01"></a>B-040-T01 — Failing spec first, then the room card offers a timed switch | — | 0 h | 2 h | Planned | app | [PR #206](https://github.com/voidbrain/Grover/pull/206) opened |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-040.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-040-T01: [PR #206](https://github.com/voidbrain/Grover/pull/206) opened. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-21 |
+
+</details>
+
+---
+
+### <a id="b-041"></a>[🐞 B-041](#top)
+
+**The e2e test "MCP: a run started over MCP is logged with source mcp" timed out once in CI**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-041-T01 — Reproduce the MCP-run e2e timeout, keep its output, make the test deterministic (Planned).
+
+| | |
+|---|---|
+| **Issue** | CI run 50856572107 (PR #205, first attempt, 2026-12-21) failed in the backend tests: apps/hub/test/e2e.test.ts, "MCP: a run started over MCP is logged with source mcp (threat map MCP08)", "timed out waiting for off actuation of the MCP run" after 5 s; the rerun passed. Ordinary commands went to QoS 0 the same day (B-039, #197); whether that is linked is not known. A local full hub run the same day had reconnect.test.ts (B-039) time out once under load too; it passed alone and on the rerun. |
+| **Reproduce** | Run apps/hub/test/e2e.test.ts repeatedly under load (for example with the rest of the backend suite in parallel) and count the timeouts of that test. |
+| **Check** | The test's flake is reproduced or bounded (repeated runs under load, output kept), the cause named, then a failing test or a deterministic wait fixes it; the fix keeps every safety-layer limit and B-039's QoS rule (Stop all QoS 1, ordinary commands QoS 0); npm test and CI pass |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-041-t01"></a>B-041-T01 — Reproduce the MCP-run e2e timeout, keep its output, make the test deterministic | — | 0 h | 1.5 h | Planned | maintenance | [PR #206](https://github.com/voidbrain/Grover/pull/206) opened |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-041.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-041-T01: [PR #206](https://github.com/voidbrain/Grover/pull/206) opened. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-21 |
 
 </details>
 

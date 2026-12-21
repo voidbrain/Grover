@@ -4,10 +4,11 @@
   "parent": "B-038",
   "title": "Document the timed switch route and field in DESIGN",
   "goal": "Document the timed switch route and field in DESIGN",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "DESIGN's HTTP API table lists DELETE /api/actuators/<id>/timer and SwitchRequest (on, durationMinutes); the Timed switch paragraph says what is built; check:fast passes",
-    "2026-12-21, ready: no dependsOn, no owner question or device check; docs-only change in DESIGN, routes already on main (F-028-T03 closed 2026-12-16)"
+    "2026-12-21, ready: no dependsOn, no owner question or device check; docs-only change in DESIGN, routes already on main (F-028-T03 closed 2026-12-16)",
+    "2026-12-21, implemented on branch docs/b-038-t01-timed-switch-api, PR #206: DESIGN's HTTP API table lists SwitchRequest (on, optional durationMinutes) and DELETE /api/actuators/<id>/timer ({ cancelled }), the snapshot row names the open timers, and the Timed switch section says what F-028-T03 built. Checked against apps/hub/src/http.ts, commands.ts and the client: the client shows and cancels a timer but cannot set one, recorded as B-040. check:fast passes; CI is the remaining check."
   ],
   "dependsOn": [],
   "resources": [
@@ -39,6 +40,10 @@
     {
       "pr": 203,
       "note": "set ready"
+    },
+    {
+      "pr": 206,
+      "note": "fix"
     }
   ],
   "areas": [
