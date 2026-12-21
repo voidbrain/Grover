@@ -125,3 +125,7 @@ Backlog reconcile (PR #193, records only). PRs #185–#190 merged on green CI (c
 ## 2026-12-20 - Harness 14.9.0
 
 Minor reconcile 14.8.1 -> 14.9.0 (F-113-T01, PR #192), 14.8.2 included; the owner's full maintenance sweep of 2026-12-20 ("full sweep, all repos, distributed") authorises it although the template backlog is not empty. 13 copied files re-copied from the tag; the adapted backlog pages, AGENTS.md (sweep exception) and angular.md carried by three-way merge, every project line kept. UI baseline still waits on Bricks' role map (F-103-T02). CI pending at this entry.
+
+## 2026-12-21 — merge train #200
+
+Merge train #200: #197, #196, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
