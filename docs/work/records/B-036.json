@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-036",
+  "kind": "bug",
+  "title": "An agent can store readings and actuations for another agent's probes and actuators, or unknown ones",
+  "priority": "P3",
+  "opened": "2026-12-20",
+  "reviewed": "2026-12-20"
+}

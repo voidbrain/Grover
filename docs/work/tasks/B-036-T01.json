@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-036-T01",
+  "parent": "B-036",
+  "title": "Failing test first, then check event payload ids against the publishing agent's rooms",
+  "goal": "Failing test first, then check event payload ids against the publishing agent's rooms",
+  "status": "planned",
+  "acceptance": [
+    "A failing test committed first: a reading, actuation or feed event whose probe, actuator or feed does not belong to a room of the publishing agent is dropped (and logged as a fault), an unknown id too; threats.md ASI07 cites the test; npm test and CI pass"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-20 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-20",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 194,
+      "note": "recorded by the 2026-12-20 full audit"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}

@@ -3,7 +3,7 @@
 Current work ledger, reviewed 21 December 2026 against main `6299a47`. Reconcile #193: PRs #185–#190 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 27.5 h agent + 12 h owner across 42 open steps of 18 features and 2 other records. Generated from the task files.
+**Remaining effort:** 33.75 h agent + 12 h owner across 48 open steps of 18 features and 8 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -156,6 +156,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="b-035"></a>[🐞 B-035](#top)
+
+**A failing outbox insert cuts allOff short and stalls the pump queue**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-035-T01 — Failing test first, then make turnOff switch off and settle even when the outbox insert throws (Planned).
+
+| | |
+|---|---|
+| **Issue** | Actuators.turnOff (apps/agent/src/actuators.ts:240-252) sets slot.on = false, then calls emit (outbox.push, a SQLite insert: agent.ts:80, outbox.ts:25), then settle. If the insert throws (SD card full or failing), settle never runs, so that run's done never resolves and pumpQueue stalls for good; allOff's loop (148-152) stops at that slot, leaving later slots on; in doStop the error ends the stop before drivers.close(). Found by the 2026-12-20 full audit (code read; trigger needs a failing SQLite write). |
+| **Reproduce** | Unit test: Actuators with an emit that throws, two switches on, allOff('safety'): the second driver never sees set(false) and a queued pump run never settles |
+| **Check** | A failing test committed first: with a throwing emit, allOff switches every slot off, a queued run settles and the failure is reported as a fault; npm test and CI pass |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-035-t01"></a>B-035-T01 — Failing test first, then make turnOff switch off and settle even when the outbox insert throws | — | 0 h | 1 h | Planned | hardware | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-035.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-035-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-20 |
+| Verification | Pending |
+| Reviewed | 2026-12-20 |
+
+</details>
+
+---
+
 ### <a id="f-103"></a>[✨ F-103](#top)
 
 **Reconcile Harness v14.1.0 (hand-built UI baseline)**
@@ -236,6 +277,88 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-113-T01: [PR #192](https://github.com/voidbrain/Grover/pull/192) Harness v14.9.0 reconcile. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-20 |
+| Verification | Pending |
+| Reviewed | 2026-12-20 |
+
+</details>
+
+---
+
+### <a id="b-034"></a>[🐞 B-034](#top)
+
+**The agent still runs commands and configs after stop() switched everything off**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-034-T01 — Failing test first, then refuse commands and configs once stop() has begun and switch off again before exit (Planned).
+
+| | |
+|---|---|
+| **Issue** | Agent.doStop (apps/agent/src/agent.ts:145-166) clears the ticker, waits for ticks and calls allOff('safety'), then waits up to 2 s for feeds and publishes offline before endAsync; onMessage/execute (416-492) never check this.stopping and doStop never waits on this.applying, so a run or switch-on command, or a config whose catch-up tick switches a window on, arriving in that window turns an actuator on after the switch-off. GPIO drivers have no close (drivers/hardware.ts), so the level stays after exit and a pump run is no longer bounded by its timer. Found by the 2026-12-20 full audit (code read; no hardware run). |
+| **Reproduce** | In apps/agent/test: start an agent on mock drivers in normal mode, call agent.stop() and, before it resolves, deliver a run command through execute(): the command is acked ok and the pump is on when stop() settles |
+| **Check** | A failing test committed first: a command or config delivered after stop() began is refused or ignored, and every actuator is off when stop() settles; the fix keeps every safety-layer limit (AGENTS.md); npm test and CI pass |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-034-t01"></a>B-034-T01 — Failing test first, then refuse commands and configs once stop() has begun and switch off again before exit | — | 0 h | 1.5 h | Planned | hardware | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-034.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-034-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-20 |
+| Verification | Pending |
+| Reviewed | 2026-12-20 |
+
+</details>
+
+---
+
+### <a id="b-039"></a>[🐞 B-039](#top)
+
+**Investigate: a command queued for a dropped agent may run when it reconnects**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟠 Investigate | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-039-T01 — Write the reconnect diagnostic test and decide from its result (Planned).
+
+| | |
+|---|---|
+| **Issue** | The agent connects with clean: false and subscribes to its commands at QoS 1 (apps/agent/src/agent.ts:105-110); AgentCommand carries no issued time (packages/contracts/src/mqtt.ts). If the hub sends a run while the agent is gone but not yet marked offline (keepalive gap), the broker may keep it for the persistent session; the hub's command timeout tells the user it failed, and on reconnect the agent could still run the pump. Hypothesis from the 2026-12-20 full audit: not reproduced. |
+| **Reproduce** | Diagnostic: an aedes test with the agent's socket dropped silently, a run command sent, the hub's commandTimeoutMs passed, then the agent reconnects: does it run the command? |
+| **Check** | The diagnostic test is committed: if the command runs late, a failing test first, then the agent refuses a command older than the hub's timeout (or the hub sends commands non-persistent); otherwise the record closes with the test as evidence; npm test and CI pass |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-039-t01"></a>B-039-T01 — Write the reconnect diagnostic test and decide from its result | — | 0 h | 1.5 h | Planned | hardware | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-039.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-039-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-20 |
@@ -497,6 +620,88 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="b-037"></a>[🐞 B-037](#top)
+
+**The tools tests in tools/test never run in CI**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-037-T01 — Run tools/test/&#42;.test.mjs in CI (Planned).
+
+| | |
+|---|---|
+| **Issue** | npm test includes tools/test/*.test.mjs (check-threat-map, client-english, dependency-audit, dev), but CI runs test:coverage (.github/workflows/ci.yml:138), whose file list leaves tools/test out, and no workflow runs npm test; the client-english guard (STYLE-GUIDE) and the threat-map checker's tests can break on main unseen. Found by the 2026-12-20 full audit. |
+| **Reproduce** | grep -n 'tools/test' .github/workflows/*.yml package.json: only the test script names it; test:coverage does not |
+| **Check** | CI runs tools/test/*.test.mjs on every PR (a step or the coverage file list), shown failing once on a broken fixture in the PR; ci.yml is an adapted harness file, changed for this project only; CI passes |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-037-t01"></a>B-037-T01 — Run tools/test/&#42;.test.mjs in CI | — | 0 h | 0.5 h | Planned | maintenance | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-037.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-037-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-20 |
+| Verification | Pending |
+| Reviewed | 2026-12-20 |
+
+</details>
+
+---
+
+### <a id="b-038"></a>[🐞 B-038](#top)
+
+**DESIGN's HTTP API table misses the timed switch: DELETE /api/actuators/<id>/timer and durationMinutes**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-038-T01 — Document the timed switch route and field in DESIGN (Planned).
+
+| | |
+|---|---|
+| **Issue** | apps/hub/src/http.ts:240-247 takes SwitchRequest.durationMinutes and serves DELETE /api/actuators/:id/timer, but docs/DESIGN.md's HTTP API table lists neither (SwitchRequest shows only on), and the Timed switch section's first paragraph still says the MCP argument, the REST field and the client are F-028-T03, closed 2026-12-16. Found by the 2026-12-20 full audit (routes in http.ts compared with DESIGN). |
+| **Reproduce** | Compare the routes in apps/hub/src/http.ts with docs/DESIGN.md, HTTP API: /timer and durationMinutes are missing |
+| **Check** | DESIGN's HTTP API table lists DELETE /api/actuators/<id>/timer and SwitchRequest (on, durationMinutes); the Timed switch paragraph says what is built; check:fast passes |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-038-t01"></a>B-038-T01 — Document the timed switch route and field in DESIGN | — | 0 h | 0.25 h | Planned | maintenance | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-038.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-038-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-20 |
+| Verification | Pending |
+| Reviewed | 2026-12-20 |
+
+</details>
+
+---
+
 ### <a id="f-030"></a>[✨ F-030](#top)
 
 **Probe page readings chart with 🧱 bricks `bx-line-chart`**
@@ -541,6 +746,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-01 |
 | Verification | Pending |
 | Reviewed | 2026-12-01 |
+
+</details>
+
+---
+
+### <a id="b-036"></a>[🐞 B-036](#top)
+
+**An agent can store readings and actuations for another agent's probes and actuators, or unknown ones**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-036-T01 — Failing test first, then check event payload ids against the publishing agent's rooms (Planned).
+
+| | |
+|---|---|
+| **Issue** | The broker limits each agent to its own topics, but AgentLink.handle (apps/hub/src/agents.ts:248-262) trusts every id inside an event payload: Store.acceptReading (store.ts:740-744) stores a reading for any probe id (an unknown probe passes because r is undefined; readings has no foreign key, db.ts), and addActuation is unchecked too. A reading for another room's probe also raises or clears that probe's threshold alert. docs/security/threats.md ASI07 covers topics only. Found by the 2026-12-20 full audit (code read). |
+| **Reproduce** | In the style of apps/hub/test/e2e.test.ts: register pi-1 and pi-2, give pi-1 a probe; pi-2 publishes a reading for the pi-1 probe and one for an unknown probe on its own events topic: both are stored |
+| **Check** | A failing test committed first: a reading, actuation or feed event whose probe, actuator or feed does not belong to a room of the publishing agent is dropped (and logged as a fault), an unknown id too; threats.md ASI07 cites the test; npm test and CI pass |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-036-t01"></a>B-036-T01 — Failing test first, then check event payload ids against the publishing agent's rooms | — | 0 h | 1.5 h | Planned | maintenance | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-036.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-036-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-20 |
+| Verification | Pending |
+| Reviewed | 2026-12-20 |
 
 </details>
 
@@ -639,7 +885,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/F-020.md)
+[Full notes & evidence](work/records/F-020.md) · [Notes](work/notes/F-020/)
 
 | Field | Value |
 |---|---|

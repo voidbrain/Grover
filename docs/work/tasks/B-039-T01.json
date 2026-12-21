@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-039-T01",
+  "parent": "B-039",
+  "title": "Write the reconnect diagnostic test and decide from its result",
+  "goal": "Write the reconnect diagnostic test and decide from its result",
+  "status": "planned",
+  "acceptance": [
+    "The diagnostic test is committed: if the command runs late, a failing test first, then the agent refuses a command older than the hub's timeout (or the hub sends commands non-persistent); otherwise the record closes with the test as evidence; npm test and CI pass"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-20 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-20",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 194,
+      "note": "recorded by the 2026-12-20 full audit"
+    }
+  ],
+  "areas": [
+    "hardware"
+  ]
+}

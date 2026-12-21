@@ -110,6 +110,9 @@ PRs #130 to #184 merged on green CI; each is named by a record or step except th
 
 Patch reconcile 14.8.0 -> 14.8.1 (lane HP, B-195, #186): tools/work-items.mjs copied from the v14.8.1 tag; .harness.json lists records-json.md as adapted and parallel-work-tasks.md as copied. Maintenance review recorded; check-harness --strict matches v14.8.1.
 
+## 2026-12-20 - full audit
+
+Full audit at main `6299a47` (PR #194, records and report only): `docs/audits/2026-12-20-full.md`, all eight areas checked; B-034 to B-039 opened (five confirmed defects, one hypothesis under Investigate), a note on F-020, one open proposal. Ordered by the owner's full maintenance sweep of 2026-12-20. CI pending at this entry.
 ## Archived Other changes
 
 Moved verbatim from the ledger's Other changes on 2026-12-21 (backlog reconcile, PR #193):
