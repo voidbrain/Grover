@@ -179,7 +179,7 @@ export class AgentLink {
     const config = this.buildConfig(agentId);
     if (!config) return Promise.resolve();
     this.configHashes.set(agentId, configHash(config));
-    return this.send(agentId, topics.config(agentId), JSON.stringify(config), true);
+    return this.send(agentId, topics.config(agentId), JSON.stringify(config), true, 1);
   }
 
   /** Per agent, the last config or command handed to the broker. */
@@ -190,13 +190,12 @@ export class AgentLink {
    * extra async step in aedes, so a command published right after it overtook it and aedes dropped the agent ("no
    * such packet"). In this order the agent also applies a config before the command that follows it.
    */
-  private send(agentId: string, topic: string, payload: string, retain: boolean): Promise<void> {
+  private send(agentId: string, topic: string, payload: string, retain: boolean, qos: 0 | 1): Promise<void> {
     const sent = (this.outbound.get(agentId) ?? Promise.resolve()).then(
       () =>
         new Promise<void>((resolve) =>
-          this.broker.publish(
-            { cmd: 'publish', topic, payload: Buffer.from(payload), qos: 1, retain, dup: false },
-            () => resolve(),
+          this.broker.publish({ cmd: 'publish', topic, payload: Buffer.from(payload), qos, retain, dup: false }, () =>
+            resolve(),
           ),
         ),
     );
@@ -219,7 +218,10 @@ export class AgentLink {
       }, this.opts.commandTimeoutMs);
       this.pending.set(cmd.id, { resolve, timer });
     });
-    void this.send(agentId, topics.commands(agentId), JSON.stringify(cmd), false);
+    // A command is QoS 0 (B-039): the broker keeps none for a dropped agent, so one the hub has given up on (its timeout
+    // told the user it failed) never runs when the agent reconnects. Stop all is QoS 1 (owner, 2026-12-21): turning
+    // everything off late is safe, and it must reach an agent that was gone.
+    void this.send(agentId, topics.commands(agentId), JSON.stringify(cmd), false, cmd.kind === 'stop_all' ? 1 : 0);
     return ack;
   }
 

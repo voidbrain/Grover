@@ -4,7 +4,7 @@
   "parent": "B-035",
   "title": "Failing test first, then make turnOff switch off and settle even when the outbox insert throws",
   "goal": "Failing test first, then make turnOff switch off and settle even when the outbox insert throws",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A failing test committed first: with a throwing emit, allOff switches every slot off, a queued run settles and the failure is reported as a fault; npm test and CI pass"
   ],
@@ -34,6 +34,10 @@
     {
       "pr": 194,
       "note": "recorded by the 2026-12-20 full audit"
+    },
+    {
+      "pr": 196,
+      "note": "opened by NERV"
     }
   ],
   "areas": [

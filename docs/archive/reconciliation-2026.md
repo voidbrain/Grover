@@ -131,3 +131,6 @@ Minor reconcile 14.8.1 -> 14.9.0 (F-113-T01, PR #192), 14.8.2 included; the owne
 Closing sweep #199, records only, against PRs #192, #193, #194 and #191, all merged on green CI: F-113-T01 closed (#192); B-033 (its step closed by derived-closing #191) and F-113 archived. #193 and #194 were the reconcile and the full audit of 2026-12-20 (B-034 to B-039).
 
 Kept implemented: F-008-T07 (owner phone check), F-026-T04 (36 h threshold and plist parts), F-029-T05 (owner decides), F-030-T02 (visual, not checked on Calvary). Audit not due: check:audits reads every area fresh (full report 2026-12-20).
+## 2026-12-21 — merge train #201
+
+Merge train #201: #196, #197, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
