@@ -8,7 +8,7 @@
   "acceptance": [
     "A failing test committed first: a reading, actuation or feed event whose probe, actuator or feed does not belong to a room of the publishing agent is dropped (and logged as a fault), an unknown id too; threats.md ASI07 cites the test; npm test and CI pass",
     "2026-12-21, ready: no dependsOn, no owner question or device check; hub-only change tested with mock agents in apps/hub/test, no other repository involved",
-    "2026-12-21, implemented on branch fix/b-036-t01-event-ownership: the test apps/hub/test/event-ownership.test.ts failed first (59a55f9b: pi-2's events about pi-1's probe, actuator and feed and about unknown ids were stored, no fault), then AgentLink.handle checks each event's id with Store.agentOwns and drops a foreign or unknown one as a fault (subject `probe <id>`, `actuator <id>` or `feed <id>`); threats.md ASI07 cites the test; backend tests pass. CI is the remaining check."
+    "2026-12-21, implemented on branch fix/b-036-t01-event-ownership, PR #204: the test apps/hub/test/event-ownership.test.ts failed first (59a55f9b: pi-2's events about pi-1's probe, actuator and feed and about unknown ids were stored, no fault), then AgentLink.handle checks each event's id with Store.agentOwns and drops a foreign or unknown one as a fault (subject `probe <id>`, `actuator <id>` or `feed <id>`); threats.md ASI07 cites the test; backend tests pass. CI is the remaining check."
   ],
   "dependsOn": [],
   "resources": [
@@ -40,6 +40,10 @@
     {
       "pr": 203,
       "note": "set ready"
+    },
+    {
+      "pr": 204,
+      "note": "fix"
     }
   ],
   "areas": [
