@@ -134,3 +134,7 @@ Kept implemented: F-008-T07 (owner phone check), F-026-T04 (36 h threshold and p
 ## 2026-12-21 — merge train #201
 
 Merge train #201: #196, #197, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-21 — merge train #207
+
+Merge train #207: #204, #205, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
