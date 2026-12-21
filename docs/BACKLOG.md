@@ -546,7 +546,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-037-T01 — Run tools/test/&#42;.test.mjs in CI (Planned).
+💻 **→** Next: B-037-T01 — Run tools/test/&#42;.test.mjs in CI (Ready).
 
 | | |
 |---|---|
@@ -558,7 +558,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-037-t01"></a>B-037-T01 — Run tools/test/&#42;.test.mjs in CI | — | 0 h | 0.5 h | Planned | maintenance | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit |
+| 🟢 Small | <a id="b-037-t01"></a>B-037-T01 — Run tools/test/&#42;.test.mjs in CI | — | 0 h | 0.5 h | Ready | maintenance | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #203](https://github.com/voidbrain/Grover/pull/203) set ready |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
 
 <details>
@@ -568,7 +568,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-037-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit. — |
+| PR / evidence | Steps: B-037-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #203](https://github.com/voidbrain/Grover/pull/203) set ready. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-20 |
@@ -587,7 +587,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-038-T01 — Document the timed switch route and field in DESIGN (Planned).
+💻 **→** Next: B-038-T01 — Document the timed switch route and field in DESIGN (Ready).
 
 | | |
 |---|---|
@@ -599,7 +599,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-038-t01"></a>B-038-T01 — Document the timed switch route and field in DESIGN | — | 0 h | 0.25 h | Planned | maintenance | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit |
+| 🟢 Small | <a id="b-038-t01"></a>B-038-T01 — Document the timed switch route and field in DESIGN | — | 0 h | 0.25 h | Ready | maintenance | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #203](https://github.com/voidbrain/Grover/pull/203) set ready |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
 
 <details>
@@ -609,7 +609,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-038-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit. — |
+| PR / evidence | Steps: B-038-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #203](https://github.com/voidbrain/Grover/pull/203) set ready. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-20 |
@@ -677,7 +677,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-036-T01 — Failing test first, then check event payload ids against the publishing agent's rooms (Planned).
+💻 **→** Next: B-036-T01 — Failing test first, then check event payload ids against the publishing agent's rooms (Ready).
 
 | | |
 |---|---|
@@ -689,7 +689,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-036-t01"></a>B-036-T01 — Failing test first, then check event payload ids against the publishing agent's rooms | — | 0 h | 1.5 h | Planned | maintenance | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit |
+| 🟡 Medium | <a id="b-036-t01"></a>B-036-T01 — Failing test first, then check event payload ids against the publishing agent's rooms | — | 0 h | 1.5 h | Ready | maintenance | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #203](https://github.com/voidbrain/Grover/pull/203) set ready |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>
@@ -699,7 +699,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-036-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit. — |
+| PR / evidence | Steps: B-036-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #203](https://github.com/voidbrain/Grover/pull/203) set ready. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-20 |
