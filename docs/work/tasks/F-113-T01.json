@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-113-T01",
+  "parent": "F-113",
+  "title": "Copy the changed files from v14.9.0, reconcile the adapted ones and move the stamp",
+  "goal": "Copy the changed files from v14.9.0, reconcile the adapted ones and move the stamp",
+  "status": "implemented",
+  "acceptance": [
+    "check-harness --strict matches v14.9.0; check:fast, check:maintenance and the tests pass",
+    "Proceeds although the template backlog is not empty: the owner ordered a full maintenance sweep of every repository on 2026-12-20 (\"full sweep, all repos, distributed\").",
+    "2026-12-20, implemented: 14.8.1 -> 14.9.0 (14.8.2 included); check-harness --strict matches v14.9.0. Copied byte for byte from the v14.9.0 tag: tools/check-conventions, merge-when-green, rule-load and work-items (.mjs), docs/agents/architecture-review.md, audit.md, audit-findings.md, audit-outputs.md, parallel-work.md, parallel-work-landing.md, parallel-work-queues.md, parallel-work-tasks.md and session-start.md. Adapted by a three-way merge of the template diff (v14.8.1 -> v14.9.0), every <!-- project --> line kept: AGENTS.md (ask-first sweep exception, F-151), BACKLOG-RULES.md, docs/agents/angular.md, docs/backlog/closure.md (F-154-T01 closing rule; tools unchanged until F-154-T02), ledger-header.md, ordering.md, records.md, records-json.md, review.md, step-fields.md (later-checks area, F-152) and steps.md; docs/archive/README.md by hand (frozen year archive). docs/BACKLOG.md is a built view, not committed: nothing to carry. Not adopted: docs/entities.json (optional, F-157), liveIndex.repo and lander.gateJobs (unchanged). CI has no records-only test skip, so RECORDS_ONLY needs no mirror. UI baseline still waits: @voidbrain/bricks 0.38.0 (latest on npm, npm pack 2026-12-20) ships no ui-roles.json, so F-103-T02 stays planned. Maintenance review recorded.",
+    "Review: mechanical-reviewer (fresh context) 2026-12-20: all 76 copied files match v14.9.0, the 12 adapted diffs equal the template hunks with every project line kept, .harness.json changes only the version; fixed in the PR: the record names #192 and counts 12 adapted files."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-20 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-20",
+    "agentHours": 1
+  },
+  "category": "docs",
+  "prs": [
+    {
+      "pr": 192,
+      "note": "Harness v14.9.0 reconcile"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}
