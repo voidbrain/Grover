@@ -130,6 +130,28 @@ test('a second stop() does not throw, and a concurrent one waits for the first',
   await agent.stop();
 });
 
+test('a command delivered after stop() began is refused, and everything is off when stop() settles (B-034)', async () => {
+  const drivers = new MockDrivers();
+  const agent = await agentWith(
+    {
+      mode: 'normal',
+      probes: [],
+      actuators: [pump('pump-water', 'pump_water'), pump('fan', 'fan')],
+      schedules: [],
+    },
+    drivers,
+    Date.now,
+  );
+  const stopping = agent.stop();
+  const run = await agent.execute({ id: 'c1', kind: 'run', actuatorId: 'pump-water', durationMs: 5_000, source: 'manual' });
+  const on = await agent.execute({ id: 'c2', kind: 'switch', actuatorId: 'fan', on: true, source: 'manual' });
+  await stopping;
+  assert.equal(run.ok, false, 'a run command is refused once stop() began');
+  assert.equal(on.ok, false, 'a switch-on command is refused once stop() began');
+  assert.notEqual(drivers.states.get('pump-water'), true, 'the pump is off when stop() settles');
+  assert.notEqual(drivers.states.get('fan'), true, 'the fan is off when stop() settles');
+});
+
 test('a window switch that fails is tried again on the next tick', async () => {
   const t = Date.parse('2026-06-01T10:00:00Z');
   const drivers = new MockDrivers();
