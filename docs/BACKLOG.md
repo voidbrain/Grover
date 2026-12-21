@@ -1,9 +1,9 @@
 # <a id="top"></a>Grover backlog
 
-Current work ledger, reviewed 16 December 2026 against main `eeb8a22`. Closing sweep: PRs #130–#184 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
+Current work ledger, reviewed 21 December 2026 against main `6299a47`. Reconcile #193: PRs #185–#190 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 30.5 h agent + 12 h owner across 43 open steps of 19 features and 2 other records. Generated from the task files.
+**Remaining effort:** 27.5 h agent + 12 h owner across 42 open steps of 18 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -598,47 +598,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-033"></a>[✨ F-033](#top)
-
-**Reconcile to the current 🦺 Harness release, with built backlog views**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 3 h | `project-harness:F-139-T04`, `project-harness:F-140-T01` | — | 🤖 | — | — |
-
-💻 **→** Next: F-033-T01 — Reconcile to the current Harness release, with built backlog views (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 🦺 Harness F-140 (NERV owner 2026-12-10, "yes"): every project stops committing docs/BACKLOG.md and builds it on the backlog-views branch, so parallel PRs no longer conflict on it; this project is on Harness 10.27.0, and built views arrive with its reconcile. |
-| **Reproduce** | `npm run check:freshness` reports the harness release behind. |
-| **Check** | `F-033-T01`: reconciled to the release that ships project-harness:F-140-T01 (APPLY.md, Reconciling); docs/BACKLOG.md no longer tracked, ignored, and published on backlog-views; check:fast and the tests pass. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
-|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-033-t01"></a>F-033-T01 — Reconcile to the current Harness release, with built backlog views | 3 h | 0 h | 3 h | Implemented; verification pending | `project-harness:F-139-T04`, `project-harness:F-140-T01` | — | [PR #115](https://github.com/voidbrain/Grover/pull/115) recorded; [PR #116](https://github.com/voidbrain/Grover/pull/116) recorded; [PR #117](https://github.com/voidbrain/Grover/pull/117) recorded; [PR #118](https://github.com/voidbrain/Grover/pull/118) reconciled to 13.1.1: records as JSON, built views, required checks; UI baseline waits on project-harness:F-139-T04; audit.enforce stays off (audit overdue); [PR #123](https://github.com/voidbrain/Grover/pull/123) Harness 13.2.0; [PR #124](https://github.com/voidbrain/Grover/pull/124) Harness 14.0.0; [PR #128](https://github.com/voidbrain/Grover/pull/128) reconciliation sweep: implemented in part; [PR #187](https://github.com/voidbrain/Grover/pull/187) closing sweep 2026-12-16 |
-| 🟡 Medium | **Total** | 3 h | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-033.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-033-T01: [PR #115](https://github.com/voidbrain/Grover/pull/115) recorded; [PR #116](https://github.com/voidbrain/Grover/pull/116) recorded; [PR #117](https://github.com/voidbrain/Grover/pull/117) recorded; [PR #118](https://github.com/voidbrain/Grover/pull/118) reconciled to 13.1.1: records as JSON, built views, required checks; UI baseline waits on project-harness:F-139-T04; audit.enforce stays off (audit overdue); [PR #123](https://github.com/voidbrain/Grover/pull/123) Harness 13.2.0; [PR #124](https://github.com/voidbrain/Grover/pull/124) Harness 14.0.0; [PR #128](https://github.com/voidbrain/Grover/pull/128) reconciliation sweep: implemented in part; [PR #187](https://github.com/voidbrain/Grover/pull/187) closing sweep 2026-12-16. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-10 |
-| Verification | Pending |
-| Reviewed | 2026-12-10 |
-
-</details>
-
----
-
 ### <a id="f-020"></a>[✨ F-020](#top)
 
 **Adopt 🧱 bricks in the client**
@@ -1039,7 +998,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ## Other changes
 
-**Reconciliation, 2026-12-05 (main `87c13fe`).** PRs #76–#103 merged on green CI; ten records closed on agent tries and merged fixes (F-006, F-007, F-011, F-013, B-012, B-018–B-022); B-023 opened for the Dependabot alerts.
+**Reconciliation, 2026-12-21 (main `6299a47`).** PRs #185–#190 merged on green CI; F-033 closed (its UI baseline part moves to F-103-T02); evidence older than the last reconcile moved out of F-020 and F-026.
 
 Earlier entries: [reconciliation log](archive/reconciliation-2026.md).
 
