@@ -4,10 +4,11 @@
   "parent": "B-037",
   "title": "Run tools/test/*.test.mjs in CI",
   "goal": "Run tools/test/*.test.mjs in CI",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "CI runs tools/test/*.test.mjs on every PR (a step or the coverage file list), shown failing once on a broken fixture in the PR; ci.yml is an adapted harness file, changed for this project only; CI passes",
-    "2026-12-21, ready: no dependsOn, no owner question or device check; CI-only change in this repository (ci.yml changed for this project only, as the acceptance says)"
+    "2026-12-21, ready: no dependsOn, no owner question or device check; CI-only change in this repository (ci.yml changed for this project only, as the acceptance says)",
+    "2026-12-21, implemented on branch fix/b-037-t01-tools-tests-ci, PR #205: ci.yml (adapted harness file, this project only) gains the step \"Tools tests (tools/test)\", node --test 'tools/test/*.test.mjs'. Shown failing: with the bad-id threat-map fixture broken on purpose (f2b267ff), CI run 50856572107 failed on that step (\"a row whose id is misspelt fails instead of being skipped\"); the next commit restores the fixture. CI on the PR head is the remaining check."
   ],
   "dependsOn": [],
   "resources": [
