@@ -71,6 +71,8 @@ test("an agent's events about another agent's probes, actuators and feeds, or un
     ml: null,
     ecBefore: null,
     phBefore: null,
+    ecAfter: null,
+    phAfter: null,
     potLitersBefore: null,
     expectedEc: null,
     expectedPh: null,
