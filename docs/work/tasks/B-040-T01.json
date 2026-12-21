@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "B-040-T01",
+  "parent": "B-040",
+  "title": "Failing spec first, then the room card offers a timed switch",
+  "goal": "Failing spec first, then the room card offers a timed switch",
+  "status": "planned",
+  "acceptance": [
+    "A failing client spec committed first: the room card offers a timed switch (a duration, bounded 1 to 1440 minutes, for a light, fan or other switch, never a pump) that calls hub.switch with durationMinutes; DESIGN's Timed switch section says so; test:client, npm test and CI pass; the owner's look on a phone stays an owner check"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-21 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-21",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "app"
+  ]
+}

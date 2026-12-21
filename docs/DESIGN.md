@@ -70,7 +70,7 @@ Protocol version 7 (2 added feeds, 3 the `dark` rule, 4 probe calibration: the h
 | Route | Query or body | Answers |
 |---|---|---|
 | `GET /api/health` | | `{ ok, agents: [{ id, online }] }` |
-| `GET /api/snapshot` | | everything the client shows: rooms (with phase and light), pots and their phases, probes, actuators, schedules, calendars, breeders, strains, plants, `AgentView[]`, latest readings, `Alert[]`, the last 7 days of `FeedView[]`, probe kinds |
+| `GET /api/snapshot` | | everything the client shows: rooms (with phase and light), pots and their phases, probes, actuators, schedules, calendars, breeders, strains, plants, `AgentView[]`, latest readings, `Alert[]`, the last 7 days of `FeedView[]`, probe kinds, open timers (`SwitchTimerView[]`) |
 | `GET /api/probes/<id>/readings` | `since`, `until` (default: the last 24 h) | `Reading[]`, oldest first, at most 5000: a longer range is cut into at most 5000 equal time buckets between its first and last reading, each keeping its newest reading, so it still spans the whole range and ends at the newest reading (the probe chart and `grover_readings` read it) |
 | `GET /api/probes/<id>/stats` | `since`, `until` (default: the last 24 h) | `{ n, min, avg, max }` over every stored reading in the range, or `null` when there is none: the probe page's stats, exact where the readings above are downsampled (B-028) |
 | `GET /api/actuations` | `since` (default: the last 24 h), `actuatorId` | `Actuation[]`, newest first, at most 500 |
@@ -81,7 +81,8 @@ Protocol version 7 (2 added feeds, 3 the `dark` rule, 4 probe calibration: the h
 | `GET /api/plants/<id>/report` | `range`: `day`, `week`, `month` or `all` (default) | `PlantReport` |
 | `POST /api/probes/<id>/read`, `/read-raw` | | `CommandResult`; a raw read is not stored |
 | `POST /api/actuators/<id>/run` | `RunRequest` (`durationMs`) | `CommandResult` |
-| `POST /api/actuators/<id>/switch` | `SwitchRequest` (`on`) | `CommandResult` |
+| `POST /api/actuators/<id>/switch` | `SwitchRequest` (`on`, optional `durationMinutes` 1–1440: a timed switch the hub reverts, "Timed switch" below; refused for a pump) | `CommandResult` |
+| `DELETE /api/actuators/<id>/timer` | | `{ cancelled }`: closes the actuator's open timer without switching it; `false` when it has none |
 | `POST /api/rooms/<id>/stop` | | `CommandResult`: Stop all on the room's agent |
 | `PUT /api/rooms/<id>/mode` | `ModeRequest` (`mode`) | the room |
 | `POST /api/pots/<id>/feed` | | `FeedView` |
@@ -94,9 +95,9 @@ Protocol version 7 (2 added feeds, 3 the `dark` rule, 4 probe calibration: the h
 
 ## Timed switch
 
-F-028 (owner decision 2026-11-26, "yes to both"): "spegni il ventilatore per 2 ore" switches the fan off and the hub switches it back on two hours later, whether or not NERV is still online. The hub side is built (F-028-T02: `switch_timers`, migration 11; [`timers.ts`](../apps/hub/src/timers.ts); `Commands.switch` takes `durationMinutes`); the MCP argument, the REST field and the client are F-028-T03.
+F-028 (owner decision 2026-11-26, "yes to both"): "spegni il ventilatore per 2 ore" switches the fan off and the hub switches it back on two hours later, whether or not NERV is still online. The hub side is built (F-028-T02: `switch_timers`, migration 11; [`timers.ts`](../apps/hub/src/timers.ts); `Commands.switch` takes `durationMinutes`). F-028-T03 (closed 2026-12-16) added the MCP argument, the REST field (`durationMinutes` on `POST /api/actuators/<id>/switch`, and `DELETE /api/actuators/<id>/timer` to cancel) and the client: the room card shows the time left on a timed switch, with a button to cancel it.
 
-- **One tool.** `grover_switch` gains an optional `durationMinutes` (an integer, 1 to 1440; owner 2026-12-05: "24 h, longer with confirmation") instead of a new tool, so a timed switch is still one hardware call behind NERV's approval. The reply names the revert time in the hub's local time ("off until 16:30"). Without `durationMinutes` the tool behaves as today. The client's switch gets the same option (F-028-T03).
+- **One tool.** `grover_switch` gains an optional `durationMinutes` (an integer, 1 to 1440; owner 2026-12-05: "24 h, longer with confirmation") instead of a new tool, so a timed switch is still one hardware call behind NERV's approval. The reply names the revert time in the hub's local time ("off until 16:30"). Without `durationMinutes` the tool behaves as today. The client shows an open timer with its time left and can cancel it (F-028-T03); setting a timed switch from the dashboard is not built yet (B-040).
 - **Pumps never take a duration.** A pump keeps its bounded run (`grover_run_pump`, clamped to `maxRunMs`); `grover_switch` with `durationMinutes` on a pump is refused with a reason. Only lights, fans, recirculation and other switches can be timed.
 - **The hub owns the timer.** It is a row in the hub's SQLite (actuator, revert state, due time, source, created), written before the switch command is sent. A timer checker runs every minute and at hub start, so a revert that fell due while the hub was down runs at once after a restart. NERV holds nothing: it may be offline when the time comes.
 - **What it reverts to** (owner 2026-12-05, "to what its schedule says"): what the actuator's schedule (or, for a light, the grow calendar) says at revert time, not the state before the timed switch; an actuator with no schedule goes back to the state it had before.
