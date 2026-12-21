@@ -143,7 +143,13 @@ test('a command delivered after stop() began is refused, and everything is off w
     Date.now,
   );
   const stopping = agent.stop();
-  const run = await agent.execute({ id: 'c1', kind: 'run', actuatorId: 'pump-water', durationMs: 5_000, source: 'manual' });
+  const run = await agent.execute({
+    id: 'c1',
+    kind: 'run',
+    actuatorId: 'pump-water',
+    durationMs: 5_000,
+    source: 'manual',
+  });
   const on = await agent.execute({ id: 'c2', kind: 'switch', actuatorId: 'fan', on: true, source: 'manual' });
   await stopping;
   assert.equal(run.ok, false, 'a run command is refused once stop() began');
