@@ -289,3 +289,41 @@ test('switching on a switch marked stuck really switches it on; the off after a 
   assert.equal(off.length, 1);
   assert.equal(off[0]!.ranMs, null, 'it may never have run: no run time');
 });
+
+// B-035: the outbox insert behind emit can throw (SD card full or failing). Switching off must not depend on it.
+test('an emit that throws on switch-off: Stop all still switches every slot off, settles every run and reports a fault', async () => {
+  const faults: string[] = [];
+  const acts = new Actuators(
+    (a) => {
+      if (a.state === 'off') throw new Error('database or disk is full');
+    },
+    Date.now,
+    (message: string) => faults.push(message),
+  );
+  const pins = new Map<string, boolean>();
+  const driver = (id: string) => ({ set: async (on: boolean) => void pins.set(id, on) });
+  const fan: Actuator = { ...light, id: 'fan', kind: 'fan', name: 'fan' };
+  await acts.load(
+    [light, fan, pump('a', 10_000), pump('b', 10_000)].map((actuator) => ({
+      actuator,
+      driver: driver(actuator.id),
+    })),
+  );
+  await acts.switch('light', true, 'manual');
+  await acts.switch('fan', true, 'manual');
+  const a = acts.run('a', 10_000, 'manual');
+  const b = acts.run('b', 10_000, 'manual');
+  await new Promise((r) => setTimeout(r, 10));
+
+  const within = <T>(p: Promise<T>, what: string): Promise<T> =>
+    Promise.race([
+      p,
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error(`${what} never settled`)), 500)),
+    ]);
+  await within(acts.allOff('manual'), 'allOff');
+  assert.equal(await within(a.done, 'the running pump'), true, 'a ran, and was stopped');
+  assert.equal(await within(b.done, 'the queued pump'), false, 'b never started');
+  for (const id of ['light', 'fan', 'a', 'b']) assert.notEqual(pins.get(id), true, `${id} is off`);
+  assert.deepEqual(acts.active(), []);
+  assert.ok(faults.length > 0 && faults.every((m) => /disk is full/.test(m)), 'the failure is reported as a fault');
+});

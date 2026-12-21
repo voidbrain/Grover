@@ -18,7 +18,7 @@ import { FeedPlan } from './feeding.ts';
  *   grover/agents/{agentId}/status    agent → hub  retained; last will = offline
  *   grover/agents/{agentId}/events    agent → hub  readings and actuations, QoS 1
  *   grover/agents/{agentId}/config    hub → agent  retained; everything the agent needs to run alone
- *   grover/agents/{agentId}/commands  hub → agent  QoS 1
+ *   grover/agents/{agentId}/commands  hub → agent  QoS 0: never kept for an agent that is gone; stop_all QoS 1 (B-039)
  *   grover/agents/{agentId}/acks      agent → hub  one per command
  *
  * Version 2 adds feeds (the `feed` command and event). Version 3 adds the `dark` schedule rule (F-007): an agent on

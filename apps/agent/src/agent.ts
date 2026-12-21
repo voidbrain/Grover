@@ -77,7 +77,11 @@ export class Agent {
     this.now = now;
     mkdirSync(env.stateDir, { recursive: true });
     this.outbox = new Outbox(join(env.stateDir, 'outbox.sqlite'));
-    this.actuators = new Actuators((actuation) => this.publishEvent({ type: 'actuation', actuation }), now);
+    this.actuators = new Actuators(
+      (actuation) => this.publishEvent({ type: 'actuation', actuation }),
+      now,
+      (message) => this.fault('actuators', message),
+    );
     this.feeds = new FeedRunner({
       actuators: this.actuators,
       read: (probeId) => this.read(probeId),

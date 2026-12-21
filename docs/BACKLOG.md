@@ -162,9 +162,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-035-T01 — Failing test first, then make turnOff switch off and settle even when the outbox insert throws (Planned).
+💻 **→** Next: B-035-T01 — Failing test first, then make turnOff switch off and settle even when the outbox insert throws (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -176,7 +176,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-035-t01"></a>B-035-T01 — Failing test first, then make turnOff switch off and settle even when the outbox insert throws | — | 0 h | 1 h | Planned | hardware | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit |
+| 🟢 Small | <a id="b-035-t01"></a>B-035-T01 — Failing test first, then make turnOff switch off and settle even when the outbox insert throws | — | 0 h | 1 h | Implemented; verification pending | hardware | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #196](https://github.com/voidbrain/Grover/pull/196) opened by NERV |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -186,7 +186,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-035-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit. — |
+| PR / evidence | Steps: B-035-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #196](https://github.com/voidbrain/Grover/pull/196) opened by NERV. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-20 |
@@ -336,7 +336,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🟠 Investigate | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-039-T01 — Write the reconnect diagnostic test and decide from its result (Planned).
+💻 **→** Next: B-039-T01 — Write the reconnect diagnostic test and decide from its result (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -348,7 +348,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-039-t01"></a>B-039-T01 — Write the reconnect diagnostic test and decide from its result | — | 0 h | 1.5 h | Planned | hardware | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit |
+| 🟡 Medium | <a id="b-039-t01"></a>B-039-T01 — Write the reconnect diagnostic test and decide from its result | — | 0 h | 1.5 h | Implemented; verification pending | hardware | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #197](https://github.com/voidbrain/Grover/pull/197) opened by NERV |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>
@@ -358,7 +358,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-039-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit. — |
+| PR / evidence | Steps: B-039-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #197](https://github.com/voidbrain/Grover/pull/197) opened by NERV. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-20 |
