@@ -252,6 +252,31 @@ export class AgentLink {
       if (!parsed.success) return;
       const ev = parsed.data;
       this.store.touchAgent(agentId);
+      // The broker keeps an agent on its own topics; the ids inside an event must be of its own rooms too (B-036).
+      const about =
+        ev.type === 'reading'
+          ? {
+              table: 'probes' as const,
+              subject: `probe ${ev.reading.probeId}`,
+              id: ev.reading.probeId,
+              at: ev.reading.at,
+            }
+          : ev.type === 'actuation'
+            ? {
+                table: 'actuators' as const,
+                subject: `actuator ${ev.actuation.actuatorId}`,
+                id: ev.actuation.actuatorId,
+                at: ev.actuation.at,
+              }
+            : ev.type === 'feed'
+              ? { table: 'feeds' as const, subject: `feed ${ev.feedId}`, id: ev.feedId, at: ev.at }
+              : null;
+      if (about && !this.store.agentOwns(agentId, about.table, about.id)) {
+        const message = `${ev.type} event dropped: not in a room of this agent`;
+        if (this.store.addFault(agentId, about.at, about.subject, message))
+          this.bus.emit({ type: 'fault', agentId, subject: about.subject, message, at: about.at });
+        return;
+      }
       // Inserts are idempotent, so a replay after an outage is stored and announced once.
       if (ev.type === 'reading') {
         if (this.store.acceptReading(ev.reading, ev.calibratedAt))
