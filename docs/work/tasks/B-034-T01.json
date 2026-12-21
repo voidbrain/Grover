@@ -4,7 +4,7 @@
   "parent": "B-034",
   "title": "Failing test first, then refuse commands and configs once stop() has begun and switch off again before exit",
   "goal": "Failing test first, then refuse commands and configs once stop() has begun and switch off again before exit",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A failing test committed first: a command or config delivered after stop() began is refused or ignored, and every actuator is off when stop() settles; the fix keeps every safety-layer limit (AGENTS.md); npm test and CI pass"
   ],
@@ -34,6 +34,10 @@
     {
       "pr": 194,
       "note": "recorded by the 2026-12-20 full audit"
+    },
+    {
+      "pr": 195,
+      "note": "opened by NERV"
     }
   ],
   "areas": [
