@@ -4,9 +4,10 @@
   "parent": "B-039",
   "title": "Write the reconnect diagnostic test and decide from its result",
   "goal": "Write the reconnect diagnostic test and decide from its result",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "The diagnostic test is committed: if the command runs late, a failing test first, then the agent refuses a command older than the hub's timeout (or the hub sends commands non-persistent); otherwise the record closes with the test as evidence; npm test and CI pass"
+    "The diagnostic test is committed: if the command runs late, a failing test first, then the agent refuses a command older than the hub's timeout (or the hub sends commands non-persistent); otherwise the record closes with the test as evidence; npm test and CI pass",
+    "2026-12-21, implemented on branch queue/q3-b29 (not pushed; NERV pushes and opens the PR): the diagnostic test apps/hub/test/reconnect.test.ts failed first (747ea1ac: the pump ran late on reconnect in most runs), then the hub sends commands at QoS 0 so the broker keeps none for a dropped agent; the test passes, npm test passes. CI is the remaining check."
   ],
   "dependsOn": [],
   "resources": [
