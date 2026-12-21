@@ -3,7 +3,7 @@
 Current work ledger, reviewed 21 December 2026 against main `6299a47`. Reconcile #193: PRs #185–#190 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 33.25 h agent + 12 h owner across 47 open steps of 18 features and 7 other records. Generated from the task files.
+**Remaining effort:** 32.25 h agent + 12 h owner across 46 open steps of 17 features and 7 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -246,47 +246,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-113"></a>[✨ F-113](#top)
-
-**Reconcile the harness to v14.9.0**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-113-T01 — Copy the changed files from v14.9.0, reconcile the adapted ones and move the stamp (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Grover is on harness 14.8.1; 14.8.2 and 14.9.0 changed copied tools (merge-when-green records-only trains, work-items, rule-load, check-conventions shared-import registry) and the backlog pages (F-154 closing rule, F-152 later checks, sweep exception). |
-| **Reproduce** | node tools/reconcile-preview.mjs --template=../project-harness lists 13 copy-updates and 12 changed adapted files to reconcile from 14.8.1 to v14.9.0 |
-| **Check** | check-harness --strict matches v14.9.0; check:fast, check:maintenance and the tests pass |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-113-t01"></a>F-113-T01 — Copy the changed files from v14.9.0, reconcile the adapted ones and move the stamp | — | 0 h | 1 h | Implemented; verification pending | maintenance | [PR #192](https://github.com/voidbrain/Grover/pull/192) Harness v14.9.0 reconcile |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-113.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-113-T01: [PR #192](https://github.com/voidbrain/Grover/pull/192) Harness v14.9.0 reconcile. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-20 |
-| Verification | Pending |
-| Reviewed | 2026-12-20 |
-
-</details>
-
----
-
 ### <a id="b-034"></a>[🐞 B-034](#top)
 
 **The agent still runs commands and configs after stop() switched everything off**
@@ -389,7 +348,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-008-t07"></a>F-008-T07 — Notify the owner with Grover closed (Web Push) | — | 0 h | 3 h | Implemented; verification pending | `blocks:F-001-T06` | — | alerts | 🤖 | [PR #140](https://github.com/voidbrain/Grover/pull/140) record; [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #188](https://github.com/voidbrain/Grover/pull/188) recorded |
+| 🟡 Medium | <a id="f-008-t07"></a>F-008-T07 — Notify the owner with Grover closed (Web Push) | — | 0 h | 3 h | Implemented; verification pending | `blocks:F-001-T06` | — | alerts | 🤖 | [PR #140](https://github.com/voidbrain/Grover/pull/140) record; [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #188](https://github.com/voidbrain/Grover/pull/188) recorded; [PR #199](https://github.com/voidbrain/Grover/pull/199) closing sweep 2026-12-21 |
 | 🟢 Small | <a id="f-008-t03"></a>F-008-T03 — Owner sees a Grover alert delivered by NERV (waits on nerv:F-122-T02) | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | `nerv:F-122-T02` | — | alerts | ⏳ 🧑‍🔧 | — |
 | 🟡 Medium | **Total** | 6.5 h (6 of 9 steps) | 0 h (0 of 9 steps recorded) | 3 h agent + 0.25 h owner | 7 of 9 completed | | | | | |
 
@@ -414,7 +373,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-008-T01: [PR #17](https://github.com/voidbrain/Grover/pull/17) implementation · F-008-T02: [PR #35](https://github.com/voidbrain/Grover/pull/35) feature · F-008-T04: [PR #53](https://github.com/voidbrain/Grover/pull/53) feature · F-008-T05: [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature · F-008-T06: [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature · F-008-T07: [PR #140](https://github.com/voidbrain/Grover/pull/140) record; [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #188](https://github.com/voidbrain/Grover/pull/188) recorded · F-008-T08: [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #155](https://github.com/voidbrain/Grover/pull/155) implemented: decision note · F-008-T09: [PR #155](https://github.com/voidbrain/Grover/pull/155) record; [PR #169](https://github.com/voidbrain/Grover/pull/169) closed. — |
+| PR / evidence | Steps: F-008-T01: [PR #17](https://github.com/voidbrain/Grover/pull/17) implementation · F-008-T02: [PR #35](https://github.com/voidbrain/Grover/pull/35) feature · F-008-T04: [PR #53](https://github.com/voidbrain/Grover/pull/53) feature · F-008-T05: [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature · F-008-T06: [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature · F-008-T07: [PR #140](https://github.com/voidbrain/Grover/pull/140) record; [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #188](https://github.com/voidbrain/Grover/pull/188) recorded; [PR #199](https://github.com/voidbrain/Grover/pull/199) closing sweep 2026-12-21 · F-008-T08: [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #155](https://github.com/voidbrain/Grover/pull/155) implemented: decision note · F-008-T09: [PR #155](https://github.com/voidbrain/Grover/pull/155) record; [PR #169](https://github.com/voidbrain/Grover/pull/169) closed. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-24 |
@@ -445,7 +404,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-026-t04"></a>F-026-T04 — Encrypted off-host copy of the backup into iCloud Drive (NERV-backups/grover), pulled by the Mac | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | — | [F-026-T05](#f-026-t05), [F-026-T06](#f-026-t06) | maintenance | 🤖 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #161](https://github.com/voidbrain/Grover/pull/161) owner answer 2026-12-14 recorded; [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented; [PR #187](https://github.com/voidbrain/Grover/pull/187) closing sweep 2026-12-16 |
+| 🟡 Medium | <a id="f-026-t04"></a>F-026-T04 — Encrypted off-host copy of the backup into iCloud Drive (NERV-backups/grover), pulled by the Mac | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | — | [F-026-T05](#f-026-t05), [F-026-T06](#f-026-t06) | maintenance | 🤖 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #161](https://github.com/voidbrain/Grover/pull/161) owner answer 2026-12-14 recorded; [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented; [PR #187](https://github.com/voidbrain/Grover/pull/187) closing sweep 2026-12-16; [PR #199](https://github.com/voidbrain/Grover/pull/199) closing sweep 2026-12-21 |
 | 🟢 Small | <a id="f-026-t06"></a>F-026-T06 — Owner: turn on iCloud Drive on the Mac, keep the backup key, load the pull job | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-026-T04](#f-026-t04) | [F-026-T05](#f-026-t05) | maintenance | ⏳ 🧑‍🔧 | [PR #161](https://github.com/voidbrain/Grover/pull/161) owner answer 2026-12-14 recorded |
 | 🟢 Small | <a id="f-026-t05"></a>F-026-T05 — Owner: restore once on the Pi from the off-host copy | 0 h | 0 h | 0 h agent + 0.5 h owner | Planned | [F-026-T04](#f-026-t04), [F-026-T06](#f-026-t06) | — | maintenance | ⏳ 🧑‍🔧 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
 | 🟡 Medium | **Total** | 6 h (5 of 6 steps) | 0 h (0 of 6 steps recorded) | 2.5 h agent + 0.75 h owner | 3 of 6 completed | | | | | |
@@ -467,7 +426,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-026-T01: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #141](https://github.com/voidbrain/Grover/pull/141) implemented; awaiting CI · F-026-T02: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #157](https://github.com/voidbrain/Grover/pull/157) implemented; awaiting CI · F-026-T03: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #161](https://github.com/voidbrain/Grover/pull/161) owner answer 2026-12-14 recorded · F-026-T04: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #161](https://github.com/voidbrain/Grover/pull/161) owner answer 2026-12-14 recorded; [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented; [PR #187](https://github.com/voidbrain/Grover/pull/187) closing sweep 2026-12-16 · F-026-T05: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan · F-026-T06: [PR #161](https://github.com/voidbrain/Grover/pull/161) owner answer 2026-12-14 recorded. — |
+| PR / evidence | Steps: F-026-T01: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #141](https://github.com/voidbrain/Grover/pull/141) implemented; awaiting CI · F-026-T02: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #157](https://github.com/voidbrain/Grover/pull/157) implemented; awaiting CI · F-026-T03: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #161](https://github.com/voidbrain/Grover/pull/161) owner answer 2026-12-14 recorded · F-026-T04: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #161](https://github.com/voidbrain/Grover/pull/161) owner answer 2026-12-14 recorded; [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented; [PR #187](https://github.com/voidbrain/Grover/pull/187) closing sweep 2026-12-16; [PR #199](https://github.com/voidbrain/Grover/pull/199) closing sweep 2026-12-21 · F-026-T05: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan · F-026-T06: [PR #161](https://github.com/voidbrain/Grover/pull/161) owner answer 2026-12-14 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-26 |
@@ -579,54 +538,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="b-033"></a>[🐞 B-033](#top)
-
-**Web Push follow-ups from the #188 re-review: stale key shown as on, a failed delete resends**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | Two follow-ups from the re-review of #188 (F-008-T07). (1) After a restore without vapid.json the hub has new keys, but checkPush (apps/client/src/app/nerv-notice.ts) never compares the browser subscription's key with the hub's, so Setup → Notifications still says on while every push is refused. (2) In Push.send (apps/hub/src/push.ts) the retry loop's catch also wraps deletePushSubscription: if that delete throws after a 404 or 410, the push is sent again up to twice. |
-| **Reproduce** | (1) Subscribe a device, replace vapid.json with new keys, restart the hub, open Setup: it says notifications are on. (2) A fake push service answering 410 and a store whose deletePushSubscription throws: three pushes are sent instead of one. |
-| **Check** | checkPush shows off when the subscription's applicationServerKey differs from GET /api/push/key (optionally the hub deletes a subscription after a 403); a delete that throws after 404 or 410 is logged and not retried; each with a test that fails first. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-033-t01"></a>B-033-T01 — Show off for a stale key in checkPush and take the delete out of the push retry | — | 0 h | Completed | [PR #189](https://github.com/voidbrain/Grover/pull/189) recorded; [PR #190](https://github.com/voidbrain/Grover/pull/190) recorded; [PR #191](https://github.com/voidbrain/Grover/pull/191) derived closing 2026-12-20 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-033.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-033-T01: [PR #189](https://github.com/voidbrain/Grover/pull/189) recorded; [PR #190](https://github.com/voidbrain/Grover/pull/190) recorded; [PR #191](https://github.com/voidbrain/Grover/pull/191) derived closing 2026-12-20. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-16 |
-| Verification | Pending |
-| Reviewed | 2026-12-16 |
-
-</details>
-
----
-
 ### <a id="b-037"></a>[🐞 B-037](#top)
 
 **The tools tests in tools/test never run in CI**
@@ -729,7 +640,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-030-t02"></a>F-030-T02 — Agent looks at the probe page chart on Calvary, light and dark | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | bricks-adoption | [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work; [PR #110](https://github.com/voidbrain/Grover/pull/110) implemented |
+| 🟢 Small | <a id="f-030-t02"></a>F-030-T02 — Agent looks at the probe page chart on Calvary, light and dark | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | bricks-adoption | [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work; [PR #110](https://github.com/voidbrain/Grover/pull/110) implemented; [PR #199](https://github.com/voidbrain/Grover/pull/199) closing sweep 2026-12-21 |
 | 🟢 Small | **Total** | 1.5 h | 0 h (0 of 2 steps recorded) | 0.5 h | 1 of 2 completed | | |
 
 <details><summary>Done steps (1)</summary>
@@ -747,7 +658,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-030-T01: [PR #79](https://github.com/voidbrain/Grover/pull/79) implemented and verified · F-030-T02: [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work; [PR #110](https://github.com/voidbrain/Grover/pull/110) implemented. — |
+| PR / evidence | Steps: F-030-T01: [PR #79](https://github.com/voidbrain/Grover/pull/79) implemented and verified · F-030-T02: [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work; [PR #110](https://github.com/voidbrain/Grover/pull/110) implemented; [PR #199](https://github.com/voidbrain/Grover/pull/199) closing sweep 2026-12-21. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-01 |
@@ -820,7 +731,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-029-t03"></a>F-029-T03 — Update the Calvary hub to the merged main | 0.25 h | 0 h | 0.25 h | Planned | — | [F-029-T04](#f-029-t04) | bricks-adoption | — |
-| 🟢 Small | <a id="f-029-t05"></a>F-029-T05 — Drop the local-time shift: bx-line-chart timeZone local | — | 0 h | 1 h | Implemented; verification pending | — | — | bricks-adoption | [PR #142](https://github.com/voidbrain/Grover/pull/142) recorded; [PR #151](https://github.com/voidbrain/Grover/pull/151); [PR #165](https://github.com/voidbrain/Grover/pull/165) localStamp kept, owner decides; [PR #163](https://github.com/voidbrain/Grover/pull/163) closing sweep 2026-12-14 |
+| 🟢 Small | <a id="f-029-t05"></a>F-029-T05 — Drop the local-time shift: bx-line-chart timeZone local | — | 0 h | 1 h | Implemented; verification pending | — | — | bricks-adoption | [PR #142](https://github.com/voidbrain/Grover/pull/142) recorded; [PR #151](https://github.com/voidbrain/Grover/pull/151); [PR #165](https://github.com/voidbrain/Grover/pull/165) localStamp kept, owner decides; [PR #163](https://github.com/voidbrain/Grover/pull/163) closing sweep 2026-12-14; [PR #199](https://github.com/voidbrain/Grover/pull/199) closing sweep 2026-12-21 |
 | 🟢 Small | <a id="f-029-t04"></a>F-029-T04 — Agent looks at the plant page charts on Calvary, light and dark | 0.25 h | 0 h | 0.25 h | Planned | [F-029-T03](#f-029-t03) | — | bricks-adoption | [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work |
 | 🟡 Medium | **Total** | 3.5 h (4 of 5 steps) | 0 h (0 of 5 steps recorded) | 1.5 h | 2 of 5 completed | | | | |
 
@@ -840,7 +751,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-029-T01: [PR #71](https://github.com/voidbrain/Grover/pull/71) plan · F-029-T02: [PR #71](https://github.com/voidbrain/Grover/pull/71) plan · F-029-T04: [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work · F-029-T05: [PR #142](https://github.com/voidbrain/Grover/pull/142) recorded; [PR #151](https://github.com/voidbrain/Grover/pull/151); [PR #165](https://github.com/voidbrain/Grover/pull/165) localStamp kept, owner decides; [PR #163](https://github.com/voidbrain/Grover/pull/163) closing sweep 2026-12-14. — |
+| PR / evidence | Steps: F-029-T01: [PR #71](https://github.com/voidbrain/Grover/pull/71) plan · F-029-T02: [PR #71](https://github.com/voidbrain/Grover/pull/71) plan · F-029-T04: [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work · F-029-T05: [PR #142](https://github.com/voidbrain/Grover/pull/142) recorded; [PR #151](https://github.com/voidbrain/Grover/pull/151); [PR #165](https://github.com/voidbrain/Grover/pull/165) localStamp kept, owner decides; [PR #163](https://github.com/voidbrain/Grover/pull/163) closing sweep 2026-12-14; [PR #199](https://github.com/voidbrain/Grover/pull/199) closing sweep 2026-12-21. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-26 |

@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 1 | 0 |
+| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 1 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 18 | 8 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 6 | 8 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 5 | 15 |
@@ -2177,6 +2177,78 @@ nerv chat "quali genetiche ho?"
 | Opened | 2026-12-10 |
 | Verification | Pending |
 | Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### B-033
+
+**Web Push follow-ups from the #188 re-review: stale key shown as on, a failed delete resends**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-21: B-033-T01 merged in #190 on green CI (main CI run 50496858494), closed by derived-closing #191; closing sweep 2026-12-21.
+
+| | |
+|---|---|
+| **Issue** | Two follow-ups from the re-review of #188 (F-008-T07). (1) After a restore without vapid.json the hub has new keys, but checkPush (apps/client/src/app/nerv-notice.ts) never compares the browser subscription's key with the hub's, so Setup → Notifications still says on while every push is refused. (2) In Push.send (apps/hub/src/push.ts) the retry loop's catch also wraps deletePushSubscription: if that delete throws after a 404 or 410, the push is sent again up to twice. |
+| **Reproduce** | (1) Subscribe a device, replace vapid.json with new keys, restart the hub, open Setup: it says notifications are on. (2) A fake push service answering 410 and a store whose deletePushSubscription throws: three pushes are sent instead of one. |
+| **Check** | checkPush shows off when the subscription's applicationServerKey differs from GET /api/push/key (optionally the hub deletes a subscription after a 403); a delete that throws after 404 or 410 is logged and not retried; each with a test that fails first. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-21: B-033-T01 merged in #190 on green CI (main CI run 50496858494), closed by derived-closing #191; closing sweep 2026-12-21. 2026-12-16: opened from the re-review of [#188](https://github.com/voidbrain/Grover/pull/188) (F-008-T07), which passed; first step B-033-T01. Relates F-008-T07: these are follow-ups, not part of its acceptance. 2026-12-19, implemented on branch queue/q1-b72 (PR [#190](https://github.com/voidbrain/grover/pull/190)): checkPush (nerv-notice.ts) fetches GET /api/push/key when the browser has a subscription and shows off when its applicationServerKey differs (on if the key cannot be fetched); Push.send (push.ts) logs a delete that throws after 404 or 410 and does not retry. The optional hub delete after a 403 is not done. Tests committed first: push.test.ts (3 pushes instead of 1 before the fix), nerv-notice.spec.ts (not run in the job sandbox: ng test cannot load its config; CI runs it).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
+
+</details>
+
+---
+
+### F-113
+
+**Reconcile the harness to v14.9.0**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-21: F-113-T01 merged in #192 on green CI (main CI run 50696358321); closing sweep 2026-12-21.
+
+| | |
+|---|---|
+| **Issue** | Grover is on harness 14.8.1; 14.8.2 and 14.9.0 changed copied tools (merge-when-green records-only trains, work-items, rule-load, check-conventions shared-import registry) and the backlog pages (F-154 closing rule, F-152 later checks, sweep exception). |
+| **Reproduce** | node tools/reconcile-preview.mjs --template=../project-harness lists 13 copy-updates and 12 changed adapted files to reconcile from 14.8.1 to v14.9.0 |
+| **Check** | check-harness --strict matches v14.9.0; check:fast, check:maintenance and the tests pass |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-21: F-113-T01 merged in #192 on green CI (main CI run 50696358321); closing sweep 2026-12-21. 2026-12-20: opened; first step F-113-T01. 2026-12-20 (F-113-T01): reconciled 14.8.1 -> 14.9.0; review by mechanical-reviewer (fresh context): copies and adapted hunks pass, this PR number added to the record. PR [#192](https://github.com/voidbrain/Grover/pull/192).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-20 |
+| Verification | Pending |
+| Reviewed | 2026-12-20 |
 
 </details>
 
