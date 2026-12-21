@@ -145,7 +145,8 @@ export class Agent {
   private async doStop(): Promise<void> {
     if (this.ticker) clearInterval(this.ticker);
     this.feeds.cancel('the agent is stopping');
-    // A tick still running could switch something on after the switch-off below.
+    // A config still being applied, and the tick it runs, could switch something on after the switch-off below.
+    await this.applying.catch(() => {});
     await this.ticks;
     await this.actuators.allOff('safety');
     // Let a cancelled feed report its abort before the outbox closes (bounded: never block a shutdown).
@@ -263,7 +264,8 @@ export class Agent {
           : 'ran past its cap: forced off by the watchdog',
       );
     const config = this.config;
-    if (!config || config.mode === 'off') return;
+    // Once stop() began nothing is switched on again (the watchdog above still runs).
+    if (!config || config.mode === 'off' || this.stopping) return;
     const { day, minuteOfDay } = localTime(new Date(this.now()), config.timezone);
     const minuteKey = `${day} ${minuteOfDay}`;
     // An open timer holds its actuator in its timed state (F-032), also after a restart; none of its schedules acts
@@ -421,6 +423,7 @@ export class Agent {
       return;
     }
     if (topic === topics.config(this.env.agentId)) {
+      if (this.stopping) return; // Switched off for good: a config now could switch a window on again.
       const parsed = AgentConfig.safeParse(data);
       if (!parsed.success) return this.fault('config', parsed.error.message);
       if (parsed.data.agentId !== this.env.agentId) return this.fault('config', `config is for ${parsed.data.agentId}`);
@@ -438,6 +441,9 @@ export class Agent {
     // command that closed it, and the window catch-up of that config must not undo the command. Stop all does not
     // wait: it acts at once, and again once that config is applied.
     if (cmd.kind !== 'stop_all') await this.applying.catch(() => {});
+    // Once stop() began only Stop all is honoured: anything else could switch an actuator on after the switch-off.
+    if (this.stopping && cmd.kind !== 'stop_all')
+      return { id: cmd.id, ok: false, error: 'agent is stopping', value: null, at: this.now(), calibratedAt: null };
     const ack = (
       ok: boolean,
       error: string | null,
