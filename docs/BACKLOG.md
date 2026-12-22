@@ -3,7 +3,7 @@
 Current work ledger, reviewed 21 December 2026 against main `6299a47`. Reconcile #193: PRs #185–#190 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 40 h agent + 12 h owner across 48 open steps of 18 features and 8 other records. Generated from the task files.
+**Remaining effort:** 41 h agent + 12 h owner across 49 open steps of 19 features and 8 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -623,6 +623,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-01 |
 | Verification | Pending |
 | Reviewed | 2026-12-01 |
+
+</details>
+
+---
+
+### <a id="f-114"></a>[✨ F-114](#top)
+
+**A PR that changes only records skips the heavy CI steps**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | `project-harness:F-164-T01` | — | ⏳ | — | — |
+
+💻 **→** Next: F-114-T01 — A PR that changes only records skips the heavy CI steps (Planned).
+
+| | |
+|---|---|
+| **Issue** | CI runs every step on every PR (5.1 min, 3 jobs, median of eight runs on 2026-12-22), also when only records changed: the verification planner is off here. Owner 2026-12-22 in chat, about running only the tests a change needs: "shouldnt have been already ??", then "on on all". |
+| **Reproduce** | Open a PR that changes only docs/work/**: every test step runs. |
+| **Check** | A records-only PR skips the heavy steps, says so in the job summary and still reports every check under its own name; any other change, a train, a push to main and a failed plan run everything. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-114-t01"></a>F-114-T01 — A PR that changes only records skips the heavy CI steps | — | 0 h | 1 h | Planned | `project-harness:F-164-T01` | — | maintenance | [PR #212](https://github.com/voidbrain/Grover/pull/212) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-114.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-114-T01: [PR #212](https://github.com/voidbrain/Grover/pull/212) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
 
 </details>
 
