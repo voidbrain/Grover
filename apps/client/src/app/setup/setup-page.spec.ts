@@ -79,4 +79,28 @@ describe('SetupPage', () => {
     expect(text(section as HTMLElement)).toContain('Questo browser non riceve notifiche ad app chiusa.');
     expect(section.querySelector('button')).toBeNull();
   });
+
+  for (const [lang, remove, words] of [
+    ['it', 'Rimuovi', 'È l’ultimo agente'],
+    ['en', 'Remove', 'It is the last agent'],
+  ] as const)
+    it(`says that the last agent may run on before removing it, and only for the last (B-043, ${lang})`, async () => {
+      const { el, fixture } = await render(lang);
+      const asked: string[] = [];
+      const original = globalThis.confirm;
+      globalThis.confirm = (m) => (asked.push(String(m)), false);
+      try {
+        const click = () => [...el.querySelectorAll('button')].find((b) => b.textContent!.trim() === remove)!.click();
+        click();
+        const hub = TestBed.inject(Hub);
+        const snap = hub.snapshot()!;
+        hub.snapshot.set({ ...snap, agents: [...snap.agents, { ...snap.agents[0]!, agentId: 'pi-2', roomId: null }] });
+        fixture.detectChanges();
+        click();
+      } finally {
+        globalThis.confirm = original;
+      }
+      expect(asked[0]).toContain(words);
+      expect(asked[1]).not.toContain(words);
+    });
 });

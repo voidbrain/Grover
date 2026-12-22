@@ -41,7 +41,7 @@ export class Alerts {
   }
 
   /** What the alerts ask about an agent beyond its view (B-043). */
-  private link: Pick<AgentLink, 'isRefused' | 'isHolding' | 'setAgentWatcher' | 'view'> | null = null;
+  private link: Pick<AgentLink, 'refusal' | 'isWaiting' | 'isHolding' | 'setAgentWatcher' | 'view'> | null = null;
   watch(link: NonNullable<typeof this.link>): void {
     this.link = link;
     link.setAgentWatcher((agent) => this.onAgent(agent));
@@ -61,17 +61,36 @@ export class Alerts {
     const raise = (roomId: string, message: string, code: HubTextCode, params: HubText['params'] = {}) =>
       this.raise({ key, roomId, potId: null, level: 'bad', message, text: { code, params: { agent: id, ...params } } });
     const [lost] = this.store.releasedTents(id);
+    const refusal = this.link?.refusal(id) ?? null;
     if (lost && (!agent.online || this.now() - lost.since >= CONFIRM_MS)) {
       const tent = lost.roomName;
       const mayRun = `Agent ${id} no longer has the tent ${tent}, but has not confirmed that everything is off: it may still be running.`;
       if (this.link?.isHolding(id))
         raise(lost.roomId, `${mayRun} The tent's new agent waits for it. Power it down.`, 'alert.agentHolds', { tent });
       else raise(lost.roomId, `${mayRun} Power it down.`, 'alert.agentMayRun', { tent });
-    } else if (this.link?.isRefused(id))
+    } else if (refusal === 'noAgents')
+      raise(
+        agent.roomId ?? 'none',
+        `The hub knows no agents: it may have lost its list (a missing disk, an empty database). Agent ${id} asks to connect. Nothing was switched off: every agent runs on with its last settings. Bring the database back, or register the agents again.`,
+        'alert.noAgents',
+      );
+    else if (refusal === 'unknown')
+      raise(
+        agent.roomId ?? 'none',
+        `Agent ${id} asks to connect, but the hub does not know it: the hub may have lost it. It was not switched off and may still be running on its last settings. Register it again, or power it down.`,
+        'alert.agentUnknown',
+      );
+    else if (refusal === 'refused')
       raise(
         agent.roomId ?? 'none',
         `Agent ${id} asks to connect with a key the hub does not accept. It may still be running; after 10 minutes it switches everything off. Give it a new key, or power it down.`,
         'alert.agentRefused',
+      );
+    else if (this.link?.isWaiting(id))
+      raise(
+        'none',
+        `Agent ${id} runs a tent, but the hub has no tent for it: an old backup may have been restored. After 10 minutes it is told to switch everything off. Give it its tent, or power it down.`,
+        'alert.agentNoTent',
       );
     else if (agent.roomId && !agent.online)
       raise(

@@ -150,8 +150,12 @@ export class Actuators {
    */
   async allOff(source: ActuationSource, except: (a: Actuator) => boolean = () => false): Promise<void> {
     this.epoch++;
-    for (const slot of this.slots.values())
-      if ((slot.on || slot.timer) && !except(slot.actuator)) await this.turnOff(slot, source, null);
+    // All at once: an output that hangs must not keep the ones after it on (B-043).
+    await Promise.all(
+      [...this.slots.values()]
+        .filter((slot) => (slot.on || slot.timer) && !except(slot.actuator))
+        .map((slot) => this.turnOff(slot, source, null)),
+    );
   }
 
   /**

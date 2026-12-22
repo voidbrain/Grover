@@ -146,6 +146,14 @@ export const AgentConfig = z
   });
 export type AgentConfig = z.infer<typeof AgentConfig>;
 
+/**
+ * The CONNACK code of the hub's clear refusal: this agent was deleted, or its key replaced (B-043). Refused for 10
+ * minutes, an agent switches everything off, so the code ("identifier rejected") is one that nothing else gives our
+ * agents: a hub from before it answers 4 to everyone, other brokers answer 4 or 5 to a bad login, and 4 from this hub
+ * only says "I do not know you", as a hub that lost its list does.
+ */
+export const REFUSED_CODE = 2;
+
 /** What the hub sends an agent that has no tent (B-043). `roomId` is a filler an older agent's schema asks for. */
 export function noTentConfig(agentId: string): AgentConfig {
   return AgentConfig.parse({

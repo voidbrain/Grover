@@ -311,7 +311,8 @@ export class SetupPage {
   }
 
   protected async remove(agentId: string): Promise<void> {
-    if (!confirm(this.lang.t('setup.removeAsk', { agentId }))) return;
+    const last = this.agents().every((a) => a.agentId === agentId);
+    if (!confirm(this.lang.t(last ? 'setup.removeLastAsk' : 'setup.removeAsk', { agentId }))) return;
     await this.run.run(
       () => this.api.removeAgent(agentId),
       () => this.issued.set(null),

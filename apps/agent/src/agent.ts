@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import mqtt, { type MqttClient } from 'mqtt';
 import {
+  REFUSED_CODE,
   AgentCommand,
   AgentConfig,
   applyCalibration,
@@ -28,8 +29,6 @@ import { Outbox } from './outbox.ts';
 const READ_TIMEOUT_MS = 5000;
 /** How long the hub must keep refusing this agent's key before it switches everything off (owner, B-043). */
 export const REFUSED_OFF_MS = 10 * 60_000;
-/** The MQTT answer the hub gives to an unknown agent or a wrong key, and to nothing else. */
-const BAD_CREDENTIALS = 4;
 
 /**
  * The agent runs one room's hardware. It keeps running on its last config when the hub is gone:
@@ -72,8 +71,12 @@ export class Agent {
   private readonly now: () => number;
   /** A clock that never jumps, for the refusals: a Pi has no clock of its own and sets the time after it starts. */
   private readonly monotonic: () => number;
-  /** When the hub first refused the key since its last good answer (`monotonic`). */
-  private refusedSince: number | null = null;
+  /** When the hub last refused the key (`monotonic`), null since its last good answer. */
+  private refusedAt: number | null = null;
+  /** How long the hub has refused the key since its last good answer; time without its answer is left out. */
+  private refusedMs = 0;
+  /** Connections tried since the last refusal. */
+  private attempts = 0;
   /** Bumped when the agent forgets its config: one that was still waiting to be applied is dropped. */
   private generation = 0;
   private applying: Promise<void> = Promise.resolve();
@@ -129,15 +132,17 @@ export class Agent {
       will: { topic: topics.status(this.env.agentId), payload: Buffer.from(will), qos: 1, retain: true },
     });
     this.client.on('connect', () => {
-      this.refusedSince = null;
+      this.refusedAt = null;
+      this.refusedMs = 0;
       this.client!.subscribe([topics.config(this.env.agentId), topics.commands(this.env.agentId)], { qos: 1 });
       this.publishStatus();
       void this.flush();
     });
     this.client.on('message', (topic, payload) => void this.onMessage(topic, payload.toString()));
+    this.client.on('reconnect', () => this.attempts++);
     this.client.on('error', (err) => {
       console.error(`mqtt: ${err.message}`);
-      if ((err as { code?: unknown }).code === BAD_CREDENTIALS) this.onRefused();
+      if ((err as { code?: unknown }).code === REFUSED_CODE) this.onRefused();
     });
   }
 
@@ -219,12 +224,15 @@ export class Agent {
 
   /**
    * The hub itself refused the key: this agent was deleted, or its key replaced (B-043). Only that answer counts; a
-   * hub that is away, fails or is hidden behind something else leaves the agent running on its own.
+   * hub that is away, fails, lost its list or is hidden behind something else leaves the agent running on its own.
+   * The time between two refusals counts only when no other attempt came between them.
    */
   private onRefused(): void {
     const now = this.monotonic();
-    this.refusedSince ??= now;
-    if (!this.config || now - this.refusedSince < REFUSED_OFF_MS) return;
+    if (this.refusedAt !== null && this.attempts === 1) this.refusedMs += now - this.refusedAt;
+    this.refusedAt = now;
+    this.attempts = 0;
+    if (!this.config || this.refusedMs < REFUSED_OFF_MS) return;
     this.fault('agent', 'the hub has refused this agent’s key for 10 minutes: everything off, settings forgotten');
     void this.forget(null);
   }
@@ -498,7 +506,11 @@ export class Agent {
       if (!parsed.success) return this.fault('config', parsed.error.message);
       if (parsed.data.agentId !== this.env.agentId) return this.fault('config', `config is for ${parsed.data.agentId}`);
       const hash = configHash(parsed.data);
-      if (hash === this.hash) return;
+      if (hash === this.hash) {
+        // Asked again: the hub may be waiting for this answer before another agent starts (B-043).
+        if (parsed.data.noTent) this.publishStatus();
+        return;
+      }
       await (parsed.data.noTent ? this.forget(hash) : this.apply(parsed.data));
     } else if (topic === topics.commands(this.env.agentId)) {
       const parsed = AgentCommand.safeParse(data);

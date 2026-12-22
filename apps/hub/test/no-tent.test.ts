@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, test } from 'node:test';
 import mqtt, { type MqttClient } from 'mqtt';
-import { AgentConfig, configHash, noTentConfig, topics, type Actuator } from '@grover/contracts';
+import { AgentConfig, REFUSED_CODE, configHash, noTentConfig, topics, type Actuator } from '@grover/contracts';
 import { Agent } from '../../agent/src/agent.ts';
 import { MockDrivers } from '../../agent/src/drivers/mock.ts';
 import type { ActuatorDriver } from '../../agent/src/drivers/types.ts';
@@ -334,11 +334,12 @@ test('an unknown agent that keeps asking raises an alert; one that asked once do
         reconnectPeriod: 0,
       }),
     );
+  hub.store.issueAgentToken('pi-1'); // this hub still has its list
   await ask('pi-lost');
   assert.equal(warning('pi-lost'), undefined);
   now += 31_000;
   await ask('pi-lost');
-  assert.equal(warning('pi-lost'), 'alert.agentRefused');
+  assert.equal(warning('pi-lost'), 'alert.agentUnknown');
   assert.equal(hub.alerts.forClient()[0]!.roomId, 'none'); // the alert contract: always set
   await ask('Not An Id');
   assert.equal(hub.alerts.forClient().length, 1);
@@ -673,7 +674,7 @@ test('settings for an agent that never connected are not left for it when the te
 
 /** Stands where the hub was: gives each connection the CONNACK code of the moment, or closes it without a word. */
 async function fakeHub() {
-  const fake = { code: 0x87 as number | null, answered: 0, port: 0 };
+  const fake = { code: REFUSED_CODE as number | null, answered: 0, port: 0 };
   const server = createServer((s) => {
     s.on('error', () => {});
     s.once('data', () => {
@@ -703,7 +704,7 @@ test('silence between refusals does not count towards the 10 minutes', async () 
   fake.code = null;
   await answers();
   clock.mono += 11 * MINUTE;
-  fake.code = 0x87;
+  fake.code = REFUSED_CODE;
   await answers();
   assert.ok(agent.state.active.includes('fan'), 'still running');
   clock.mono += 10 * MINUTE;
