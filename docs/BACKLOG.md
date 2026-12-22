@@ -3,7 +3,7 @@
 Current work ledger, reviewed 21 December 2026 against main `6299a47`. Reconcile #193: PRs #185–#190 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 41.75 h agent + 12 h owner across 50 open steps of 18 features and 10 other records. Generated from the task files.
+**Remaining effort:** 40 h agent + 12 h owner across 48 open steps of 18 features and 8 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -223,7 +223,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/B-035.md)
+[Full notes & evidence](work/records/B-035.md) · [Notes](work/notes/B-035/)
 
 | Field | Value |
 |---|---|
@@ -318,47 +318,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-034-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-20 |
-| Verification | Pending |
-| Reviewed | 2026-12-20 |
-
-</details>
-
----
-
-### <a id="b-039"></a>[🐞 B-039](#top)
-
-**Investigate: a command queued for a dropped agent may run when it reconnects**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟠 Investigate | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-039-T01 — Write the reconnect diagnostic test and decide from its result (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | The agent connects with clean: false and subscribes to its commands at QoS 1 (apps/agent/src/agent.ts:105-110); AgentCommand carries no issued time (packages/contracts/src/mqtt.ts). If the hub sends a run while the agent is gone but not yet marked offline (keepalive gap), the broker may keep it for the persistent session; the hub's command timeout tells the user it failed, and on reconnect the agent could still run the pump. Hypothesis from the 2026-12-20 full audit: not reproduced. |
-| **Reproduce** | Diagnostic: an aedes test with the agent's socket dropped silently, a run command sent, the hub's commandTimeoutMs passed, then the agent reconnects: does it run the command? |
-| **Check** | The diagnostic test is committed: if the command runs late, a failing test first, then the agent refuses a command older than the hub's timeout (or the hub sends commands non-persistent); otherwise the record closes with the test as evidence; npm test and CI pass |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-039-t01"></a>B-039-T01 — Write the reconnect diagnostic test and decide from its result | — | 0 h | 1.5 h | Implemented; verification pending | hardware | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #197](https://github.com/voidbrain/Grover/pull/197) opened by NERV |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-039.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-039-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #197](https://github.com/voidbrain/Grover/pull/197) opened by NERV. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-20 |
@@ -574,47 +533,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-24 |
 | Verification | Pending |
 | Reviewed | 2026-11-24 |
-
-</details>
-
----
-
-### <a id="b-038"></a>[🐞 B-038](#top)
-
-**DESIGN's HTTP API table misses the timed switch: DELETE /api/actuators/<id>/timer and durationMinutes**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-038-T01 — Document the timed switch route and field in DESIGN (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | apps/hub/src/http.ts:240-247 takes SwitchRequest.durationMinutes and serves DELETE /api/actuators/:id/timer, but docs/DESIGN.md's HTTP API table lists neither (SwitchRequest shows only on), and the Timed switch section's first paragraph still says the MCP argument, the REST field and the client are F-028-T03, closed 2026-12-16. Found by the 2026-12-20 full audit (routes in http.ts compared with DESIGN). |
-| **Reproduce** | Compare the routes in apps/hub/src/http.ts with docs/DESIGN.md, HTTP API: /timer and durationMinutes are missing |
-| **Check** | DESIGN's HTTP API table lists DELETE /api/actuators/<id>/timer and SwitchRequest (on, durationMinutes); the Timed switch paragraph says what is built; check:fast passes |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-038-t01"></a>B-038-T01 — Document the timed switch route and field in DESIGN | — | 0 h | 0.25 h | Implemented; verification pending | maintenance | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #203](https://github.com/voidbrain/Grover/pull/203) set ready; [PR #206](https://github.com/voidbrain/Grover/pull/206) fix |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-038.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-038-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #203](https://github.com/voidbrain/Grover/pull/203) set ready; [PR #206](https://github.com/voidbrain/Grover/pull/206) fix. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-20 |
-| Verification | Pending |
-| Reviewed | 2026-12-20 |
 
 </details>
 
