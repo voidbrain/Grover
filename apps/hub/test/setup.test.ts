@@ -256,6 +256,31 @@ test('migration 5 clears calendar start dates it cannot read', () => {
   store.db.close();
 });
 
+test('migration 16 keeps the setup and its actuations, and records ownership from then on (B-042)', () => {
+  const path = join(mkdtempSync(join(tmpdir(), 'grover-mig16-')), 'hub.sqlite');
+  const db = new DatabaseSync(path);
+  db.exec('CREATE TABLE schema_version (version INTEGER NOT NULL); INSERT INTO schema_version VALUES (15);');
+  for (const m of MIGRATIONS.slice(0, 15)) db.exec(m);
+  db.exec(`INSERT INTO rooms (id, name, agent_id) VALUES ('a', 'A', 'pi-a');
+    INSERT INTO actuators (id, room_id, kind, name, binding, max_run_ms) VALUES ('fan', 'a', 'fan', 'Fan', '{"type":"mock"}', 0);
+    INSERT INTO actuations (actuator_id, state, at, source) VALUES ('fan', 'on', 1000, 'manual');`);
+  db.close();
+  const store = new Store(openDb(path));
+  assert.deepEqual(
+    store.actuations(0, 'fan').map((a) => [a.state, a.at]),
+    [['on', 1000]],
+  );
+  assert.equal(store.ownershipEnded('pi-a', 'actuators', 'fan'), null);
+  const before = Date.now();
+  store.deleteEntity('actuators', 'fan');
+  const ended = store.ownershipEnded('pi-a', 'actuators', 'fan')!;
+  assert.ok(ended >= before - 1 && ended <= Date.now(), 'the end is in milliseconds by the hub clock');
+  // An "on" stored before the upgrade names no agent, so nobody can close it late.
+  const off = { actuatorId: 'fan', state: 'off', at: ended, ranMs: null, source: 'manual', commandId: null } as const;
+  assert.equal(store.closesOwnOn('pi-a', off, ended), false);
+  store.db.close();
+});
+
 test('nutrient colours are kept with the tent (F-017)', async () => {
   const room = (await api('GET', '/api/snapshot')).json.rooms.find((r: { id: string }) => r.id === 'grow-1');
   const { phase: _phase, ...stored } = room;
