@@ -761,22 +761,27 @@ export class Store {
   }
   /**
    * Whether an actuation of an actuator the agent had until `endedAt` still counts (B-042): only an "off" that closes
-   * the actuator's latest stored actuation, an "on" stored from this agent, both now and by its own time at most
-   * `LATE_EVENT_MS` after the end. The agent's time alone proves nothing: it could date a new event back.
+   * the actuator's latest stored actuation, an "on" stored from this agent, and arrives at most `LATE_EVENT_MS` after
+   * the end. The agent's time alone proves nothing: it could date a new event back. It is never ahead of the hub's
+   * clock either, or the "off" would hide what the new owner does next (`actuatorOn`).
    */
   closesOwnOn(agentId: string, a: Actuation, endedAt: number): boolean {
-    const until = endedAt + LATE_EVENT_MS;
-    if (a.state !== 'off' || a.at > until || Date.now() > until) return false;
+    const now = Date.now();
+    if (a.state !== 'off' || a.at > now || now > endedAt + LATE_EVENT_MS) return false;
     const last = this.db
       .prepare('SELECT state, at, agent_id FROM actuations WHERE actuator_id = ? ORDER BY at DESC, id DESC LIMIT 1')
       .get(a.actuatorId) as Row | undefined;
-    return last?.['state'] === 'on' && last['agent_id'] === agentId && a.at >= Number(last['at']);
+    if (last?.['state'] !== 'on' || last['agent_id'] !== agentId) return false;
+    const sinceOn = a.at - Number(last['at']);
+    return sinceOn >= 0 && (a.ranMs ?? 0) <= sinceOn;
   }
-  /** Whether this very actuation is already stored from the agent: a replay, not a new event. */
+  /** Whether this very actuation is already stored from the agent (or from before migration 16, which names none). */
   hasActuation(agentId: string, a: Actuation): boolean {
     return (
       this.db
-        .prepare('SELECT 1 FROM actuations WHERE actuator_id = ? AND at = ? AND state = ? AND agent_id = ?')
+        .prepare(
+          'SELECT 1 FROM actuations WHERE actuator_id = ? AND at = ? AND state = ? AND (agent_id = ? OR agent_id IS NULL)',
+        )
         .get(a.actuatorId, a.at, a.state, agentId) !== undefined
     );
   }
