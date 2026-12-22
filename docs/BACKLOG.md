@@ -3,7 +3,7 @@
 Current work ledger, reviewed 21 December 2026 against main `6299a47`. Reconcile #193: PRs #185–#190 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 41 h agent + 12 h owner across 49 open steps of 19 features and 8 other records. Generated from the task files.
+**Remaining effort:** 42 h agent + 12 h owner across 50 open steps of 20 features and 8 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -538,6 +538,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="f-116"></a>[✨ F-116](#top)
+
+**Reconcile Harness 14.13.0 (from 14.9.0)**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | [F-114-T01](#f-114-t01), [F-115-T01](#f-115-t01) | 🤖 | — | — |
+
+💻 **→** Next: F-116-T01 — Copy the changed files from v14.13.0, reconcile the adapted ones and move the stamp (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | 🦺 Harness 14.13.0 is out: a safer lander and sweep, claims recovered before they expire, records-only PRs that skip the heavy CI steps. Grover is on 14.9.0. |
+| **Reproduce** | npm run check:freshness lists the template files changed since v14.9.0. |
+| **Check** | check-harness --strict matches v14.13.0: every copied file byte-identical with the tag, adapted files carry the template diff with every project line kept; checks and CI green. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-116-t01"></a>F-116-T01 — Copy the changed files from v14.13.0, reconcile the adapted ones and move the stamp | — | 0 h | 1 h | Implemented; verification pending | — | [F-114-T01](#f-114-t01), [F-115-T01](#f-115-t01) | maintenance | [PR #215](https://github.com/voidbrain/Grover/pull/215) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-116.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-116-T01: [PR #215](https://github.com/voidbrain/Grover/pull/215) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
 ### <a id="b-044"></a>[🐞 B-044](#top)
 
 **Dropped events of an agent can flood the fault list**
@@ -634,9 +675,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | `project-harness:F-164-T01` | — | ⏳ | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | [F-116-T01](#f-116-t01), `project-harness:F-164-T01` | — | 🤖 | — | — |
 
-💻 **→** Next: F-114-T01 — A PR that changes only records skips the heavy CI steps (Planned).
+💻 **→** Next: F-114-T01 — A PR that changes only records skips the heavy CI steps (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -648,7 +689,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-114-t01"></a>F-114-T01 — A PR that changes only records skips the heavy CI steps | — | 0 h | 1 h | Planned | `project-harness:F-164-T01` | — | maintenance | [PR #212](https://github.com/voidbrain/Grover/pull/212) recorded |
+| 🟢 Small | <a id="f-114-t01"></a>F-114-T01 — A PR that changes only records skips the heavy CI steps | — | 0 h | 1 h | Implemented; verification pending | `project-harness:F-164-T01`, [F-116-T01](#f-116-t01) | — | maintenance | [PR #212](https://github.com/voidbrain/Grover/pull/212) recorded; [PR #215](https://github.com/voidbrain/Grover/pull/215) recorded |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | | | |
 
 <details>
@@ -658,7 +699,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-114-T01: [PR #212](https://github.com/voidbrain/Grover/pull/212) recorded. — |
+| PR / evidence | Steps: F-114-T01: [PR #212](https://github.com/voidbrain/Grover/pull/212) recorded; [PR #215](https://github.com/voidbrain/Grover/pull/215) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
@@ -850,9 +891,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 2 h | [F-116-T01](#f-116-t01), `project-harness:F-165-T01` | — | 🤖 | — | — |
 
-💻 **→** Next: F-115-T01 — ci.yml skips a main run whose exact tree already passed in full (failing test first) (Planned).
+💻 **→** Next: F-115-T01 — ci.yml skips a main run whose exact tree already passed in full (failing test first) (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -862,10 +903,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-115-t01"></a>F-115-T01 — ci.yml skips a main run whose exact tree already passed in full (failing test first) | — | 0 h | 2 h | Planned | maintenance | [PR #214](https://github.com/voidbrain/Grover/pull/214) recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-115-t01"></a>F-115-T01 — ci.yml skips a main run whose exact tree already passed in full (failing test first) | — | 0 h | 2 h | Implemented; verification pending | `project-harness:F-165-T01`, [F-116-T01](#f-116-t01) | — | maintenance | [PR #214](https://github.com/voidbrain/Grover/pull/214) recorded; [PR #215](https://github.com/voidbrain/Grover/pull/215) recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -874,7 +915,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-115-T01: [PR #214](https://github.com/voidbrain/Grover/pull/214) recorded. — |
+| PR / evidence | Steps: F-115-T01: [PR #214](https://github.com/voidbrain/Grover/pull/214) recorded; [PR #215](https://github.com/voidbrain/Grover/pull/215) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
