@@ -56,6 +56,8 @@ export interface SwitchTimer {
 }
 /** How long after an agent stopped having an actuator its "off" still counts (B-042). */
 export const LATE_EVENT_MS = 10 * 60_000;
+/** How far ahead of the hub's clock such an "off" may be dated: two clocks never agree to the millisecond. */
+const CLOCK_AHEAD_MS = 5000;
 const bool = (v: unknown) => v === 1 || v === 1n;
 const json = (v: unknown) => JSON.parse(String(v));
 const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
@@ -762,12 +764,12 @@ export class Store {
   /**
    * Whether an actuation of an actuator the agent had until `endedAt` still counts (B-042): only an "off" that closes
    * the actuator's latest stored actuation, an "on" stored from this agent, and arrives at most `LATE_EVENT_MS` after
-   * the end. The agent's time alone proves nothing: it could date a new event back. It is never ahead of the hub's
-   * clock either, or the "off" would hide what the new owner does next (`actuatorOn`).
+   * the end. The agent's time alone proves nothing: it could date a new event back. Nor may it be more than
+   * `CLOCK_AHEAD_MS` ahead of the hub's clock, or the "off" would hide what the new owner does next (`actuatorOn`).
    */
   closesOwnOn(agentId: string, a: Actuation, endedAt: number): boolean {
     const now = Date.now();
-    if (a.state !== 'off' || a.at > now || now > endedAt + LATE_EVENT_MS) return false;
+    if (a.state !== 'off' || a.at > now + CLOCK_AHEAD_MS || now > endedAt + LATE_EVENT_MS) return false;
     const last = this.db
       .prepare('SELECT state, at, agent_id FROM actuations WHERE actuator_id = ? ORDER BY at DESC, id DESC LIMIT 1')
       .get(a.actuatorId) as Row | undefined;

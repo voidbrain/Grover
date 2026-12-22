@@ -3,7 +3,7 @@
   "id": "B-043",
   "kind": "bug",
   "title": "An agent that loses its tent gets no new config: its outputs keep running and Stop all cannot reach them",
-  "priority": "P2",
+  "priority": "P1",
   "opened": "2026-12-22",
   "reviewed": "2026-12-22"
 }
