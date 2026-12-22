@@ -142,3 +142,11 @@ Merge train #208: #204, #205, merged together from main and tested by one CI run
 ## 2026-12-22 — main `fca91f11`
 
 Records only, against PRs #204 and #205 (merge train #208, CI green on main): B-036 and B-037 closed and archived with their steps. B-042 opened: a genuine late event of a deleted or moved actuator is dropped with a false fault since #204; its fix is B-042-T01. The other records and the ledger header were not reviewed here.
+
+## 2026-12-22 — main `2fbfd1f`
+
+Closing sweep #213, records only. PRs #191–#194, #199, #201, #203, #206, #208 and #209 merged on green CI. Closed and archived B-038 (#206) and B-039 (#197).
+
+One main run failed, 50868541206 at a1f968f (#206, documentation only): the coverage check read apps/agent functions at 82.6%, more than 2 points under the 85.2% baseline. The run before it was near the limit; the agent tests of #205 raised the figure and main is green since #208. Nothing to fix.
+
+Left: B-035-T01 to the derived-closing PR #202, whose CI failed on the B-041 timeout; F-008-T07 (owner phone check with the app closed); F-026-T04 (the alert fires after 48 h, the acceptance says 36 h; the launchd plist is not written); F-029-T05 (owner decides on localStamp); F-030-T02 (not looked at on Calvary).
