@@ -40,6 +40,9 @@ async function publishAs(agentId: string, events: unknown[]): Promise<void> {
   await client.endAsync();
 }
 
+/** How far ahead of the hub's clock a late off may be dated: the rule in docs/DESIGN.md. */
+const CLOCK_AHEAD_MS = 5000;
+
 const actuation = (actuatorId: string, state: 'on' | 'off', at: number, ranMs: number | null = null) => ({
   type: 'actuation',
   seq: 1,
@@ -314,4 +317,24 @@ test('an actuation stored before migration 16 and replayed after a move is not l
   await publishAs('pi-m', [actuation(fan, 'on', t), actuation('no-such-fan-m', 'off', t)]);
   await until(() => faultsAbout('actuator no-such-fan-m').length === 1, 'the marker event handled');
   assert.deepEqual(faultsAbout(`actuator ${fan}`), []);
+});
+
+test("a late off a little ahead of the hub's clock is kept, one further ahead is refused (B-042, second review of #210)", async () => {
+  const { fan: near } = addTent('late-n', 'pi-n');
+  const { fan: far } = addTent('late-o', 'pi-o');
+  addTent('late-p', 'pi-p');
+  for (const [agentId, fan] of [
+    ['pi-n', near],
+    ['pi-o', far],
+  ] as const) {
+    await fanOn(agentId, fan, Date.now() - 60_000);
+    hub.store.putActuator({ ...hub.store.getActuator(fan), roomId: 'late-p' });
+  }
+
+  await publishAs('pi-o', [actuation(far, 'off', Date.now() + CLOCK_AHEAD_MS + 5000)]);
+  await publishAs('pi-n', [actuation(near, 'off', Date.now() + CLOCK_AHEAD_MS - 1000)]);
+  await until(() => !hub.store.actuatorOn(near), 'the off a little ahead stored');
+  assert.deepEqual(faultsAbout(`actuator ${near}`), []);
+  assert.equal(hub.store.actuatorOn(far), true);
+  assert.match(faultsAbout(`actuator ${far}`)[0]!.message, /^late actuation event dropped: /);
 });
