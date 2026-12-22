@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 1 |
+| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 3 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 18 | 8 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 6 | 8 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 5 | 15 |
@@ -2248,6 +2248,80 @@ nerv chat "quali genetiche ho?"
 | Decisions | — |
 | Opened | 2026-12-20 |
 | Verification | Pending |
+| Reviewed | 2026-12-20 |
+
+</details>
+
+---
+
+## Closed 2026-12-22
+
+### B-036
+
+**An agent can store readings and actuations for another agent's probes and actuators, or unknown ones**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #204 merged 2026-12-21 in merge train #208, all checks green on its head d5601759 and CI green on main fca91f11. Test: apps/hub/test/event-ownership.test.ts, committed first and failing without the fix (59a55f9b); docs/security/threats.md ASI07 cites it. Review: fresh context, APPROVE on d9e38809 (comment on #204); after it only a merge from main and an agent test file were added. Follow-up: a genuine late event of a deleted or moved actuator is dropped too, B-042.
+
+| | |
+|---|---|
+| **Issue** | The broker limits each agent to its own topics, but AgentLink.handle (apps/hub/src/agents.ts:248-262) trusts every id inside an event payload: Store.acceptReading (store.ts:740-744) stores a reading for any probe id (an unknown probe passes because r is undefined; readings has no foreign key, db.ts), and addActuation is unchecked too. A reading for another room's probe also raises or clears that probe's threshold alert. docs/security/threats.md ASI07 covers topics only. Found by the 2026-12-20 full audit (code read). |
+| **Reproduce** | In the style of apps/hub/test/e2e.test.ts: register pi-1 and pi-2, give pi-1 a probe; pi-2 publishes a reading for the pi-1 probe and one for an unknown probe on its own events topic: both are stored |
+| **Check** | A failing test committed first: a reading, actuation or feed event whose probe, actuator or feed does not belong to a room of the publishing agent is dropped (and logged as a fault), an unknown id too; threats.md ASI07 cites the test; npm test and CI pass |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #204 merged 2026-12-21 in merge train #208, all checks green on its head d5601759 and CI green on main fca91f11. Test: apps/hub/test/event-ownership.test.ts, committed first and failing without the fix (59a55f9b); docs/security/threats.md ASI07 cites it. Review: fresh context, APPROVE on d9e38809 (comment on #204); after it only a merge from main and an agent test file were added. Follow-up: a genuine late event of a deleted or moved actuator is dropped too, B-042. 2026-12-20: opened; first step B-036-T01. 2026-12-21: B-036-T01 implemented (PR #204): the hub stores a reading, actuation or feed event only when its id is in a room of the publishing agent (`Store.agentOwns`, a join on `rooms.agent_id`); anything else is dropped and logged as a fault of that agent. Test: apps/hub/test/event-ownership.test.ts (real broker, raw MQTT clients, no agent program).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-20 |
+| Verification | 2026-12-21 · Unit/integration · Passed · event-ownership.test.ts and CI on #204 and on main after #208 |
+| Reviewed | 2026-12-20 |
+
+</details>
+
+---
+
+### B-037
+
+**The tools tests in tools/test never run in CI**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #205 merged 2026-12-21 in merge train #208, all checks green on its head aefb8f25 and CI green on main fca91f11. Test: the CI step "Tools tests (tools/test)" in .github/workflows/ci.yml, shown failing on a deliberately broken fixture (f2b267ff, CI run 50856572107), then the fixture restored. Review: fresh context, APPROVE on 2c07e51c (comment on #205); after it only a merge from main and an agent test file were added.
+
+| | |
+|---|---|
+| **Issue** | npm test includes tools/test/*.test.mjs (check-threat-map, client-english, dependency-audit, dev), but CI runs test:coverage (.github/workflows/ci.yml:138), whose file list leaves tools/test out, and no workflow runs npm test; the client-english guard (STYLE-GUIDE) and the threat-map checker's tests can break on main unseen. Found by the 2026-12-20 full audit. |
+| **Reproduce** | grep -n 'tools/test' .github/workflows/*.yml package.json: only the test script names it; test:coverage does not |
+| **Check** | CI runs tools/test/*.test.mjs on every PR (a step or the coverage file list), shown failing once on a broken fixture in the PR; ci.yml is an adapted harness file, changed for this project only; CI passes |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #205 merged 2026-12-21 in merge train #208, all checks green on its head aefb8f25 and CI green on main fca91f11. Test: the CI step "Tools tests (tools/test)" in .github/workflows/ci.yml, shown failing on a deliberately broken fixture (f2b267ff, CI run 50856572107), then the fixture restored. Review: fresh context, APPROVE on 2c07e51c (comment on #205); after it only a merge from main and an agent test file were added. 2026-12-20: opened; first step B-037-T01. 2026-12-21: B-037-T01 implemented (PR #205): CI runs tools/test/*.test.mjs in its own step after the backend tests; a deliberately broken fixture made that step fail in CI run 50856572107, then the fixture was restored. The first run of that PR also showed a one-off timeout in the e2e test "MCP: a run started over MCP is logged with source mcp" (passed on rerun).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-20 |
+| Verification | 2026-12-21 · Unit/integration · Passed · CI on #205 and on main after #208 |
 | Reviewed | 2026-12-20 |
 
 </details>
