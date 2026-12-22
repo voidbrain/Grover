@@ -3,7 +3,7 @@
 Current work ledger, reviewed 21 December 2026 against main `6299a47`. Reconcile #193: PRs #185–#190 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 35.75 h agent + 12 h owner across 48 open steps of 17 features and 9 other records. Generated from the task files.
+**Remaining effort:** 35.75 h agent + 12 h owner across 47 open steps of 17 features and 8 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -538,47 +538,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="b-037"></a>[🐞 B-037](#top)
-
-**The tools tests in tools/test never run in CI**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-037-T01 — Run tools/test/&#42;.test.mjs in CI (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | npm test includes tools/test/*.test.mjs (check-threat-map, client-english, dependency-audit, dev), but CI runs test:coverage (.github/workflows/ci.yml:138), whose file list leaves tools/test out, and no workflow runs npm test; the client-english guard (STYLE-GUIDE) and the threat-map checker's tests can break on main unseen. Found by the 2026-12-20 full audit. |
-| **Reproduce** | grep -n 'tools/test' .github/workflows/*.yml package.json: only the test script names it; test:coverage does not |
-| **Check** | CI runs tools/test/*.test.mjs on every PR (a step or the coverage file list), shown failing once on a broken fixture in the PR; ci.yml is an adapted harness file, changed for this project only; CI passes |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-037-t01"></a>B-037-T01 — Run tools/test/&#42;.test.mjs in CI | — | 0 h | 0.5 h | Implemented; verification pending | maintenance | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #203](https://github.com/voidbrain/Grover/pull/203) set ready; [PR #205](https://github.com/voidbrain/Grover/pull/205) fix |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-037.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-037-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #203](https://github.com/voidbrain/Grover/pull/203) set ready; [PR #205](https://github.com/voidbrain/Grover/pull/205) fix. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-20 |
-| Verification | Pending |
-| Reviewed | 2026-12-20 |
-
-</details>
-
----
-
 ### <a id="b-038"></a>[🐞 B-038](#top)
 
 **DESIGN's HTTP API table misses the timed switch: DELETE /api/actuators/<id>/timer and durationMinutes**
@@ -669,47 +628,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="b-036"></a>[🐞 B-036](#top)
-
-**An agent can store readings and actuations for another agent's probes and actuators, or unknown ones**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-036-T01 — Failing test first, then check event payload ids against the publishing agent's rooms (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | The broker limits each agent to its own topics, but AgentLink.handle (apps/hub/src/agents.ts:248-262) trusts every id inside an event payload: Store.acceptReading (store.ts:740-744) stores a reading for any probe id (an unknown probe passes because r is undefined; readings has no foreign key, db.ts), and addActuation is unchecked too. A reading for another room's probe also raises or clears that probe's threshold alert. docs/security/threats.md ASI07 covers topics only. Found by the 2026-12-20 full audit (code read). |
-| **Reproduce** | In the style of apps/hub/test/e2e.test.ts: register pi-1 and pi-2, give pi-1 a probe; pi-2 publishes a reading for the pi-1 probe and one for an unknown probe on its own events topic: both are stored |
-| **Check** | A failing test committed first: a reading, actuation or feed event whose probe, actuator or feed does not belong to a room of the publishing agent is dropped (and logged as a fault), an unknown id too; threats.md ASI07 cites the test; npm test and CI pass |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-036-t01"></a>B-036-T01 — Failing test first, then check event payload ids against the publishing agent's rooms | — | 0 h | 1.5 h | Implemented; verification pending | maintenance | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #203](https://github.com/voidbrain/Grover/pull/203) set ready; [PR #204](https://github.com/voidbrain/Grover/pull/204) fix |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-036.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-036-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #203](https://github.com/voidbrain/Grover/pull/203) set ready; [PR #204](https://github.com/voidbrain/Grover/pull/204) fix. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-20 |
-| Verification | Pending |
-| Reviewed | 2026-12-20 |
-
-</details>
-
----
-
 ### <a id="b-040"></a>[🐞 B-040](#top)
 
 **The dashboard cannot set a timed switch, though the owner chose dashboard and NERV**
@@ -787,6 +705,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-21 |
 | Verification | Pending |
 | Reviewed | 2026-12-21 |
+
+</details>
+
+---
+
+### <a id="b-042"></a>[🐞 B-042](#top)
+
+**A genuine late agent event is dropped with a false fault after its actuator was deleted or moved**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-042-T01 — Failing tests first, then judge an event's ownership at its time from ownership the hub recorded (Ready).
+
+| | |
+|---|---|
+| **Issue** | Since B-036 (#204) AgentLink.handle (apps/hub/src/agents.ts) checks an event's id with Store.agentOwns, which reads who owns it now, not who owned it when the event happened. So a legitimate actuation that reaches the hub after its actuator was deleted or moved to another room is not stored, and a false fault "actuation event dropped: not in a room of this agent" is logged for that agent. Readings and feed events go through the same check (code read, not run). Hardware switching is not affected: the agent still switches the actuator off; only the hub's history and fault list are wrong. An agent with several rooms cannot occur (rooms.agent_id is UNIQUE). |
+| **Reproduce** | Seen 2026-12-22 on a throwaway copy of main fca91f11 with mock drivers. (1) Real hub and mock agent: with the fan of grow-1 on, DELETE /api/actuators/fan; the agent switches it off as it applies the new config, that off is dropped and the false fault appears. (2) Move an actuator to a room without this agent, then publish on the agent's events topic, as raw MQTT standing in for an outbox replay, an off dated before the move: dropped, same false fault. |
+| **Check** | Both cases are failing tests committed first, then pass: the genuine late event is stored once and no fault is logged. Ownership is judged at the time of the event from ownership the hub recorded itself, with an end time, never from a time or claim the agent sends alone: a former owner's back-dated new event is still refused as a fault (tested), and late events count only for a limited time after ownership ended (tested). Foreign and unknown ids stay dropped (event-ownership.test.ts unchanged). Any schema change is a new additive migration with a test. No safety-layer limit changes. npm test and CI pass |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-042-t01"></a>B-042-T01 — Failing tests first, then judge an event's ownership at its time from ownership the hub recorded | — | 0 h | 2 h | Ready | maintenance | [PR #209](https://github.com/voidbrain/Grover/pull/209) recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-042.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-042-T01: [PR #209](https://github.com/voidbrain/Grover/pull/209) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
 
 </details>
 

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "B-042-T01",
+  "parent": "B-042",
+  "title": "Failing tests first, then judge an event's ownership at its time from ownership the hub recorded",
+  "goal": "Failing tests first, then judge an event's ownership at its time from ownership the hub recorded",
+  "status": "ready",
+  "acceptance": [
+    "Both cases are failing tests committed first, then pass: the genuine late event is stored once and no fault is logged. Ownership is judged at the time of the event from ownership the hub recorded itself, with an end time, never from a time or claim the agent sends alone: a former owner's back-dated new event is still refused as a fault (tested), and late events count only for a limited time after ownership ended (tested). Foreign and unknown ids stay dropped (event-ownership.test.ts unchanged). Any schema change is a new additive migration with a test. No safety-layer limit changes. npm test and CI pass",
+    "2026-12-22, ready: no dependsOn, no owner question or device check; hub-only change tested with mock agents, no other repository involved. If it grows beyond about 2 h, stop and give the coordinator the options."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 209,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}
