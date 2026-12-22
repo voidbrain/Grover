@@ -3,7 +3,7 @@
 Current work ledger, reviewed 21 December 2026 against main `6299a47`. Reconcile #193: PRs #185–#190 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 35.75 h agent + 12 h owner across 47 open steps of 17 features and 8 other records. Generated from the task files.
+**Remaining effort:** 39.75 h agent + 12 h owner across 49 open steps of 17 features and 10 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -151,6 +151,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-24 |
 | Verification | Pending |
 | Reviewed | 2026-11-24 |
+
+</details>
+
+---
+
+### <a id="b-043"></a>[🐞 B-043](#top)
+
+**An agent that loses its tent gets no new config: its outputs keep running and Stop all cannot reach them**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔺 P1 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-043-T01 — Failing test first, then tell an agent that lost its tent to switch everything off and run nothing (Planned).
+
+| | |
+|---|---|
+| **Issue** | When a tent is given to another agent or to none, AgentLink.buildConfig (apps/hub/src/agents.ts) returns null for the agent that had it and publishConfig sends nothing. That agent keeps its old config, on disk too, and goes on running it: an output that was on stays on, its schedules keep switching the tent's lights, fans and loops, also after a restart. Its scheduled pump runs continue too (agent.ts, runTick), so a pump wired to both Pis could run twice, once for each agent: the run cap and one-pump-at-a-time hold per agent, not across two. Commands, Stop all included, go to the tent's current agent, so the hub has no way to switch the old agent's outputs off while it has no tent. The agent's own limits still hold (run caps, one pump at a time, watchdog), but lights, fans and loops have no run cap. The dashboard still calls its config current. Because it never switches off, the late off B-042 stores may never come. Deleting an agent revokes its token, so it cannot be reached either (code read, not run). |
+| **Reproduce** | Seen 2026-12-22 on mock drivers (real hub, mock agent pi-1, branch of #210): switch the fan of grow-1 on, PUT /api/rooms/grow-1 with agentId pi-2. 1.5 s later pi-1 still has its 16 actuators and the fan on, and its view says configCurrent true with no room; POST /api/rooms/grow-1/stop answers 503 "agent pi-2 is offline" and pi-1's fan stays on; after a restart of pi-1 the fan is on again from its cached config. Not checked on a real Pi. |
+| **Check** | A failing test committed first (real hub, mock agent): an online agent that loses its tent switches everything off and runs no schedule, also after a restart; one that was offline does so when it reconnects; giving a tent back restores its config. What a deleted agent does is decided and stated in DESIGN (its token is revoked, so it must be told before that). The dashboard does not call the config of an agent without a tent current. No safety-layer limit is loosened; a protocol change bumps PROTOCOL_VERSION. npm test and CI pass |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-043-t01"></a>B-043-T01 — Failing test first, then tell an agent that lost its tent to switch everything off and run nothing | — | 0 h | 3 h | Planned | hardware | [PR #210](https://github.com/voidbrain/Grover/pull/210) opened |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-043.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-043-T01: [PR #210](https://github.com/voidbrain/Grover/pull/210) opened. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
 
 </details>
 
@@ -579,6 +620,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="b-044"></a>[🐞 B-044](#top)
+
+**Dropped events of an agent can flood the fault list**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-044-T01 — Failing test first, then bound the faults logged for dropped events (Planned).
+
+| | |
+|---|---|
+| **Issue** | Each reading, actuation or feed event the hub drops because its id is not, or no longer, in a room of the agent becomes a fault of its own (AgentLink.handle; faults are unique by agent, time and subject). An agent that lost its tent keeps reading its probes (B-043), so every reading adds a fault, and a misbehaving agent can add as many as it likes. GET /api/faults returns the newest 200, so real faults drop out of view, and faults are kept for good. Found by the review of #210 and reproduced by its second review. |
+| **Reproduce** | Register an agent, take its tent away and publish 300 readings of its old probe with different times on its events topic: 300 faults, 200 listed, and an earlier real fault is no longer in GET /api/faults (reproduced 2026-12-22 in the second review of #210) |
+| **Check** | A failing test committed first: repeated dropped events of one agent about one subject add a bounded number of faults, the first one is still logged with its reason, and an earlier real fault stays in GET /api/faults; the agent's own reported faults are not limited; B-036's and B-042's tests pass unchanged; npm test and CI pass |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-044-t01"></a>B-044-T01 — Failing test first, then bound the faults logged for dropped events | — | 0 h | 1 h | Planned | maintenance | [PR #210](https://github.com/voidbrain/Grover/pull/210) opened |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-044.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-044-T01: [PR #210](https://github.com/voidbrain/Grover/pull/210) opened. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
 ### <a id="f-030"></a>[✨ F-030](#top)
 
 **Probe page readings chart with 🧱 bricks `bx-line-chart`**
@@ -716,13 +798,13 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-042-T01 — Failing tests first, then judge an event's ownership at its time from ownership the hub recorded (Ready).
+💻 **→** Next: B-042-T01 — Failing tests first, then judge an event's ownership at its time from ownership the hub recorded (Implemented; verification pending).
 
 | | |
 |---|---|
-| **Issue** | Since B-036 (#204) AgentLink.handle (apps/hub/src/agents.ts) checks an event's id with Store.agentOwns, which reads who owns it now, not who owned it when the event happened. So a legitimate actuation that reaches the hub after its actuator was deleted or moved to another room is not stored, and a false fault "actuation event dropped: not in a room of this agent" is logged for that agent. Readings and feed events go through the same check (code read, not run). Hardware switching is not affected: the agent still switches the actuator off; only the hub's history and fault list are wrong. An agent with several rooms cannot occur (rooms.agent_id is UNIQUE). |
+| **Issue** | Since B-036 (#204) AgentLink.handle (apps/hub/src/agents.ts) checks an event's id with Store.agentOwns, which reads who owns it now, not who owned it when the event happened. So a legitimate actuation that reaches the hub after its actuator was deleted or moved to another room is not stored, and a false fault "actuation event dropped: not in a room of this agent" is logged for that agent. Readings and feed events go through the same check (code read, not run). The agent still switches the actuator off, but the stored history is also the state a timed switch goes back to (`Store.actuatorOn`, commands.ts), so a wrong or missing off can later switch a device wrongly. An agent with several rooms cannot occur (rooms.agent_id is UNIQUE). |
 | **Reproduce** | Seen 2026-12-22 on a throwaway copy of main fca91f11 with mock drivers. (1) Real hub and mock agent: with the fan of grow-1 on, DELETE /api/actuators/fan; the agent switches it off as it applies the new config, that off is dropped and the false fault appears. (2) Move an actuator to a room without this agent, then publish on the agent's events topic, as raw MQTT standing in for an outbox replay, an off dated before the move: dropped, same false fault. |
 | **Check** | Both cases are failing tests committed first, then pass: the genuine late event is stored once and no fault is logged. Ownership is judged at the time of the event from ownership the hub recorded itself, with an end time, never from a time or claim the agent sends alone: a former owner's back-dated new event is still refused as a fault (tested), and late events count only for a limited time after ownership ended (tested). Foreign and unknown ids stay dropped (event-ownership.test.ts unchanged). Any schema change is a new additive migration with a test. No safety-layer limit changes. npm test and CI pass |
 
@@ -730,7 +812,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-042-t01"></a>B-042-T01 — Failing tests first, then judge an event's ownership at its time from ownership the hub recorded | — | 0 h | 2 h | Ready | maintenance | [PR #209](https://github.com/voidbrain/Grover/pull/209) recorded |
+| 🟡 Medium | <a id="b-042-t01"></a>B-042-T01 — Failing tests first, then judge an event's ownership at its time from ownership the hub recorded | — | 0 h | 2 h | Implemented; verification pending | maintenance | [PR #209](https://github.com/voidbrain/Grover/pull/209) recorded; [PR #210](https://github.com/voidbrain/Grover/pull/210) recorded |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>
@@ -740,7 +822,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-042-T01: [PR #209](https://github.com/voidbrain/Grover/pull/209) recorded. — |
+| PR / evidence | Steps: B-042-T01: [PR #209](https://github.com/voidbrain/Grover/pull/209) recorded; [PR #210](https://github.com/voidbrain/Grover/pull/210) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
