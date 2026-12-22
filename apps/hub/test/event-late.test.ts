@@ -10,6 +10,7 @@ import { MockDrivers } from '../../agent/src/drivers/mock.ts';
 import { loadConfig } from '../src/config.ts';
 import { startHub, type RunningHub } from '../src/hub.ts';
 import { seedDemo } from '../src/seed.ts';
+import { LATE_EVENT_MS } from '../src/store.ts';
 
 // B-042: an actuator can be deleted or moved while it is on. The agent's "off" then reaches the hub when the actuator
 // is no longer in its room: the hub stores it when it closes an "on" it stored from that agent, and logs any other late
@@ -170,4 +171,95 @@ test("a former owner's off closes neither its successor's on nor one before its 
   await until(() => faultsAbout(`actuator ${fan}`).length === 2, "the former owner's off logged");
   assert.equal(hub.store.actuatorOn(fan), true);
   assert.deepEqual(states(fan), ['on', 'on']);
+});
+
+test('a late off counts for ten minutes after the hub recorded the end, by the hub clock and by its own time (B-042)', async () => {
+  const end = (id: string, at: number) =>
+    hub.store.db.prepare("UPDATE past_ownership SET ended_at = ? WHERE kind = 'actuators' AND id = ?").run(at, id);
+  const { fan: old } = addTent('late-f', 'pi-f');
+  const { fan: ahead } = addTent('late-g', 'pi-g');
+  const t = Date.now() - 3_600_000;
+  await fanOn('pi-f', old, t);
+  await fanOn('pi-g', ahead, t);
+  hub.store.deleteEntity('actuators', old);
+  hub.store.deleteEntity('actuators', ahead);
+  end(old, Date.now() - LATE_EVENT_MS - 1000);
+
+  await publishAs('pi-f', [actuation(old, 'off', t + 1000)]); // dated back into its time, but it came too late
+  await publishAs('pi-g', [actuation(ahead, 'off', Date.now() + LATE_EVENT_MS + 60_000)]);
+  await until(() => faultsAbout(`actuator ${ahead}`).length === 1, 'the off dated ahead logged');
+  assert.equal(faultsAbout(`actuator ${old}`).length, 1);
+  assert.deepEqual([states(old), states(ahead)], [['on'], ['on']]);
+
+  end(old, Date.now() - LATE_EVENT_MS + 60_000);
+  await publishAs('pi-f', [actuation(old, 'off', t + 2000)]);
+  await until(() => !hub.store.actuatorOn(old), 'the off inside the ten minutes stored');
+});
+
+test('every way an agent stops having a probe or actuator is recorded, for the agent that had it (B-042)', async () => {
+  const s = hub.store;
+  const ended = (agentId: string, t: { fan: string; probe: string }) => [
+    s.ownershipEnded(agentId, 'actuators', t.fan) !== null,
+    s.ownershipEnded(agentId, 'probes', t.probe) !== null,
+  ];
+  const kept = addTent('own-kept', 'pi-kept');
+  s.putRoom({ ...s.getRoom('own-kept'), name: 'Renamed' });
+  s.putActuator({ ...s.getActuator(kept.fan), name: 'Renamed' });
+  assert.deepEqual(ended('pi-kept', kept), [false, false], 'a save that moves nothing ends nothing');
+
+  const room = addTent('own-room', 'pi-room');
+  s.deleteEntity('rooms', 'own-room');
+  assert.deepEqual(ended('pi-room', room), [true, true], 'its tent deleted');
+
+  const agent = addTent('own-agent', 'pi-agent');
+  s.issueAgentToken('pi-agent');
+  s.deleteAgent('pi-agent');
+  assert.deepEqual(ended('pi-agent', agent), [true, true], 'the agent deleted');
+
+  const swap = addTent('own-swap', 'pi-swap');
+  s.putRoom({ ...s.getRoom('own-swap'), agentId: 'pi-next' });
+  assert.deepEqual(ended('pi-swap', swap), [true, true], 'its tent given to another agent');
+  assert.deepEqual(ended('pi-next', swap), [false, false]);
+
+  const gone = addTent('own-gone', 'pi-gone');
+  s.putProbe({ ...s.getProbe(gone.probe), roomId: 'own-kept' });
+  s.deleteEntity('actuators', gone.fan);
+  assert.deepEqual(ended('pi-gone', gone), [true, true], 'probe moved, actuator deleted');
+
+  const pot = addTent('own-pot', 'pi-pot');
+  s.putPot({ ...s.listPots('grow-1')[0]!, id: 'own-pot-1', roomId: 'own-pot' });
+  s.putActuator({ ...s.getActuator(pot.fan), potId: 'own-pot-1' });
+  s.putProbe({ ...s.getProbe(pot.probe), potId: 'own-pot-1' });
+  s.deleteEntity('pots', 'own-pot-1');
+  assert.deepEqual(ended('pi-pot', pot), [true, true], 'its pot deleted');
+});
+
+test('a feed event of an agent that lost the tent is logged as late and changes nothing (B-042)', async () => {
+  addTent('late-h', 'pi-h');
+  hub.store.addFeed({
+    feedId: 'feed-b042',
+    roomId: 'late-h',
+    potId: 'pot-x',
+    source: 'manual',
+    state: 'planned',
+    message: 'planned',
+    requestedAt: Date.now(),
+    finishedAt: null,
+    batchLiters: null,
+    ml: null,
+    ecBefore: null,
+    phBefore: null,
+    ecAfter: null,
+    phAfter: null,
+    potLitersBefore: null,
+    expectedEc: null,
+    expectedPh: null,
+  });
+  hub.store.putRoom({ ...hub.store.getRoom('late-h'), agentId: null });
+  await publishAs('pi-h', [
+    { type: 'feed', seq: 1, at: Date.now(), feedId: 'feed-b042', potId: 'pot-x', state: 'done', message: 'done' },
+  ]);
+  await until(() => faultsAbout('feed feed-b042').length === 1, 'the late feed event logged');
+  assert.match(faultsAbout('feed feed-b042')[0]!.message, /^late feed event dropped: /);
+  assert.equal(hub.store.getFeed('feed-b042')?.state, 'planned');
 });

@@ -54,6 +54,8 @@ export interface SwitchTimer {
   closedAt: number | null;
   outcome: string | null;
 }
+/** How long after an agent stopped having an actuator its "off" still counts (B-042). */
+export const LATE_EVENT_MS = 10 * 60_000;
 const bool = (v: unknown) => v === 1 || v === 1n;
 const json = (v: unknown) => JSON.parse(String(v));
 const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
@@ -741,6 +743,43 @@ export class Store {
         .get(id, agentId) !== undefined
     );
   }
+  /** When the agent last stopped having the probe, actuator or feed's tent, as the hub recorded it; null if it never had it. */
+  ownershipEnded(agentId: string, table: 'probes' | 'actuators' | 'feeds', id: string): number | null {
+    const r = (
+      table === 'feeds'
+        ? this.db
+            .prepare(
+              `SELECT MAX(p.ended_at) AS ended_at FROM past_ownership p JOIN feeds f ON f.room_id = p.id
+               WHERE p.kind = 'rooms' AND f.id = ? AND p.agent_id = ?`,
+            )
+            .get(id, agentId)
+        : this.db
+            .prepare('SELECT MAX(ended_at) AS ended_at FROM past_ownership WHERE kind = ? AND id = ? AND agent_id = ?')
+            .get(table, id, agentId)
+    ) as Row;
+    return r['ended_at'] == null ? null : Number(r['ended_at']);
+  }
+  /**
+   * Whether an actuation of an actuator the agent had until `endedAt` still counts (B-042): only an "off" that closes
+   * the actuator's latest stored actuation, an "on" stored from this agent, both now and by its own time at most
+   * `LATE_EVENT_MS` after the end. The agent's time alone proves nothing: it could date a new event back.
+   */
+  closesOwnOn(agentId: string, a: Actuation, endedAt: number): boolean {
+    const until = endedAt + LATE_EVENT_MS;
+    if (a.state !== 'off' || a.at > until || Date.now() > until) return false;
+    const last = this.db
+      .prepare('SELECT state, at, agent_id FROM actuations WHERE actuator_id = ? ORDER BY at DESC, id DESC LIMIT 1')
+      .get(a.actuatorId) as Row | undefined;
+    return last?.['state'] === 'on' && last['agent_id'] === agentId && a.at >= Number(last['at']);
+  }
+  /** Whether this very actuation is already stored from the agent: a replay, not a new event. */
+  hasActuation(agentId: string, a: Actuation): boolean {
+    return (
+      this.db
+        .prepare('SELECT 1 FROM actuations WHERE actuator_id = ? AND at = ? AND state = ? AND agent_id = ?')
+        .get(a.actuatorId, a.at, a.state, agentId) !== undefined
+    );
+  }
   /**
    * Stores a reading the agent made with calibration `calibratedAt` (null: none) only if that is the probe's current
    * calibration: a reading made before the agent had a new calibration (or after it was removed) is in other units.
@@ -830,14 +869,14 @@ export class Store {
       Row | undefined;
     return r ? { probeId, at: Number(r['at']), value: Number(r['value']) } : null;
   }
-  /** Idempotent: a replayed actuation returns false. */
-  addActuation(input: unknown): boolean {
+  /** Idempotent: a replayed actuation returns false. `agentId`: the agent that reported it. */
+  addActuation(input: unknown, agentId: string | null = null): boolean {
     const a = Actuation.parse(input);
     const res = this.db
       .prepare(
-        'INSERT OR IGNORE INTO actuations (actuator_id, state, at, ran_ms, source, command_id) VALUES (?, ?, ?, ?, ?, ?)',
+        'INSERT OR IGNORE INTO actuations (actuator_id, state, at, ran_ms, source, command_id, agent_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
       )
-      .run(a.actuatorId, a.state, a.at, a.ranMs, a.source, a.commandId);
+      .run(a.actuatorId, a.state, a.at, a.ranMs, a.source, a.commandId, agentId);
     return Number(res.changes) > 0;
   }
   actuations(since: number, actuatorId?: string, limit = 500): Actuation[] {
