@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { createServer, type Server } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -252,7 +252,7 @@ test('a refused key: the agent keeps running and trying for 10 minutes, then swi
   hub.store.issueAgentToken('pi-1');
   hub.agents.disconnect('pi-1');
   await until(() => warning() === 'alert.agentRefused', 'the first refusal', 8000);
-  await until(() => agent['refusedSince'] !== null, 'the agent took the refusal'); // before its clock moves
+  await until(() => agent['refusedAt'] !== null, 'the agent took the refusal'); // before its clock moves
   clock.mono = 9 * MINUTE;
   await new Promise((r) => setTimeout(r, 6000)); // at least one more refusal
   assert.ok(agent.state.active.includes('fan'), 'still running');
@@ -271,7 +271,7 @@ test('one good answer resets the 10 minutes', async () => {
   const setKey = (k: typeof good) => hub.store.db.prepare("UPDATE agents SET token_hash = ? WHERE id = 'pi-1'").run(k);
   hub.agents.disconnect('pi-1');
   await until(() => warning() === 'alert.agentRefused', 'the first refusal', 8000);
-  await until(() => agent['refusedSince'] !== null, 'the agent took the refusal'); // before its clock moves
+  await until(() => agent['refusedAt'] !== null, 'the agent took the refusal'); // before its clock moves
   clock.mono = 9 * MINUTE;
   setKey(good);
   await until(() => agent.state.connected, 'connected again', 8000);
@@ -538,4 +538,271 @@ test('a tent moved twice: the last agent waits for both earlier ones', async () 
   assert.equal(hub.agents.heldBy('grow-1'), 'pi-1');
   await status(first.client, 'pi-1', configHash(noTentConfig('pi-1')));
   await until(() => hub.agents.heldBy('grow-1') === null, 'both confirmed');
+});
+
+// ── the safety review of #211, and the empty hub (owner, 2026-12-22) ─────────
+
+/** Drivers whose fan refuses to switch off while `relay.broken`. */
+function stickyFan(relay: { broken: boolean }): MockDrivers {
+  class Sticky extends MockDrivers {
+    override async actuator(a: Actuator): Promise<ActuatorDriver> {
+      const d = await super.actuator(a);
+      if (a.id !== 'fan') return d;
+      const set = d.set.bind(d);
+      d.set = async (on) => {
+        if (relay.broken && !on) throw new Error('the relay does not answer');
+        return set(on);
+      };
+      return d;
+    }
+  }
+  return new Sticky();
+}
+
+test('undoing a handover gives the tent back to the agent that ran it', async () => {
+  const relay = { broken: false };
+  const { agent, saved } = await running('pi-1', { drivers: stickyFan(relay) });
+  const idle = await startAgent('pi-2');
+  await until(() => hub.agents.view('pi-2').configCurrent, 'the idle agent confirmed that it has no tent');
+  relay.broken = true;
+  await giveTentTo('pi-2');
+  await until(() => agent.state.config === null, 'the first agent told');
+  await giveTentTo('pi-1');
+  relay.broken = false;
+  await until(() => agent.state.config !== null && agent.state.active.includes('fan'), 'the tent runs again');
+  assert.ok(existsSync(saved));
+  assert.equal(hub.agents.heldBy('grow-1'), null);
+  assert.equal(idle.agent.state.config, null);
+});
+
+test('an agent that already confirmed is not waited for, even if it never answers again', async () => {
+  const first = await rawAgent('pi-1');
+  await status(first.client, 'pi-1', 'old-settings', ['fan']);
+  const second = await rawAgent('pi-2');
+  await status(second.client, 'pi-2', null);
+  await until(() => lastConfig(second, 'pi-2')?.noTent === true, 'the idle agent told');
+  await status(second.client, 'pi-2', configHash(noTentConfig('pi-2')));
+  await until(() => hub.agents.view('pi-2').configCurrent, 'the idle agent confirmed');
+  await giveTentTo('pi-2');
+  assert.equal(hub.agents.heldBy('grow-1'), 'pi-1');
+  await giveTentTo('pi-1');
+  assert.equal(hub.agents.heldBy('grow-1'), null);
+  await until(() => lastConfig(first, 'pi-1')?.roomId === 'grow-1', 'the first agent has its settings');
+});
+
+test('an agent told "no tent" again answers again', async () => {
+  await startAgent('pi-2');
+  await until(() => hub.agents.view('pi-2').configCurrent, 'confirmed');
+  await new Promise((r) => setTimeout(r, 300));
+  let answers = 0;
+  hub.bus.on((ev) => {
+    if (ev.type === 'agent' && ev.agent.agentId === 'pi-2') answers++;
+  });
+  await hub.agents.publishConfig('pi-2');
+  await until(() => answers > 0, 'another answer', 3000);
+});
+
+/** Stops the hub, lets `change` work on its closed database, and starts it again on the same port. */
+async function restartHub(change: () => void = () => {}): Promise<void> {
+  const port = hub.mqttPort;
+  await hub.close();
+  change();
+  hub = await newHub(port);
+  auth = { authorization: `Bearer ${hub.store.issueApiToken('test', 'full')}` };
+}
+const database = () => join(dir, 'hub.sqlite');
+const loseDatabase = () => {
+  for (const end of ['', '-wal', '-shm']) rmSync(database() + end, { force: true });
+};
+/** As restored from a backup made before the agent got its tent: the hub knows the agent, not the link. */
+async function restoreWithoutTheLink(): Promise<void> {
+  hub.store.db.exec('UPDATE rooms SET agent_id = NULL; DELETE FROM released_tents; DELETE FROM past_ownership;');
+  await restartHub();
+}
+
+test('a restored backup without the tent link: the agent runs on with an alert, and is told after 10 minutes', async (t) => {
+  const { agent, saved } = await running();
+  await restoreWithoutTheLink();
+  await until(() => warning() === 'alert.agentNoTent', 'the alert');
+  hub.agents.publishAllConfigs();
+  await new Promise((r) => setTimeout(r, 300));
+  assert.ok(agent.state.active.includes('fan'), 'still running');
+  assert.ok(existsSync(saved));
+
+  const start = Date.now();
+  let ahead = 9 * MINUTE;
+  t.mock.method(Date, 'now', () => start + ahead);
+  hub.agents.publishAllConfigs();
+  await new Promise((r) => setTimeout(r, 300));
+  assert.ok(agent.state.active.includes('fan'), 'still running');
+  ahead = 11 * MINUTE;
+  hub.agents.publishAllConfigs();
+  await until(() => agent.state.config === null && agent.state.active.length === 0, 'everything off');
+  await until(() => warning() === undefined, 'the alert cleared');
+});
+
+test('a restored backup: the agent given its tent again never stops', async () => {
+  const { agent } = await running();
+  await restoreWithoutTheLink();
+  await until(() => warning() === 'alert.agentNoTent', 'the alert');
+  await giveTentTo('pi-1');
+  await until(() => hub.agents.view('pi-1').configCurrent, 'its settings are current');
+  await until(() => warning() === undefined, 'the alert cleared');
+  assert.ok(agent.state.active.includes('fan'), 'still running');
+});
+
+test('a warning the owner dismissed is still a recorded loss: the agent is told as soon as it is back', async () => {
+  const { agent, token } = await running();
+  await agent.stop();
+  await giveTentTo(null);
+  assert.equal((await api('DELETE', '/api/agents/pi-1/warning')).status, 204);
+  const back = await startAgent('pi-1', { token });
+  await until(() => back.agent.state.config === null, 'told');
+  await until(() => hub.agents.view('pi-1').configCurrent, 'confirmed');
+  assert.equal(warning(), undefined);
+});
+
+test('settings for an agent that never connected are not left for it when the tent goes elsewhere', async () => {
+  const token = hub.store.issueAgentToken('pi-2');
+  await giveTentTo('pi-2');
+  await giveTentTo('pi-3');
+  const { agent } = await startAgent('pi-2', { token });
+  await until(() => hub.agents.view('pi-2').configCurrent, 'told that it has no tent');
+  assert.equal(agent.state.config, null);
+});
+
+/** Stands where the hub was: gives each connection the CONNACK code of the moment, or closes it without a word. */
+async function fakeHub() {
+  const fake = { code: 0x87 as number | null, answered: 0, port: 0 };
+  const server = createServer((s) => {
+    s.on('error', () => {});
+    s.once('data', () => {
+      fake.answered++;
+      if (fake.code === null) s.destroy();
+      else s.end(Buffer.from([0x20, 0x02, 0x00, fake.code]));
+    });
+  });
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', () => r()));
+  open.push({ stop: () => new Promise((r) => server.close(r)) });
+  fake.port = (server.address() as { port: number }).port;
+  const answers = async (n = 1) => {
+    const from = fake.answered;
+    await until(() => fake.answered >= from + n, 'another answer', 8000 * n);
+    await new Promise((r) => setTimeout(r, 200)); // the agent took it
+  };
+  return { fake, answers };
+}
+
+test('silence between refusals does not count towards the 10 minutes', async () => {
+  const first = await running();
+  await first.agent.stop();
+  const { fake, answers } = await fakeHub();
+  const clock = { mono: 0 };
+  const { agent } = await running('pi-1', { token: first.token, clock, port: fake.port });
+  await answers();
+  fake.code = null;
+  await answers();
+  clock.mono += 11 * MINUTE;
+  fake.code = 0x87;
+  await answers();
+  assert.ok(agent.state.active.includes('fan'), 'still running');
+  clock.mono += 10 * MINUTE;
+  await until(() => agent.state.active.length === 0, 'off after 10 minutes of refusals only');
+});
+
+test('a hub from before this change refuses everyone with code 4, also when it is empty: the agent runs on', async () => {
+  const first = await running();
+  await first.agent.stop();
+  const { fake, answers } = await fakeHub();
+  fake.code = 4;
+  const clock = { mono: 0 };
+  const { agent } = await running('pi-1', { token: first.token, clock, port: fake.port });
+  await answers();
+  clock.mono += 60 * MINUTE;
+  await answers();
+  assert.ok(agent.state.active.includes('fan'), 'still running');
+});
+
+test('a hub that lost its whole list: agents run on with an alert, also once another one is enrolled, until the list is back', async () => {
+  const { agent, clock } = await running();
+  const backup = join(dir, 'backup.sqlite');
+  await restartHub(() => {
+    copyFileSync(database(), backup);
+    loseDatabase();
+  });
+  await until(() => warning() === 'alert.noAgents', 'the alert', 15_000);
+  clock.mono += 60 * MINUTE;
+  let asked = 0;
+  const count = () => {
+    const check = hub.store.checkAgentToken.bind(hub.store);
+    asked = 0;
+    hub.store.checkAgentToken = (...a) => (asked++, check(...a));
+  };
+  count();
+  await until(() => asked >= 1, 'asking again');
+  await new Promise((r) => setTimeout(r, 200));
+  assert.ok(agent.state.active.includes('fan'), 'still running');
+
+  hub.store.issueAgentToken('pi-2');
+  clock.mono += 60 * MINUTE;
+  count();
+  await until(() => asked >= 2, 'asking on');
+  await new Promise((r) => setTimeout(r, 200));
+  assert.ok(agent.state.active.includes('fan'), 'still running');
+  assert.equal(warning(), 'alert.agentUnknown');
+
+  await restartHub(() => {
+    loseDatabase();
+    copyFileSync(backup, database());
+  });
+  await until(() => hub.agents.view('pi-1').configCurrent, 'the agent is known again', 15_000);
+  assert.equal(warning(), undefined);
+  assert.ok(agent.state.active.includes('fan'), 'still running');
+});
+
+test('a database that stops answering is never a refusal', async () => {
+  const { agent, clock } = await running();
+  hub.store.issueAgentToken('pi-1');
+  hub.store.db.exec('ALTER TABLE agents RENAME TO gone');
+  const codes: unknown[] = [];
+  for (let i = 0; i < 2; i++)
+    await mqtt
+      .connectAsync(`mqtt://127.0.0.1:${hub.mqttPort}`, {
+        clientId: 'pi-7',
+        username: 'pi-7',
+        password: 'x',
+        reconnectPeriod: 0,
+      })
+      .catch((err) => codes.push(err.code));
+  hub.store.db.exec('ALTER TABLE gone RENAME TO agents');
+  assert.deepEqual(codes, [3, 3]);
+  assert.equal(clock.mono, 0);
+  assert.ok(agent.state.active.includes('fan'));
+});
+
+test('one agent deleted on a healthy hub is refused in plain terms and switches off; an unknown one is not', async () => {
+  const { agent, token } = await running();
+  await agent.stop();
+  hub.store.issueAgentToken('pi-2');
+  assert.equal((await api('DELETE', '/api/agents/pi-1')).status, 204);
+  const clock = { mono: 0 };
+  const back = await running('pi-1', { token, clock });
+  await until(() => back.agent['refusedAt'] !== null, 'refused');
+  clock.mono += 10 * MINUTE;
+  await until(() => back.agent.state.active.length === 0, 'everything off');
+  assert.equal(back.agent.state.config, null);
+  hub.store.issueAgentToken('pi-1');
+  assert.equal(hub.store.refusalOf('pi-1'), 'refused'); // known again, with another key
+  assert.equal(hub.store.refusalOf('pi-8'), 'unknown');
+});
+
+test('the last agent deleted while it was offline runs on: the hub cannot tell this from a lost list', async () => {
+  const { agent, token } = await running();
+  await agent.stop();
+  for (const a of hub.store.listAgents()) assert.equal((await api('DELETE', `/api/agents/${a.id}`)).status, 204);
+  assert.equal(hub.store.refusalOf('pi-1'), 'noAgents');
+  const clock = { mono: 0 };
+  const back = await running('pi-1', { token, clock });
+  await until(() => warning() === 'alert.agentMayRun', 'the warning from its deletion');
+  assert.equal(back.agent['refusedAt'], null);
 });

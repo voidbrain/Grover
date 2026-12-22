@@ -168,3 +168,25 @@ test('L298N: EN is claimed low first, IN2 goes low before IN1 rises, EN drops be
   assert.equal(off[0]! & (1 << 6), 0, 'EN dropped first');
   assert.notEqual(off[0]! & (1 << 4), 0, 'IN1 still high at that moment');
 });
+
+test('MCP23017: two outputs of one bank written at once both take effect (B-043, review of #211)', async () => {
+  const b = bus();
+  const slow = {
+    ...b,
+    writeByte: async (addr: number, reg: number, value: number) => {
+      await new Promise((r) => setTimeout(r, 2));
+      return b.writeByte(addr, reg, value);
+    },
+  };
+  const chip = new Mcp23017(slow as never, 0x20);
+  await chip.init();
+  await chip.claim(0, false); // a pump
+  await chip.claim(1, false); // a fan
+  await chip.write(0, true, false);
+  await Promise.all([chip.write(0, false, false), chip.write(1, true, false)]);
+  assert.equal(driven(b, 0), 0, 'the pump stays off');
+  assert.equal(driven(b, 1), 1);
+  await Promise.all([chip.write(0, false, false), chip.write(1, false, false)]);
+  assert.equal(driven(b, 0), 0);
+  assert.equal(driven(b, 1), 0);
+});
