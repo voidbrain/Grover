@@ -138,3 +138,7 @@ Merge train #201: #196, #197, merged together from main and tested by one CI run
 ## 2026-12-21 — merge train #208
 
 Merge train #208: #204, #205, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-22 — main `fca91f11`
+
+Records only, against PRs #204 and #205 (merge train #208, CI green on main): B-036 and B-037 closed and archived with their steps. B-042 opened: a genuine late event of a deleted or moved actuator is dropped with a false fault since #204; its fix is B-042-T01. The other records and the ledger header were not reviewed here.
