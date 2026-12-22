@@ -40,10 +40,10 @@ async function publishAs(agentId: string, events: unknown[]): Promise<void> {
   await client.endAsync();
 }
 
-const actuation = (actuatorId: string, state: 'on' | 'off', at: number) => ({
+const actuation = (actuatorId: string, state: 'on' | 'off', at: number, ranMs: number | null = null) => ({
   type: 'actuation',
   seq: 1,
-  actuation: { actuatorId, state, at, ranMs: null, source: 'manual', commandId: null },
+  actuation: { actuatorId, state, at, ranMs, source: 'manual', commandId: null },
 });
 const states = (actuatorId: string) => hub.store.actuations(0, actuatorId).map((a) => a.state);
 const faultsAbout = (subject: string) => hub.store.faults(0).filter((f) => f.subject === subject);
@@ -262,4 +262,56 @@ test('a feed event of an agent that lost the tent is logged as late and changes 
   await until(() => faultsAbout('feed feed-b042').length === 1, 'the late feed event logged');
   assert.match(faultsAbout('feed feed-b042')[0]!.message, /^late feed event dropped: /);
   assert.equal(hub.store.getFeed('feed-b042')?.state, 'planned');
+});
+
+test("a late off dated ahead of the hub's clock is refused, so it cannot hide the new owner's on (B-042, review of #210)", async () => {
+  const { fan } = addTent('late-i', 'pi-i');
+  addTent('late-j', 'pi-j');
+  await fanOn('pi-i', fan, Date.now() - 60_000);
+  hub.store.putActuator({ ...hub.store.getActuator(fan), roomId: 'late-j' });
+
+  await publishAs('pi-i', [actuation(fan, 'off', Date.now() + LATE_EVENT_MS / 2)]);
+  await publishAs('pi-j', [actuation(fan, 'on', Date.now())]);
+  await until(() => states(fan).filter((x) => x === 'on').length === 2, "the new owner's on stored");
+  assert.equal(hub.store.actuatorOn(fan), true);
+  assert.equal(faultsAbout(`actuator ${fan}`).length, 1);
+});
+
+test("a late on is refused while the agent's own on is still open; its off still counts (B-042, review of #210)", async () => {
+  const { fan } = addTent('late-k', 'pi-k');
+  const t = Date.now() - 60_000;
+  await fanOn('pi-k', fan, t);
+  hub.store.putRoom({ ...hub.store.getRoom('late-k'), agentId: null });
+
+  await publishAs('pi-k', [actuation(fan, 'on', t + 1000), actuation(fan, 'off', t + 2000)]);
+  await until(() => !hub.store.actuatorOn(fan), "the fan's off stored");
+  assert.deepEqual(states(fan), ['off', 'on']);
+  assert.match(faultsAbout(`actuator ${fan}`)[0]!.message, /^late actuation event dropped: /);
+});
+
+test('a late off that says it ran longer than since its on is refused (B-042, review of #210)', async () => {
+  const { fan } = addTent('late-l', 'pi-l');
+  const t = Date.now() - 60_000;
+  await fanOn('pi-l', fan, t);
+  hub.store.deleteEntity('actuators', fan);
+
+  await publishAs('pi-l', [actuation(fan, 'off', t + 5000, 5001), actuation(fan, 'off', t + 6000, 6000)]);
+  await until(() => !hub.store.actuatorOn(fan), "the fan's off stored");
+  assert.deepEqual(
+    hub.store.actuations(0, fan).map((a) => a.ranMs),
+    [6000, null],
+  );
+  assert.equal(faultsAbout(`actuator ${fan}`).length, 1);
+});
+
+test('an actuation stored before migration 16 and replayed after a move is not logged as late (B-042, review of #210)', async () => {
+  const { fan } = addTent('late-m', 'pi-m');
+  const t = Date.now() - 60_000;
+  await fanOn('pi-m', fan, t);
+  hub.store.db.prepare('UPDATE actuations SET agent_id = NULL WHERE actuator_id = ?').run(fan);
+  hub.store.deleteEntity('actuators', fan);
+
+  await publishAs('pi-m', [actuation(fan, 'on', t), actuation('no-such-fan-m', 'off', t)]);
+  await until(() => faultsAbout('actuator no-such-fan-m').length === 1, 'the marker event handled');
+  assert.deepEqual(faultsAbout(`actuator ${fan}`), []);
 });
