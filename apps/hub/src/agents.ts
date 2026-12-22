@@ -272,7 +272,20 @@ export class AgentLink {
               ? { table: 'feeds' as const, subject: `feed ${ev.feedId}`, id: ev.feedId, at: ev.at }
               : null;
       if (about && !this.store.agentOwns(agentId, about.table, about.id)) {
-        const message = `${ev.type} event dropped: not in a room of this agent`;
+        // It may have had it until a moment ago, deleted or moved while its event was on the way (B-042).
+        const endedAt = this.store.ownershipEnded(agentId, about.table, about.id);
+        if (ev.type === 'actuation' && endedAt !== null) {
+          if (this.store.hasActuation(agentId, ev.actuation)) return;
+          if (this.store.closesOwnOn(agentId, ev.actuation, endedAt)) {
+            this.store.addActuation(ev.actuation, agentId);
+            this.bus.emit({ type: 'actuation', actuation: ev.actuation });
+            return;
+          }
+        }
+        const message =
+          endedAt === null
+            ? `${ev.type} event dropped: not in a room of this agent`
+            : `late ${ev.type} event dropped: not in a room of this agent since ${new Date(endedAt).toISOString()}`;
         if (this.store.addFault(agentId, about.at, about.subject, message))
           this.bus.emit({ type: 'fault', agentId, subject: about.subject, message, at: about.at });
         return;
@@ -282,7 +295,8 @@ export class AgentLink {
         if (this.store.acceptReading(ev.reading, ev.calibratedAt))
           this.bus.emit({ type: 'reading', reading: ev.reading });
       } else if (ev.type === 'actuation') {
-        if (this.store.addActuation(ev.actuation)) this.bus.emit({ type: 'actuation', actuation: ev.actuation });
+        if (this.store.addActuation(ev.actuation, agentId))
+          this.bus.emit({ type: 'actuation', actuation: ev.actuation });
       } else if (ev.type === 'feed') {
         const before = this.store.getFeed(ev.feedId);
         if (!before) return;
