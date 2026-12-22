@@ -3,7 +3,7 @@
 Current work ledger, reviewed 21 December 2026 against main `6299a47`. Reconcile #193: PRs #185–#190 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 39.75 h agent + 12 h owner across 49 open steps of 17 features and 10 other records. Generated from the task files.
+**Remaining effort:** 41.75 h agent + 12 h owner across 50 open steps of 18 features and 10 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -880,6 +880,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### <a id="f-115"></a>[✨ F-115](#top)
+
+**A push to main skips the CI jobs its train or PR just passed on the same tree**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-115-T01 — ci.yml skips a main run whose exact tree already passed in full (failing test first) (Planned).
+
+| | |
+|---|---|
+| **Issue** | main repeats the whole CI on a tree the PR or train passed minutes before. Measured 2026-12-22 on the last 20 completed main runs of ci.yml: all 20 had the same tree, with every job passed (74 runner min, 60 jobs). The shared rule is project-harness:F-165; Bricks has a working version (bricks:B-084-T07, voidbrain/bricks#608). |
+| **Reproduce** | Compare the tree of a merge commit on main with the tree of its second parent, then the jobs of the two CI runs. |
+| **Check** | A push to main skips the heavy jobs only when its tree is exactly the tree its pull request or train passed with every job main would run, read from that run's own jobs; no answer, a partial run or another tree runs everything. A push after a partial or records-only run runs everything. The required check stays required. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-115-t01"></a>F-115-T01 — ci.yml skips a main run whose exact tree already passed in full (failing test first) | — | 0 h | 2 h | Planned | maintenance | [PR #214](https://github.com/voidbrain/Grover/pull/214) recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-115.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-115-T01: [PR #214](https://github.com/voidbrain/Grover/pull/214) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
 
 </details>
 
