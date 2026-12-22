@@ -41,6 +41,7 @@ Detailed rules and lessons for each part of the project, kept out of AGENTS.md s
 - Lesson: a pump run stopped early (stop, reload, failure) never resolved its queue slot and blocked every later pump; `release` is now settled on every off.
 - Lesson (review, 2026-11-24): the first fix for that let queued runs start after Stop all, and a stop landing while `pinctrl` was still switching a relay on was lost. Every stop now bumps an epoch: queued runs and runs mid-switch-on under an older epoch never stay on (`stop drops queued runs…`, `a stop that arrives while a relay is still switching on wins`). `done` resolves false when a run never started; the feed runner aborts on it.
 - Lesson (review): a feed re-check reading can take seconds; check for a cancel right before every pump run, not only before the reading (`Stop all during a tank re-check…`).
+- Lesson (B-043): the MQTT client stops for good after a refused key unless `reconnectOnConnackError` is set, and an agent told nothing keeps its saved config and runs its schedules. Losing a tent is always said (`noTent`), and only CONNACK code 4 is a refusal: the hub must never answer 4 for its own failure.
 - Lesson (review): an MCP23017 writes OLAT = 0 by default, which switches active-low relays ON; pins are claimed with their off level first (`hardware.test.ts`).
 
 ## Client

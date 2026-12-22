@@ -36,18 +36,19 @@
           </label>
         }
       </fieldset>
-      <button type="button" class="danger" [disabled]="!online() || busy('room:' + r.id)" (click)="hub.stop(r.id)">
+      <button
+        type="button"
+        class="danger"
+        [disabled]="!hub.connected() || busy('room:' + r.id)"
+        (click)="hub.stop(r.id)"
+      >
         {{ lang.t('room.stopAll') }}
       </button>
     </div>
   </header>
 
   @if (alerts().length) {
-    <ul class="alerts" [attr.aria-label]="lang.t('room.alerts')">
-      @for (a of alerts(); track a.key) {
-        <li [attr.data-level]="a.level">{{ lang.hub(a.message, a.text) }}</li>
-      }
-    </ul>
+    <gr-alert-lines [alerts]="alerts()" />
   }
 
   @if (tentTiles().length) {

@@ -50,6 +50,7 @@ export async function startHub(config: HubConfig): Promise<RunningHub> {
   const agents = new AgentLink(store, bus, { timezone: config.timezone, commandTimeoutMs: config.commandTimeoutMs });
   const commands = new Commands(store, agents, bus);
   const alerts = new Alerts(store, bus);
+  alerts.watch(agents);
   const feeder = new Feeder(store, bus, agents, alerts, {
     mixMs: 10 * 60_000,
     freshMs: 60 * 60_000,

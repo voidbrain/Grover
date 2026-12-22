@@ -316,6 +316,14 @@ export class Hub {
       firstValueFrom(this.http.post<CommandResult>(`/api/rooms/${roomId}/stop`, {})),
     );
   }
+  /** Dismisses the warning under this alert key that an agent that lost its tent may still be running (B-043). */
+  dismissAgent(alertKey: string) {
+    const agentId = alertKey.slice('agent:'.length);
+    return this.act(alertKey, async () => {
+      await firstValueFrom(this.http.delete(`/api/agents/${encodeURIComponent(agentId)}/warning`));
+      await this.refresh();
+    });
+  }
   setMode(roomId: string, mode: OperatingMode) {
     return this.act(`room:${roomId}`, () => firstValueFrom(this.http.put<Room>(`/api/rooms/${roomId}/mode`, { mode })));
   }

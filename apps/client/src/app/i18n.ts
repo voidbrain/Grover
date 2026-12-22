@@ -671,6 +671,12 @@ export const messages = {
     'plant.nothing': 'Ancora niente.',
     'plant.unknown': 'Pianta sconosciuta.',
     'hub.alert.agentOffline': 'L’agente {agent} è offline: la tenda segue i suoi orari, niente alimentazioni.',
+    'hub.alert.agentMayRun':
+      'L’agente {agent} non ha più la tenda {tent}, ma non ha confermato di aver spento tutto: potrebbe essere ancora in funzione. Togligli l’alimentazione.',
+    'hub.alert.agentHolds':
+      'L’agente {agent} non ha più la tenda {tent}, ma non ha confermato di aver spento tutto: potrebbe essere ancora in funzione. Il nuovo agente della tenda aspetta. Togligli l’alimentazione.',
+    'hub.alert.agentRefused':
+      'L’agente {agent} cerca di collegarsi con una chiave che l’hub non accetta. Potrebbe essere ancora in funzione; dopo 10 minuti spegne tutto. Dagli una nuova chiave, oppure togligli l’alimentazione.',
     'hub.alert.tankLow':
       'Serbatoio {tank} basso ({value}, avviso sotto {threshold}): riempilo. Fino ad allora le alimentazioni che lo usano vengono rifiutate.',
     'hub.alert.tankHeld':
@@ -710,6 +716,10 @@ export const messages = {
     'hub.refuse.darkPeriod': '{actuator} è in un periodo di buio: un timer non può accenderlo; accendilo senza durata.',
     'hub.refuse.pumpOn': '{actuator} è una pompa: usa un’erogazione a tempo limitato.',
     'hub.refuse.roomSilent': 'La stanza è in modalità silenziosa: si accendono solo le luci.',
+    'hub.refuse.handover':
+      'L’agente {old} aveva questa tenda e non ha confermato di aver spento tutto: fino ad allora {agent} non avvia niente.',
+    'hub.refuse.stopNotReached':
+      'Ferma tutto non ha raggiunto {missed}: potrebbe essere ancora in funzione, togligli l’alimentazione. Ogni altro agente di questa tenda si è fermato.',
   },
   en: {
     'shell.skip': 'Skip to content',
@@ -1367,6 +1377,12 @@ export const messages = {
     'plant.nothing': 'Nothing yet.',
     'plant.unknown': 'Unknown plant.',
     'hub.alert.agentOffline': 'Agent {agent} is offline: the tent runs on its own schedules, no feeds.',
+    'hub.alert.agentMayRun':
+      'Agent {agent} no longer has the tent {tent}, but has not confirmed that everything is off: it may still be running. Power it down.',
+    'hub.alert.agentHolds':
+      'Agent {agent} no longer has the tent {tent}, but has not confirmed that everything is off: it may still be running. The tent’s new agent waits for it. Power it down.',
+    'hub.alert.agentRefused':
+      'Agent {agent} asks to connect with a key the hub does not accept. It may still be running; after 10 minutes it switches everything off. Give it a new key, or power it down.',
     'hub.alert.tankLow':
       '{tank} tank low ({value}, alert below {threshold}): refill it. Feeds that need it are refused until then.',
     'hub.alert.tankHeld':
@@ -1406,6 +1422,10 @@ export const messages = {
       '{actuator} is in a dark period: a timer cannot switch it on; switch it on without a duration.',
     'hub.refuse.pumpOn': '{actuator} is a pump: use a bounded run.',
     'hub.refuse.roomSilent': 'The room is silent: only lights can switch on.',
+    'hub.refuse.handover':
+      'Agent {old} had this tent and has not confirmed that everything is off: {agent} starts nothing until then.',
+    'hub.refuse.stopNotReached':
+      'Stop all did not reach {missed}: it may still be running, power it down. Any other agent of this tent has stopped.',
   },
 } as const;
 

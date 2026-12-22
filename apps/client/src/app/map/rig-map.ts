@@ -6,6 +6,7 @@ import { TANK_PUMP, TANK_ROLES, isPlantClosed, isPump, tankColour } from '@grove
 import { Clock } from '../clock';
 import { Hub } from '../hub';
 import { Language } from '../language';
+import { AlertLines } from '../room/alert-lines';
 import { PumpControl } from '../room/pump-control';
 import { probeTile, type Tile } from '../room/tiles';
 
@@ -16,7 +17,7 @@ import { probeTile, type Tile } from '../room/tiles';
  */
 @Component({
   selector: 'gr-rig-map',
-  imports: [NgTemplateOutlet, RouterLink, PumpControl],
+  imports: [AlertLines, NgTemplateOutlet, RouterLink, PumpControl],
   templateUrl: './rig-map.html',
   styleUrl: './rig-map.scss',
 })

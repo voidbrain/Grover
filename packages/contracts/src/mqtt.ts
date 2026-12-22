@@ -117,6 +117,12 @@ export const AgentConfig = z
      * timer still here (the hub is away), the actuator catches up to its schedules. The hub sends the revert.
      */
     timers: z.array(z.object({ actuatorId: Id, on: z.boolean(), until: z.number().int() })).default([]),
+    /**
+     * The agent has no tent (B-043): it switches everything off, forgets this and any saved config, and confirms with
+     * this config's hash in its status. Only `noTentConfig` sets it. No protocol bump: an agent from before it drops
+     * the field and runs a config that is off and empty, which is as safe.
+     */
+    noTent: z.literal(true).optional(),
     /** IANA zone for schedule times. */
     timezone: z.string(),
     issuedAt: z.number().int(),
@@ -139,6 +145,29 @@ export const AgentConfig = z
     }
   });
 export type AgentConfig = z.infer<typeof AgentConfig>;
+
+/** What the hub sends an agent that has no tent (B-043). `roomId` is a filler an older agent's schema asks for. */
+export function noTentConfig(agentId: string): AgentConfig {
+  return AgentConfig.parse({
+    protocol: PROTOCOL_VERSION,
+    agentId,
+    roomId: 'none',
+    mode: 'off',
+    probes: [],
+    actuators: [],
+    schedules: [],
+    noTent: true,
+    timezone: 'UTC',
+    issuedAt: Date.now(),
+  });
+}
+
+/** Whether a status says the agent has no tent and everything is off, in the words of a current or an older agent. */
+export function confirmsNoTent(agentId: string, status: Pick<AgentStatus, 'configHash' | 'active'>): boolean {
+  const config = noTentConfig(agentId);
+  const { noTent: _unknownToOlder, ...older } = config;
+  return status.active.length === 0 && [configHash(config), configHash(older)].includes(status.configHash ?? '');
+}
 
 /**
  * The agent's own cached `config.json` at start (B-006): a config of the previous protocol is still run, with the

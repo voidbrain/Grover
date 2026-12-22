@@ -51,6 +51,13 @@ export class Commands {
   private agentFor(roomId: string): string {
     const room = this.store.getRoom(roomId);
     if (!room.agentId) throw refused(`room ${room.id} has no agent`, 'refuse.noAgent', { room: room.name });
+    const old = this.agents.heldBy(roomId);
+    if (old)
+      throw refused(
+        `agent ${old} had this tent and has not confirmed that everything is off: ${room.agentId} starts nothing until then`,
+        'refuse.handover',
+        { old, agent: room.agentId },
+      );
     return room.agentId;
   }
 
@@ -257,10 +264,29 @@ export class Commands {
     return open.length > 0;
   }
 
-  /** Emergency stop: everything in the room off now. */
+  /**
+   * Emergency stop: everything in the room off now, on its agent and on any other that could still drive it (B-043).
+   * With more than one to reach, it says which it did not.
+   */
   async stopAll(roomId: string, source: ActuationSource): Promise<CommandResult> {
     if (this.cancelTimers({ roomId }, 'cancelled: Stop all')) this.publishRoomConfig(roomId);
-    const ack = await this.agents.command(this.agentFor(roomId), { kind: 'stop_all', source });
+    const own = this.store.getRoom(roomId).agentId;
+    const others = this.agents.mayStillDrive(roomId);
+    const stop = (agentId: string) => this.agents.command(agentId, { kind: 'stop_all', source });
+    if (!others.length) {
+      const ack = await stop(own ?? this.agentFor(roomId));
+      return { commandId: ack.id, ok: ack.ok, error: ack.error, value: ack.value };
+    }
+    const targets = own ? [own, ...others] : others;
+    const acks = await Promise.all(targets.map((id) => stop(id).catch(() => null)));
+    const missed = targets.filter((_, i) => !acks[i]?.ok).join(', ');
+    if (missed)
+      throw refused(
+        `Stop all did not reach ${missed}: it may still be running, power it down. Any other agent of this tent has stopped.`,
+        'refuse.stopNotReached',
+        { missed },
+      );
+    const ack = acks[0]!;
     return { commandId: ack.id, ok: ack.ok, error: ack.error, value: ack.value };
   }
 

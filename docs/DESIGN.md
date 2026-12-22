@@ -57,7 +57,7 @@ The rig (confirmed by the owner, F-011):
 |---|---|---|
 | `grover/agents/<id>/status` | agent → hub | retained; last will = offline. Mode, running actuators, hash of the config it runs. |
 | `grover/agents/<id>/events` | agent → hub | readings, actuations, faults, feed progress; QoS 1, from the durable outbox. |
-| `grover/agents/<id>/config` | hub → agent | retained; everything the agent needs to run alone. Republished on every connect, after every setup or plant change, and every 10 minutes: phases move with the days, so a light that follows the calendar changes on its own (`Lights` adjusts each config as it is built). Recovery needs no resend: the broker runs inside the hub, and an agent gets its config whenever it connects. |
+| `grover/agents/<id>/config` | hub → agent | retained; everything the agent needs to run alone. Republished on every connect, after every setup or plant change, and every 10 minutes: phases move with the days, so a light that follows the calendar changes on its own (`Lights` adjusts each config as it is built). Recovery needs no resend: the broker runs inside the hub, and an agent gets its config whenever it connects. An agent without a tent gets "no tent" (`noTent`; "An agent that loses its tent or its key" below). |
 | `grover/agents/<id>/commands` | hub → agent | `read`, `run` (bounded), `switch`, `stop_all`, `feed` (a whole plan). QoS 0, so the broker keeps none for an agent that is gone and a command the hub timed out on never runs late (B-039); `stop_all` alone is QoS 1, so a Stop all still reaches an agent when it reconnects (owner, 2026-12-21). |
 | `grover/agents/<id>/acks` | agent → hub | one per command; the hub waits up to `GROVER_COMMAND_TIMEOUT_MS`. |
 
@@ -83,12 +83,13 @@ Protocol version 7 (2 added feeds, 3 the `dark` rule, 4 probe calibration: the h
 | `POST /api/actuators/<id>/run` | `RunRequest` (`durationMs`) | `CommandResult` |
 | `POST /api/actuators/<id>/switch` | `SwitchRequest` (`on`, optional `durationMinutes` 1–1440: a timed switch the hub reverts, "Timed switch" below; refused for a pump) | `CommandResult` |
 | `DELETE /api/actuators/<id>/timer` | | `{ cancelled }`: closes the actuator's open timer without switching it; `false` when it has none |
-| `POST /api/rooms/<id>/stop` | | `CommandResult`: Stop all on the room's agent |
+| `POST /api/rooms/<id>/stop` | | `CommandResult`: Stop all on the room's agent and on every other one that could still drive the tent (B-043); 409 naming the agents it did not reach when there is more than one |
 | `PUT /api/rooms/<id>/mode` | `ModeRequest` (`mode`) | the room |
 | `POST /api/pots/<id>/feed` | | `FeedView` |
 | `POST /api/plants/<id>/cuttings`, `/bloom`, `/flush`, `/harvest`, `/end`; `POST /api/pots/<id>/place` | `CuttingsRequest`, none, none, `HarvestRequest`, `EndPlantRequest`, `PlaceRequest` | the plant (cuttings: `{ plants, warning }`); configs are republished |
 | `PUT`, `DELETE /api/<rooms, pots, probes, actuators, schedules, calendars, breeders, strains, plants>/<id>` | the entity (`domain.ts`, `plants.ts`) | the saved entity, or 204; configs are republished |
-| `POST /api/agents/<id>/token`, `DELETE /api/agents/<id>` | | `{ agentId, token }` (shown once), or 204; the agent's connection is dropped |
+| `POST /api/agents/<id>/token`, `DELETE /api/agents/<id>` | | `{ agentId, token }` (shown once), or 204; the agent's connection is dropped. A connected agent is first told that it has no tent, and has up to `GROVER_COMMAND_TIMEOUT_MS` to confirm |
+| `DELETE /api/agents/<id>/warning` | | 204: dismisses the warning that this agent may still be running a tent it lost, and lets the tent's new agent start; 404 when there is none |
 | `GET /api/push/key` | | `PushKey`: `{ publicKey }`, the hub's VAPID key for `applicationServerKey`, `null` while push is off (F-008-T07) |
 | `POST /api/push/subscriptions` | `PushSubscribeRequest` (`endpoint`, `keys`, `lang`, `words`) | 204; again for the same endpoint replaces its language and words; 400 for an endpoint off the known push services, 409 while push is off |
 | `GET /api/live` (WebSocket) | | `LiveEvent` messages |
@@ -142,6 +143,18 @@ The hub listens on loopback; `tailscale serve` publishes it to the tailnet. On t
 
 Every `/api` and `/mcp` call shows a client token (B-031); the client build itself needs none. `npm run hub -- token <name> [--read-only]` makes one (32 random bytes; only its SHA-256 is stored, in `api_tokens`; running it again for the same name replaces it). NERV and scripts send `Authorization: Bearer <token>`. A browser pairs once: the command prints a link `https://<host>/#token=<token>`, and the client sends that token to `POST /api/session`, drops it from the address bar, and from then on the hub's `grover_token` cookie (HttpOnly, SameSite=Strict, Secure over the tailnet, 400 days) carries it, also on the live WebSocket; each visit renews it (`GET /api/session`), so a paired device stays paired. The installed app keeps its own cookies, so it is paired by pasting the token where the dashboard asks for it. No token or an unknown one is 401 (`reason`: `missing` or `wrong`), and the dashboard says how to pair. A read-only token gets GET requests only (anything else is 403) and over MCP only the tools annotated read-only; the others are not listed and cannot be called. The route decides, not the raw URL, so an encoded path does not slip past.
 
+## An agent that loses its tent or its key
+
+B-043, decided by the owner on 2026-12-22. An agent runs its tent alone when the hub is away, so taking the tent from it takes more than silence.
+
+- **Told, not left out.** A tent given to another agent or deleted, or an agent deleted: the hub sends the old agent `noTent`, at once or when it reconnects. The agent switches every output off, runs no schedule, deletes its saved config and confirms: a status with that config's hash **and nothing running**. A relay that will not switch off is not confirmed; the watchdog keeps retrying it.
+- **Not confirmed.** `released_tents` (migration 17, filled by triggers, so every way of losing a tent counts) keeps the agent until it confirms, gets the tent back, or the owner dismisses it. An agent that never connected is not kept: it drives nothing. While it is offline, or 10 s after the change if it is connected, the alert `agent:<id>` says it may still be running: power it down.
+- **The new agent waits** while the old one is connected and has not confirmed: it gets `noTent` too, and commands and feeds for the tent are refused with the reason. Normally this takes under a second. There is no time limit: it ends when the old agent confirms or disconnects (the warning stays), or when the owner dismisses the warning. A new agent that already runs the tent is never stopped because the old one comes back. The hold is in the hub's memory; after a hub restart it applies again only when the old agent is connected and the new one says it runs nothing, so a new agent that reconnects first starts.
+- **Key refused.** Only the broker's own answer "bad user name or password" (CONNACK code 4) counts. The agent asks again every 5 s; refused for 10 minutes since the first refusal, it switches everything off and forgets its config, and keeps asking. One accepted connection resets the 10 minutes, and so does a restart of the agent. A hub that is silent, answers any other code (an internal error answers 3), or is hidden behind a web page never counts: the agent runs on. After a new key is issued, the owner has those 10 minutes to install it.
+- **The hub says so.** Refusing an id it knows, or knew with a tent, raises `agent:<id>` at once; an unknown id does when it is still asking after 30 s (at most 10 ids watched). It clears on a good connection or 2 minutes after the last refusal. This is how a restored old backup shows.
+- **Stop all** goes to the tent's agent, to every agent in `released_tents` for that tent, and to every connected agent without a tent that has not confirmed.
+- **Mixed versions** (no protocol change). An older agent drops the unknown `noTent` field and applies what is left, a config that is off and empty: everything off, and the hub accepts its hash too. An older agent whose key is refused asks once and runs on, as before. A newer agent with an older hub gets no `noTent` and runs on, as before; the refused key works.
+
 ## Offline behaviour
 
 - **Agent without hub**: keeps its cached config (`<state>/config.json`), runs schedules and windows, queues events in `<state>/outbox.sqlite` (capped at 200 000 events) and sends them when the hub is back. No feeds: they are planned by the hub.
@@ -179,7 +192,7 @@ Every `/api` and `/mcp` call shows a client token (B-031); the client build itse
 
 - A reading below a probe's `alertBelow` or above its `alertAbove` (a low supply tank says "refill it"). Once raised, a threshold alert holds until the reading moves back past the threshold by at least the probe kind's hysteresis margin ([`ALERT_HYSTERESIS`](../packages/contracts/src/domain.ts), [`alertMargin`](../packages/contracts/src/domain.ts): clamped to half the band when both thresholds are set), so a reading sitting at the threshold does not flap; while held inside the margin, its message states the current reading, the threshold and the clear point.
 - A feed that stopped partway, or an automatic feed that was refused (a refused manual feed answers with its reason instead).
-- An agent offline.
+- An agent offline, one that lost its tent and may still be running, or one whose key the hub refuses.
 
 ### Alert contract
 
@@ -190,7 +203,7 @@ What NERV reads from `grover_alerts` and classifies by (nerv:F-122, [grover-aler
 | Field | Meaning |
 |---|---|
 | `key` | Names the condition; stable while it lasts. Grammar below. |
-| `roomId` | The tent it happens in. Always set. |
+| `roomId` | The tent it happens in. Always set: the tent an agent lost (it may be deleted by now), or `none` for an agent that has no tent. |
 | `potId` | The pot, or `null` (agent alerts; a probe not tied to a pot). The MCP answer is compact and leaves a `null` out. |
 | `level` | `warn` or `bad`. |
 | `message` | Plain English text for the owner. Free text: never parse it. |
@@ -205,12 +218,12 @@ What NERV reads from `grover_alerts` and classifies by (nerv:F-122, [grover-aler
 | `probe:<probeId>:above` | a reading is above the probe's `alertAbove` | `warn` |
 | `feed:<potId>` | an automatic feed was refused (agent offline, tent not in normal mode, another feed running, a failed check, the agent refused it) | `warn` |
 | `feed:<potId>` | a feed stopped partway; everything was switched off | `bad` |
-| `agent:<agentId>` | a registered agent in a tent went offline | `bad` |
+| `agent:<agentId>` | an agent lost its tent and has not confirmed that everything is off; the hub refuses its key; or a registered agent in a tent went offline. One alert, the first of these that holds (B-043) | `bad` |
 | `timer:<actuatorId>` | a timed switch is due but the agent did not answer its revert; retried every minute, cleared when the revert lands or the timer closes (F-028) | `warn` |
 
 **Levels.** `warn`: something needs attention but nothing is running unsafely (a value left its range, or an automatic feed did not start). `bad`: something stopped that the owner must look at (a feed stopped partway with everything switched off, an agent offline so the tent runs on its own schedules). `level` is Grover's severity, not NERV's night class: NERV decides serious or minor from the key shape and the probe kind (nerv:F-122), reading the kind from `context.probeKind` and from `grover_overview` only as its fallback. A new key shape or a changed level changes that classification, hence the rule above.
 
-**Lifecycle.** An episode is `(key, since)`. Raise: the key appears with a new `since`. Refresh: the same key keeps its `since`; its `message` and `level` update (a refused feed followed by a stopped one under `feed:<potId>` rises from `warn` to `bad` in the same episode; a threshold alert's message tracks the latest reading while held). Clear: the row is deleted when the condition clears (a threshold alert only past its hysteresis margin; `feed:<potId>` when a feed for the pot finishes; `agent:<agentId>` when the agent is back online). There is no history: a clear is the key's absence, and the same key raised later is a new episode with a new `since`. A refused manual feed raises nothing (its reason is the answer).
+**Lifecycle.** An episode is `(key, since)`. Raise: the key appears with a new `since`. Refresh: the same key keeps its `since`; its `message` and `level` update (a refused feed followed by a stopped one under `feed:<potId>` rises from `warn` to `bad` in the same episode; a threshold alert's message tracks the latest reading while held). Clear: the row is deleted when the condition clears (a threshold alert only past its hysteresis margin; `feed:<potId>` when a feed for the pot finishes; `agent:<agentId>` when none of its three reasons holds any more, or the owner dismissed the lost tent and no other holds). There is no history: a clear is the key's absence, and the same key raised later is a new episode with a new `since`. A refused manual feed raises nothing (its reason is the answer).
 
 **Mapping onto `alerts/1`.** Today the tool answers the bare array above, which a consumer reads as the legacy form of `alerts/1` from producer `grover`: `roomId` becomes `scope`; `potId` becomes `subject` `{type: "pot", id}` when set, else `{type: "probe"}` or `{type: "agent"}` from the key; `roomId` and `potId` also go in `context`, beside the alert's own `probeKind`; `repeat` is never sent; `announceClear` is `true`. `key`, `since`, `level` and `message` are the same fields. Answering with the envelope (`contract`, `producer: "grover"`, `alerts`) is optional and not built; doing so is a change under the rule above.
 

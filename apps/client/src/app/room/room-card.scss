@@ -175,24 +175,6 @@ h3 {
   font-size: 0.8125rem;
   margin: 0;
 }
-.alerts {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--bx-space-2);
-  li {
-    padding: var(--bx-space-2) var(--bx-space-3);
-    border-radius: var(--bx-radius);
-    border-left: 4px solid var(--bx-warn);
-    background: color-mix(in srgb, var(--bx-warn) 10%, var(--bx-surface-raised));
-    font-size: 0.875rem;
-    &[data-level='bad'] {
-      border-left-color: var(--bx-danger);
-      background: color-mix(in srgb, var(--bx-danger) 10%, var(--bx-surface-raised));
-    }
-  }
-}
 .tanks {
   list-style: none;
   margin: 0;

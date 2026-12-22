@@ -38,6 +38,14 @@ import { z } from 'zod';
 
 type Row = Record<string, SQLInputValue>;
 
+/** A tent an agent lost, until it confirms that everything is off (B-043). */
+export interface ReleasedTent {
+  agentId: string;
+  roomId: string;
+  roomName: string;
+  since: number;
+}
+
 /** A timed switch (F-028): `onDuring` until `dueAt`, then the hub reverts it. Closed ones keep their outcome. */
 export interface SwitchTimer {
   id: number;
@@ -529,10 +537,14 @@ export class Store {
     });
   }
 
+  /** Leaves the agent's room without one. */
+  detachAgent(agentId: string): void {
+    this.db.prepare('UPDATE rooms SET agent_id = NULL WHERE agent_id = ?').run(agentId);
+  }
   /** Forgets an agent: its token stops working and its room is left without one. */
   deleteAgent(agentId: string): boolean {
     return this.tx(() => {
-      this.db.prepare('UPDATE rooms SET agent_id = NULL WHERE agent_id = ?').run(agentId);
+      this.detachAgent(agentId);
       return Number(this.db.prepare('DELETE FROM agents WHERE id = ?').run(agentId).changes) > 0;
     });
   }
@@ -726,6 +738,33 @@ export class Store {
       lastSeen: r['last_seen'] == null ? null : Number(r['last_seen']),
       status: r['last_status'] == null ? null : AgentStatus.parse(json(r['last_status'])),
     }));
+  }
+  /** Tents agents lost without confirming yet that everything is off (B-043), newest first; all, or one agent's. */
+  releasedTents(agentId?: string): ReleasedTent[] {
+    return (
+      this.db
+        .prepare('SELECT * FROM released_tents WHERE ? IS NULL OR agent_id = ? ORDER BY since DESC')
+        .all(agentId ?? null, agentId ?? null) as Row[]
+    ).map((r) => ({
+      agentId: String(r['agent_id']),
+      roomId: String(r['room_id']),
+      roomName: String(r['room_name']),
+      since: Number(r['since']),
+    }));
+  }
+  /** The agent confirmed, or the owner dismissed the warning. False when there was nothing to forget. */
+  forgetReleasedTents(agentId: string): boolean {
+    return Number(this.db.prepare('DELETE FROM released_tents WHERE agent_id = ?').run(agentId).changes) > 0;
+  }
+  /** Whether the hub knows this agent, or knew it when it had a tent. */
+  knewAgent(agentId: string): boolean {
+    return (
+      this.db
+        .prepare(
+          "SELECT 1 FROM agents WHERE id = ? UNION SELECT 1 FROM past_ownership WHERE kind = 'rooms' AND agent_id = ?",
+        )
+        .get(agentId, agentId) !== undefined
+    );
   }
   recordAgentStatus(agentId: string, status: AgentStatus): void {
     this.db

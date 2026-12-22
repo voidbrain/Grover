@@ -192,6 +192,23 @@ export const MIGRATIONS: readonly string[] = [
       FROM actuators WHERE room_id = OLD.id;
   END;
   `,
+  // 17: agents that lost a tent and have not yet confirmed that everything is off (B-043); one that never connected
+  // drives nothing. A row goes when the agent confirms, gets the tent back, or the owner dismisses the warning.
+  `
+  CREATE TABLE released_tents (
+    agent_id TEXT NOT NULL, room_id TEXT NOT NULL, room_name TEXT NOT NULL, since INTEGER NOT NULL
+  );
+  CREATE TRIGGER rooms_agent_released AFTER UPDATE OF agent_id ON rooms WHEN OLD.agent_id IS NOT NEW.agent_id BEGIN
+    DELETE FROM released_tents WHERE room_id = OLD.id AND agent_id IN (OLD.agent_id, NEW.agent_id);
+    INSERT INTO released_tents SELECT id, OLD.id, OLD.name, CAST(unixepoch('subsec') * 1000 AS INTEGER)
+      FROM agents WHERE id = OLD.agent_id AND last_seen IS NOT NULL;
+  END;
+  CREATE TRIGGER rooms_deleted_released BEFORE DELETE ON rooms WHEN OLD.agent_id IS NOT NULL BEGIN
+    DELETE FROM released_tents WHERE room_id = OLD.id AND agent_id = OLD.agent_id;
+    INSERT INTO released_tents SELECT id, OLD.id, OLD.name, CAST(unixepoch('subsec') * 1000 AS INTEGER)
+      FROM agents WHERE id = OLD.agent_id AND last_seen IS NOT NULL;
+  END;
+  `,
 ];
 
 export function openDb(path: string): DatabaseSync {

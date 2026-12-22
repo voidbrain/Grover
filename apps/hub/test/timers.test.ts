@@ -27,6 +27,8 @@ function rig(dbPath = ':memory:', seed = true) {
     publishConfig: () => {},
     buildConfig: () => null,
     isOnline: () => agent.online,
+    heldBy: () => null,
+    mayStillDrive: () => [],
     command: async (_id: string, body: { actuatorId: string; on: boolean; source: string }) => {
       if (!agent.online) throw new AgentOffline('agent pi-1 is offline');
       sent.push({ actuatorId: body.actuatorId, on: body.on, source: body.source });
