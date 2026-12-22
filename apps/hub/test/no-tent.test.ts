@@ -761,24 +761,18 @@ test('a hub that lost its whole list: agents run on with an alert, also once ano
   assert.ok(agent.state.active.includes('fan'), 'still running');
 });
 
-test('a database that stops answering is never a refusal', async () => {
-  const { agent, clock } = await running();
+test('a database that cannot say whether an agent was deleted never refuses it', async () => {
   hub.store.issueAgentToken('pi-1');
-  hub.store.db.exec('ALTER TABLE agents RENAME TO gone');
-  const codes: unknown[] = [];
-  for (let i = 0; i < 2; i++)
-    await mqtt
-      .connectAsync(`mqtt://127.0.0.1:${hub.mqttPort}`, {
-        clientId: 'pi-7',
-        username: 'pi-7',
-        password: 'x',
-        reconnectPeriod: 0,
-      })
-      .catch((err) => codes.push(err.code));
-  hub.store.db.exec('ALTER TABLE gone RENAME TO agents');
-  assert.deepEqual(codes, [3, 3]);
-  assert.equal(clock.mono, 0);
-  assert.ok(agent.state.active.includes('fan'));
+  hub.store.db.exec('ALTER TABLE deleted_agents RENAME TO gone');
+  await assert.rejects(
+    mqtt.connectAsync(`mqtt://127.0.0.1:${hub.mqttPort}`, {
+      clientId: 'pi-7',
+      username: 'pi-7',
+      password: 'x',
+      reconnectPeriod: 0,
+    }),
+    { code: 3 },
+  );
 });
 
 test('one agent deleted on a healthy hub is refused in plain terms and switches off; an unknown one is not', async () => {

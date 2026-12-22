@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-045-T01",
+  "parent": "B-045",
+  "title": "Failing test first, then keep the hub up when a write fails in the agent message handler",
+  "goal": "Failing test first, then keep the hub up when a write fails in the agent message handler",
+  "status": "planned",
+  "acceptance": [
+    "A failing test committed first: with the database failing, a status, an event and an ack from an agent do not end the hub; Stop all still reaches a connected agent; the error is logged; an event that was not stored is not confirmed as stored; once the database answers again the hub stores the next status. npm test and CI pass"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 211,
+      "note": "opened"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}
