@@ -4,11 +4,12 @@
   "parent": "B-038",
   "title": "Document the timed switch route and field in DESIGN",
   "goal": "Document the timed switch route and field in DESIGN",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "DESIGN's HTTP API table lists DELETE /api/actuators/<id>/timer and SwitchRequest (on, durationMinutes); the Timed switch paragraph says what is built; check:fast passes",
     "2026-12-21, ready: no dependsOn, no owner question or device check; docs-only change in DESIGN, routes already on main (F-028-T03 closed 2026-12-16)",
-    "2026-12-21, implemented on branch docs/b-038-t01-timed-switch-api, PR #206: DESIGN's HTTP API table lists SwitchRequest (on, optional durationMinutes) and DELETE /api/actuators/<id>/timer ({ cancelled }), the snapshot row names the open timers, and the Timed switch section says what F-028-T03 built. Checked against apps/hub/src/http.ts, commands.ts and the client: the client shows and cancels a timer but cannot set one, recorded as B-040. check:fast passes; CI is the remaining check."
+    "2026-12-21, implemented on branch docs/b-038-t01-timed-switch-api, PR #206: DESIGN's HTTP API table lists SwitchRequest (on, optional durationMinutes) and DELETE /api/actuators/<id>/timer ({ cancelled }), the snapshot row names the open timers, and the Timed switch section says what F-028-T03 built. Checked against apps/hub/src/http.ts, commands.ts and the client: the client shows and cancels a timer but cannot set one, recorded as B-040. check:fast passes; CI is the remaining check.",
+    "2026-12-22, closed (closing sweep): #206 merged 2026-12-21 on green CI (review APPROVE). docs/DESIGN.md lists SwitchRequest with durationMinutes and DELETE /api/actuators/<id>/timer, as http.ts serves them today. The main run after the merge failed on agent coverage, not on this docs change; main is green since #208."
   ],
   "dependsOn": [],
   "resources": [
@@ -29,7 +30,7 @@
     "estimate": "0.25 h agent",
     "basis": "Estimated 2026-12-20 at agent speed. Not a measurement.",
     "reviewed": "2026-12-20",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "docs",
   "prs": [
@@ -44,6 +45,10 @@
     {
       "pr": 206,
       "note": "fix"
+    },
+    {
+      "pr": 213,
+      "note": "closing sweep 2026-12-22"
     }
   ],
   "areas": [

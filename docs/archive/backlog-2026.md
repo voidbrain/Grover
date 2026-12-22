@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 3 |
+| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 5 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 18 | 8 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 6 | 8 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 5 | 15 |
@@ -2322,6 +2322,78 @@ nerv chat "quali genetiche ho?"
 | Decisions | — |
 | Opened | 2026-12-20 |
 | Verification | 2026-12-21 · Unit/integration · Passed · CI on #205 and on main after #208 |
+| Reviewed | 2026-12-20 |
+
+</details>
+
+---
+
+### B-038
+
+**DESIGN's HTTP API table misses the timed switch: DELETE /api/actuators/<id>/timer and durationMinutes**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #206 merged 2026-12-21 on green CI; review APPROVE; closed in #213.
+
+| | |
+|---|---|
+| **Issue** | apps/hub/src/http.ts:240-247 takes SwitchRequest.durationMinutes and serves DELETE /api/actuators/:id/timer, but docs/DESIGN.md's HTTP API table lists neither (SwitchRequest shows only on), and the Timed switch section's first paragraph still says the MCP argument, the REST field and the client are F-028-T03, closed 2026-12-16. Found by the 2026-12-20 full audit (routes in http.ts compared with DESIGN). |
+| **Reproduce** | Compare the routes in apps/hub/src/http.ts with docs/DESIGN.md, HTTP API: /timer and durationMinutes are missing |
+| **Check** | DESIGN's HTTP API table lists DELETE /api/actuators/<id>/timer and SwitchRequest (on, durationMinutes); the Timed switch paragraph says what is built; check:fast passes |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #206 merged 2026-12-21 on green CI; review APPROVE; closed in #213. 2026-12-20: opened; first step B-038-T01. 2026-12-21: B-038-T01 implemented (PR #206): the HTTP API table and the Timed switch section now match http.ts. Found on the way: the dashboard cannot set a timed switch (B-040). The same PR records B-041, an e2e timeout seen in PR #205's CI.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-20 |
+| Verification | Documentation · 2026-12-22 · No test: documentation only; DESIGN read against apps/hub/src/http.ts on main |
+| Reviewed | 2026-12-20 |
+
+</details>
+
+---
+
+### B-039
+
+**Investigate: a command queued for a dropped agent may run when it reconnects**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #197 merged 2026-12-21 on green CI, main CI green at 2fbfd1f; review APPROVE at 6d4fdea; closed in #213.
+
+| | |
+|---|---|
+| **Issue** | The agent connects with clean: false and subscribes to its commands at QoS 1 (apps/agent/src/agent.ts:105-110); AgentCommand carries no issued time (packages/contracts/src/mqtt.ts). If the hub sends a run while the agent is gone but not yet marked offline (keepalive gap), the broker may keep it for the persistent session; the hub's command timeout tells the user it failed, and on reconnect the agent could still run the pump. Hypothesis from the 2026-12-20 full audit: not reproduced. |
+| **Reproduce** | Diagnostic: an aedes test with the agent's socket dropped silently, a run command sent, the hub's commandTimeoutMs passed, then the agent reconnects: does it run the command? |
+| **Check** | The diagnostic test is committed: if the command runs late, a failing test first, then the agent refuses a command older than the hub's timeout (or the hub sends commands non-persistent); otherwise the record closes with the test as evidence; npm test and CI pass |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #197 merged 2026-12-21 on green CI, main CI green at 2fbfd1f; review APPROVE at 6d4fdea; closed in #213. 2026-12-20: opened; first step B-039-T01. 2026-12-21: reproduced by B-039-T01's test (apps/hub/test/reconnect.test.ts): with the agent's socket silently stalled, a run command timed out at the hub, and when the agent reconnected the broker redelivered it and the pump ran (in most runs; aedes sometimes dropped the first reconnect with "no such packet" and the command was lost, which is the F-032 ordering problem). Fixed by sending commands at QoS 0 (the hub's `send`, apps/hub/src/agents.ts): the broker keeps none for a dropped agent. Configs stay QoS 1 and retained. A late-but-live command is still possible only inside the hub's timeout, which the user is told about as a failure; no timestamp is needed, so no clock skew between hub and Pi. 2026-12-21: owner decision in chat on PR #197: keep reliable delivery (QoS 1) for Stop all, only ordinary commands move to QoS 0. Turning everything off late is safe, and a Stop all must reach an agent that was gone. Test first in apps/hub/test/reconnect.test.ts (QoS per command, and a Stop all sent during the stall is acked after reconnect), then the hub's `command` picks QoS 1 for `stop_all`; docs/DESIGN.md (MQTT topics) states the rule.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-20 |
+| Verification | Script · 2026-12-22 · Test: apps/hub/test/reconnect.test.ts, green on main; simulated broker, no real rig |
 | Reviewed | 2026-12-20 |
 
 </details>
