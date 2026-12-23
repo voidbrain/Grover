@@ -38,5 +38,11 @@
   "category": "docs",
   "areas": [
     "app"
+  ],
+  "prs": [
+    {
+      "pr": 220,
+      "note": "recorded"
+    }
   ]
 }
