@@ -8,9 +8,12 @@
   "acceptance": [
     "Owner, on the hub Pi, copy and paste. 1) Issue dates, no secret printed: `sqlite3 /var/lib/grover/hub.sqlite \"SELECT id, datetime(created_at/1000,'unixepoch') FROM agents;\" && sudo stat -c '%y %n' /etc/grover/agent.env`. Expected: one line per agent (its id and first issue date, UTC; issuing again does not change it), then the date /etc/grover/agent.env last changed, the last time a token was put there",
     "2) Rotate each agent's token (pi-1 shown; issuing replaces the old token and drops the agent's MQTT connection): `NEW=$(curl -s -X POST -H 'content-type: application/json' -d '{}' localhost:8080/api/agents/pi-1/token | node -pe 'JSON.parse(require(\"fs\").readFileSync(0)).token') && sudo sed -i \"s/^GROVER_AGENT_TOKEN=.*/GROVER_AGENT_TOKEN=$NEW/\" /etc/grover/agent.env; unset NEW; sudo systemctl restart grover-agent && systemctl is-active grover-agent`. Expected: `active`, and within a minute the Setup page shows the agent online again",
-    "3) Paste in chat: `F-100-T01 done: Grover agent tokens rotated on <YYYY-MM-DD>`, or, if no hub runs yet or you keep the tokens: `F-100-T01: not rotated, issue dates <the dates from step 1, or none>`. Expected result: an agent records the date in F-100 (F-100-T02) and moves the next reminder (F-100-T03) to 90 days after it"
+    "3) Paste in chat: `F-100-T01 done: Grover agent tokens rotated on <YYYY-MM-DD>`, or, if no hub runs yet or you keep the tokens: `F-100-T01: not rotated, issue dates <the dates from step 1, or none>`. Expected result: an agent records the date in F-100 (F-100-T02) and moves the next reminder (F-100-T03) to 90 days after it",
+    "2026-12-23 (owner-step check): the tokens belong to the agent on the tent Pi, which is not installed yet: waits for F-005-T04"
   ],
-  "dependsOn": [],
+  "dependsOn": [
+    "F-005-T04"
+  ],
   "resources": [
     "docs/work/records/F-100.md"
   ],
@@ -38,6 +41,10 @@
     {
       "pr": 122,
       "note": "2026-12-13 gap review proposals 6, 16"
+    },
+    {
+      "pr": 220,
+      "note": "recorded"
     }
   ],
   "areas": [

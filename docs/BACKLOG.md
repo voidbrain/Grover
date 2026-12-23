@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `912508d`. Closing sweep #219: PRs #191–#218 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 37 h agent + 12 h owner across 46 open steps of 18 features and 6 other records. Generated from the task files.
+**Remaining effort:** 37.75 h agent + 11.25 h owner across 46 open steps of 18 features and 6 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -16,7 +16,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h agent + 1 h owner | — | [F-003-T02](#f-003-t02), [F-018-T03](#f-018-t03) | ⏳ | 🧑‍🔧 | — |
+| 🟣 Blocked | ◻️ P2 | 🟢 Small | 0.5 h agent + 1 h owner | — | [F-003-T02](#f-003-t02), [F-018-T03](#f-018-t03), [F-032-T02](#f-032-t02), [F-100-T01](#f-100-t01) | ⏳ | 🧑‍🔧 | — |
 
 🧑 **→** Next: [🧑‍🔧](acceptance/pi-deploy.md) F-005-T04 — Owner installs the agent on a small second Pi in the tent (later) (Planned).
 
@@ -30,7 +30,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who |
 |---|---|---|---|---|---|---|---|---|:---:|
-| 🟢 Small | <a id="f-005-t04"></a>F-005-T04 — Owner installs the agent on a small second Pi in the tent (later) | 0 h | 0 h | 0 h agent + 1 h owner | Planned | — | [F-003-T02](#f-003-t02), [F-005-T03](#f-005-t03), [F-018-T03](#f-018-t03) | hardware | [🧑‍🔧](acceptance/pi-deploy.md) |
+| 🟢 Small | <a id="f-005-t04"></a>F-005-T04 — Owner installs the agent on a small second Pi in the tent (later) | 0 h | 0 h | 0 h agent + 1 h owner | Planned | — | [F-003-T02](#f-003-t02), [F-005-T03](#f-005-t03), [F-018-T03](#f-018-t03), [F-032-T02](#f-032-t02), [F-100-T01](#f-100-t01) | hardware | [🧑‍🔧](acceptance/pi-deploy.md) |
 | 🟢 Small | <a id="f-005-t03"></a>F-005-T03 — Fix the README and service files from the first installs (hub on Calvary, agent on the tent Pi) | 0.5 h | 0 h | 0.5 h | Planned | [F-005-T04](#f-005-t04) | — | hardware | ⏳ 🤖 |
 | 🟢 Small | **Total** | 0.5 h (3 of 4 steps) | 0 h (0 of 4 steps recorded) | 0.5 h agent + 1 h owner | 2 of 4 completed | | | | |
 
@@ -55,7 +55,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Decisions | — |
 | Opened | 2026-11-24 |
 | Verification | Pending |
-| Reviewed | 2026-11-27 |
+| Reviewed | 2026-12-23 |
 
 </details>
 
@@ -67,7 +67,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟡 Medium | 2.25 h agent + 4.5 h owner | [F-005-T04](#f-005-t04) | [F-004-T02](#f-004-t02) | ⏳ | ⏳ 🧑‍🔧 | 🤔 |
+| 🟣 Blocked | ◻️ P1 | 🟡 Medium | 2.25 h agent + 4.5 h owner | [F-005-T04](#f-005-t04) | [F-004-T02](#f-004-t02) | ⏳ | ⏳ 🧑‍🔧 | 🤔 |
 
 🧑 **→** Next: [🤔](decisions/level-sensor.md) F-003-T01 — Owner chooses the water-level sensor (Ready).
 
@@ -100,7 +100,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Decisions | — |
 | Opened | 2026-11-24 |
 | Verification | Pending |
-| Reviewed | 2026-11-24 |
+| Reviewed | 2026-12-23 |
 
 </details>
 
@@ -192,6 +192,56 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="f-015"></a>[✨ F-015](#top)
+
+**Rig map: the tent as a live diagram, with its controls**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0.75 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-015-T02 — Agent tries the rig map at phone and laptop width, light and dark, on the dev stack (Planned).
+
+| | |
+|---|---|
+| **Issue** | The dashboard lists probes and actuators as cards; nothing shows how the rig is plumbed and wired (supply tanks → their pumps → mixing tank → feed pumps → pots with their loops; lights, fan, air temperature) or where a fault or a running pump sits in it. Requested by the owner on 2026-11-24 ("a visual map would be nice, maybe as an alternative page, with all controls and situation"). |
+| **Reproduce** | `npm run dev`: there is no view of the rig as it is built. |
+| **Check** | An alternative page per tent (a link from the dashboard) draws the rig from its setup, not a fixed picture: the six supply tanks with level and low marks, their pumps, the mixing tank, each pot's feed pump, loop, level, EC, pH and plant (name, phase, day), and the tent's lights, fan and air temperature. Live: pumps and switches show on, waiting or off, a feed in progress shows its step, stale readings and alerts are marked on the part they concern. Controls on each part are the dashboard's (Run, Switch, Feed now, Read now, Stop all), go through the same API, and disable while running (B-005). Works at phone width and in both themes (STYLE-GUIDE tokens). A client spec covers drawing from a setup and one control. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-015-t02"></a>F-015-T02 — Agent tries the rig map at phone and laptop width, light and dark, on the dev stack | 0.5 h | 0 h | 0.5 h | Planned | — | [F-015-T03](#f-015-t03) | app | [PR #220](https://github.com/voidbrain/Grover/pull/220) recorded |
+| 🟢 Small | <a id="f-015-t03"></a>F-015-T03 — Record the try of the rig map; fix what it found | 0.25 h | 0 h | 0.25 h | Planned | [F-015-T02](#f-015-t02) | — | app | — |
+| 🟢 Small | **Total** | 0.75 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 0.75 h | 1 of 3 completed | | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-015-t01"></a>F-015-T01 — Build the rig map | — | 0 h | Completed | [PR #26](https://github.com/voidbrain/Grover/pull/26) implementation |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-015.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-015-T01: [PR #26](https://github.com/voidbrain/Grover/pull/26) implementation · F-015-T02: [PR #220](https://github.com/voidbrain/Grover/pull/220) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-24 |
+| Verification | Pending |
+| Reviewed | 2026-11-24 |
 
 </details>
 
@@ -396,63 +446,13 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-015"></a>[✨ F-015](#top)
-
-**Rig map: the tent as a live diagram, with its controls**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.25 h agent + 0.5 h owner | — | — | ⏳ | 🧑‍🔧 | — |
-
-🧑 **→** Next: [🧑‍🔧](acceptance/dev-stack.md#rig-map) F-015-T02 — Owner tries the rig map on a phone and a laptop, light and dark on the dev stack (Ready).
-
-| | |
-|---|---|
-| **Issue** | The dashboard lists probes and actuators as cards; nothing shows how the rig is plumbed and wired (supply tanks → their pumps → mixing tank → feed pumps → pots with their loops; lights, fan, air temperature) or where a fault or a running pump sits in it. Requested by the owner on 2026-11-24 ("a visual map would be nice, maybe as an alternative page, with all controls and situation"). |
-| **Reproduce** | `npm run dev`: there is no view of the rig as it is built. |
-| **Check** | An alternative page per tent (a link from the dashboard) draws the rig from its setup, not a fixed picture: the six supply tanks with level and low marks, their pumps, the mixing tank, each pot's feed pump, loop, level, EC, pH and plant (name, phase, day), and the tent's lights, fan and air temperature. Live: pumps and switches show on, waiting or off, a feed in progress shows its step, stale readings and alerts are marked on the part they concern. Controls on each part are the dashboard's (Run, Switch, Feed now, Read now, Stop all), go through the same API, and disable while running (B-005). Works at phone width and in both themes (STYLE-GUIDE tokens). A client spec covers drawing from a setup and one control. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-015-t02"></a>F-015-T02 — Owner tries the rig map on a phone and a laptop, light and dark on the dev stack | 0 h | 0 h | 0 h agent + 0.5 h owner | Ready | — | [F-015-T03](#f-015-t03) | app | [🧑‍🔧](acceptance/dev-stack.md#rig-map) | — |
-| 🟢 Small | <a id="f-015-t03"></a>F-015-T03 — Record the try of the rig map; fix what it found | 0.25 h | 0 h | 0.25 h | Planned | [F-015-T02](#f-015-t02) | — | app | ⏳ 🤖 | — |
-| 🟢 Small | **Total** | 0.25 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 0.25 h agent + 0.5 h owner | 1 of 3 completed | | | | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-015-t01"></a>F-015-T01 — Build the rig map | — | 0 h | Completed | [PR #26](https://github.com/voidbrain/Grover/pull/26) implementation |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-015.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-015-T01: [PR #26](https://github.com/voidbrain/Grover/pull/26) implementation. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-11-24 |
-| Verification | Pending |
-| Reviewed | 2026-11-24 |
-
-</details>
-
----
-
 ### <a id="f-018"></a>[✨ F-018](#top)
 
 **Pumps through an L298N driver (two pins on the MCP23017)**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.25 h agent + 1.5 h owner | [F-005-T04](#f-005-t04) | — | ⏳ | 🧑‍🔧 | — |
+| 🟣 Blocked | ◻️ P2 | 🟢 Small | 0.25 h agent + 1.5 h owner | [F-005-T04](#f-005-t04) | — | ⏳ | 🧑‍🔧 | — |
 
 🧑 **→** Next: [🧑‍🔧](acceptance/pump-wiring.md) F-018-T01 — Owner writes down the pump wiring (L298N inputs on MCP23017 pins) (Ready).
 
@@ -491,7 +491,109 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Decisions | — |
 | Opened | 2026-11-24 |
 | Verification | Pending |
-| Reviewed | 2026-11-24 |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### <a id="f-029"></a>[✨ F-029](#top)
+
+**Use the 🧱 bricks charts: probe readings, feeds and doses, plant report**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | [B-031-T03](#b-031-t03), [F-031-T02](#f-031-t02), [F-032-T02](#f-032-t02) | 🤖 | — | — |
+
+💻 **→** Next: F-029-T03 — Update the Calvary hub to the merged main (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner request 2026-11-26 (late evening): bricks plans shared chart components (line, bar, stacked bar, donut) in 🧱 bricks:F-014; Grover is a consumer and owns its adoption here. Grover draws its plant chart by hand (`apps/client/src/app/plant/plant-chart.ts`, SVG) and is on `@voidbrain/bricks` 0.1.0. Waits on the bricks release with the charts (bricks:F-014-T07). |
+| **Reproduce** | `apps/client/src/app/plant/plant-chart.ts` draws readings, target bands and markers in its own SVG; feeds and doses show as lists only. |
+| **Check** | Grover is on the bricks release with the charts; the plant page's readings chart is a bricks line chart with the same bands and markers and plant-chart.ts is removed with its tests (F-029-T01); feeds and doses per day show as a bricks bar or stacked bar chart (F-029-T02); e2e and axe pass in light and dark (axe arrives with F-023); Calvary is updated (F-029-T03) and the owner has looked at the page there (F-029-T04). |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-029-t03"></a>F-029-T03 — Update the Calvary hub to the merged main | 0.25 h | 0 h | 0.25 h | Planned | — | [B-031-T03](#b-031-t03), [F-029-T04](#f-029-t04), [F-031-T02](#f-031-t02), [F-032-T02](#f-032-t02) | bricks-adoption | — |
+| 🟢 Small | <a id="f-029-t05"></a>F-029-T05 — Drop the local-time shift: bx-line-chart timeZone local | — | 0 h | 1 h | Implemented; verification pending | — | — | bricks-adoption | [PR #142](https://github.com/voidbrain/Grover/pull/142) recorded; [PR #151](https://github.com/voidbrain/Grover/pull/151); [PR #165](https://github.com/voidbrain/Grover/pull/165) localStamp kept, owner decides; [PR #163](https://github.com/voidbrain/Grover/pull/163) closing sweep 2026-12-14; [PR #199](https://github.com/voidbrain/Grover/pull/199) closing sweep 2026-12-21 |
+| 🟢 Small | <a id="f-029-t04"></a>F-029-T04 — Agent looks at the plant page charts on Calvary, light and dark | 0.25 h | 0 h | 0.25 h | Planned | [F-029-T03](#f-029-t03) | — | bricks-adoption | [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work |
+| 🟡 Medium | **Total** | 3.5 h (4 of 5 steps) | 0 h (0 of 5 steps recorded) | 1.5 h | 2 of 5 completed | | | | |
+
+<details><summary>Done steps (2)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-029-t01"></a>F-029-T01 — Upgrade bricks and replace plant-chart.ts with the bricks line chart | 2 h | 0 h | Completed | [PR #71](https://github.com/voidbrain/Grover/pull/71) plan |
+| — | <a id="f-029-t02"></a>F-029-T02 — Feeds and doses per day as a bricks bar or stacked bar chart | 1 h | 0 h | Completed | [PR #71](https://github.com/voidbrain/Grover/pull/71) plan |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-029.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-029-T01: [PR #71](https://github.com/voidbrain/Grover/pull/71) plan · F-029-T02: [PR #71](https://github.com/voidbrain/Grover/pull/71) plan · F-029-T04: [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work · F-029-T05: [PR #142](https://github.com/voidbrain/Grover/pull/142) recorded; [PR #151](https://github.com/voidbrain/Grover/pull/151); [PR #165](https://github.com/voidbrain/Grover/pull/165) localStamp kept, owner decides; [PR #163](https://github.com/voidbrain/Grover/pull/163) closing sweep 2026-12-14; [PR #199](https://github.com/voidbrain/Grover/pull/199) closing sweep 2026-12-21. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-26 |
+| Verification | Pending |
+| Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### <a id="b-031"></a>[🐞 B-031](#top)
+
+**The hub's /mcp endpoint has no caller authentication of its own**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h owner | [F-029-T03](#f-029-t03) | — | — | ⏳ 🧑‍🔧 | — |
+
+💻 **→** Next: B-031-T03 — Owner: make the tokens on the hub and pair each device once (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found while writing the threat map (F-024-T02): `/mcp` and the HTTP API accept any caller that passes the host and origin allowlist (`hostAllowed` in `apps/hub/src/http.ts`). The only other barrier is that the hub is reached through Tailscale. Every MCP tool, including `grover_run_pump`, `grover_switch`, `grover_feed_pot` and `grover_set_mode`, is open to whoever reaches the hub, with no token, no per-tool scope and no read-only mode for a model client. The agent-side limits still hold (pump cap, one pump at a time), so the effect is bounded, but a caller is not identified. |
+| **Reproduce** | Read `apps/hub/src/http.ts` (`/mcp` route) and `apps/hub/src/mcp.ts`: no credential is checked. |
+| **Check** | A decision, recorded here: either the hub accepts a token for `/mcp` and the API (and a read-only scope for a model client), or the owner accepts Tailscale as the only barrier and says so. A failing test first for whichever is chosen. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="b-031-t03"></a>B-031-T03 — Owner: make the tokens on the hub and pair each device once | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-029-T03](#f-029-t03) | — | app | ⏳ 🧑‍🔧 | [PR #164](https://github.com/voidbrain/Grover/pull/164) owner step; [PR #220](https://github.com/voidbrain/Grover/pull/220) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 3 steps recorded) | 0.25 h owner | 2 of 3 completed | | | | | |
+
+<details><summary>Done steps (2)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-031-t01"></a>B-031-T01 — Owner decides caller authentication for /mcp and the API | — | 0 h | Completed | [PR #156](https://github.com/voidbrain/Grover/pull/156) record; [PR #164](https://github.com/voidbrain/Grover/pull/164) owner answer 2026-12-14 recorded |
+| — | <a id="b-031-t02"></a>B-031-T02 — Require a token for /mcp and the API, read-only scope for a model client | — | 0 h | Completed | [PR #156](https://github.com/voidbrain/Grover/pull/156) record; [PR #164](https://github.com/voidbrain/Grover/pull/164) token, read-only scope, dashboard pairing, tests |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-031.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-031-T01: [PR #156](https://github.com/voidbrain/Grover/pull/156) record; [PR #164](https://github.com/voidbrain/Grover/pull/164) owner answer 2026-12-14 recorded · B-031-T02: [PR #156](https://github.com/voidbrain/Grover/pull/156) record; [PR #164](https://github.com/voidbrain/Grover/pull/164) token, read-only scope, dashboard pairing, tests · B-031-T03: [PR #164](https://github.com/voidbrain/Grover/pull/164) owner step; [PR #220](https://github.com/voidbrain/Grover/pull/220) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
 
 </details>
 
@@ -587,6 +689,148 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="f-031"></a>[✨ F-031](#top)
+
+**Ended plant state: history without a harvest**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h | [F-029-T03](#f-029-t03) | — | ⏳ | — | — |
+
+💻 **→** Next: F-031-T02 — Agent looks at the ended plant state on Calvary (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner request 2026-11-28 ("b later"): nine legacy plants were closed with last-recorded-date harvests as a stopgap because Grover only knew `harvestedOn`. A plant that died, was culled, or ended historically without a harvest needs an explicit ended state (`endedOn`) that frees its pot, keeps its history, and never pretends it was harvested. |
+| **Reproduce** | A plant can only leave a pot and move to history by setting `harvestedOn`; there is no way to end a plant without recording a harvest. |
+| **Check** | `Plant` supports `endedOn` (mutually exclusive with `harvestedOn`, cannot precede `startedOn` or `placedOn`); SQLite migration 10 adds `plants.ended_on`; `POST /api/plants/:id/end` frees the pot, keeps pot/report history, blocks further cycle actions, and removes the plant from MCP `growingOnly` / active pot overview; `PlantReports` stops at `endedOn`, emits an `ended` marker, and drops live pot alerts; the UI offers **End** on growing plants, shows **Ended (no harvest)** in the editor and plant page, and lists ended plants alongside harvested ones under **Past plants**; live hub data is untouched; tests across contracts, hub, HTTP+MCP e2e, and client pass. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-031-t02"></a>F-031-T02 — Agent looks at the ended plant state on Calvary | — | 0 h | 0.25 h | Planned | [F-029-T03](#f-029-t03) | — | app | [PR #220](https://github.com/voidbrain/Grover/pull/220) recorded |
+| 🟢 Small | **Total** | 2 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0.25 h | 1 of 2 completed | | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-031-t01"></a>F-031-T01 — Add endedOn plant state across contracts, migration 10, hub, MCP and client UI | 2 h | 0 h | Completed | [PR #80](https://github.com/voidbrain/Grover/pull/80) implemented and verified |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-031.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-031-T01: [PR #80](https://github.com/voidbrain/Grover/pull/80) implemented and verified · F-031-T02: [PR #220](https://github.com/voidbrain/Grover/pull/220) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-02 |
+| Verification | Pending |
+| Reviewed | 2026-12-02 |
+
+</details>
+
+---
+
+### <a id="f-032"></a>[✨ F-032](#top)
+
+**Timed switch holds across a schedule edge**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h owner | [F-029-T03](#f-029-t03), [F-005-T04](#f-005-t04) | — | — | ⏳ 🧑‍🔧 | — |
+
+💻 **→** Next: F-032-T02 — Owner updates the tent Pi agent to protocol 7 (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-06 building F-028-T02: owner answer 2 on the timed switch (docs/DESIGN.md, "Timed switch") is "timer holds": a schedule start or end inside the timed period must not cancel it. The hub owns the timer, but the agent acts on its window edges and knows nothing of it, so a window that starts or ends during the timed period still switches the actuator at its edge. |
+| **Reproduce** | Fan with a window from 06:00; at 05:00 switch it off for 2 hours (F-028-T02, `Commands.switch` with `durationMinutes`): at 06:00 the agent's window edge switches it on. |
+| **Check** | During an open timer the actuator stays in the timed state across a window edge, on the agent too while the hub is down; the revert still follows the schedule at its time; a test with a window edge inside the timed period; `PROTOCOL_VERSION` bumped if the agent learns of timers. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-032-t02"></a>F-032-T02 — Owner updates the tent Pi agent to protocol 7 | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-029-T03](#f-029-t03), [F-005-T04](#f-005-t04) | — | app | ⏳ 🧑‍🔧 | [PR #159](https://github.com/voidbrain/Grover/pull/159) recorded; [PR #220](https://github.com/voidbrain/Grover/pull/220) recorded |
+| 🟢 Small | **Total** | 2.5 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 0.25 h owner | 2 of 3 completed | | | | | |
+
+<details><summary>Done steps (2)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-032-t01"></a>F-032-T01 — Hold the timed state across a schedule edge, test first | 1.5 h | 0 h | Completed | [PR #108](https://github.com/voidbrain/Grover/pull/108) recorded; [PR #159](https://github.com/voidbrain/Grover/pull/159) timer in the config, protocol 7 |
+| — | <a id="f-032-t03"></a>F-032-T03 — A direct command overrides dark; a timer never does | 1 h | 0 h | Completed | [PR #166](https://github.com/voidbrain/Grover/pull/166) implemented |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-032.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-032-T01: [PR #108](https://github.com/voidbrain/Grover/pull/108) recorded; [PR #159](https://github.com/voidbrain/Grover/pull/159) timer in the config, protocol 7 · F-032-T02: [PR #159](https://github.com/voidbrain/Grover/pull/159) recorded; [PR #220](https://github.com/voidbrain/Grover/pull/220) recorded · F-032-T03: [PR #166](https://github.com/voidbrain/Grover/pull/166) implemented. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-06 |
+| Verification | Pending |
+| Reviewed | 2026-12-06 |
+
+</details>
+
+---
+
+### <a id="f-100"></a>[✨ F-100](#top)
+
+**Rotation date for the agent MQTT tokens**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h agent + 0.5 h owner | [F-005-T04](#f-005-t04) | — | ⏳ | ⏳ 🧑‍🔧 | — |
+
+💻 **→** Next: F-100-T01 — Owner reads the issue dates and rotates the agent tokens (Planned).
+
+| | |
+|---|---|
+| **Issue** | Each agent authenticates to the hub's MQTT broker with a token the hub issues (POST /api/agents/<id>/token, only its hash stored); no file records when the tokens were issued or last rotated, and nothing reminds anyone to rotate them (coordinator CREDENTIALS: last rotation unknown; 2026-12-13 gap review proposal 16, repeats G4, accepted by the owner in chat, "accept all") |
+| **Reproduce** | git grep -n -i rotat -- docs README.md finds no rotation date; the hub's agents.created_at keeps only the first issue, because issuing again updates token_hash only (apps/hub/src/store.ts:678) |
+| **Check** | Each agent token's last rotation date is recorded in this record, and the next rotation is an owner step with notBefore 90 days after it, so check:freshness names it when it is due |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-100-t01"></a>F-100-T01 — Owner reads the issue dates and rotates the agent tokens | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-005-T04](#f-005-t04) | [F-100-T02](#f-100-t02) | maintenance | ⏳ 🧑‍🔧 | [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16; [PR #220](https://github.com/voidbrain/Grover/pull/220) recorded |
+| 🟢 Small | <a id="f-100-t02"></a>F-100-T02 — Record the rotation date and move the next reminder | — | 0 h | 0.25 h | Planned | [F-100-T01](#f-100-t01) | [F-100-T03](#f-100-t03) | maintenance | ⏳ 🤖 | [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16 |
+| 🟢 Small | <a id="f-100-t03"></a>F-100-T03 — Owner rotates the agent tokens again (90-day reminder) | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-100-T02](#f-100-t02), not before 2027-03-13 | — | maintenance | ⏳ 🧑‍🔧 | [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16 |
+| 🟢 Small | **Total** | — | 0 h (0 of 3 steps recorded) | 0.25 h agent + 0.5 h owner | 0 of 3 completed | | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-100.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-100-T01: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16; [PR #220](https://github.com/voidbrain/Grover/pull/220) recorded · F-100-T02: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16 · F-100-T03: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
 ### <a id="b-040"></a>[🐞 B-040](#top)
 
 **The dashboard cannot set a timed switch, though the owner chose dashboard and NERV**
@@ -664,58 +908,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-21 |
 | Verification | Pending |
 | Reviewed | 2026-12-21 |
-
-</details>
-
----
-
-### <a id="f-029"></a>[✨ F-029](#top)
-
-**Use the 🧱 bricks charts: probe readings, feeds and doses, plant report**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-029-T03 — Update the Calvary hub to the merged main (Planned).
-
-| | |
-|---|---|
-| **Issue** | Owner request 2026-11-26 (late evening): bricks plans shared chart components (line, bar, stacked bar, donut) in 🧱 bricks:F-014; Grover is a consumer and owns its adoption here. Grover draws its plant chart by hand (`apps/client/src/app/plant/plant-chart.ts`, SVG) and is on `@voidbrain/bricks` 0.1.0. Waits on the bricks release with the charts (bricks:F-014-T07). |
-| **Reproduce** | `apps/client/src/app/plant/plant-chart.ts` draws readings, target bands and markers in its own SVG; feeds and doses show as lists only. |
-| **Check** | Grover is on the bricks release with the charts; the plant page's readings chart is a bricks line chart with the same bands and markers and plant-chart.ts is removed with its tests (F-029-T01); feeds and doses per day show as a bricks bar or stacked bar chart (F-029-T02); e2e and axe pass in light and dark (axe arrives with F-023); Calvary is updated (F-029-T03) and the owner has looked at the page there (F-029-T04). |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-029-t03"></a>F-029-T03 — Update the Calvary hub to the merged main | 0.25 h | 0 h | 0.25 h | Planned | — | [F-029-T04](#f-029-t04) | bricks-adoption | — |
-| 🟢 Small | <a id="f-029-t05"></a>F-029-T05 — Drop the local-time shift: bx-line-chart timeZone local | — | 0 h | 1 h | Implemented; verification pending | — | — | bricks-adoption | [PR #142](https://github.com/voidbrain/Grover/pull/142) recorded; [PR #151](https://github.com/voidbrain/Grover/pull/151); [PR #165](https://github.com/voidbrain/Grover/pull/165) localStamp kept, owner decides; [PR #163](https://github.com/voidbrain/Grover/pull/163) closing sweep 2026-12-14; [PR #199](https://github.com/voidbrain/Grover/pull/199) closing sweep 2026-12-21 |
-| 🟢 Small | <a id="f-029-t04"></a>F-029-T04 — Agent looks at the plant page charts on Calvary, light and dark | 0.25 h | 0 h | 0.25 h | Planned | [F-029-T03](#f-029-t03) | — | bricks-adoption | [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work |
-| 🟡 Medium | **Total** | 3.5 h (4 of 5 steps) | 0 h (0 of 5 steps recorded) | 1.5 h | 2 of 5 completed | | | | |
-
-<details><summary>Done steps (2)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-029-t01"></a>F-029-T01 — Upgrade bricks and replace plant-chart.ts with the bricks line chart | 2 h | 0 h | Completed | [PR #71](https://github.com/voidbrain/Grover/pull/71) plan |
-| — | <a id="f-029-t02"></a>F-029-T02 — Feeds and doses per day as a bricks bar or stacked bar chart | 1 h | 0 h | Completed | [PR #71](https://github.com/voidbrain/Grover/pull/71) plan |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-029.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-029-T01: [PR #71](https://github.com/voidbrain/Grover/pull/71) plan · F-029-T02: [PR #71](https://github.com/voidbrain/Grover/pull/71) plan · F-029-T04: [PR #83](https://github.com/voidbrain/Grover/pull/83) owner check became agent work · F-029-T05: [PR #142](https://github.com/voidbrain/Grover/pull/142) recorded; [PR #151](https://github.com/voidbrain/Grover/pull/151); [PR #165](https://github.com/voidbrain/Grover/pull/165) localStamp kept, owner decides; [PR #163](https://github.com/voidbrain/Grover/pull/163) closing sweep 2026-12-14; [PR #199](https://github.com/voidbrain/Grover/pull/199) closing sweep 2026-12-21. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-11-26 |
-| Verification | Pending |
-| Reviewed | 2026-11-27 |
 
 </details>
 
@@ -813,56 +1005,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-25 |
 | Verification | Pending |
 | Reviewed | 2026-12-06 |
-
-</details>
-
----
-
-### <a id="b-031"></a>[🐞 B-031](#top)
-
-**The hub's /mcp endpoint has no caller authentication of its own**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h owner | — | — | — | 🧑‍🔧 | — |
-
-🧑 **→** Next: [🧑‍🔧](work/records/B-031.md) B-031-T03 — Owner: make the tokens on the hub and pair each device once (Planned).
-
-| | |
-|---|---|
-| **Issue** | Found while writing the threat map (F-024-T02): `/mcp` and the HTTP API accept any caller that passes the host and origin allowlist (`hostAllowed` in `apps/hub/src/http.ts`). The only other barrier is that the hub is reached through Tailscale. Every MCP tool, including `grover_run_pump`, `grover_switch`, `grover_feed_pot` and `grover_set_mode`, is open to whoever reaches the hub, with no token, no per-tool scope and no read-only mode for a model client. The agent-side limits still hold (pump cap, one pump at a time), so the effect is bounded, but a caller is not identified. |
-| **Reproduce** | Read `apps/hub/src/http.ts` (`/mcp` route) and `apps/hub/src/mcp.ts`: no credential is checked. |
-| **Check** | A decision, recorded here: either the hub accepts a token for `/mcp` and the API (and a read-only scope for a model client), or the owner accepts Tailscale as the only barrier and says so. A failing test first for whichever is chosen. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
-|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="b-031-t03"></a>B-031-T03 — Owner: make the tokens on the hub and pair each device once | — | 0 h | 0 h agent + 0.25 h owner | Planned | app | [🧑‍🔧](work/records/B-031.md) | [PR #164](https://github.com/voidbrain/Grover/pull/164) owner step |
-| 🟢 Small | **Total** | — | 0 h (0 of 3 steps recorded) | 0.25 h owner | 2 of 3 completed | | | |
-
-<details><summary>Done steps (2)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-031-t01"></a>B-031-T01 — Owner decides caller authentication for /mcp and the API | — | 0 h | Completed | [PR #156](https://github.com/voidbrain/Grover/pull/156) record; [PR #164](https://github.com/voidbrain/Grover/pull/164) owner answer 2026-12-14 recorded |
-| — | <a id="b-031-t02"></a>B-031-T02 — Require a token for /mcp and the API, read-only scope for a model client | — | 0 h | Completed | [PR #156](https://github.com/voidbrain/Grover/pull/156) record; [PR #164](https://github.com/voidbrain/Grover/pull/164) token, read-only scope, dashboard pairing, tests |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-031.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-031-T01: [PR #156](https://github.com/voidbrain/Grover/pull/156) record; [PR #164](https://github.com/voidbrain/Grover/pull/164) owner answer 2026-12-14 recorded · B-031-T02: [PR #156](https://github.com/voidbrain/Grover/pull/156) record; [PR #164](https://github.com/voidbrain/Grover/pull/164) token, read-only scope, dashboard pairing, tests · B-031-T03: [PR #164](https://github.com/voidbrain/Grover/pull/164) owner step. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-14 |
-| Verification | Pending |
-| Reviewed | 2026-12-14 |
 
 </details>
 
@@ -1013,148 +1155,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-27 |
-
-</details>
-
----
-
-### <a id="f-031"></a>[✨ F-031](#top)
-
-**Ended plant state: history without a harvest**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h owner | — | — | — | 🧑‍🔧 | — |
-
-🧑 **→** Next: [🧑‍🔧](work/records/F-031.md) F-031-T02 — Owner checks ended plant state on Calvary and optionally updates legacy stopgap plants (Planned).
-
-| | |
-|---|---|
-| **Issue** | Owner request 2026-11-28 ("b later"): nine legacy plants were closed with last-recorded-date harvests as a stopgap because Grover only knew `harvestedOn`. A plant that died, was culled, or ended historically without a harvest needs an explicit ended state (`endedOn`) that frees its pot, keeps its history, and never pretends it was harvested. |
-| **Reproduce** | A plant can only leave a pot and move to history by setting `harvestedOn`; there is no way to end a plant without recording a harvest. |
-| **Check** | `Plant` supports `endedOn` (mutually exclusive with `harvestedOn`, cannot precede `startedOn` or `placedOn`); SQLite migration 10 adds `plants.ended_on`; `POST /api/plants/:id/end` frees the pot, keeps pot/report history, blocks further cycle actions, and removes the plant from MCP `growingOnly` / active pot overview; `PlantReports` stops at `endedOn`, emits an `ended` marker, and drops live pot alerts; the UI offers **End** on growing plants, shows **Ended (no harvest)** in the editor and plant page, and lists ended plants alongside harvested ones under **Past plants**; live hub data is untouched; tests across contracts, hub, HTTP+MCP e2e, and client pass. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
-|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-031-t02"></a>F-031-T02 — Owner checks ended plant state on Calvary and optionally updates legacy stopgap plants | — | 0 h | 0 h agent + 0.25 h owner | Planned | app | [🧑‍🔧](work/records/F-031.md) | — |
-| 🟢 Small | **Total** | 2 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0.25 h owner | 1 of 2 completed | | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-031-t01"></a>F-031-T01 — Add endedOn plant state across contracts, migration 10, hub, MCP and client UI | 2 h | 0 h | Completed | [PR #80](https://github.com/voidbrain/Grover/pull/80) implemented and verified |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-031.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-031-T01: [PR #80](https://github.com/voidbrain/Grover/pull/80) implemented and verified. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-02 |
-| Verification | Pending |
-| Reviewed | 2026-12-02 |
-
-</details>
-
----
-
-### <a id="f-032"></a>[✨ F-032](#top)
-
-**Timed switch holds across a schedule edge**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h owner | — | — | — | 🧑‍🔧 | — |
-
-🧑 **→** Next: [🧑‍🔧](work/records/F-032.md) F-032-T02 — Owner updates the hub and the tent Pi agent to protocol 7 (Planned).
-
-| | |
-|---|---|
-| **Issue** | Found 2026-12-06 building F-028-T02: owner answer 2 on the timed switch (docs/DESIGN.md, "Timed switch") is "timer holds": a schedule start or end inside the timed period must not cancel it. The hub owns the timer, but the agent acts on its window edges and knows nothing of it, so a window that starts or ends during the timed period still switches the actuator at its edge. |
-| **Reproduce** | Fan with a window from 06:00; at 05:00 switch it off for 2 hours (F-028-T02, `Commands.switch` with `durationMinutes`): at 06:00 the agent's window edge switches it on. |
-| **Check** | During an open timer the actuator stays in the timed state across a window edge, on the agent too while the hub is down; the revert still follows the schedule at its time; a test with a window edge inside the timed period; `PROTOCOL_VERSION` bumped if the agent learns of timers. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
-|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-032-t02"></a>F-032-T02 — Owner updates the hub and the tent Pi agent to protocol 7 | — | 0 h | 0 h agent + 0.25 h owner | Planned | app | [🧑‍🔧](work/records/F-032.md) | [PR #159](https://github.com/voidbrain/Grover/pull/159) recorded |
-| 🟢 Small | **Total** | 2.5 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 0.25 h owner | 2 of 3 completed | | | |
-
-<details><summary>Done steps (2)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-032-t01"></a>F-032-T01 — Hold the timed state across a schedule edge, test first | 1.5 h | 0 h | Completed | [PR #108](https://github.com/voidbrain/Grover/pull/108) recorded; [PR #159](https://github.com/voidbrain/Grover/pull/159) timer in the config, protocol 7 |
-| — | <a id="f-032-t03"></a>F-032-T03 — A direct command overrides dark; a timer never does | 1 h | 0 h | Completed | [PR #166](https://github.com/voidbrain/Grover/pull/166) implemented |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-032.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-032-T01: [PR #108](https://github.com/voidbrain/Grover/pull/108) recorded; [PR #159](https://github.com/voidbrain/Grover/pull/159) timer in the config, protocol 7 · F-032-T02: [PR #159](https://github.com/voidbrain/Grover/pull/159) recorded · F-032-T03: [PR #166](https://github.com/voidbrain/Grover/pull/166) implemented. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-06 |
-| Verification | Pending |
-| Reviewed | 2026-12-06 |
-
-</details>
-
----
-
-### <a id="f-100"></a>[✨ F-100](#top)
-
-**Rotation date for the agent MQTT tokens**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h agent + 0.5 h owner | — | — | ⏳ | 🧑‍🔧 | — |
-
-🧑 **→** Next: [🧑‍🔧](work/records/F-100.md) F-100-T01 — Owner reads the issue dates and rotates the agent tokens (Planned).
-
-| | |
-|---|---|
-| **Issue** | Each agent authenticates to the hub's MQTT broker with a token the hub issues (POST /api/agents/<id>/token, only its hash stored); no file records when the tokens were issued or last rotated, and nothing reminds anyone to rotate them (coordinator CREDENTIALS: last rotation unknown; 2026-12-13 gap review proposal 16, repeats G4, accepted by the owner in chat, "accept all") |
-| **Reproduce** | git grep -n -i rotat -- docs README.md finds no rotation date; the hub's agents.created_at keeps only the first issue, because issuing again updates token_hash only (apps/hub/src/store.ts:678) |
-| **Check** | Each agent token's last rotation date is recorded in this record, and the next rotation is an owner step with notBefore 90 days after it, so check:freshness names it when it is due |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-100-t01"></a>F-100-T01 — Owner reads the issue dates and rotates the agent tokens | — | 0 h | 0 h agent + 0.25 h owner | Planned | — | [F-100-T02](#f-100-t02) | maintenance | [🧑‍🔧](work/records/F-100.md) | [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16 |
-| 🟢 Small | <a id="f-100-t02"></a>F-100-T02 — Record the rotation date and move the next reminder | — | 0 h | 0.25 h | Planned | [F-100-T01](#f-100-t01) | [F-100-T03](#f-100-t03) | maintenance | ⏳ 🤖 | [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16 |
-| 🟢 Small | <a id="f-100-t03"></a>F-100-T03 — Owner rotates the agent tokens again (90-day reminder) | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-100-T02](#f-100-t02), not before 2027-03-13 | — | maintenance | ⏳ 🧑‍🔧 | [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16 |
-| 🟢 Small | **Total** | — | 0 h (0 of 3 steps recorded) | 0.25 h agent + 0.5 h owner | 0 of 3 completed | | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-100.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-100-T01: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16 · F-100-T02: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16 · F-100-T03: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-13 |
-| Verification | Pending |
-| Reviewed | 2026-12-13 |
 
 </details>
 
