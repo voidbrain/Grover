@@ -4,12 +4,13 @@
   "parent": "F-114",
   "title": "A PR that changes only records skips the heavy CI steps",
   "goal": "A PR that changes only records skips the heavy CI steps",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "After the Harness release that carries project-harness:F-164-T01: verification is on at the records level and CI runs the plan step; these take its condition: the backend and client tests, and the steps of the e2e and agent-arm64 jobs",
     "Read apps/hub/test/alert-contract.test.ts and readme-commands.test.ts, which name docs/ or the README. What a test reads is given a fixture, listed in notRecords or run on every PR; a records change that breaks a test turns its own PR red",
     "Shown by one CI run of each: a records-only PR (heavy steps skipped, all check names reported) and a code PR (everything ran); no job is renamed and no repository setting changes",
-    "2026-12-22, implemented with the reconcile to 14.13.0 (F-116-T01): verification is on at the records level; in check the type check, backend tests with coverage, coverage table, client tests and build, in e2e the browser tests and in agent-arm64 the agent tests take the plan's and the tree's condition (F-115-T01), on steps only. The three jobs do not wait for each other, so each has both decision steps of its own. The two browser install steps take the plan's condition alone: they read the cache's output. The Gauntlet pack check and the tools tests always run. alert-contract.test.ts reads docs/contracts, which is no record path, so a change there runs everything. Type check, 302 backend tests, npm test, 104 client tests, build and pack check passed on a commit without the record folders and on one with garbage in every record file, so notRecords is empty; the browser and arm64 tests name no record path. Open: one CI run of each kind"
+    "2026-12-22, implemented with the reconcile to 14.13.0 (F-116-T01): verification is on at the records level; in check the type check, backend tests with coverage, coverage table, client tests and build, in e2e the browser tests and in agent-arm64 the agent tests take the plan's and the tree's condition (F-115-T01), on steps only. The three jobs do not wait for each other, so each has both decision steps of its own. The two browser install steps take the plan's condition alone: they read the cache's output. The Gauntlet pack check and the tools tests always run. alert-contract.test.ts reads docs/contracts, which is no record path, so a change there runs everything. Type check, 302 backend tests, npm test, 104 client tests, build and pack check passed on a commit without the record folders and on one with garbage in every record file, so notRecords is empty; the browser and arm64 tests name no record path. Open: one CI run of each kind",
+    "2026-12-23, closed (closing sweep): records-only CI run 51282866661 (#219) skipped the heavy steps with every check name reported; code PR #218 ran them all"
   ],
   "dependsOn": [
     "project-harness:F-164-T01",
@@ -30,10 +31,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -44,6 +45,10 @@
     {
       "pr": 215,
       "note": "recorded"
+    },
+    {
+      "pr": 219,
+      "note": "closing sweep 2026-12-23"
     }
   ],
   "areas": [

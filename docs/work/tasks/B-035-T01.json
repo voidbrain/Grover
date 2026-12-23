@@ -4,9 +4,10 @@
   "parent": "B-035",
   "title": "Failing test first, then make turnOff switch off and settle even when the outbox insert throws",
   "goal": "Failing test first, then make turnOff switch off and settle even when the outbox insert throws",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "A failing test committed first: with a throwing emit, allOff switches every slot off, a queued run settles and the failure is reported as a fault; npm test and CI pass"
+    "A failing test committed first: with a throwing emit, allOff switches every slot off, a queued run settles and the failure is reported as a fault; npm test and CI pass",
+    "2026-12-23, closed (closing sweep): #194 and #196 merged on green CI; tests failing first; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -24,10 +25,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-20 at agent speed. Not a measurement.",
     "reviewed": "2026-12-20",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -38,6 +39,10 @@
     {
       "pr": 196,
       "note": "opened by NERV"
+    },
+    {
+      "pr": 219,
+      "note": "closing sweep 2026-12-23"
     }
   ],
   "areas": [
