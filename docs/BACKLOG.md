@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `912508d`. Closing sweep #219: PRs #191–#218 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 35 h agent + 11.25 h owner across 43 open steps of 16 features and 6 other records. Generated from the task files.
+**Remaining effort:** 35.5 h agent + 11.25 h owner across 44 open steps of 16 features and 7 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -635,6 +635,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-046"></a>[🐞 B-046](#top)
+
+**The tests leave their temporary folders on the Mac**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-046-T01 — The test run removes the temporary folders it makes (Planned).
+
+| | |
+|---|---|
+| **Issue** | `apps/agent/test/agent.test.ts` (lines 32 and 486) and `apps/agent/test/agent-runs-and-faults.test.ts` (line 45) make folders and leave some behind. On 2026-12-23 the owner's Mac held 922 `grover-agent-` folders, all older than two days; every scan of its temporary folder is slow. |
+| **Reproduce** | Count the folders named above in the temporary folder, run the test file, count again. |
+| **Check** | After the test run the temporary folder holds no new folder of ours, also when a test fails. NERV's way, one temporary folder for each test file's process (nerv:B-596), covers every file at once. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-046-t01"></a>B-046-T01 — The test run removes the temporary folders it makes | — | 0 h | 0.5 h | Planned | maintenance | [PR #223](https://github.com/voidbrain/Grover/pull/223) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-046.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-046-T01: [PR #223](https://github.com/voidbrain/Grover/pull/223) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
 
 </details>
 
