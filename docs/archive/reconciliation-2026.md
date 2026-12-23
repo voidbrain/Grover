@@ -150,3 +150,7 @@ Closing sweep #213, records only. PRs #191–#194, #199, #201, #203, #206, #208 
 One main run failed, 50868541206 at a1f968f (#206, documentation only): the coverage check read apps/agent functions at 82.6%, more than 2 points under the 85.2% baseline. The run before it was near the limit; the agent tests of #205 raised the figure and main is green since #208. Nothing to fix.
 
 Left: B-035-T01 to the derived-closing PR #202, whose CI failed on the B-041 timeout; F-008-T07 (owner phone check with the app closed); F-026-T04 (the alert fires after 48 h, the acceptance says 36 h; the launchd plist is not written); F-029-T05 (owner decides on localStamp); F-030-T02 (not looked at on Calvary).
+
+## 2026-12-23 — main `912508d`
+
+Closing sweep, records only: PRs #191–#194, #199, #201, #203, #206, #208–#210, #212–#215 and #218 merged on green CI. Closed B-035, B-042 and F-116. Replaces the derived-closing PR #202.

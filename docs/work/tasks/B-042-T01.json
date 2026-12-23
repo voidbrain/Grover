@@ -4,12 +4,13 @@
   "parent": "B-042",
   "title": "Failing tests first, then judge an event's ownership at its time from ownership the hub recorded",
   "goal": "Failing tests first, then judge an event's ownership at its time from ownership the hub recorded",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Both cases are failing tests committed first, then pass: the genuine late event is stored once and no fault is logged. Ownership is judged at the time of the event from ownership the hub recorded itself, with an end time, never from a time or claim the agent sends alone: a former owner's back-dated new event is still refused as a fault (tested), and late events count only for a limited time after ownership ended (tested). Foreign and unknown ids stay dropped (event-ownership.test.ts unchanged). Any schema change is a new additive migration with a test. No safety-layer limit changes. npm test and CI pass",
     "2026-12-22, ready: no dependsOn, no owner question or device check; hub-only change tested with mock agents, no other repository involved. If it grows beyond about 2 h, stop and give the coordinator the options.",
     "2026-12-22, coordinator's technical decision on the rule: a late actuation counts only when it is an off that closes an on the hub stored while that agent owned the actuator, within a short stated window after ownership ended; anything else late is logged with a truthful message, not as foreign.",
-    "2026-12-22, implemented on branch fix/b-042-t01-late-events: apps/hub/test/event-late.test.ts failed first (a854e421, both cases), then migration 16 (additive: actuations.agent_id, past_ownership filled by triggers, tested in setup.test.ts), Store.ownershipEnded and closesOwnOn, 10 minutes (LATE_EVENT_MS); event-ownership.test.ts unchanged. Case 2's test stores the on first, as the rule needs. CI and a fresh-context review remain."
+    "2026-12-22, implemented on branch fix/b-042-t01-late-events: apps/hub/test/event-late.test.ts failed first (a854e421, both cases), then migration 16 (additive: actuations.agent_id, past_ownership filled by triggers, tested in setup.test.ts), Store.ownershipEnded and closesOwnOn, 10 minutes (LATE_EVENT_MS); event-ownership.test.ts unchanged. Case 2's test stores the on first, as the rule needs. CI and a fresh-context review remain.",
+    "2026-12-23, closed (closing sweep): #210 merged on green CI after a security review (APPROVE at 576fcee); both failing tests pass"
   ],
   "dependsOn": [],
   "resources": [
@@ -27,10 +28,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 5 |
+| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 3 | 7 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 18 | 8 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 6 | 8 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 5 | 15 |
@@ -2395,6 +2395,116 @@ nerv chat "quali genetiche ho?"
 | Opened | 2026-12-20 |
 | Verification | Script · 2026-12-22 · Test: apps/hub/test/reconnect.test.ts, green on main; simulated broker, no real rig |
 | Reviewed | 2026-12-20 |
+
+</details>
+
+---
+
+## Closed 2026-12-23
+
+### B-035
+
+**A failing outbox insert cuts allOff short and stalls the pump queue**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-23: #194 and #196 merged on green CI, B-035-T01 closed.
+
+| | |
+|---|---|
+| **Issue** | Actuators.turnOff (apps/agent/src/actuators.ts:240-252) sets slot.on = false, then calls emit (outbox.push, a SQLite insert: agent.ts:80, outbox.ts:25), then settle. If the insert throws (SD card full or failing), settle never runs, so that run's done never resolves and pumpQueue stalls for good; allOff's loop (148-152) stops at that slot, leaving later slots on; in doStop the error ends the stop before drivers.close(). Found by the 2026-12-20 full audit (code read; trigger needs a failing SQLite write). |
+| **Reproduce** | Unit test: Actuators with an emit that throws, two switches on, allOff('safety'): the second driver never sees set(false) and a queued pump run never settles |
+| **Check** | A failing test committed first: with a throwing emit, allOff switches every slot off, a queued run settles and the failure is reported as a fault; npm test and CI pass |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-23: #194 and #196 merged on green CI, B-035-T01 closed. 2026-12-22: From the review of #196 (APPROVE, 2026-12-21): in the running agent the fault goes into the same outbox whose insert just failed, so no fault event is stored; only the console line gets out. The test covers Actuators with a throwing emit, not the Agent with a failing outbox. B-035-T01 is closed by the derived-closing PR #202, whose CI run failed on the MCP-run timeout of B-041, not on its records. 2026-12-20: opened; first step B-035-T01. 2026-12-21: B-035-T01 implemented on branch queue/q3-b29 (queue batch Q-03/29; the PR number is set when NERV opens it). `Actuators` now sends its on/off events through `report`, which catches a throwing `emit` and passes the failure to a new optional `fault` callback (the agent wires it to its fault event), so `turnOff` always settles the run and `allOff` reaches every slot. Test first in its own commit, fix after. Not pushed by the job; NERV pushes.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-20 |
+| Verification | Pending |
+| Reviewed | 2026-12-20 |
+
+</details>
+
+---
+
+### B-042
+
+**A genuine late agent event is dropped with a false fault after its actuator was deleted or moved**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-23: #210 merged on green CI after a security review, B-042-T01 closed.
+
+| | |
+|---|---|
+| **Issue** | Since B-036 (#204) AgentLink.handle (apps/hub/src/agents.ts) checks an event's id with Store.agentOwns, which reads who owns it now, not who owned it when the event happened. So a legitimate actuation that reaches the hub after its actuator was deleted or moved to another room is not stored, and a false fault "actuation event dropped: not in a room of this agent" is logged for that agent. Readings and feed events go through the same check (code read, not run). The agent still switches the actuator off, but the stored history is also the state a timed switch goes back to (`Store.actuatorOn`, commands.ts), so a wrong or missing off can later switch a device wrongly. An agent with several rooms cannot occur (rooms.agent_id is UNIQUE). |
+| **Reproduce** | Seen 2026-12-22 on a throwaway copy of main fca91f11 with mock drivers. (1) Real hub and mock agent: with the fan of grow-1 on, DELETE /api/actuators/fan; the agent switches it off as it applies the new config, that off is dropped and the false fault appears. (2) Move an actuator to a room without this agent, then publish on the agent's events topic, as raw MQTT standing in for an outbox replay, an off dated before the move: dropped, same false fault. |
+| **Check** | Both cases are failing tests committed first, then pass: the genuine late event is stored once and no fault is logged. Ownership is judged at the time of the event from ownership the hub recorded itself, with an end time, never from a time or claim the agent sends alone: a former owner's back-dated new event is still refused as a fault (tested), and late events count only for a limited time after ownership ended (tested). Foreign and unknown ids stay dropped (event-ownership.test.ts unchanged). Any schema change is a new additive migration with a test. No safety-layer limit changes. npm test and CI pass |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-23: #210 merged on green CI after a security review, B-042-T01 closed. 2026-12-22: opened; first step B-042-T01. 2026-12-22: found while checking B-036-T01 after its merge; opened in its own record because B-036 (foreign and unknown ids) is done. Two points the fix must settle: in case 1 the genuine off is dated after the delete, because the agent switches off when the new config reaches it, so comparing the event's time with the end of ownership is not enough; and the event's time comes from the agent, so within the late window something the hub recorded itself (for example an on it has stored with no off yet) must tell a genuine event from a back-dated one. 2026-12-22: B-042-T01 implemented. The hub records which agent reported each stored actuation and when an agent stopped having a tent, probe or actuator (migration 16, by triggers and the hub's clock). A late `off` is stored when it closes an `on` stored from that agent that is still the actuator's latest actuation and arrives at most 10 minutes after the end; any other late event is dropped and logged as late. Test: apps/hub/test/event-late.test.ts. Known limits, by decision: late readings and feed events, on/off pairs made while the agent was away, an off that arrives after the 10 minutes, and an on stored before migration 16 are not kept; inside the window the off's own time is still the agent's word. 2026-12-22: review of #210 (CHANGES at 921822e3). Fixed with failing tests first: an off dated ahead of the hub's clock is refused (it hid the new owner's on, which a timed switch reads), an off that says it ran longer than since its on is refused, and a replayed actuation stored before migration 16 is no longer logged as late. A late on while the agent's own on is open now has a test (it fails when the "only an off" rule is removed). Recorded apart: B-043 (an agent that loses its tent keeps running) and B-044 (dropped events can flood the fault list). 2026-12-22: second review of #210 (CHANGES at cab3e883): refusing every off ahead of the hub's clock lost ordinary ones (20 ms ahead: 0 of 5 kept) and a timed switch then left the new owner's fan on. An off up to 5 seconds ahead now counts (`CLOCK_AHEAD_MS`), one further ahead is refused; both sides are tested. The cost: an on of the new owner dated within those seconds can stay hidden until its next report.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### F-116
+
+**Reconcile Harness 14.13.0 (from 14.9.0)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-23: #215 and #218 merged on green CI, check-harness --strict matched.
+
+| | |
+|---|---|
+| **Issue** | 🦺 Harness 14.13.0 is out: a safer lander and sweep, claims recovered before they expire, records-only PRs that skip the heavy CI steps. Grover is on 14.9.0. |
+| **Reproduce** | npm run check:freshness lists the template files changed since v14.9.0. |
+| **Check** | check-harness --strict matches v14.13.0: every copied file byte-identical with the tag, adapted files carry the template diff with every project line kept; checks and CI green. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-23: #215 and #218 merged on green CI, check-harness --strict matched. 2026-12-22: opened; first step F-116-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
 
 </details>
 
