@@ -2,18 +2,21 @@
   "version": 1,
   "id": "F-032-T02",
   "parent": "F-032",
-  "title": "Owner updates the hub and the tent Pi agent to protocol 7",
+  "title": "Owner updates the tent Pi agent to protocol 7",
   "goal": "Hub and agent both on protocol 7, so a timed switch holds across a schedule edge",
   "status": "planned",
   "acceptance": [
     "Owner, on Calvary (the hub), copy and paste: `cd ~/Grover && git pull --ff-only && npm ci && npm run build && sudo systemctl restart grover-hub && sleep 3 && curl -s localhost:8080/api/health`. Expected: the hub's health JSON",
     "On the tent Pi (skip while no agent is installed there, F-005-T04): `cd ~/Grover && git pull --ff-only && npm ci && sudo systemctl restart grover-agent && systemctl is-active grover-agent`. Expected: `active`",
     "On Calvary: `curl -s localhost:8080/api/snapshot | node -pe 'JSON.parse(require(\"fs\").readFileSync(0)).agents.map((a) => a.agentId + \" protocol \" + a.status?.protocol + \" current \" + a.configCurrent).join(\"\\n\")'`. Expected: `pi-1 protocol 7 current true` (until the agent is updated it reads protocol 6, and a timed switch is refused with \"update it\")",
-    "Paste in chat: `F-032-T02 done: hub and agent on protocol 7`, or what differed"
+    "Paste in chat: `F-032-T02 done: hub and agent on protocol 7`, or what differed",
+    "2026-12-23 (owner-step check): the hub's part is F-029-T03 (an agent updates the hub on Calvary to main); what is left here is the tent Pi's agent, which waits for F-005-T04"
   ],
   "dependsOn": [
     "F-032-T01",
-    "F-032-T03"
+    "F-032-T03",
+    "F-029-T03",
+    "F-005-T04"
   ],
   "resources": [
     "docs/work/records/F-032.md"
