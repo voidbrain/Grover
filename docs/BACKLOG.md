@@ -3,7 +3,7 @@
 Current work ledger, reviewed 21 December 2026 against main `6299a47`. Reconcile #193: PRs #185–#190 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 42 h agent + 12 h owner across 50 open steps of 20 features and 8 other records. Generated from the task files.
+**Remaining effort:** 42.5 h agent + 12 h owner across 51 open steps of 20 features and 8 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -544,7 +544,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | [F-114-T01](#f-114-t01), [F-115-T01](#f-115-t01) | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 1.5 h | — | [F-114-T01](#f-114-t01), [F-115-T01](#f-115-t01) | 🤖 | — | — |
 
 💻 **→** Next: F-116-T01 — Copy the changed files from v14.13.0, reconcile the adapted ones and move the stamp (Implemented; verification pending).
 
@@ -559,7 +559,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-116-t01"></a>F-116-T01 — Copy the changed files from v14.13.0, reconcile the adapted ones and move the stamp | — | 0 h | 1 h | Implemented; verification pending | — | [F-114-T01](#f-114-t01), [F-115-T01](#f-115-t01) | maintenance | [PR #215](https://github.com/voidbrain/Grover/pull/215) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | | | |
+| 🟢 Small | <a id="f-116-t02"></a>F-116-T02 — Harness 14.13.0 to 14.14.0: cleaning up worktrees loses no commit | — | 0 h | 0.5 h | Implemented; verification pending | — | — | maintenance | [PR #218](https://github.com/voidbrain/Grover/pull/218) recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 1.5 h | 0 of 2 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -568,7 +569,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-116-T01: [PR #215](https://github.com/voidbrain/Grover/pull/215) recorded. — |
+| PR / evidence | Steps: F-116-T01: [PR #215](https://github.com/voidbrain/Grover/pull/215) recorded · F-116-T02: [PR #218](https://github.com/voidbrain/Grover/pull/218) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
