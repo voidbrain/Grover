@@ -153,4 +153,4 @@ Left: B-035-T01 to the derived-closing PR #202, whose CI failed on the B-041 tim
 
 ## 2026-12-23 — main `912508d`
 
-Closing sweep, records only: PRs #191–#194, #199, #201, #203, #206, #208–#210, #212–#215 and #218 merged on green CI. Closed B-035, B-042 and F-116. Replaces the derived-closing PR #202.
+Closing sweep #219, records only: PRs #191–#194, #199, #201, #203, #206, #208–#210, #212–#215 and #218 merged on green CI. Closed B-035, B-042 and F-116. Replaces the derived-closing PR #202.
