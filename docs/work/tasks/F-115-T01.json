@@ -4,10 +4,11 @@
   "parent": "F-115",
   "title": "ci.yml skips a main run whose exact tree already passed in full (failing test first)",
   "goal": "ci.yml skips a main run whose exact tree already passed in full (failing test first)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A push to main skips the heavy jobs only when its tree is exactly the tree its pull request or train passed with every job main would run, read from that run's own jobs; no answer, a partial run or another tree runs everything. A push after a partial or records-only run runs everything. The required check stays required.",
-    "2026-12-22, implemented with F-116-T01 and the shared tools/passed-tree.mjs: a push to main asks main's copy from before the merge whether a run passed this very tree in full; an error, no answer or a partial run runs everything. Open: one reused and one full run on main"
+    "2026-12-22, implemented with F-116-T01 and the shared tools/passed-tree.mjs: a push to main asks main's copy from before the merge whether a run passed this very tree in full; an error, no answer or a partial run runs everything. Open: one reused and one full run on main",
+    "2026-12-23, closed (derived closing, F-034-T02): #214 merged 2026-12-22 and #215 merged 2026-12-22, on green CI; validation automated"
   ],
   "dependsOn": [
     "project-harness:F-165-T01",
@@ -31,7 +32,7 @@
     "estimate": "2 h agent",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
