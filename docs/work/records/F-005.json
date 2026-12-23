@@ -5,5 +5,9 @@
   "title": "Deploy hub and agent on the Pi behind Tailscale",
   "priority": "P2",
   "opened": "2026-11-24",
-  "reviewed": "2026-11-27"
+  "reviewed": "2026-12-23",
+  "hold": {
+    "state": "Blocked",
+    "why": "Waits for the tent: its second Pi, pumps and sensors are not built yet (owner 2026-12-22: \"grover is not built yet\")."
+  }
 }
