@@ -5,5 +5,9 @@
   "title": "Hardware bring-up on the Raspberry Pi",
   "priority": "P1",
   "opened": "2026-11-24",
-  "reviewed": "2026-11-24"
+  "reviewed": "2026-12-23",
+  "hold": {
+    "state": "Blocked",
+    "why": "Waits for the tent: its second Pi, pumps and sensors are not built yet (owner 2026-12-22: \"grover is not built yet\")."
+  }
 }
