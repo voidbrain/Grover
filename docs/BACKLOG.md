@@ -1,9 +1,9 @@
 # <a id="top"></a>Grover backlog
 
-Current work ledger, reviewed 21 December 2026 against main `6299a47`. Reconcile #193: PRs #185–#190 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
+Current work ledger, reviewed 23 December 2026 against main `912508d`. Closing sweep #219: PRs #191–#218 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 42.5 h agent + 12 h owner across 51 open steps of 20 features and 8 other records. Generated from the task files.
+**Remaining effort:** 37 h agent + 12 h owner across 46 open steps of 18 features and 6 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -192,47 +192,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-035"></a>[🐞 B-035](#top)
-
-**A failing outbox insert cuts allOff short and stalls the pump queue**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-035-T01 — Failing test first, then make turnOff switch off and settle even when the outbox insert throws (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Actuators.turnOff (apps/agent/src/actuators.ts:240-252) sets slot.on = false, then calls emit (outbox.push, a SQLite insert: agent.ts:80, outbox.ts:25), then settle. If the insert throws (SD card full or failing), settle never runs, so that run's done never resolves and pumpQueue stalls for good; allOff's loop (148-152) stops at that slot, leaving later slots on; in doStop the error ends the stop before drivers.close(). Found by the 2026-12-20 full audit (code read; trigger needs a failing SQLite write). |
-| **Reproduce** | Unit test: Actuators with an emit that throws, two switches on, allOff('safety'): the second driver never sees set(false) and a queued pump run never settles |
-| **Check** | A failing test committed first: with a throwing emit, allOff switches every slot off, a queued run settles and the failure is reported as a fault; npm test and CI pass |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-035-t01"></a>B-035-T01 — Failing test first, then make turnOff switch off and settle even when the outbox insert throws | — | 0 h | 1 h | Implemented; verification pending | hardware | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #196](https://github.com/voidbrain/Grover/pull/196) opened by NERV |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-035.md) · [Notes](work/notes/B-035/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-035-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #196](https://github.com/voidbrain/Grover/pull/196) opened by NERV. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-20 |
-| Verification | Pending |
-| Reviewed | 2026-12-20 |
 
 </details>
 
@@ -538,48 +497,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-116"></a>[✨ F-116](#top)
-
-**Reconcile Harness 14.13.0 (from 14.9.0)**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 1.5 h | — | [F-114-T01](#f-114-t01), [F-115-T01](#f-115-t01) | 🤖 | — | — |
-
-💻 **→** Next: F-116-T01 — Copy the changed files from v14.13.0, reconcile the adapted ones and move the stamp (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 🦺 Harness 14.13.0 is out: a safer lander and sweep, claims recovered before they expire, records-only PRs that skip the heavy CI steps. Grover is on 14.9.0. |
-| **Reproduce** | npm run check:freshness lists the template files changed since v14.9.0. |
-| **Check** | check-harness --strict matches v14.13.0: every copied file byte-identical with the tag, adapted files carry the template diff with every project line kept; checks and CI green. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-116-t01"></a>F-116-T01 — Copy the changed files from v14.13.0, reconcile the adapted ones and move the stamp | — | 0 h | 1 h | Implemented; verification pending | — | [F-114-T01](#f-114-t01), [F-115-T01](#f-115-t01) | maintenance | [PR #215](https://github.com/voidbrain/Grover/pull/215) recorded |
-| 🟢 Small | <a id="f-116-t02"></a>F-116-T02 — Harness 14.13.0 to 14.14.0: cleaning up worktrees loses no commit | — | 0 h | 0.5 h | Implemented; verification pending | — | — | maintenance | [PR #218](https://github.com/voidbrain/Grover/pull/218) recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 1.5 h | 0 of 2 completed | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-116.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-116-T01: [PR #215](https://github.com/voidbrain/Grover/pull/215) recorded · F-116-T02: [PR #218](https://github.com/voidbrain/Grover/pull/218) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
 ### <a id="b-044"></a>[🐞 B-044](#top)
 
 **Dropped events of an agent can flood the fault list**
@@ -670,47 +587,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-114"></a>[✨ F-114](#top)
-
-**A PR that changes only records skips the heavy CI steps**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | [F-116-T01](#f-116-t01), `project-harness:F-164-T01` | — | 🤖 | — | — |
-
-💻 **→** Next: F-114-T01 — A PR that changes only records skips the heavy CI steps (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | CI runs every step on every PR (5.1 min, 3 jobs, median of eight runs on 2026-12-22), also when only records changed: the verification planner is off here. Owner 2026-12-22 in chat, about running only the tests a change needs: "shouldnt have been already ??", then "on on all". |
-| **Reproduce** | Open a PR that changes only docs/work/**: every test step runs. |
-| **Check** | A records-only PR skips the heavy steps, says so in the job summary and still reports every check under its own name; any other change, a train, a push to main and a failed plan run everything. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-114-t01"></a>F-114-T01 — A PR that changes only records skips the heavy CI steps | — | 0 h | 1 h | Implemented; verification pending | `project-harness:F-164-T01`, [F-116-T01](#f-116-t01) | — | maintenance | [PR #212](https://github.com/voidbrain/Grover/pull/212) recorded; [PR #215](https://github.com/voidbrain/Grover/pull/215) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-114.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-114-T01: [PR #212](https://github.com/voidbrain/Grover/pull/212) recorded; [PR #215](https://github.com/voidbrain/Grover/pull/215) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
 ### <a id="b-040"></a>[🐞 B-040](#top)
 
 **The dashboard cannot set a timed switch, though the owner chose dashboard and NERV**
@@ -793,47 +669,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="b-042"></a>[🐞 B-042](#top)
-
-**A genuine late agent event is dropped with a false fault after its actuator was deleted or moved**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-042-T01 — Failing tests first, then judge an event's ownership at its time from ownership the hub recorded (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Since B-036 (#204) AgentLink.handle (apps/hub/src/agents.ts) checks an event's id with Store.agentOwns, which reads who owns it now, not who owned it when the event happened. So a legitimate actuation that reaches the hub after its actuator was deleted or moved to another room is not stored, and a false fault "actuation event dropped: not in a room of this agent" is logged for that agent. Readings and feed events go through the same check (code read, not run). The agent still switches the actuator off, but the stored history is also the state a timed switch goes back to (`Store.actuatorOn`, commands.ts), so a wrong or missing off can later switch a device wrongly. An agent with several rooms cannot occur (rooms.agent_id is UNIQUE). |
-| **Reproduce** | Seen 2026-12-22 on a throwaway copy of main fca91f11 with mock drivers. (1) Real hub and mock agent: with the fan of grow-1 on, DELETE /api/actuators/fan; the agent switches it off as it applies the new config, that off is dropped and the false fault appears. (2) Move an actuator to a room without this agent, then publish on the agent's events topic, as raw MQTT standing in for an outbox replay, an off dated before the move: dropped, same false fault. |
-| **Check** | Both cases are failing tests committed first, then pass: the genuine late event is stored once and no fault is logged. Ownership is judged at the time of the event from ownership the hub recorded itself, with an end time, never from a time or claim the agent sends alone: a former owner's back-dated new event is still refused as a fault (tested), and late events count only for a limited time after ownership ended (tested). Foreign and unknown ids stay dropped (event-ownership.test.ts unchanged). Any schema change is a new additive migration with a test. No safety-layer limit changes. npm test and CI pass |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-042-t01"></a>B-042-T01 — Failing tests first, then judge an event's ownership at its time from ownership the hub recorded | — | 0 h | 2 h | Implemented; verification pending | maintenance | [PR #209](https://github.com/voidbrain/Grover/pull/209) recorded; [PR #210](https://github.com/voidbrain/Grover/pull/210) recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-042.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-042-T01: [PR #209](https://github.com/voidbrain/Grover/pull/209) recorded; [PR #210](https://github.com/voidbrain/Grover/pull/210) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
 ### <a id="f-029"></a>[✨ F-029](#top)
 
 **Use the 🧱 bricks charts: probe readings, feeds and doses, plant report**
@@ -892,7 +727,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 2 h | [F-116-T01](#f-116-t01), `project-harness:F-165-T01` | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 2 h | `project-harness:F-165-T01` | — | 🤖 | — | — |
 
 💻 **→** Next: F-115-T01 — ci.yml skips a main run whose exact tree already passed in full (failing test first) (Implemented; verification pending).
 
@@ -906,7 +741,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-115-t01"></a>F-115-T01 — ci.yml skips a main run whose exact tree already passed in full (failing test first) | — | 0 h | 2 h | Implemented; verification pending | `project-harness:F-165-T01`, [F-116-T01](#f-116-t01) | — | maintenance | [PR #214](https://github.com/voidbrain/Grover/pull/214) recorded; [PR #215](https://github.com/voidbrain/Grover/pull/215) recorded |
+| 🟡 Medium | <a id="f-115-t01"></a>F-115-T01 — ci.yml skips a main run whose exact tree already passed in full (failing test first) | — | 0 h | 2 h | Implemented; verification pending | `project-harness:F-165-T01` | — | maintenance | [PR #214](https://github.com/voidbrain/Grover/pull/214) recorded; [PR #215](https://github.com/voidbrain/Grover/pull/215) recorded |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | | | |
 
 <details>
@@ -1327,7 +1162,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ## Other changes
 
-**Reconciliation, 2026-12-21 (main `6299a47`).** PRs #185–#190 merged on green CI; F-033 closed (its UI baseline part moves to F-103-T02); evidence older than the last reconcile moved out of F-020 and F-026.
+**Reconciliation, 2026-12-23 (main `912508d`).** PRs #191–#218 merged on green CI; B-035, B-042 and F-116 closed.
 
 Earlier entries: [reconciliation log](archive/reconciliation-2026.md).
 
