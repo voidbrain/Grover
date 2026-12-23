@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `912508d`. Closing sweep #219: PRs #191–#218 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 37.75 h agent + 11.25 h owner across 46 open steps of 18 features and 6 other records. Generated from the task files.
+**Remaining effort:** 37 h agent + 11.25 h owner across 44 open steps of 17 features and 6 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -203,9 +203,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.75 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: F-015-T02 — Agent tries the rig map at phone and laptop width, light and dark, on the dev stack (Planned).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -215,17 +215,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-015-t02"></a>F-015-T02 — Agent tries the rig map at phone and laptop width, light and dark, on the dev stack | 0.5 h | 0 h | 0.5 h | Planned | — | [F-015-T03](#f-015-t03) | app | [PR #220](https://github.com/voidbrain/Grover/pull/220) recorded |
-| 🟢 Small | <a id="f-015-t03"></a>F-015-T03 — Record the try of the rig map; fix what it found | 0.25 h | 0 h | 0.25 h | Planned | [F-015-T02](#f-015-t02) | — | app | — |
-| 🟢 Small | **Total** | 0.75 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 0.75 h | 1 of 3 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | 0.75 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 0 h | 3 of 3 completed | |
 
-<details><summary>Done steps (1)</summary>
+<details><summary>Done steps (3)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-015-t01"></a>F-015-T01 — Build the rig map | — | 0 h | Completed | [PR #26](https://github.com/voidbrain/Grover/pull/26) implementation |
+| — | <a id="f-015-t02"></a>F-015-T02 — Agent tries the rig map at phone and laptop width, light and dark, on the dev stack | 0.5 h | 0 h | Completed | [PR #220](https://github.com/voidbrain/Grover/pull/220) recorded; [PR #222](https://github.com/voidbrain/Grover/pull/222) agent check |
+| — | <a id="f-015-t03"></a>F-015-T03 — Record the try of the rig map; fix what it found | 0.25 h | 0 h | Completed | [PR #222](https://github.com/voidbrain/Grover/pull/222) agent check |
 
 </details>
 
@@ -236,7 +236,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-015-T01: [PR #26](https://github.com/voidbrain/Grover/pull/26) implementation · F-015-T02: [PR #220](https://github.com/voidbrain/Grover/pull/220) recorded. — |
+| PR / evidence | Steps: F-015-T01: [PR #26](https://github.com/voidbrain/Grover/pull/26) implementation · F-015-T02: [PR #220](https://github.com/voidbrain/Grover/pull/220) recorded; [PR #222](https://github.com/voidbrain/Grover/pull/222) agent check · F-015-T03: [PR #222](https://github.com/voidbrain/Grover/pull/222) agent check. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-24 |
