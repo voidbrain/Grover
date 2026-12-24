@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-117-T03",
+  "parent": "F-117",
+  "title": "The tent Pi takes over; the plug stays as the main switch",
+  "goal": "One controller in the tent, close to the hardware, that also works without the hub",
+  "status": "planned",
+  "acceptance": [
+    "After the bring-up on the Pi (F-005-T04): the tent's schedule moves from the plug to the Pi's relays in one step, never both at once",
+    "Both outlets stay on and are watched as in step 1; switching the plug off by hand is still the way to cut the power",
+    "The guide says how to go back to the plug when the Pi fails"
+  ],
+  "dependsOn": [
+    "F-117-T02",
+    "F-005-T04"
+  ],
+  "resources": [
+    "apps/hub/**",
+    "apps/client/**",
+    "packages/contracts/**",
+    "docs/DESIGN.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-24 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-24",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "hardware"
+  ]
+}

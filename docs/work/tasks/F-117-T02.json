@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-117-T02",
+  "parent": "F-117",
+  "title": "Grover switches the tent's two outlets on its own schedule, once Alexa's routine is off",
+  "goal": "Lights and fans follow the grow phase before the Pi is wired",
+  "status": "planned",
+  "acceptance": [
+    "The two outlets are switches of the room with the schedules Grover already has, lights and fans apart; the nursery's plug cannot be chosen as a switch",
+    "The owner turns Alexa's routine off and says so before Grover may switch; if the plug changes without Grover, Grover says so and does not fight it",
+    "When the hub or the network is down the outlets stay as they are: what that means for light and heat is written down, and the longest time without an answer raises a notice",
+    "Owner decides on the first real switch; it is watched on site"
+  ],
+  "dependsOn": [
+    "F-117-T01"
+  ],
+  "resources": [
+    "apps/hub/**",
+    "apps/client/**",
+    "packages/contracts/**",
+    "docs/DESIGN.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "6 h agent",
+    "basis": "Estimated 2026-12-24 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-24",
+    "agentHours": 6
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "hardware"
+  ]
+}

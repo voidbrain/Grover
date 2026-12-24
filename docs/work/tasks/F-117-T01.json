@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-117-T01",
+  "parent": "F-117",
+  "title": "Watch only: both plugs are shown, and the owner hears when one is off that should be on",
+  "goal": "A plant never stands without power unnoticed",
+  "status": "planned",
+  "acceptance": [
+    "The hub reads each plug over the home network and shows on, off or no answer, per outlet, with the time of the last answer; there is no code path that switches",
+    "A notice when the nursery has no power or gives no answer for 5 minutes, and when a tent outlet is not in the state its usual times say; one notice per event, one when it is right again",
+    "First a note on what each plug allows: Tapo needs the TP-Link sign-in (python-kasa lists the P105, protocol KLAP), Tuya a key per device; where such a secret is kept on the hub, never in Git, a log or a notice; if a plug can be read only through a cloud or Alexa, the owner decides",
+    "Tests with a stand-in plug, no real one"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "apps/hub/**",
+    "apps/client/**",
+    "packages/contracts/**",
+    "docs/DESIGN.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "6 h agent",
+    "basis": "Estimated 2026-12-24 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-24",
+    "agentHours": 6
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "alerts"
+  ]
+}
