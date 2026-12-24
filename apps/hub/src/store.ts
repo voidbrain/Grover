@@ -38,6 +38,14 @@ import { z } from 'zod';
 
 type Row = Record<string, SQLInputValue>;
 
+/** A tent an agent lost, until it confirms that everything is off (B-043). */
+export interface ReleasedTent {
+  agentId: string;
+  roomId: string;
+  roomName: string;
+  since: number;
+}
+
 /** A timed switch (F-028): `onDuring` until `dueAt`, then the hub reverts it. Closed ones keep their outcome. */
 export interface SwitchTimer {
   id: number;
@@ -529,10 +537,14 @@ export class Store {
     });
   }
 
+  /** Leaves the agent's room without one. */
+  detachAgent(agentId: string): void {
+    this.db.prepare('UPDATE rooms SET agent_id = NULL WHERE agent_id = ?').run(agentId);
+  }
   /** Forgets an agent: its token stops working and its room is left without one. */
   deleteAgent(agentId: string): boolean {
     return this.tx(() => {
-      this.db.prepare('UPDATE rooms SET agent_id = NULL WHERE agent_id = ?').run(agentId);
+      this.detachAgent(agentId);
       return Number(this.db.prepare('DELETE FROM agents WHERE id = ?').run(agentId).changes) > 0;
     });
   }
@@ -726,6 +738,50 @@ export class Store {
       lastSeen: r['last_seen'] == null ? null : Number(r['last_seen']),
       status: r['last_status'] == null ? null : AgentStatus.parse(json(r['last_status'])),
     }));
+  }
+  /**
+   * Tents agents lost without confirming yet that everything is off (B-043), newest first; all, or one agent's.
+   * Without those whose warning the owner dismissed.
+   */
+  releasedTents(agentId?: string): ReleasedTent[] {
+    return (
+      this.db
+        .prepare('SELECT * FROM released_tents WHERE dismissed = 0 AND (? IS NULL OR agent_id = ?) ORDER BY since DESC')
+        .all(agentId ?? null, agentId ?? null) as Row[]
+    ).map((r) => ({
+      agentId: String(r['agent_id']),
+      roomId: String(r['room_id']),
+      roomName: String(r['room_name']),
+      since: Number(r['since']),
+    }));
+  }
+  /** Whether the hub recorded that this agent lost a tent and has not confirmed, dismissed or not. */
+  lostTent(agentId: string): boolean {
+    return this.db.prepare('SELECT 1 FROM released_tents WHERE agent_id = ?').get(agentId) !== undefined;
+  }
+  /** The agent confirmed that everything is off. */
+  forgetReleasedTents(agentId: string): void {
+    this.db.prepare('DELETE FROM released_tents WHERE agent_id = ?').run(agentId);
+  }
+  /** The owner dismissed the warning. False when there was none. */
+  dismissReleasedTents(agentId: string): boolean {
+    const sql = 'UPDATE released_tents SET dismissed = 1 WHERE agent_id = ? AND dismissed = 0';
+    return Number(this.db.prepare(sql).run(agentId).changes) > 0;
+  }
+  /**
+   * Why an agent whose key did not match is not let in (B-043): `refused`, a key that was replaced or an agent that was
+   * deleted; `unknown`, an id this hub has no trace of; `noAgents`, a hub that knows no agent at all and may have lost
+   * its list, whatever it remembers of deletions.
+   */
+  refusalOf(agentId: string): 'refused' | 'unknown' | 'noAgents' {
+    const has = (sql: string, ...args: string[]) => this.db.prepare(sql).get(...args) !== undefined;
+    if (!has('SELECT 1 FROM agents LIMIT 1')) return 'noAgents';
+    const known = has(
+      'SELECT 1 FROM agents WHERE id = ? UNION SELECT 1 FROM deleted_agents WHERE id = ?',
+      agentId,
+      agentId,
+    );
+    return known ? 'refused' : 'unknown';
   }
   recordAgentStatus(agentId: string, status: AgentStatus): void {
     this.db

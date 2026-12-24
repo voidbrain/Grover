@@ -327,3 +327,31 @@ test('an emit that throws on switch-off: Stop all still switches every slot off,
   assert.deepEqual(acts.active(), []);
   assert.ok(faults.length > 0 && faults.every((m) => /disk is full/.test(m)), 'the failure is reported as a fault');
 });
+
+test('an output that hangs while switching off does not keep the others on (B-043, review of #211)', async () => {
+  const pins = new Map<string, boolean>();
+  const acts = new Actuators(() => {});
+  const fan = { ...light, id: 'fan', kind: 'fan' as const };
+  await acts.load(
+    [light, fan, pump('a', 10_000)].map((actuator) => ({
+      actuator,
+      driver: {
+        set: (on: boolean) => {
+          if (actuator.id === 'light' && !on && pins.get('light')) return new Promise<void>(() => {});
+          pins.set(actuator.id, on);
+          return Promise.resolve();
+        },
+      },
+    })),
+  );
+  await acts.switch('light', true, 'manual');
+  await acts.switch('fan', true, 'manual');
+  void acts.run('a', 10_000, 'manual');
+  await new Promise((r) => setTimeout(r, 10));
+  assert.deepEqual(acts.active(), ['light', 'fan', 'a']);
+  void acts.allOff('safety');
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(pins.get('fan'), false);
+  assert.equal(pins.get('a'), false);
+  assert.deepEqual(acts.active(), ['light'], 'what hangs stays reported on');
+});

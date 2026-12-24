@@ -1,4 +1,14 @@
-import { TANK_TITLES, alertMargin, type Alert, type HubText, type Probe, type Reading } from '@grover/contracts';
+import {
+  TANK_TITLES,
+  alertMargin,
+  type AgentView,
+  type Alert,
+  type HubText,
+  type HubTextCode,
+  type Probe,
+  type Reading,
+} from '@grover/contracts';
+import { CONFIRM_MS, type AgentLink } from './agents.ts';
 import type { Bus } from './events.ts';
 import type { Store } from './store.ts';
 
@@ -8,7 +18,7 @@ import type { Store } from './store.ts';
  *
  * Sources: probe thresholds (`alertBelow` / `alertAbove`, e.g. a supply tank running low; clears only past the
  * probe kind's hysteresis margin so a reading at the threshold does not flap), feeds that were refused or aborted
- * (raised by the Feeder), and agents that go offline.
+ * (raised by the Feeder), and agents that go offline, may still run a tent they lost, or have their key refused.
  */
 export class Alerts {
   private readonly store: Store;
@@ -22,26 +32,73 @@ export class Alerts {
     this.now = now;
     this.off = bus.on((ev) => {
       if (ev.type === 'reading') this.onReading(ev.reading);
-      else if (ev.type === 'agent') {
-        const room = ev.agent.roomId;
-        if (!room) return;
-        const key = `agent:${ev.agent.agentId}`;
-        if (ev.agent.online) this.clear(key);
-        else
-          this.raise({
-            key,
-            roomId: room,
-            potId: null,
-            level: 'bad',
-            message: `Agent ${ev.agent.agentId} is offline: the tent runs on its own schedules, no feeds.`,
-            text: { code: 'alert.agentOffline', params: { agent: ev.agent.agentId } },
-          });
-      }
+      else if (ev.type === 'agent') this.onAgent(ev.agent);
     });
   }
 
   stop(): void {
     this.off();
+  }
+
+  /** What the alerts ask about an agent beyond its view (B-043). */
+  private link: Pick<AgentLink, 'refusal' | 'isWaiting' | 'isHolding' | 'setAgentWatcher' | 'view'> | null = null;
+  watch(link: NonNullable<typeof this.link>): void {
+    this.link = link;
+    link.setAgentWatcher((agent) => this.onAgent(agent));
+    // What was open before this start: a refusal is only known while it goes on, a lost tent is stored.
+    const open = this.store.alerts().flatMap((a) => (a.key.startsWith('agent:') ? [a.key.slice(6)] : []));
+    for (const id of new Set([...open, ...this.store.releasedTents().map((r) => r.agentId)]))
+      this.onAgent(link.view(id));
+  }
+
+  /**
+   * One alert per agent, the gravest first: it lost its tent and may still be running, the hub refuses its key, it is
+   * offline.
+   */
+  private onAgent(agent: AgentView): void {
+    const id = agent.agentId;
+    const key = `agent:${id}`;
+    const raise = (roomId: string, message: string, code: HubTextCode, params: HubText['params'] = {}) =>
+      this.raise({ key, roomId, potId: null, level: 'bad', message, text: { code, params: { agent: id, ...params } } });
+    const [lost] = this.store.releasedTents(id);
+    const refusal = this.link?.refusal(id) ?? null;
+    if (lost && (!agent.online || this.now() - lost.since >= CONFIRM_MS)) {
+      const tent = lost.roomName;
+      const mayRun = `Agent ${id} no longer has the tent ${tent}, but has not confirmed that everything is off: it may still be running.`;
+      if (this.link?.isHolding(id))
+        raise(lost.roomId, `${mayRun} The tent's new agent waits for it. Power it down.`, 'alert.agentHolds', { tent });
+      else raise(lost.roomId, `${mayRun} Power it down.`, 'alert.agentMayRun', { tent });
+    } else if (refusal === 'noAgents')
+      raise(
+        agent.roomId ?? 'none',
+        `The hub knows no agents: it may have lost its list (a missing disk, an empty database). Agent ${id} asks to connect. Nothing was switched off: every agent runs on with its last settings. Bring the database back, or register the agents again.`,
+        'alert.noAgents',
+      );
+    else if (refusal === 'unknown')
+      raise(
+        agent.roomId ?? 'none',
+        `Agent ${id} asks to connect, but the hub does not know it: the hub may have lost it. It was not switched off and may still be running on its last settings. Register it again, or power it down.`,
+        'alert.agentUnknown',
+      );
+    else if (refusal === 'refused')
+      raise(
+        agent.roomId ?? 'none',
+        `Agent ${id} asks to connect with a key the hub does not accept. It may still be running; after 10 minutes it switches everything off. Give it a new key, or power it down.`,
+        'alert.agentRefused',
+      );
+    else if (this.link?.isWaiting(id))
+      raise(
+        'none',
+        `Agent ${id} runs a tent, but the hub has no tent for it: an old backup may have been restored. After 10 minutes it is told to switch everything off. Give it its tent, or power it down.`,
+        'alert.agentNoTent',
+      );
+    else if (agent.roomId && !agent.online)
+      raise(
+        agent.roomId,
+        `Agent ${id} is offline: the tent runs on its own schedules, no feeds.`,
+        'alert.agentOffline',
+      );
+    else this.clear(key);
   }
 
   /**

@@ -114,6 +114,8 @@ export const messages = {
     'setup.idPattern': 'Lettere minuscole, cifre, - e _',
     'setup.alreadyRegistered': '{agentId} è già registrato: usa «Nuovo token» per sostituire il suo token.',
     'setup.rotateAsk': 'Sostituire il token di {agentId}? Il Pi smette di collegarsi finché non gli dai quello nuovo.',
+    'setup.removeLastAsk':
+      'Rimuovere {agentId}? È l’ultimo agente. Se ora non è collegato, continua a far funzionare la sua tenda finché non gli togli l’alimentazione: un hub senza agenti non spegne niente, perché potrebbe aver perso il suo elenco.',
     'setup.removeAsk': 'Rimuovere {agentId}? Il suo token smette di funzionare e la sua stanza resta senza agente.',
     'setup.copyFailed': 'Il browser non ha permesso di copiare: seleziona il testo e copialo a mano.',
     'rs.noRoom': 'Non esiste la stanza «{id}».',
@@ -671,6 +673,18 @@ export const messages = {
     'plant.nothing': 'Ancora niente.',
     'plant.unknown': 'Pianta sconosciuta.',
     'hub.alert.agentOffline': 'L’agente {agent} è offline: la tenda segue i suoi orari, niente alimentazioni.',
+    'hub.alert.agentMayRun':
+      'L’agente {agent} non ha più la tenda {tent}, ma non ha confermato di aver spento tutto: potrebbe essere ancora in funzione. Togligli l’alimentazione.',
+    'hub.alert.agentHolds':
+      'L’agente {agent} non ha più la tenda {tent}, ma non ha confermato di aver spento tutto: potrebbe essere ancora in funzione. Il nuovo agente della tenda aspetta. Togligli l’alimentazione.',
+    'hub.alert.agentRefused':
+      'L’agente {agent} cerca di collegarsi con una chiave che l’hub non accetta. Potrebbe essere ancora in funzione; dopo 10 minuti spegne tutto. Dagli una nuova chiave, oppure togligli l’alimentazione.',
+    'hub.alert.noAgents':
+      'L’hub non conosce nessun agente: potrebbe aver perso il suo elenco (un disco mancante, un database vuoto). L’agente {agent} cerca di collegarsi. Non è stato spento niente: ogni agente continua con le sue ultime impostazioni. Ripristina il database, oppure registra di nuovo gli agenti.',
+    'hub.alert.agentUnknown':
+      'L’agente {agent} cerca di collegarsi, ma l’hub non lo conosce: potrebbe averlo perso. Non è stato spento e potrebbe essere ancora in funzione con le sue ultime impostazioni. Registralo di nuovo, oppure togligli l’alimentazione.',
+    'hub.alert.agentNoTent':
+      'L’agente {agent} gestisce una tenda, ma l’hub non ne ha una per lui: forse è stato ripristinato un vecchio backup. Dopo 10 minuti riceve l’ordine di spegnere tutto. Assegnagli la sua tenda, oppure togligli l’alimentazione.',
     'hub.alert.tankLow':
       'Serbatoio {tank} basso ({value}, avviso sotto {threshold}): riempilo. Fino ad allora le alimentazioni che lo usano vengono rifiutate.',
     'hub.alert.tankHeld':
@@ -710,6 +724,10 @@ export const messages = {
     'hub.refuse.darkPeriod': '{actuator} è in un periodo di buio: un timer non può accenderlo; accendilo senza durata.',
     'hub.refuse.pumpOn': '{actuator} è una pompa: usa un’erogazione a tempo limitato.',
     'hub.refuse.roomSilent': 'La stanza è in modalità silenziosa: si accendono solo le luci.',
+    'hub.refuse.handover':
+      'L’agente {old} aveva questa tenda e non ha confermato di aver spento tutto: fino ad allora {agent} non avvia niente.',
+    'hub.refuse.stopNotReached':
+      'Ferma tutto non ha raggiunto {missed}: potrebbe essere ancora in funzione, togligli l’alimentazione. Ogni altro agente di questa tenda si è fermato.',
   },
   en: {
     'shell.skip': 'Skip to content',
@@ -821,6 +839,8 @@ export const messages = {
     'setup.idPattern': 'Lowercase letters, digits, - and _',
     'setup.alreadyRegistered': '{agentId} is already registered: use "New token" to replace its token.',
     'setup.rotateAsk': 'Replace the token of {agentId}? The Pi stops connecting until you give it the new one.',
+    'setup.removeLastAsk':
+      'Remove {agentId}? It is the last agent. If it is not connected now, it keeps running its tent until you power it down: a hub without agents switches nothing off, because it may have lost its list.',
     'setup.removeAsk': 'Remove {agentId}? Its token stops working and its room is left without an agent.',
     'setup.copyFailed': 'The browser did not allow copying: select the text and copy it by hand.',
     'rs.noRoom': 'There is no room "{id}".',
@@ -1367,6 +1387,18 @@ export const messages = {
     'plant.nothing': 'Nothing yet.',
     'plant.unknown': 'Unknown plant.',
     'hub.alert.agentOffline': 'Agent {agent} is offline: the tent runs on its own schedules, no feeds.',
+    'hub.alert.agentMayRun':
+      'Agent {agent} no longer has the tent {tent}, but has not confirmed that everything is off: it may still be running. Power it down.',
+    'hub.alert.agentHolds':
+      'Agent {agent} no longer has the tent {tent}, but has not confirmed that everything is off: it may still be running. The tent’s new agent waits for it. Power it down.',
+    'hub.alert.agentRefused':
+      'Agent {agent} asks to connect with a key the hub does not accept. It may still be running; after 10 minutes it switches everything off. Give it a new key, or power it down.',
+    'hub.alert.noAgents':
+      'The hub knows no agents: it may have lost its list (a missing disk, an empty database). Agent {agent} asks to connect. Nothing was switched off: every agent runs on with its last settings. Bring the database back, or register the agents again.',
+    'hub.alert.agentUnknown':
+      'Agent {agent} asks to connect, but the hub does not know it: the hub may have lost it. It was not switched off and may still be running on its last settings. Register it again, or power it down.',
+    'hub.alert.agentNoTent':
+      'Agent {agent} runs a tent, but the hub has no tent for it: an old backup may have been restored. After 10 minutes it is told to switch everything off. Give it its tent, or power it down.',
     'hub.alert.tankLow':
       '{tank} tank low ({value}, alert below {threshold}): refill it. Feeds that need it are refused until then.',
     'hub.alert.tankHeld':
@@ -1406,6 +1438,10 @@ export const messages = {
       '{actuator} is in a dark period: a timer cannot switch it on; switch it on without a duration.',
     'hub.refuse.pumpOn': '{actuator} is a pump: use a bounded run.',
     'hub.refuse.roomSilent': 'The room is silent: only lights can switch on.',
+    'hub.refuse.handover':
+      'Agent {old} had this tent and has not confirmed that everything is off: {agent} starts nothing until then.',
+    'hub.refuse.stopNotReached':
+      'Stop all did not reach {missed}: it may still be running, power it down. Any other agent of this tent has stopped.',
   },
 } as const;
 

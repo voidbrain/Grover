@@ -313,8 +313,15 @@ export async function createHttp(hub: Hub): Promise<FastifyInstance> {
     return { agentId: req.params.id, token };
   });
   app.delete<{ Params: { id: string } }>('/api/agents/:id', async (req, reply: FastifyReply) => {
+    await agents.letGo(req.params.id);
     if (!store.deleteAgent(req.params.id)) throw new NotFound(`agent ${req.params.id}`);
     agents.disconnect(req.params.id);
+    agents.publishAllConfigs();
+    return reply.code(204).send();
+  });
+  /** Dismisses the warning that an agent that lost its tent may still be running; its successor may then start. */
+  app.delete<{ Params: { id: string } }>('/api/agents/:id/warning', async (req, reply: FastifyReply) => {
+    if (!agents.dismissReleased(req.params.id)) throw new NotFound(`warning about agent ${req.params.id}`);
     return reply.code(204).send();
   });
 

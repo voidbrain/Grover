@@ -261,6 +261,7 @@ export class Feeder {
 
     if (room.mode !== 'normal') return refuse(`the tent is ${room.mode}`);
     if (!room.agentId || !this.agents.isOnline(room.agentId)) return refuse('the agent is offline');
+    if (this.agents.heldBy(room.id)) return refuse('the tent’s old agent has not confirmed that everything is off');
     if (this.running.has(room.id)) return refuse('another feed is running in this tent');
     // Reserve the tent before anything is awaited, so a second request (or an auto-feed set off by the readings
     // below) cannot slip in.

@@ -148,6 +148,7 @@ async function readAds1115(bus: import('i2c-bus').PromisifiedBus, address: numbe
  */
 export class Mcp23017 {
   private olat = 0;
+  private writing: Promise<void> = Promise.resolve();
   private iodir = 0xffff;
   /** Bit set: that pin is active-low (off = high). */
   private activeLowMask = 0;
@@ -170,7 +171,16 @@ export class Mcp23017 {
     this.iodir &= ~(1 << pin);
     await this.bus.writeByte(this.address, pin < 8 ? 0x00 : 0x01, pin < 8 ? this.iodir & 0xff : this.iodir >> 8);
   }
-  async write(pin: number, on: boolean, activeLow: boolean): Promise<void> {
+  /**
+   * One write at a time: each sends the whole bank, so two at once would each undo the other's pin and could switch a
+   * pump back on (B-043).
+   */
+  write(pin: number, on: boolean, activeLow: boolean): Promise<void> {
+    const done = this.writing.then(() => this.writePin(pin, on, activeLow));
+    this.writing = done.catch(() => {});
+    return done;
+  }
+  private async writePin(pin: number, on: boolean, activeLow: boolean): Promise<void> {
     const high = on !== activeLow;
     const next = high ? this.olat | (1 << pin) : this.olat & ~(1 << pin);
     try {

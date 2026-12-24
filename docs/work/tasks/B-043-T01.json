@@ -4,9 +4,10 @@
   "parent": "B-043",
   "title": "Failing test first, then tell an agent that lost its tent to switch everything off and run nothing",
   "goal": "Failing test first, then tell an agent that lost its tent to switch everything off and run nothing",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A failing test committed first (real hub, mock agent): an online agent that loses its tent switches everything off and runs no schedule, also after a restart; one that was offline does so when it reconnects; giving a tent back restores its config. What a deleted agent does is decided and stated in DESIGN (its token is revoked, so it must be told before that). The dashboard does not call the config of an agent without a tent current. No safety-layer limit is loosened; a protocol change bumps PROTOCOL_VERSION. npm test and CI pass"
+    "Failing tests committed first (real hub, mock agent), then: an agent that loses its tent is told \"no tent\", switches everything off, runs no schedule, forgets its saved config and confirms, at once or when it reconnects; an old agent that is offline or does not confirm raises a warning in every app language until it confirms or the owner dismisses it; a refused key switches the agent off after 10 minutes, a good answer resets them, and no other failure counts as a refusal; the hub alerts on a refused key; Stop all reaches every connected agent that could still drive the tent and names those it could not reach; the tent's new agent starts nothing while the old one is connected and has not confirmed. Old agent with new hub and new agent with old hub stay as safe as today. No safety-layer limit is loosened. npm test and CI pass",
+    "2026-12-22, ready: the owner decided the behaviour in chat the same day (B-043, Notes); no owner question or device check open for the build; tested with the real hub and the mock agent, never real hardware; a safety review follows."
   ],
   "dependsOn": [],
   "resources": [
@@ -32,8 +33,8 @@
   "category": "code",
   "prs": [
     {
-      "pr": 210,
-      "note": "opened"
+      "pr": 211,
+      "note": "recorded"
     }
   ],
   "areas": [
