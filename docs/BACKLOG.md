@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `912508d`. Closing sweep #219: PRs #191–#218 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 35.5 h agent + 11.25 h owner across 44 open steps of 16 features and 7 other records. Generated from the task files.
+**Remaining effort:** 49.5 h agent + 11.25 h owner across 47 open steps of 17 features and 7 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -16,7 +16,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟣 Blocked | ◻️ P2 | 🟢 Small | 0.5 h agent + 1 h owner | — | [F-003-T02](#f-003-t02), [F-018-T03](#f-018-t03), [F-032-T02](#f-032-t02), [F-100-T01](#f-100-t01) | ⏳ | 🧑‍🔧 | — |
+| 🟣 Blocked | ◻️ P2 | 🟢 Small | 0.5 h agent + 1 h owner | — | [F-003-T02](#f-003-t02), [F-018-T03](#f-018-t03), [F-032-T02](#f-032-t02), [F-100-T01](#f-100-t01), [F-117-T03](#f-117-t03) | ⏳ | 🧑‍🔧 | — |
 
 🧑 **→** Next: [🧑‍🔧](acceptance/pi-deploy.md) F-005-T04 — Owner installs the agent on a small second Pi in the tent (later) (Planned).
 
@@ -30,7 +30,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who |
 |---|---|---|---|---|---|---|---|---|:---:|
-| 🟢 Small | <a id="f-005-t04"></a>F-005-T04 — Owner installs the agent on a small second Pi in the tent (later) | 0 h | 0 h | 0 h agent + 1 h owner | Planned | — | [F-003-T02](#f-003-t02), [F-005-T03](#f-005-t03), [F-018-T03](#f-018-t03), [F-032-T02](#f-032-t02), [F-100-T01](#f-100-t01) | hardware | [🧑‍🔧](acceptance/pi-deploy.md) |
+| 🟢 Small | <a id="f-005-t04"></a>F-005-T04 — Owner installs the agent on a small second Pi in the tent (later) | 0 h | 0 h | 0 h agent + 1 h owner | Planned | — | [F-003-T02](#f-003-t02), [F-005-T03](#f-005-t03), [F-018-T03](#f-018-t03), [F-032-T02](#f-032-t02), [F-100-T01](#f-100-t01), [F-117-T03](#f-117-t03) | hardware | [🧑‍🔧](acceptance/pi-deploy.md) |
 | 🟢 Small | <a id="f-005-t03"></a>F-005-T03 — Fix the README and service files from the first installs (hub on Calvary, agent on the tent Pi) | 0.5 h | 0 h | 0.5 h | Planned | [F-005-T04](#f-005-t04) | — | hardware | ⏳ 🤖 |
 | 🟢 Small | **Total** | 0.5 h (3 of 4 steps) | 0 h (0 of 4 steps recorded) | 0.5 h agent + 1 h owner | 2 of 4 completed | | | | |
 
@@ -441,6 +441,49 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### <a id="f-117"></a>[✨ F-117](#top)
+
+**Smart plugs: the nursery and the tent watched, then switched, until the tent Pi takes over**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟣 Very large | 14 h | [F-005-T04](#f-005-t04) | — | 🤖 | — | — |
+
+💻 **→** Next: F-117-T01 — Watch only: both plugs are shown, and the owner hears when one is off that should be on (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-24 in chat: "totam planter (Totam device) is connected to Tapo Totam plug. it is the kindergarden of grover plants. the other smart plug (alexa kknows it as giardino) is connected to the tent greenhouse and handles lights and fans while grover wip"; "its a smart plug with 2 out", "Smart Life or Tuya app i think"; then "add the three plug steps to Grover's backlog". Until the tent Pi is wired (F-005-T04) two smart plugs keep the plants alive, and Grover sees neither: a plug that is off or gone is noticed only by looking at the plants. |
+| **Reproduce** | Grover's rooms know probes, pumps and switches of an agent; a plug on the home network has no place, and the nursery is not connected to anything (docs/DESIGN.md, Plant cycle). |
+| **Check** | Each step's own acceptance, in this order: watch, switch, hand over to the Pi. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🔴 Large | <a id="f-117-t01"></a>F-117-T01 — Watch only: both plugs are shown, and the owner hears when one is off that should be on | — | 0 h | 6 h | Planned | — | [F-117-T02](#f-117-t02) | alerts | [PR #224](https://github.com/voidbrain/Grover/pull/224) recorded |
+| 🔴 Large | <a id="f-117-t02"></a>F-117-T02 — Grover switches the tent's two outlets on its own schedule, once Alexa's routine is off | — | 0 h | 6 h | Planned | [F-117-T01](#f-117-t01) | [F-117-T03](#f-117-t03) | hardware | [PR #224](https://github.com/voidbrain/Grover/pull/224) recorded |
+| 🟡 Medium | <a id="f-117-t03"></a>F-117-T03 — The tent Pi takes over; the plug stays as the main switch | — | 0 h | 2 h | Planned | [F-117-T02](#f-117-t02), [F-005-T04](#f-005-t04) | — | hardware | [PR #224](https://github.com/voidbrain/Grover/pull/224) recorded |
+| 🟣 Very large | **Total** | — | 0 h (0 of 3 steps recorded) | 14 h | 0 of 3 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-117.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-117-T01: [PR #224](https://github.com/voidbrain/Grover/pull/224) recorded · F-117-T02: [PR #224](https://github.com/voidbrain/Grover/pull/224) recorded · F-117-T03: [PR #224](https://github.com/voidbrain/Grover/pull/224) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-24 |
+| Verification | Pending |
+| Reviewed | 2026-12-24 |
 
 </details>
 
