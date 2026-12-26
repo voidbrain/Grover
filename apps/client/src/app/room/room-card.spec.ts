@@ -93,6 +93,66 @@ describe('RoomCard', () => {
     for (const r of http.match('/api/snapshot')) r.flush({ ...snapWithTimer, timers: [] });
   });
 
+  it('B-040: switches a light, fan or loop for 1 to 1440 minutes, never a pump, then shows its timer', async () => {
+    await TestBed.configureTestingModule({
+      imports: [RoomCard],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    }).compileComponents();
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(RoomCard);
+    fixture.componentRef.setInput('room', snapshot.rooms[0]);
+    fixture.detectChanges();
+    for (const r of http.match('/api/snapshot')) r.flush(snapshot);
+    const hub = TestBed.inject(Hub);
+    hub.snapshot.set(snapshot as never);
+    hub.connected.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+
+    const timed = [...el.querySelectorAll('[data-testid^="timed-"]')].map((t) => t.getAttribute('data-testid'));
+    expect(timed).toEqual(['timed-light', 'timed-pot-1-loop']);
+
+    const light = el.querySelector('[data-testid="timed-light"]')!;
+    const minutes = light.querySelector<HTMLInputElement>('input')!;
+    const button = light.querySelector<HTMLButtonElement>('button')!;
+    const type = (value: string) => {
+      minutes.value = value;
+      minutes.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    };
+    for (const bad of ['0', '1441', '1.5', '']) {
+      type(bad);
+      expect(button.disabled, `"${bad}" minutes`).toBe(true);
+      expect(light.textContent).toContain('1 to 1440');
+    }
+    for (const good of ['1', '1440', '120']) {
+      type(good);
+      expect(button.disabled, `"${good}" minutes`).toBe(false);
+    }
+    expect(button.textContent).toContain('On for 120 min');
+    button.click();
+    const req = http.expectOne('/api/actuators/light/switch');
+    expect(req.request.body).toEqual({ on: true, durationMinutes: 120 });
+    const settle = () => new Promise((resolve) => setTimeout(resolve));
+    req.flush({ commandId: 'c', ok: true, error: null, value: null });
+    await settle();
+    const now = Date.now();
+    const timer = { id: 1, actuatorId: 'light', roomId: 'grow-1', on: true, setAt: now, dueAt: now + 120 * 60_000 };
+    http.expectOne('/api/snapshot').flush({ ...snapshot, timers: [timer] });
+    await settle();
+    // The spec has no live socket: say it is connected and that the light reported on.
+    hub.connected.set(true);
+    hub.active.set(new Set(['light']));
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="timer-light"]')).not.toBeNull();
+
+    // A light that is on is offered the other way: off for a while.
+    expect(button.textContent).toContain('Off for 120 min');
+    button.click();
+    expect(http.expectOne('/api/actuators/light/switch').request.body).toEqual({ on: false, durationMinutes: 120 });
+  });
+
   it('F-104-T02: speaks Italian by default: pump run, timer badge and agent line', async () => {
     localStorage.removeItem('grover.lang');
     await TestBed.configureTestingModule({
