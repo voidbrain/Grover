@@ -4,9 +4,10 @@
   "parent": "B-040",
   "title": "Failing spec first, then the room card offers a timed switch",
   "goal": "Failing spec first, then the room card offers a timed switch",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A failing client spec committed first: the room card offers a timed switch (a duration, bounded 1 to 1440 minutes, for a light, fan or other switch, never a pump) that calls hub.switch with durationMinutes; DESIGN's Timed switch section says so; test:client, npm test and CI pass; the owner's look on a phone stays an owner check"
+    "A failing client spec committed first: the room card offers a timed switch (a duration, bounded 1 to 1440 minutes, for a light, fan or other switch, never a pump) that calls hub.switch with durationMinutes; DESIGN's Timed switch section says so; test:client, npm test and CI pass; the owner's look on a phone stays an owner check",
+    "2026-12-26, implemented on coding/b-040-t01-9416b439: spec first (room-card.spec.ts, B-040), then gr-timed-switch under each switch of the room card, and DESIGN. Open: test:client has not run, before or after the fix (ng cannot start in the job sandbox), so CI is its first run; the owner's look on a phone"
   ],
   "dependsOn": [],
   "resources": [
@@ -25,9 +26,9 @@
   "effort": {
     "size": "medium",
     "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-21 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-21",
-    "agentHours": 2
+    "basis": "Estimated 2026-12-21 at agent speed. Not a measurement. Remaining 2026-12-26: the CI run and any spec fix it asks for.",
+    "reviewed": "2026-12-26",
+    "agentHours": 0.25
   },
   "category": "code",
   "prs": [

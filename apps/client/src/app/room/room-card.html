@@ -282,6 +282,11 @@
             >
               <span class="sr-only">{{ a.name }}</span>{{ lang.t(hub.active().has(a.id) ? 'toggle.on' : 'toggle.off') }}
             </button>
+            <gr-timed-switch
+              [attr.data-testid]="'timed-' + a.id"
+              [actuator]="a"
+              [allowed]="online() && !busy('act:' + a.id) && (hub.active().has(a.id) || canSwitchOn(a))"
+            />
           </li>
         } @empty {
           <li class="empty">{{ lang.t('room.none') }}</li>
