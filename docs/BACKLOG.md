@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `912508d`. Closing sweep #219: PRs #191–#218 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 52.75 h agent + 11.25 h owner across 58 open steps of 18 features and 16 other records. Generated from the task files.
+**Remaining effort:** 50.25 h agent + 11.25 h owner across 50 open steps of 18 features and 8 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -16,9 +16,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔺 P1 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔺 P1 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: B-047-T01 — Failing tests first, then report a failed switch-off as failed and raise an alert until it is off (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -28,10 +28,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-047-t01"></a>B-047-T01 — Failing tests first, then report a failed switch-off as failed and raise an alert until it is off | — | 0 h | 0 h | Implemented; verification pending | hardware | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #228](https://github.com/voidbrain/Grover/pull/228) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-047-t01"></a>B-047-T01 — Failing tests first, then report a failed switch-off as failed and raise an alert until it is off | — | 0 h | Completed | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #228](https://github.com/voidbrain/Grover/pull/228) recorded; [PR #232](https://github.com/voidbrain/Grover/pull/232) closed |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -40,7 +47,55 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-047-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #228](https://github.com/voidbrain/Grover/pull/228) recorded. — |
+| PR / evidence | Steps: B-047-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #228](https://github.com/voidbrain/Grover/pull/228) recorded; [PR #232](https://github.com/voidbrain/Grover/pull/232) closed. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### <a id="b-048"></a>[🐞 B-048](#top)
+
+**A settings change forgets an output that would not switch off**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔺 P1 | 🟢 Small | 0 h | — | — | — | — | — |
+
+💻 **→** Next: all steps closed; verify and close the record.
+
+| | |
+|---|---|
+| **Issue** | Actuators.load (apps/agent/src/actuators.ts) runs allOff, then drops every slot, a stuck one too, and makes new ones that count as off; the switch-off it tries on a new slot has its error swallowed. After a settings change that touches the hardware (a new name is enough), an output that failed to switch off is no longer reported on, the watchdog no longer retries it and other pumps may run beside it. An actuator removed from the settings is forgotten the same way. On the Pi, opening the driver again writes off once more first, so the fault must last until then; a removed actuator does not get even that write. DESIGN.md (Safety) promises a retry on every tick. Found by the audit of 2026-12-28 on mock drivers at df9d86be. |
+| **Reproduce** | Mock drivers, a pump whose set(false) throws at the end of its run: it is stuck and reported on. Send the same config with the pump renamed: active is empty, stuckPump() is null and the relay is still on; once the relay answers again, a tick does not switch it off. The same with a fan removed from the config. |
+| **Check** | Failing tests committed first: an output that failed to switch off stays reported on and is retried on every tick through a settings change, renamed, rewired or removed, until it is off; no pump runs meanwhile; no safety-layer limit is loosened; npm test and CI pass |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-048-t01"></a>B-048-T01 — Failing tests first, then keep an output that would not switch off through a settings change | — | 0 h | Completed | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #228](https://github.com/voidbrain/Grover/pull/228) recorded; [PR #232](https://github.com/voidbrain/Grover/pull/232) closed |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-048.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-048-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #228](https://github.com/voidbrain/Grover/pull/228) recorded; [PR #232](https://github.com/voidbrain/Grover/pull/232) closed. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |
@@ -238,47 +293,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="b-048"></a>[🐞 B-048](#top)
-
-**A settings change forgets an output that would not switch off**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔺 P1 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-048-T01 — Failing tests first, then keep an output that would not switch off through a settings change (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Actuators.load (apps/agent/src/actuators.ts) runs allOff, then drops every slot, a stuck one too, and makes new ones that count as off; the switch-off it tries on a new slot has its error swallowed. After a settings change that touches the hardware (a new name is enough), an output that failed to switch off is no longer reported on, the watchdog no longer retries it and other pumps may run beside it. An actuator removed from the settings is forgotten the same way. On the Pi, opening the driver again writes off once more first, so the fault must last until then; a removed actuator does not get even that write. DESIGN.md (Safety) promises a retry on every tick. Found by the audit of 2026-12-28 on mock drivers at df9d86be. |
-| **Reproduce** | Mock drivers, a pump whose set(false) throws at the end of its run: it is stuck and reported on. Send the same config with the pump renamed: active is empty, stuckPump() is null and the relay is still on; once the relay answers again, a tick does not switch it off. The same with a fan removed from the config. |
-| **Check** | Failing tests committed first: an output that failed to switch off stays reported on and is retried on every tick through a settings change, renamed, rewired or removed, until it is off; no pump runs meanwhile; no safety-layer limit is loosened; npm test and CI pass |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-048-t01"></a>B-048-T01 — Failing tests first, then keep an output that would not switch off through a settings change | — | 0 h | 1.5 h | Implemented; verification pending | hardware | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #228](https://github.com/voidbrain/Grover/pull/228) recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-048.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-048-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #228](https://github.com/voidbrain/Grover/pull/228) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-28 |
-| Verification | Pending |
-| Reviewed | 2026-12-28 |
-
-</details>
-
----
-
 ### <a id="b-045"></a>[🐞 B-045](#top)
 
 **A database error while an agent reports stops the hub**
@@ -326,9 +340,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: B-049-T02 — Failing test first, then let a switch-off drop a pump run still waiting in the queue (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -338,16 +352,16 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-049-t02"></a>B-049-T02 — Failing test first, then let a switch-off drop a pump run still waiting in the queue | — | 0 h | 0 h | Implemented; verification pending | hardware | [PR #230](https://github.com/voidbrain/Grover/pull/230) implemented |
-| 🟢 Small | **Total** | 1 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0 h | 1 of 2 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | 1 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0 h | 2 of 2 completed | |
 
-<details><summary>Done steps (1)</summary>
+<details><summary>Done steps (2)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="b-049-t01"></a>B-049-T01 — Failing test first, then let a switch-off win over a switch-on still under way | 1 h | 0 h | Completed | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #227](https://github.com/voidbrain/Grover/pull/227) opened by NERV from coding/b-049-t01-92367308; [PR #228](https://github.com/voidbrain/Grover/pull/228) recorded |
+| — | <a id="b-049-t02"></a>B-049-T02 — Failing test first, then let a switch-off drop a pump run still waiting in the queue | — | 0 h | Completed | [PR #230](https://github.com/voidbrain/Grover/pull/230) implemented; [PR #232](https://github.com/voidbrain/Grover/pull/232) opened by NERV from coding/b-049-t02-47793c13 |
 
 </details>
 
@@ -358,7 +372,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-049-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #227](https://github.com/voidbrain/Grover/pull/227) opened by NERV from coding/b-049-t01-92367308; [PR #228](https://github.com/voidbrain/Grover/pull/228) recorded · B-049-T02: [PR #230](https://github.com/voidbrain/Grover/pull/230) implemented. — |
+| PR / evidence | Steps: B-049-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #227](https://github.com/voidbrain/Grover/pull/227) opened by NERV from coding/b-049-t01-92367308; [PR #228](https://github.com/voidbrain/Grover/pull/228) recorded · B-049-T02: [PR #230](https://github.com/voidbrain/Grover/pull/230) implemented; [PR #232](https://github.com/voidbrain/Grover/pull/232) opened by NERV from coding/b-049-t02-47793c13. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |
@@ -375,9 +389,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: B-050-T01 — Failing tests first, then keep the tick going when one output does not answer (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -387,10 +401,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-050-t01"></a>B-050-T01 — Failing tests first, then keep the tick going when one output does not answer | — | 0 h | 0 h | Implemented; verification pending | hardware | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #228](https://github.com/voidbrain/Grover/pull/228) first part; [PR #229](https://github.com/voidbrain/Grover/pull/229) implemented |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-050-t01"></a>B-050-T01 — Failing tests first, then keep the tick going when one output does not answer | — | 0 h | Completed | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #228](https://github.com/voidbrain/Grover/pull/228) first part; [PR #229](https://github.com/voidbrain/Grover/pull/229) implemented; [PR #232](https://github.com/voidbrain/Grover/pull/232) closed |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -399,7 +420,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-050-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #228](https://github.com/voidbrain/Grover/pull/228) first part; [PR #229](https://github.com/voidbrain/Grover/pull/229) implemented. — |
+| PR / evidence | Steps: B-050-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #228](https://github.com/voidbrain/Grover/pull/228) first part; [PR #229](https://github.com/voidbrain/Grover/pull/229) implemented; [PR #232](https://github.com/voidbrain/Grover/pull/232) closed. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |
@@ -416,9 +437,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: B-051-T01 — Failing test first, then log a fault when a pump does not switch on (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -428,10 +449,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-051-t01"></a>B-051-T01 — Failing test first, then log a fault when a pump does not switch on | — | 0 h | 0 h | Implemented; verification pending | hardware | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #228](https://github.com/voidbrain/Grover/pull/228) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-051-t01"></a>B-051-T01 — Failing test first, then log a fault when a pump does not switch on | — | 0 h | Completed | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #228](https://github.com/voidbrain/Grover/pull/228) recorded; [PR #232](https://github.com/voidbrain/Grover/pull/232) closed |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -440,7 +468,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-051-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #228](https://github.com/voidbrain/Grover/pull/228) recorded. — |
+| PR / evidence | Steps: B-051-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #228](https://github.com/voidbrain/Grover/pull/228) recorded; [PR #232](https://github.com/voidbrain/Grover/pull/232) closed. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |
@@ -457,9 +485,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: B-052-T01 — Failing test first, then listen for a stop before the agent starts (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -469,10 +497,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-052-t01"></a>B-052-T01 — Failing test first, then listen for a stop before the agent starts | — | 0 h | 0 h | Implemented; verification pending | hardware | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #228](https://github.com/voidbrain/Grover/pull/228) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-052-t01"></a>B-052-T01 — Failing test first, then listen for a stop before the agent starts | — | 0 h | Completed | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #228](https://github.com/voidbrain/Grover/pull/228) recorded; [PR #232](https://github.com/voidbrain/Grover/pull/232) closed |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -481,7 +516,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-052-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #228](https://github.com/voidbrain/Grover/pull/228) recorded. — |
+| PR / evidence | Steps: B-052-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #228](https://github.com/voidbrain/Grover/pull/228) recorded; [PR #232](https://github.com/voidbrain/Grover/pull/232) closed. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |
@@ -984,9 +1019,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: B-041-T01 — Reproduce the MCP-run e2e timeout, keep its output, make the test deterministic (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -996,10 +1031,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-041-t01"></a>B-041-T01 — Reproduce the MCP-run e2e timeout, keep its output, make the test deterministic | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #206](https://github.com/voidbrain/Grover/pull/206) opened; [PR #228](https://github.com/voidbrain/Grover/pull/228) implemented |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-041-t01"></a>B-041-T01 — Reproduce the MCP-run e2e timeout, keep its output, make the test deterministic | — | 0 h | Completed | [PR #206](https://github.com/voidbrain/Grover/pull/206) opened; [PR #228](https://github.com/voidbrain/Grover/pull/228) implemented; [PR #232](https://github.com/voidbrain/Grover/pull/232) closed |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -1008,7 +1050,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-041-T01: [PR #206](https://github.com/voidbrain/Grover/pull/206) opened; [PR #228](https://github.com/voidbrain/Grover/pull/228) implemented. — |
+| PR / evidence | Steps: B-041-T01: [PR #206](https://github.com/voidbrain/Grover/pull/206) opened; [PR #228](https://github.com/voidbrain/Grover/pull/228) implemented; [PR #232](https://github.com/voidbrain/Grover/pull/232) closed. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-21 |
@@ -1107,9 +1149,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: B-053-T01 — Failing test first, then drop a timed run's end when something else took over (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -1119,10 +1161,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-053-t01"></a>B-053-T01 — Failing test first, then drop a timed run's end when something else took over | — | 0 h | 1 h | Implemented; verification pending | hardware | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #228](https://github.com/voidbrain/Grover/pull/228) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-053-t01"></a>B-053-T01 — Failing test first, then drop a timed run's end when something else took over | — | 0 h | Completed | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #228](https://github.com/voidbrain/Grover/pull/228) recorded; [PR #232](https://github.com/voidbrain/Grover/pull/232) closed |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -1131,7 +1180,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-053-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #228](https://github.com/voidbrain/Grover/pull/228) recorded. — |
+| PR / evidence | Steps: B-053-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #228](https://github.com/voidbrain/Grover/pull/228) recorded; [PR #232](https://github.com/voidbrain/Grover/pull/232) closed. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |
