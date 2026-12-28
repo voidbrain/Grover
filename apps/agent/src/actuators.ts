@@ -18,8 +18,8 @@ interface Slot {
   busy: 'waiting' | 'running' | null;
   /** Settles once every command given to this output so far has been carried out (B-049). */
   turn: Promise<unknown>;
-  /** Driver calls that have not answered yet, also past their time limit (B-050). */
-  pending: { on: Promise<void> | null; off: Promise<void> | null };
+  /** How many driver calls have not answered yet, also past their time limit (B-050). */
+  pending: { on: number; off: number };
   source: ActuationSource;
   commandId: string | null;
 }
@@ -45,7 +45,7 @@ const newSlot = (actuator: Actuator, driver: ActuatorDriver): Slot => ({
   unconfirmed: false,
   busy: null,
   turn: Promise.resolve(),
-  pending: { on: null, off: null },
+  pending: { on: 0, off: 0 },
   source: 'safety',
   commandId: null,
 });
@@ -152,15 +152,18 @@ export class Actuators {
   }
 
   /**
-   * One driver call, with a time limit: an output that never answers must not hold up the others (B-050). One that has
-   * not answered is not sent again on top of itself: the older one could still land after the newer.
+   * One driver call, with a time limit: an output that never answers must not hold up the others (B-050). An "off" is
+   * always sent, also on top of one that has not answered. An "on" is not while anything is unanswered: the older call
+   * could still land after it.
    */
   private write(slot: Slot, on: boolean): Promise<void> {
+    const { pending } = slot;
+    if (on && (pending.on || pending.off))
+      return Promise.reject(new Error(`${slot.actuator.id} has not answered an earlier switch yet`));
     const key = on ? 'on' : 'off';
-    if (slot.pending[key]) return Promise.reject(new Error(`${slot.actuator.id} has not answered yet`));
+    pending[key]++;
     const call = slot.driver.set(on);
-    slot.pending[key] = call;
-    const answered = () => void (slot.pending[key] = null);
+    const answered = () => void pending[key]--;
     call.then(answered, answered);
     return withTimeout(call, WRITE_TIMEOUT_MS, `${slot.actuator.id} did not answer`);
   }
