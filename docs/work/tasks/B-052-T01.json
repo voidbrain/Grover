@@ -4,7 +4,7 @@
   "parent": "B-052",
   "title": "Failing test first, then listen for a stop before the agent starts",
   "goal": "Failing test first, then listen for a stop before the agent starts",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A failing test committed first shows an output left on after a SIGTERM and after an error during start; then both end with everything off; no safety-layer limit is loosened; npm test and CI pass"
   ],
@@ -27,7 +27,7 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
     "reviewed": "2026-12-28",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
