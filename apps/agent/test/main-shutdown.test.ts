@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -89,7 +89,9 @@ async function run(env: Record<string, string>, after: 'sigterm' | 'exit') {
   }
   await exited;
   clearTimeout(guard);
-  return levels();
+  const result = levels();
+  rmSync(dir, { recursive: true, force: true });
+  return result;
 }
 
 test('a SIGTERM while the agent starts leaves every output off', async () => {
