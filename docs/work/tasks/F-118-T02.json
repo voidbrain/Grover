@@ -4,10 +4,11 @@
   "parent": "F-118",
   "title": "Write the architecture review that is due",
   "goal": "Write the architecture review that is due",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "docs/reviews/architecture/<date>.md follows docs/agents/architecture-review.md; check:freshness no longer names it",
-    "2026-12-28, Reviewed: counts corrected, outside search run with sources, failure paths traced; check:freshness no longer names the review. Left: CI"
+    "2026-12-28, Reviewed: counts corrected, outside search run with sources, failure paths traced; check:freshness no longer names the review. Left: CI",
+    "2026-12-28, closed on main b4779aa1 (CI run 52338418694 green) by a reader who did not build it. The counts of the review were taken again and are right (31 files, 3,504 lines added, 343 removed; protocol 7; the four file sizes), and check:freshness does not name the review"
   ],
   "dependsOn": [],
   "resources": [
@@ -25,10 +26,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
     "reviewed": "2026-12-28",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "docs",
   "prs": [
@@ -43,6 +44,10 @@
     {
       "pr": 247,
       "note": "implemented"
+    },
+    {
+      "pr": 248,
+      "note": "closed, records only"
     }
   ],
   "areas": [

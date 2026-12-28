@@ -4,10 +4,11 @@
   "parent": "B-044",
   "title": "Failing test first, then bound the faults logged for dropped events",
   "goal": "Failing test first, then bound the faults logged for dropped events",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A failing test committed first: repeated dropped events of one agent about one subject add a bounded number of faults, the first one is still logged with its reason, and an earlier real fault stays in GET /api/faults; the agent's own reported faults are not limited; B-036's and B-042's tests pass unchanged; npm test and CI pass",
-    "2026-12-28, Only a stored fault counts toward the limit (with B-045); reviewed by someone who did not build it. Left: CI"
+    "2026-12-28, Only a stored fault counts toward the limit (with B-045); reviewed by someone who did not build it. Left: CI",
+    "2026-12-28, closed on main b4779aa1 (CI run 52338418694 green) by a reader who did not build it. With the count of stored faults taken out, or with the limit per subject taken out, its tests fail. No test covers the limit of 20 subjects per agent or the end of the hour; both were read in the code"
   ],
   "dependsOn": [],
   "resources": [
@@ -25,10 +26,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -43,6 +44,10 @@
     {
       "pr": 247,
       "note": "implemented"
+    },
+    {
+      "pr": 248,
+      "note": "closed, records only"
     }
   ],
   "areas": [
