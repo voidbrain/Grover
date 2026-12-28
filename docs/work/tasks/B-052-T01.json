@@ -4,9 +4,10 @@
   "parent": "B-052",
   "title": "Failing test first, then listen for a stop before the agent starts",
   "goal": "Failing test first, then listen for a stop before the agent starts",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "A failing test committed first shows an output left on after a SIGTERM and after an error during start; then both end with everything off; no safety-layer limit is loosened; npm test and CI pass"
+    "A failing test committed first shows an output left on after a SIGTERM and after an error during start; then both end with everything off; no safety-layer limit is loosened; npm test and CI pass",
+    "2026-12-28, closed by a reviewer who did not build it: #228 merged as db824beca with CI green on its head 3ca95844. Replayed: both failing tests (d154dd82) are red without the fix and green on main; they run the real main.ts over a fake pinctrl. Mock drivers only, no real rig."
   ],
   "dependsOn": [],
   "resources": [
@@ -38,6 +39,10 @@
     {
       "pr": 228,
       "note": "recorded"
+    },
+    {
+      "pr": 232,
+      "note": "closed"
     }
   ],
   "areas": [
