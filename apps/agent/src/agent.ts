@@ -149,12 +149,15 @@ export class Agent {
   private async doStop(): Promise<void> {
     if (this.ticker) clearInterval(this.ticker);
     this.feeds.cancel('the agent is stopping');
-    // A config still being applied, and the tick it runs, could switch something on after the switch-off below.
+    await this.actuators.allOff('safety');
+    // A config still being applied, and the tick it runs, could have switched something on since: off again.
     await this.applying.catch(() => {});
     await this.ticks;
     await this.actuators.allOff('safety');
-    // Let a cancelled feed report its abort before the outbox closes (bounded: never block a shutdown).
-    await Promise.race([this.feeds.idle(), new Promise((r) => setTimeout(r, 2000))]);
+    // Let a switch-on under way end (it goes off again) and a cancelled feed report its abort before the drivers and
+    // the outbox close (bounded: never block a shutdown).
+    const ended = Promise.all([this.actuators.settled(), this.feeds.idle()]);
+    await Promise.race([ended, new Promise((r) => setTimeout(r, 2000))]);
     if (this.client?.connected) {
       await new Promise<void>((r) =>
         this.client!.publish(
