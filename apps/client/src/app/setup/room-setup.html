@@ -131,12 +131,16 @@
       </ul>
     }
     <div class="form-actions">
-      <button type="submit" [disabled]="roomRun.busy()">{{ lang.t(isNew() ? 'rs.create' : 'rs.saveRoom') }}</button>
+      <bx-button
+        type="submit"
+        [disabled]="roomRun.busy()"
+        >{{ lang.t(isNew() ? 'rs.create' : 'rs.saveRoom') }}</bx-button
+      >
       <span class="spacer"></span>
       @if (!isNew()) {
-        <button type="button" class="danger" [disabled]="roomRun.busy()" (click)="deleteRoom()">
+        <bx-button variant="danger" [disabled]="roomRun.busy()" (pressed)="deleteRoom()">
           {{ lang.t('rs.deleteRoom') }}
-        </button>
+        </bx-button>
       }
     </div>
   </form>
@@ -146,7 +150,7 @@
     <section aria-labelledby="pots-title">
       <div class="section-head">
         <h2 id="pots-title">{{ lang.t('room.pots') }}</h2>
-        <button type="button" class="ghost" (click)="edit('pot', null)">{{ lang.t('rs.addPot') }}</button>
+        <bx-button variant="ghost" (pressed)="edit('pot', null)">{{ lang.t('rs.addPot') }}</bx-button>
       </div>
       @if (isEditing('pot', null)) {
         <gr-pot-editor [roomId]="id()" [takenIds]="potIds()" (done)="editing.set(null)" />
@@ -167,14 +171,14 @@
                 <tr>
                   <td>{{ p.name }}</td>
                   <td class="actions">
-                    <button
-                      type="button"
-                      class="ghost small"
-                      (click)="edit('pot', p.id)"
-                      [attr.aria-label]="lang.t('setup.editName', { name: p.name })"
+                    <bx-button
+                      variant="ghost"
+                      size="sm"
+                      (pressed)="edit('pot', p.id)"
+                      [ariaLabel]="lang.t('setup.editName', { name: p.name })"
                     >
                       {{ lang.t('setup.edit') }}
-                    </button>
+                    </bx-button>
                   </td>
                 </tr>
                 @if (isEditing('pot', p.id)) {
@@ -197,7 +201,7 @@
     <section aria-labelledby="probes-title">
       <div class="section-head">
         <h2 id="probes-title">{{ lang.t('setup.colProbes') }}</h2>
-        <button type="button" class="ghost" (click)="edit('probe', null)">{{ lang.t('rs.addProbe') }}</button>
+        <bx-button variant="ghost" (pressed)="edit('probe', null)">{{ lang.t('rs.addProbe') }}</bx-button>
       </div>
       @if (isEditing('probe', null)) {
         <gr-probe-editor [roomId]="id()" [pots]="pots()" [takenIds]="probeIds()" (done)="editing.set(null)" />
@@ -229,14 +233,14 @@
                   <td>{{ potName(p.potId) }}</td>
                   <td>{{ probeWiring(p.binding) }}</td>
                   <td class="actions">
-                    <button
-                      type="button"
-                      class="ghost small"
-                      (click)="edit('probe', p.id)"
-                      [attr.aria-label]="lang.t('setup.editName', { name: p.name })"
+                    <bx-button
+                      variant="ghost"
+                      size="sm"
+                      (pressed)="edit('probe', p.id)"
+                      [ariaLabel]="lang.t('setup.editName', { name: p.name })"
                     >
                       {{ lang.t('setup.edit') }}
-                    </button>
+                    </bx-button>
                   </td>
                 </tr>
                 @if (isEditing('probe', p.id)) {
@@ -265,7 +269,7 @@
     <section aria-labelledby="actuators-title">
       <div class="section-head">
         <h2 id="actuators-title">{{ lang.t('setup.colPumps') }}</h2>
-        <button type="button" class="ghost" (click)="edit('actuator', null)">{{ lang.t('rs.addActuator') }}</button>
+        <bx-button variant="ghost" (pressed)="edit('actuator', null)">{{ lang.t('rs.addActuator') }}</bx-button>
       </div>
       @if (isEditing('actuator', null)) {
         <gr-actuator-editor [roomId]="id()" [pots]="pots()" [takenIds]="actuatorIds()" (done)="editing.set(null)" />
@@ -301,14 +305,14 @@
                   </td>
                   <td>{{ isPump(a.kind) ? lang.num(a.maxRunMs / 1000) + ' s' : '—' }}</td>
                   <td class="actions">
-                    <button
-                      type="button"
-                      class="ghost small"
-                      (click)="edit('actuator', a.id)"
-                      [attr.aria-label]="lang.t('setup.editName', { name: a.name })"
+                    <bx-button
+                      variant="ghost"
+                      size="sm"
+                      (pressed)="edit('actuator', a.id)"
+                      [ariaLabel]="lang.t('setup.editName', { name: a.name })"
                     >
                       {{ lang.t('setup.edit') }}
-                    </button>
+                    </bx-button>
                   </td>
                 </tr>
                 @if (isEditing('actuator', a.id)) {
@@ -336,14 +340,13 @@
     <section aria-labelledby="schedules-title">
       <div class="section-head">
         <h2 id="schedules-title">{{ lang.t('rs.schedules') }}</h2>
-        <button
-          type="button"
-          class="ghost"
+        <bx-button
+          variant="ghost"
           [disabled]="!probes().length && !actuators().length"
-          (click)="edit('schedule', null)"
+          (pressed)="edit('schedule', null)"
         >
           {{ lang.t('rs.addSchedule') }}
-        </button>
+        </bx-button>
       </div>
       @if (isEditing('schedule', null)) {
         <gr-schedule-editor
@@ -376,14 +379,14 @@
                   </td>
                   <td>{{ row.rule }}</td>
                   <td class="actions">
-                    <button
-                      type="button"
-                      class="ghost small"
-                      (click)="edit('schedule', row.schedule.id)"
-                      [attr.aria-label]="lang.t('rs.editSchedule', { target: row.target ?? '' })"
+                    <bx-button
+                      variant="ghost"
+                      size="sm"
+                      (pressed)="edit('schedule', row.schedule.id)"
+                      [ariaLabel]="lang.t('rs.editSchedule', { target: row.target ?? '' })"
                     >
                       {{ lang.t('setup.edit') }}
-                    </button>
+                    </bx-button>
                   </td>
                 </tr>
                 @if (isEditing('schedule', row.schedule.id)) {

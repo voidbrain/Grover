@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { FormField, form, min, required, submit } from '@angular/forms/signals';
 import { Pot } from '@grover/contracts';
+import { BxButton } from '@voidbrain/bricks/components';
 import { Language } from '../language';
 import { FieldError } from './field-error';
 import { issueLines, potDraft, slugify, toPot, uniqueId } from './drafts';
@@ -9,7 +10,7 @@ import { SetupApi } from './setup-api';
 
 @Component({
   selector: 'gr-pot-editor',
-  imports: [FormField, FieldError],
+  imports: [BxButton, FormField, FieldError],
   template: `
     <form class="editor" (submit)="save($event)" novalidate>
       <h3>{{ isNew() ? lang.t('pe.new') : lang.t('pe.edit', { name: pot()!.name }) }}</h3>
@@ -45,11 +46,11 @@ import { SetupApi } from './setup-api';
         </ul>
       }
       <div class="form-actions">
-        <button type="submit" [disabled]="busy()">{{ lang.t('setup.save') }}</button>
-        <button type="button" class="ghost" (click)="done.emit()">{{ lang.t('setup.cancel') }}</button>
+        <bx-button type="submit" [disabled]="busy()">{{ lang.t('setup.save') }}</bx-button>
+        <bx-button variant="ghost" (pressed)="done.emit()">{{ lang.t('setup.cancel') }}</bx-button>
         <span class="spacer"></span>
         @if (!isNew()) {
-          <button type="button" class="danger" [disabled]="busy()" (click)="remove()">{{ lang.t('setup.delete') }}</button>
+          <bx-button variant="danger" [disabled]="busy()" (pressed)="remove()">{{ lang.t('setup.delete') }}</bx-button>
         }
       </div>
     </form>

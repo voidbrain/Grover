@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { FormField, form, max, min, pattern, required, submit } from '@angular/forms/signals';
 import { Probe, type Pot } from '@grover/contracts';
+import { BxButton } from '@voidbrain/bricks/components';
 import { Language } from '../language';
 import { FieldError } from './field-error';
 import { ProbeCalibration } from './probe-calibration';
@@ -12,7 +13,7 @@ import { Hub } from '../hub';
 
 @Component({
   selector: 'gr-probe-editor',
-  imports: [FormField, FieldError, ProbeCalibration],
+  imports: [BxButton, FormField, FieldError, ProbeCalibration],
   template: `
     <form class="editor" (submit)="save($event)" novalidate>
       <h3>{{ isNew() ? lang.t('pr.new') : lang.t('pr.edit', { name: probe()!.name }) }}</h3>
@@ -125,11 +126,11 @@ import { Hub } from '../hub';
         </ul>
       }
       <div class="form-actions">
-        <button type="submit" [disabled]="busy()">{{ lang.t('pr.save') }}</button>
-        <button type="button" class="ghost" (click)="done.emit()">{{ lang.t('pr.cancel') }}</button>
+        <bx-button type="submit" [disabled]="busy()">{{ lang.t('pr.save') }}</bx-button>
+        <bx-button variant="ghost" (pressed)="done.emit()">{{ lang.t('pr.cancel') }}</bx-button>
         <span class="spacer"></span>
         @if (!isNew()) {
-          <button type="button" class="danger" [disabled]="busy()" (click)="remove()">{{ lang.t('pr.delete') }}</button>
+          <bx-button variant="danger" [disabled]="busy()" (pressed)="remove()">{{ lang.t('pr.delete') }}</bx-button>
         }
       </div>
     </form>

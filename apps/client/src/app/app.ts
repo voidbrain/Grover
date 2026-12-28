@@ -1,13 +1,13 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { BxAlert, BxFormField } from '@voidbrain/bricks/components';
+import { BxAlert, BxButton, BxFormField } from '@voidbrain/bricks/components';
 import { Hub } from './hub';
 import type { Lang } from './i18n';
 import { Language } from './language';
 import { Notices, whenText } from './nerv-notice';
 
 @Component({
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, BxAlert, BxFormField],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, BxAlert, BxButton, BxFormField],
   selector: 'gr-root',
   template: `
     <a class="skip" href="#main">{{ i18n.t('shell.skip') }}</a>
@@ -44,7 +44,7 @@ import { Notices, whenText } from './nerv-notice';
           <bx-form-field [label]="i18n.t('pair.label')">
             <input #token type="password" autocomplete="off" spellcheck="false" required />
           </bx-form-field>
-          <button type="submit" class="small">{{ i18n.t('pair.submit') }}</button>
+          <bx-button type="submit" size="sm">{{ i18n.t('pair.submit') }}</bx-button>
         </form>
       </bx-alert>
     }
@@ -53,7 +53,7 @@ import { Notices, whenText } from './nerv-notice';
         <bx-alert class="nerv" tone="warn" announce="polite">
           {{ i18n.t('nerv.silent', { when: when(nerv.lastReadAt) }) }} {{ i18n.t('nerv.silentHint') }}
           @if (notices.permission() === 'default') {
-            <button type="button" class="ghost small" (click)="notices.enable()">{{ i18n.t('nerv.enable') }}</button>
+            <bx-button variant="ghost" size="sm" (pressed)="notices.enable()">{{ i18n.t('nerv.enable') }}</bx-button>
           }
         </bx-alert>
       }
@@ -61,7 +61,7 @@ import { Notices, whenText } from './nerv-notice';
     @if (hub.lastError(); as err) {
       <div class="alert" role="alert">
         <span>{{ err }}</span>
-        <button type="button" class="ghost small" (click)="hub.lastError.set(null)">{{ i18n.t('shell.dismiss') }}</button>
+        <bx-button variant="ghost" size="sm" (pressed)="hub.lastError.set(null)">{{ i18n.t('shell.dismiss') }}</bx-button>
       </div>
     }
     <main id="main" tabindex="-1">

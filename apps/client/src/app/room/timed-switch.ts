@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import type { Actuator } from '@grover/contracts';
+import { BxButton } from '@voidbrain/bricks/components';
 import { Hub } from '../hub';
 import { Language } from '../language';
 
@@ -9,6 +10,7 @@ import { Language } from '../language';
  */
 @Component({
   selector: 'gr-timed-switch',
+  imports: [BxButton],
   template: `
     @if (!valid()) {
       <span class="error" [id]="'dur-error-' + actuator().id" role="status">{{ lang.t('timed.range') }}</span>
@@ -25,10 +27,10 @@ import { Language } from '../language';
       [attr.aria-describedby]="valid() ? null : 'dur-error-' + actuator().id"
       (input)="minutes.set($any($event.target).value)"
     />
-    <button type="button" class="ghost small" [disabled]="!allowed() || !valid()" (click)="start()">
+    <bx-button variant="ghost" size="sm" [disabled]="!allowed() || !valid()" (pressed)="start()">
       <span class="sr-only">{{ actuator().name }}: </span
       >{{ lang.t(on() ? 'timed.off' : 'timed.on', { m: valid() ? minutes() : '…' }) }}
-    </button>
+    </bx-button>
   `,
   styles: `
     :host {

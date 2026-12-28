@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, form, pattern, required, submit } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
+import { BxButton } from '@voidbrain/bricks/components';
 import { Clock } from '../clock';
 import { Hub } from '../hub';
 import { Language } from '../language';
@@ -13,7 +14,7 @@ import { SetupApi } from './setup-api';
 /** Setup overview: rooms, grow calendars and agents. */
 @Component({
   selector: 'gr-setup-page',
-  imports: [RouterLink, FormField, FieldError],
+  imports: [BxButton, RouterLink, FormField, FieldError],
   template: `
     <h1>{{ lang.t('shell.setup') }}</h1>
 
@@ -97,7 +98,7 @@ import { SetupApi } from './setup-api';
       }
       @if (notices.push() !== 'unsupported' && notices.push() !== 'checking') {
         <div>
-          <button type="button" class="ghost small" (click)="notices.enablePush()">{{ lang.t('setup.pushEnable') }}</button>
+          <bx-button variant="ghost" size="sm" (pressed)="notices.enablePush()">{{ lang.t('setup.pushEnable') }}</bx-button>
         </div>
       }
     </section>
@@ -123,8 +124,12 @@ import { SetupApi } from './setup-api';
                   <td>{{ a.online ? lang.t('setup.online') : lang.t('setup.offlineSeen', { ago: ago(a.lastSeen) }) }}</td>
                   <td>{{ roomName(a.roomId) }}</td>
                   <td class="actions">
-                    <button type="button" class="ghost small" [disabled]="run.busy()" (click)="rotate(a.agentId)">{{ lang.t('setup.newToken') }}</button>
-                    <button type="button" class="danger small" [disabled]="run.busy()" (click)="remove(a.agentId)">{{ lang.t('setup.remove') }}</button>
+                    <bx-button variant="ghost" size="sm" [disabled]="run.busy()" (pressed)="rotate(a.agentId)">{{
+                      lang.t('setup.newToken')
+                    }}</bx-button>
+                    <bx-button variant="danger" size="sm" [disabled]="run.busy()" (pressed)="remove(a.agentId)">{{
+                      lang.t('setup.remove')
+                    }}</bx-button>
                   </td>
                 </tr>
               }
@@ -139,7 +144,7 @@ import { SetupApi } from './setup-api';
           <input type="text" [formField]="f.id" placeholder="pi-1" />
           <gr-field-error [state]="f.id()" />
         </label>
-        <button type="submit" [disabled]="run.busy()">{{ lang.t('setup.register') }}</button>
+        <bx-button type="submit" [disabled]="run.busy()">{{ lang.t('setup.register') }}</bx-button>
       </form>
 
       @if (issued(); as t) {
@@ -150,8 +155,10 @@ import { SetupApi } from './setup-api';
           <pre><code>GROVER_AGENT_ID={{ t.agentId }}
 GROVER_AGENT_TOKEN={{ t.token }}</code></pre>
           <div class="form-actions">
-            <button type="button" class="ghost small" (click)="copy(t)">{{ lang.t(copied() ? 'setup.copied' : 'setup.copy') }}</button>
-            <button type="button" class="ghost small" (click)="issued.set(null)">{{ lang.t('setup.done') }}</button>
+            <bx-button variant="ghost" size="sm" (pressed)="copy(t)">{{
+              lang.t(copied() ? 'setup.copied' : 'setup.copy')
+            }}</bx-button>
+            <bx-button variant="ghost" size="sm" (pressed)="issued.set(null)">{{ lang.t('setup.done') }}</bx-button>
           </div>
         </div>
       }

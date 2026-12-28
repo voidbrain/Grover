@@ -4,6 +4,7 @@ import { FormField, form, max, min, pattern, required, submit } from '@angular/f
 import { Router, RouterLink } from '@angular/router';
 import { Room } from '@grover/contracts';
 import { isPump } from '@grover/contracts/kinds';
+import { BxButton } from '@voidbrain/bricks/components';
 import { Hub } from '../hub';
 import type { MessageKey } from '../i18n';
 import { Language } from '../language';
@@ -31,7 +32,7 @@ type Editing = { kind: 'pot' | 'probe' | 'actuator' | 'schedule'; id: string | n
 
 @Component({
   selector: 'gr-room-setup',
-  imports: [FormField, FieldError, RouterLink, PotEditor, ProbeEditor, ActuatorEditor, ScheduleEditor],
+  imports: [BxButton, FormField, FieldError, RouterLink, PotEditor, ProbeEditor, ActuatorEditor, ScheduleEditor],
   templateUrl: './room-setup.html',
   styles: `
     .colours {
