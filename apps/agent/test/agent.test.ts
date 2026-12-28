@@ -243,11 +243,14 @@ test('a config being applied when stop() is called: stop() waits for it, and it 
   drivers.log.length = 0;
   let opened = () => {};
   drivers.opening = new Promise((r) => (opened = r));
+  const faults: string[] = [];
+  agent['fault'] = (subject: string, message: string) => void faults.push(`${subject}: ${message}`);
   const message = agent['onMessage'](topics.config('pi-1'), windowOn('new'));
   await until(() => drivers.log.includes('open fan'));
   const stopping = agent.stop();
   setTimeout(opened, 200);
   await stopping;
+  assert.deepEqual(faults, [], 'the tick does not even try');
   assert.notEqual(drivers.states.get('fan'), true, 'off when stop() settles');
   await message;
   assert.deepEqual(drivers.log, ['open fan', 'off fan', 'close'], 'nothing on, and nothing after the drivers closed');
@@ -289,6 +292,76 @@ test('a switch-on under way when stop() is called is off again when stop() settl
   assert.equal(drivers.states.get('fan'), false, 'off when stop() settles');
   assert.equal((await on).ok, false);
   assert.deepEqual(drivers.log, ['on fan', 'off fan', 'close']);
+});
+
+/** Fans a, b and c, all wanted on from now; `hang` names the outputs whose switch-on waits for `answer`. */
+async function threeFans(hang: Record<string, Promise<void>>) {
+  let t = Date.parse('2026-06-01T10:00:30Z');
+  const log: string[] = [];
+  const drivers = new (class extends MockDrivers {
+    override async actuator(a: Actuator): Promise<ActuatorDriver> {
+      const driver = await super.actuator(a);
+      return {
+        ...driver,
+        set: async (on) => {
+          log.push(`${on ? 'on' : 'off'} ${a.id}`);
+          if (on) await hang[a.id];
+          await driver.set(on);
+        },
+      };
+    }
+  })();
+  const agent = await agentWith(
+    {
+      mode: 'normal',
+      probes: [],
+      actuators: ['a', 'b', 'c'].map((id) => pump(id, 'fan')),
+      schedules: ['a', 'b', 'c'].map((id) => ({
+        id,
+        target: { type: 'actuator' as const, actuatorId: id },
+        rule: { kind: 'window' as const, from: '10:01', to: '11:00' },
+        enabled: true,
+      })),
+    },
+    drivers,
+    () => t,
+  );
+  log.length = 0;
+  t += 60_000;
+  void agent.tick();
+  await until(() => log.includes('on a'));
+  return { agent, drivers, log };
+}
+const settles = (stopping: Promise<void>) =>
+  Promise.race([stopping.then(() => true), new Promise((r) => setTimeout(() => r(false), 4_500).unref())]);
+
+test('a tick under way when stop() is called switches nothing more on (B-034)', async () => {
+  let answer = () => {};
+  const { agent, drivers, log } = await threeFans({
+    a: new Promise((r) => (answer = r)),
+    c: new Promise(() => {}), // never answers: were it switched on, b would stay on until the process leaves
+  });
+  const stopping = agent.stop();
+  setTimeout(answer, 100);
+  assert.equal(await settles(stopping), true, 'stop() settles');
+  assert.deepEqual(log, ['on a', 'off a']);
+  for (const id of ['a', 'b', 'c']) assert.notEqual(drivers.states.get(id), true, id);
+});
+
+test('an output that never answers inside a tick does not keep stop() from settling (B-034)', async () => {
+  const { agent, log } = await threeFans({ a: new Promise(() => {}) });
+  assert.equal(await settles(agent.stop()), true);
+  assert.deepEqual(log, ['on a'], 'the others were not switched on');
+});
+
+test('an output that never opens while a config is applied does not keep stop() from settling (B-034)', async () => {
+  const drivers = new NotedDrivers();
+  const agent = await agentWith(fanOnly, drivers, Date.now);
+  drivers.opening = new Promise(() => {});
+  drivers.log.length = 0;
+  void agent['onMessage'](topics.config('pi-1'), windowOn('new'));
+  await until(() => drivers.log.includes('open fan'));
+  assert.equal(await settles(agent.stop()), true);
 });
 
 test('a switch-on that never returns does not keep stop() from settling (B-034)', async () => {
