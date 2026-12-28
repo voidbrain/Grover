@@ -364,6 +364,8 @@ test('Switch to bloom reaches the agent as a shorter light window (calendar-driv
 
 test('one feed per tent at a time, and none outside normal mode', async () => {
   await api('PUT', '/api/rooms/grow-1/mode', { mode: 'silent' });
+  // Or "back to normal" below is true before the agent ever heard of silent (B-041).
+  await until(() => agent.state.config?.mode === 'silent', 'agent silent');
   const refused = (await api('POST', '/api/pots/pot-3/feed')).json;
   assert.equal(refused.state, 'refused');
   assert.match(refused.message, /silent/);
@@ -482,7 +484,9 @@ test('MCP: a run started over MCP is logged with source mcp (threat map MCP08)',
       params: { name: 'grover_run_pump', arguments: { actuatorId: 'pump-grow', durationMs: 100 } },
     }),
   });
-  assert.equal(((await res.json()) as any).result.isError, undefined);
+  const { isError, content } = ((await res.json()) as any).result;
+  assert.equal(isError, undefined);
+  assert.equal(JSON.parse(content[0].text).ok, true, content[0].text);
   await until(
     () => hub.store.actuations(since, 'pump-grow').some((a) => a.state === 'off'),
     'off actuation of the MCP run',

@@ -82,6 +82,8 @@ export class Agent {
   private attempts = 0;
   /** Bumped when the agent forgets its config: one that was still waiting to be applied is dropped. */
   private generation = 0;
+  /** Settings received and not applied yet: until then `hash` is not what the agent ends up with (B-041). */
+  private waiting = 0;
   private applying: Promise<void> = Promise.resolve();
   /** Ticks run one at a time (F-032): a tick on an old config must not resume after a newer one ran. */
   private ticks: Promise<void> = Promise.resolve();
@@ -273,9 +275,10 @@ export class Agent {
   // ── config ───────────────────────────────────────────────────────────────
   private apply(config: AgentConfig, persist = true): Promise<void> {
     const generation = this.generation;
-    this.applying = this.applying.then(() =>
-      generation === this.generation ? this.doApply(config, persist) : undefined,
-    );
+    this.waiting++;
+    this.applying = this.applying
+      .then(() => (generation === this.generation ? this.doApply(config, persist) : undefined))
+      .finally(() => void this.waiting--);
     return this.applying;
   }
 
@@ -584,7 +587,7 @@ export class Agent {
       if (!parsed.success) return this.fault('config', parsed.error.message);
       if (parsed.data.agentId !== this.env.agentId) return this.fault('config', `config is for ${parsed.data.agentId}`);
       const hash = configHash(parsed.data);
-      if (hash === this.hash) {
+      if (hash === this.hash && !this.waiting) {
         // Asked again: the hub may be waiting for this answer before another agent starts (B-043).
         if (parsed.data.noTent) this.publishStatus();
         return;
