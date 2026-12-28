@@ -503,7 +503,7 @@ export class Agent {
             this.fault(`actuator ${actuator.id}`, (err as Error).message);
           }
         } else if (s.rule.durationMs > 0) {
-          await this.actuators.switchFor(actuator.id, s.rule.durationMs, 'schedule').catch(() => {});
+          await this.actuators.switch(actuator.id, true, 'schedule', null, s.rule.durationMs).catch(() => {});
         }
       }
     }

@@ -243,18 +243,29 @@ export class Actuators {
     return { durationMs: ms, done };
   }
 
-  /** Switch kinds only (light, fan, water loop). */
-  async switch(id: string, on: boolean, source: ActuationSource, commandId: string | null = null): Promise<void> {
+  /**
+   * Switch kinds only (light, fan, water loop). With `forMs` it goes off again after that time, unless something else
+   * switches it (or a stop) first: whoever switches it takes over (B-053).
+   */
+  async switch(
+    id: string,
+    on: boolean,
+    source: ActuationSource,
+    commandId: string | null = null,
+    forMs: number | null = null,
+  ): Promise<void> {
     const slot = this.require(id);
-    // Whoever switches it now takes over: the end of an earlier timed run no longer applies (B-053).
-    this.cancelTimer(slot);
-    if (on && !slot.actuator.enabled) throw new Error(`${id} is disabled`);
-    if (on && isPump(slot.actuator.kind)) throw new Error(`${id} is a pump: use a bounded run`);
+    if (!on) return this.inTurn(slot, () => this.turnOff(slot, source, commandId));
+    if (!slot.actuator.enabled) throw new Error(`${id} is disabled`);
+    if (isPump(slot.actuator.kind)) throw new Error(`${id} is a pump: use a bounded run`);
     const epoch = this.epoch;
-    if (on) {
-      if (!(await this.inTurn(slot, () => this.turnOn(slot, source, commandId, epoch))))
-        throw new Error(`${id}: stopped while switching on`);
-    } else await this.inTurn(slot, () => this.turnOff(slot, source, commandId));
+    const done = await this.inTurn(slot, async () => {
+      this.cancelTimer(slot);
+      const isOn = await this.turnOn(slot, source, commandId, epoch);
+      if (isOn && forMs !== null) slot.timer = setTimeout(() => void this.turnOff(slot, source, null), forMs);
+      return isOn;
+    });
+    if (!done) throw new Error(`${id}: stopped while switching on`);
   }
 
   /** Runs a command for one output after the ones it was given before, whether those worked or failed. */
@@ -262,16 +273,6 @@ export class Actuators {
     const result = slot.turn.then(command);
     slot.turn = result.catch(() => {});
     return result;
-  }
-
-  /**
-   * Switch kinds only: on now, off after `durationMs` unless something else switches it (or a stop) first, which
-   * drops that end.
-   */
-  async switchFor(id: string, durationMs: number, source: ActuationSource): Promise<void> {
-    await this.switch(id, true, source);
-    const slot = this.require(id);
-    slot.timer = setTimeout(() => void this.turnOff(slot, source, null).catch(() => {}), durationMs);
   }
 
   /**

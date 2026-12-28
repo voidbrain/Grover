@@ -193,7 +193,7 @@ test('a refused switch-on of a running pump leaves its end in place (B-053)', as
 test('a hand switch given while a timed run is still switching on is not ended by that run (B-053, B-049)', async () => {
   const { acts, pins, load } = slowRig();
   await load([light]);
-  const timed = acts.switchFor('light', 100, 'schedule');
+  const timed = acts.switch('light', true, 'schedule', null, 100);
   await new Promise((r) => setTimeout(r, 10));
   await acts.switch('light', true, 'manual');
   await timed;
