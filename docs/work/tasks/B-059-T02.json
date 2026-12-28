@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "B-059-T02",
+  "parent": "B-059",
+  "title": "A wide table does not widen its setup page",
+  "goal": "A wide table does not widen its setup page",
+  "status": "implemented",
+  "acceptance": [
+    "The room and plants setup pages do not scroll sideways at 390 px in either language; a wide table still scrolls in its own box",
+    "2026-12-28, The words for screen readers in the tables' heads are placed absolutely and escaped the table's scroll box; the box now holds them (position: relative). Four tests red before, green after. Left: CI"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "apps/client/src/styles.scss",
+    "e2e/setup-width.spec.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 248,
+      "note": "implemented"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}

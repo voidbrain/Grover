@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "B-059-T01",
+  "parent": "B-059",
+  "title": "The header wraps on a phone",
+  "goal": "The header wraps on a phone",
+  "status": "implemented",
+  "acceptance": [
+    "e2e/header.spec.ts and e2e/setup-width.spec.ts pass at 390 px in both languages; Stop all is fully visible; the header does not change at 1280 px",
+    "2026-12-28, Under 40rem the header wraps, so in Italian the connection's state goes to a second line. The test waits for that state before it measures: red without the change, green with it. At 1280 px the header is the same pixel for pixel. Left: CI"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "apps/client/src/app/app.ts",
+    "e2e/header.spec.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 248,
+      "note": "implemented"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}
