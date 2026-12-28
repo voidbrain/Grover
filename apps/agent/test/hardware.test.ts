@@ -302,6 +302,7 @@ test('MCP23017: a pin set up while an older set-up write is unanswered still wor
   await chip.init();
   stall.reg = 0x00;
   const first = chip.claim(0, false).catch((err: Error) => err.message);
+  await new Promise((r) => setImmediate(r)); // on its way, before pin 1 is known
   await chip.claim(1, false);
   stall.answer(); // makes pin 1 an input again
   assert.match(String(await first), /did not answer/);
