@@ -24,24 +24,19 @@ for (const width of [1280, 390])
 // a Delete beside Save is not the loudest thing on the page.
 test('a main action has the accent, a danger one is an outline', async ({ page }) => {
   await page.goto('/setup/rooms/grow-1');
-  const look = (name: string) =>
-    page
-      .getByRole('button', { name, exact: true })
-      .evaluate((b) => [
-        getComputedStyle(b).backgroundColor,
-        getComputedStyle(b).color,
-        getComputedStyle(b).borderColor,
-      ]);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  // The theme's colour as the browser writes it.
   const colour = (token: string) =>
-    page.evaluate((t) => {
+    page.evaluate<string>(`(() => {
       const probe = document.body.appendChild(document.createElement('i'));
-      probe.style.color = `var(${t})`;
+      probe.style.color = 'var(${token})';
       const { color } = getComputedStyle(probe);
       probe.remove();
       return color;
-    }, token);
-  await expect(page.getByRole('button', { name: 'Save room' })).toBeVisible();
-  expect((await look('Save room'))[0]).toBe(await colour('--bx-accent'));
+    })()`);
+  await expect(button('Save room')).toHaveCSS('background-color', await colour('--bx-accent'));
   const danger = await colour('--bx-danger');
-  expect(await look('Delete room')).toEqual(['rgba(0, 0, 0, 0)', danger, danger]);
+  await expect(button('Delete room')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(button('Delete room')).toHaveCSS('color', danger);
+  await expect(button('Delete room')).toHaveCSS('border-top-color', danger);
 });
