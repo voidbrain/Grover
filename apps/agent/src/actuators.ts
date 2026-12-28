@@ -19,6 +19,9 @@ interface Slot {
   commandId: string | null;
 }
 
+/** How long new settings wait for a switch-on under way before it counts as one that may be on. */
+const SWITCH_ON_WAIT_MS = 2000;
+
 interface Entry {
   actuator: Actuator;
   driver: ActuatorDriver;
@@ -63,7 +66,7 @@ export class Actuators {
   private pumpQueue: Promise<unknown> = Promise.resolve();
   /** Bumped by every stop; a run queued or switching on under an older epoch never (stays) on. */
   private epoch = 0;
-  private readonly switchingOn = new Set<Promise<boolean>>();
+  private readonly switchingOn = new Map<Promise<boolean>, Slot>();
   private closed = false;
   private readonly emit: (a: Actuation) => void;
   private readonly now: () => number;
@@ -78,9 +81,7 @@ export class Actuators {
 
   /** Replaces every output. One that would not switch off is kept as a leftover (B-048). */
   async load(entries: Entry[]): Promise<void> {
-    await this.allOff('safety');
-    await this.settled();
-    await this.allOff('safety');
+    await this.offForGood();
     for (const s of this.slots.values())
       if (s.on) {
         s.stuck = true;
@@ -140,8 +141,13 @@ export class Actuators {
     if (!this.leftovers.has(slot)) return slot.driver.set(false);
     const sharers = this.sharers(slot);
     const taken = sharers.flatMap((s) => outputs(s.actuator));
-    if (!outputs(slot.actuator).every((o) => taken.includes(o))) await slot.driver.set(false);
-    for (const s of sharers) await s.driver.set(false);
+    const own = !outputs(slot.actuator).every((o) => taken.includes(o));
+    // The sharers last, also when the old driver fails half-way: it may have left one of their pins on.
+    try {
+      if (own) await slot.driver.set(false);
+    } finally {
+      for (const s of sharers) await s.driver.set(false);
+    }
   }
 
   /** A failed switch-off; a slot dropped by new settings meanwhile is kept as a leftover. */
@@ -253,7 +259,18 @@ export class Actuators {
    * stuck). It waits as long as the driver does: bound it where that matters.
    */
   async settled(): Promise<void> {
-    await Promise.allSettled(this.switchingOn);
+    await Promise.allSettled(this.switchingOn.keys());
+  }
+
+  /**
+   * Everything off, a switch-on under way included. One that does not answer in time counts as stuck, so it neither
+   * holds up what comes next nor passes for off.
+   */
+  async offForGood(): Promise<void> {
+    await this.allOff('safety');
+    await Promise.race([this.settled(), new Promise((r) => setTimeout(r, SWITCH_ON_WAIT_MS))]);
+    await this.allOff('safety');
+    for (const slot of this.switchingOn.values()) this.mayBeOn(slot);
   }
 
   /** The agent stops: everything off, and nothing is ever switched on again, whoever asks. */
@@ -299,7 +316,7 @@ export class Actuators {
 
   private turnOn(slot: Slot, source: ActuationSource, commandId: string | null, epoch: number): Promise<boolean> {
     const on = this.switchOn(slot, source, commandId, epoch).finally(() => this.switchingOn.delete(on));
-    this.switchingOn.add(on);
+    this.switchingOn.set(on, slot);
     return on;
   }
 
@@ -357,6 +374,8 @@ export class Actuators {
       this.settle(slot, false);
       return;
     }
+    // Its switch-on has not answered yet and may still take effect: not known to be off.
+    if (slot.stuck && [...this.switchingOn.values()].includes(slot)) return this.settle(slot, false);
     slot.stuck = false;
     const leftover = this.leftovers.delete(slot);
     const at = this.now();
