@@ -10,7 +10,10 @@
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "apps/agent/src/actuators.ts",
+    "apps/agent/src/agent.ts",
+    "apps/agent/test/agent.test.ts",
+    "docs/work/records/B-034.md"
   ],
   "capabilities": [
     "bounded-edit"
