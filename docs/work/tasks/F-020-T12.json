@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "F-020-T12",
+  "parent": "F-020",
+  "title": "Primitives, part 3: switch and badges",
+  "goal": "The switches and status dots are bricks parts; no global control rule is left",
+  "status": "planned",
+  "acceptance": [
+    "Switches use the bricks toggle with role=switch kept; status dots use the bricks badge",
+    "The .toggle and status-dot rules in styles.scss are removed, and with them the last global control rule; no local override of a bricks component",
+    "Client specs pass; disabled states and focus still shown",
+    "2026-12-28: split from F-020-T03"
+  ],
+  "dependsOn": [
+    "F-020-T11"
+  ],
+  "resources": [
+    "apps/client/src/**",
+    "apps/client/package.json",
+    "package-lock.json",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/F-020.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral, invented test data only; no Tailscale names, IPs, agent tokens or personal data in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run check:work",
+    "npm run test:client",
+    "npm run build"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner",
+    "A bricks component that cannot take Grover's look through the theme goes to bricks as a proposal, never a local override"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h",
+    "basis": "Split on 2026-12-28 from 3 h for all controls. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 0.5,
+    "ownerHours": 0,
+    "baselineAgentHours": 0.5,
+    "estimateAgentHours": 0.5
+  },
+  "category": "code",
+  "areas": [
+    "bricks-adoption"
+  ]
+}
