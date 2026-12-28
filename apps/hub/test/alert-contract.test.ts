@@ -260,3 +260,22 @@ test('grover_alerts over MCP answers the contract fixture NERV tests against (do
     await hub.close();
   }
 });
+
+test('an output that would not switch off is named after it was removed, and by an agent without a tent (B-047, B-048)', () => {
+  const { store, alerts, bus } = rig();
+  const status = (roomId: string | null, stuck: string[]) =>
+    bus.emit({ type: 'agent', agent: { ...agentView(true, null, Date.now(), stuck), roomId } });
+  const keys = () => alerts.list().filter((a) => a.key.startsWith('stuck:'));
+  store.deleteEntity('actuators', 'fan');
+  status('grow-1', ['fan']);
+  assert.match(keys()[0]!.message, /^fan failed to switch off/);
+  status('grow-1', []);
+  assert.deepEqual(keys(), []);
+
+  status('grow-1', ['light']);
+  store.putRoom({ ...store.getRoom('grow-1'), agentId: null });
+  status(null, ['light']);
+  assert.equal(keys()[0]!.roomId, 'grow-1');
+  status(null, []);
+  assert.deepEqual(keys(), []);
+});

@@ -325,6 +325,26 @@ test('a switch-off or Stop all that leaves an output on is answered as failed an
   assert.deepEqual(agent.state.active, []);
 });
 
+test('Stop all names an output whose switch-on has not answered: it may still come on (B-047)', async (t) => {
+  const drivers = new MockDrivers();
+  drivers.actuator = async () => ({
+    set: async (on) => {
+      if (on) await new Promise(() => {});
+    },
+  });
+  const { agent } = await agentWith(
+    { mode: 'normal', probes: [], actuators: [switchOf('fan', 'fan')], schedules: [] },
+    drivers,
+    Date.now,
+  );
+  t.after(() => agent.stop());
+  void agent.execute({ id: 'f', kind: 'switch', actuatorId: 'fan', on: true, source: 'manual' });
+  await settle(10);
+  const all = await agent.execute({ id: 's', kind: 'stop_all', source: 'manual' });
+  assert.equal(all.ok, false);
+  assert.deepEqual(all.stuck, ['fan']);
+});
+
 test('a failed switch-off is one fault while it lasts, and "switched off by the watchdog" only once it is', async (t) => {
   const { drivers, failing } = driversFailingOff();
   const { agent, dir } = await agentWith(

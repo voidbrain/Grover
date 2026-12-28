@@ -336,7 +336,7 @@ test('a pump that is running or waiting cannot be queued again; after it ends it
 test('a failed switch-on is switched off again; if that fails too, the pump counts as stuck until off works', async () => {
   const r = rig();
   let failOn = true;
-  let failOff = true;
+  let failOff = false;
   const pins = new Map<string, boolean>();
   const driver = (id: string) => ({
     set: async (on: boolean) => {
@@ -378,7 +378,7 @@ test('a failed switch-on is switched off again; if that fails too, the pump coun
 test('switching on a switch marked stuck really switches it on; the off after a failed switch-on reports no run time', async () => {
   const events: Actuation[] = [];
   const acts = new Actuators((a) => events.push(a));
-  let fail = true;
+  let fail = false;
   const pins = new Map<string, boolean>();
   const driver = (id: string) => ({
     set: async (on: boolean) => {
@@ -390,6 +390,7 @@ test('switching on a switch marked stuck really switches it on; the off after a 
     { actuator: light, driver: driver('light') },
     { actuator: pump('a', 1000), driver: driver('a') },
   ]);
+  fail = true;
   await assert.rejects(acts.switch('light', true, 'manual'));
   assert.equal(acts.isOn('light'), true, 'stuck: may be on');
   fail = false;
@@ -527,4 +528,14 @@ test('a pin that new settings use again is left to them, or "off" for the old wi
   assert.equal(pins.get('new'), false);
   assert.equal(pins.get('old'), true, 'nothing written for the old wiring');
   assert.deepEqual(acts.active(), []);
+});
+
+test('an output whose first switch-off fails while settings load is not taken for off (B-048)', async () => {
+  const { pins, state, acts, load } = brokenRig();
+  state.broken = true;
+  await load([light]);
+  assert.deepEqual(acts.active(), ['light']);
+  state.broken = false;
+  assert.deepEqual(await acts.watchdog(), ['light']);
+  assert.equal(pins.get('light'), false);
 });
