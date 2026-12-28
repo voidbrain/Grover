@@ -38,7 +38,7 @@ import { SetupApi } from './setup-api';
         </ul>
       }
       <div class="form-actions">
-        <bx-button type="submit" [disabled]="run.busy()">{{ lang.t('ed.save') }}</bx-button>
+        <bx-button variant="primary" type="submit" [disabled]="run.busy()">{{ lang.t('ed.save') }}</bx-button>
         <bx-button variant="ghost" (pressed)="done.emit()">{{ lang.t('ed.cancel') }}</bx-button>
         <span class="spacer"></span>
         @if (!isNew()) {
@@ -148,7 +148,7 @@ export class BreederEditor {
         </ul>
       }
       <div class="form-actions">
-        <bx-button type="submit" [disabled]="run.busy()">{{ lang.t('ed.save') }}</bx-button>
+        <bx-button variant="primary" type="submit" [disabled]="run.busy()">{{ lang.t('ed.save') }}</bx-button>
         <bx-button variant="ghost" (pressed)="done.emit()">{{ lang.t('ed.cancel') }}</bx-button>
         <span class="spacer"></span>
         @if (!isNew()) {
@@ -326,7 +326,7 @@ export class StrainEditor {
         </ul>
       }
       <div class="form-actions">
-        <bx-button type="submit" [disabled]="run.busy()">{{ lang.t('ed.save') }}</bx-button>
+        <bx-button variant="primary" type="submit" [disabled]="run.busy()">{{ lang.t('ed.save') }}</bx-button>
         <bx-button variant="ghost" (pressed)="done.emit()">{{ lang.t('ed.cancel') }}</bx-button>
         <span class="spacer"></span>
         @if (!isNew()) {

@@ -65,7 +65,7 @@ import { Language } from '../language';
             {{ lang.t('pc.reference') }}
             <input type="text" inputmode="decimal" [value]="reference()" (input)="reference.set($any($event.target).value)" />
           </label>
-          <bx-button size="sm" [disabled]="!canAdd()" (pressed)="addPoint()">{{ lang.t('pc.addPoint') }}</bx-button>
+          <bx-button variant="primary" size="sm" [disabled]="!canAdd()" (pressed)="addPoint()">{{ lang.t('pc.addPoint') }}</bx-button>
         </div>
       }
       <div class="row">

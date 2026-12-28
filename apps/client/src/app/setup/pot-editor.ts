@@ -46,7 +46,7 @@ import { SetupApi } from './setup-api';
         </ul>
       }
       <div class="form-actions">
-        <bx-button type="submit" [disabled]="busy()">{{ lang.t('setup.save') }}</bx-button>
+        <bx-button variant="primary" type="submit" [disabled]="busy()">{{ lang.t('setup.save') }}</bx-button>
         <bx-button variant="ghost" (pressed)="done.emit()">{{ lang.t('setup.cancel') }}</bx-button>
         <span class="spacer"></span>
         @if (!isNew()) {

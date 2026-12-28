@@ -146,6 +146,7 @@
           </div>
           @if (p.feedPump) {
             <bx-button
+              variant="primary"
               size="sm"
               [disabled]="!canAct() || !!feed() || hub.busy().has('feed:' + p.pot.id)"
               (pressed)="feedNow(p.pot.id, p.pot.name)"

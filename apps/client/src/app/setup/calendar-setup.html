@@ -135,7 +135,12 @@
       </ul>
     }
     <div class="form-actions">
-      <bx-button type="submit" [disabled]="run.busy()">{{ lang.t(isNew() ? 'cs.create' : 'cs.save') }}</bx-button>
+      <bx-button
+        variant="primary"
+        type="submit"
+        [disabled]="run.busy()"
+        >{{ lang.t(isNew() ? 'cs.create' : 'cs.save') }}</bx-button
+      >
       <a routerLink="/setup" class="cancel">{{ lang.t('setup.cancel') }}</a>
       <span class="spacer"></span>
       @if (!isNew()) {

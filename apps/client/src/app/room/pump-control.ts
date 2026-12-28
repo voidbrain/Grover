@@ -34,7 +34,7 @@ import { Language } from '../language';
         (change)="setAmount($any($event.target).value)"
       />
       <span class="unit">{{ pump().mlPerSecond ? 'mL' : 's' }}</span>
-      <bx-button size="sm" [disabled]="!canRun()" (pressed)="run()">{{ lang.t('pump.run') }}</bx-button>
+      <bx-button variant="primary" size="sm" [disabled]="!canRun()" (pressed)="run()">{{ lang.t('pump.run') }}</bx-button>
     </span>
   `,
   styles: `

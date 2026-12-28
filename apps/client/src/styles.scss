@@ -27,6 +27,10 @@ body {
 
 /* Bricks foundations set 14 px body text; Grover keeps 16 px and its line height, read on a phone in the tent. */
 body[data-bx-theme] {
+  /* Grover's danger button is an outline, so a Delete is not louder than the Save beside it. */
+  --bx-button-danger-bg: transparent;
+  --bx-button-danger-border: var(--bx-danger);
+  --bx-button-danger-fg: var(--bx-danger);
   font-size: var(--bx-font-size-lg);
   line-height: 1.45;
 }

@@ -126,7 +126,7 @@ import { Hub } from '../hub';
         </ul>
       }
       <div class="form-actions">
-        <bx-button type="submit" [disabled]="busy()">{{ lang.t('pr.save') }}</bx-button>
+        <bx-button variant="primary" type="submit" [disabled]="busy()">{{ lang.t('pr.save') }}</bx-button>
         <bx-button variant="ghost" (pressed)="done.emit()">{{ lang.t('pr.cancel') }}</bx-button>
         <span class="spacer"></span>
         @if (!isNew()) {

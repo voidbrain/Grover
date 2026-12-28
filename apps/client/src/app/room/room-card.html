@@ -167,6 +167,7 @@
                     }
                   </select>
                   <bx-button
+                    variant="primary"
                     size="sm"
                     [disabled]="!hub.connected() || busy('pot:' + p.pot.id)"
                     (pressed)="place(p.pot)"
@@ -227,6 +228,7 @@
                   {{ lang.t(previews()[p.pot.id] ? 'room.hidePreview' : 'room.preview') }}
                 </bx-button>
                 <bx-button
+                  variant="primary"
                   size="sm"
                   [disabled]="!canAct() || feedRunning() || busy('feed:' + p.pot.id)"
                   (pressed)="feed(p.pot)"

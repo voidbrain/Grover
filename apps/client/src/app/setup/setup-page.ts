@@ -144,7 +144,7 @@ import { SetupApi } from './setup-api';
           <input type="text" [formField]="f.id" placeholder="pi-1" />
           <gr-field-error [state]="f.id()" />
         </label>
-        <bx-button type="submit" [disabled]="run.busy()">{{ lang.t('setup.register') }}</bx-button>
+        <bx-button variant="primary" type="submit" [disabled]="run.busy()">{{ lang.t('setup.register') }}</bx-button>
       </form>
 
       @if (issued(); as t) {

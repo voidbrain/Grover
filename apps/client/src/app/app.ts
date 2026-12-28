@@ -44,7 +44,7 @@ import { Notices, whenText } from './nerv-notice';
           <bx-form-field [label]="i18n.t('pair.label')">
             <input #token type="password" autocomplete="off" spellcheck="false" required />
           </bx-form-field>
-          <bx-button type="submit" size="sm">{{ i18n.t('pair.submit') }}</bx-button>
+          <bx-button variant="primary" type="submit" size="sm">{{ i18n.t('pair.submit') }}</bx-button>
         </form>
       </bx-alert>
     }
