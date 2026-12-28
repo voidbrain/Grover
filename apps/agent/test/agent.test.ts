@@ -4,9 +4,10 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { AgentConfig, PROTOCOL_VERSION, type Actuator } from '@grover/contracts';
+import { AgentConfig, PROTOCOL_VERSION, topics, type Actuator } from '@grover/contracts';
 import { Agent } from '../src/agent.ts';
 import { MockDrivers } from '../src/drivers/mock.ts';
+import type { ActuatorDriver } from '../src/drivers/types.ts';
 import { Outbox } from '../src/outbox.ts';
 
 const mock = { driver: 'mock' as const };
@@ -21,6 +22,14 @@ const pump = (id: string, kind: Actuator['kind'], potId: string | null = null): 
   maxRunMs: 60_000,
   mlPerSecond: 10_000,
 });
+
+async function until(check: () => boolean): Promise<void> {
+  const end = Date.now() + 5_000;
+  while (!check()) {
+    if (Date.now() > end) assert.fail('timed out');
+    await new Promise((r) => setTimeout(r, 5));
+  }
+}
 
 /** An agent with a cached config and no hub (MQTT to a closed port): enough to drive tick() and execute(). */
 async function agentWith(
@@ -156,6 +165,143 @@ test('a command delivered after stop() began is refused, and everything is off w
   assert.equal(on.ok, false, 'a switch-on command is refused once stop() began');
   assert.notEqual(drivers.states.get('pump-water'), true, 'the pump is off when stop() settles');
   assert.notEqual(drivers.states.get('fan'), true, 'the fan is off when stop() settles');
+});
+
+/** Mock outputs that note what is done to them; `opening` holds an output that is being opened, `on` a switch-on. */
+class NotedDrivers extends MockDrivers {
+  readonly log: string[] = [];
+  opening: Promise<void> | null = null;
+  switchingOn: Promise<void> | null = null;
+  override async actuator(a: Actuator): Promise<ActuatorDriver> {
+    this.log.push(`open ${a.id}`);
+    await this.opening;
+    const driver = await super.actuator(a);
+    return {
+      ...driver,
+      set: async (on) => {
+        this.log.push(`${on ? 'on' : 'off'} ${a.id}`);
+        if (on) await this.switchingOn;
+        await driver.set(on);
+      },
+    };
+  }
+  override async close(): Promise<void> {
+    this.log.push('close');
+    await super.close();
+  }
+}
+
+/** The hub's config with a fan that is wanted on all day; `name` makes it new hardware, so its outputs are opened. */
+const windowOn = (name: string) =>
+  JSON.stringify(
+    AgentConfig.parse({
+      protocol: PROTOCOL_VERSION,
+      agentId: 'pi-1',
+      roomId: 'r',
+      timezone: 'UTC',
+      issuedAt: 2,
+      mode: 'normal',
+      probes: [],
+      actuators: [{ ...pump('fan', 'fan'), name }],
+      schedules: [
+        {
+          id: 'always',
+          target: { type: 'actuator', actuatorId: 'fan' },
+          rule: { kind: 'window', from: '00:00', to: '00:00' },
+          enabled: true,
+        },
+      ],
+    }),
+  );
+const fanOnly = { mode: 'normal' as const, probes: [], actuators: [pump('fan', 'fan')], schedules: [] };
+
+test('the config of these tests does switch the fan on when the agent is not stopping', async () => {
+  const drivers = new NotedDrivers();
+  const agent = await agentWith(fanOnly, drivers, Date.now);
+  await agent['onMessage'](topics.config('pi-1'), windowOn('new'));
+  assert.equal(drivers.states.get('fan'), true);
+  await agent.stop();
+  assert.equal(drivers.states.get('fan'), false);
+});
+
+test('a config that arrives after stop() began is ignored: no output is opened or switched on (B-034)', async () => {
+  const drivers = new NotedDrivers();
+  const agent = await agentWith(fanOnly, drivers, Date.now);
+  drivers.log.length = 0;
+  const stopping = agent.stop();
+  const message = agent['onMessage'](topics.config('pi-1'), windowOn('new'));
+  await stopping;
+  assert.notEqual(drivers.states.get('fan'), true, 'off when stop() settles');
+  await message;
+  assert.deepEqual(drivers.log, ['close']);
+  assert.notEqual(drivers.states.get('fan'), true, 'and it stays off');
+});
+
+test('a config being applied when stop() is called: stop() waits for it, and it switches nothing on (B-034)', async () => {
+  const drivers = new NotedDrivers();
+  const agent = await agentWith(fanOnly, drivers, Date.now);
+  drivers.log.length = 0;
+  let opened = () => {};
+  drivers.opening = new Promise((r) => (opened = r));
+  const message = agent['onMessage'](topics.config('pi-1'), windowOn('new'));
+  await until(() => drivers.log.includes('open fan'));
+  const stopping = agent.stop();
+  setTimeout(opened, 200);
+  await stopping;
+  assert.notEqual(drivers.states.get('fan'), true, 'off when stop() settles');
+  await message;
+  assert.deepEqual(drivers.log, ['open fan', 'off fan', 'close'], 'nothing on, and nothing after the drivers closed');
+});
+
+test('what is on goes off at once when stop() is called, also while a config is still being applied (B-034)', async () => {
+  const drivers = new NotedDrivers();
+  const agent = await agentWith(fanOnly, drivers, Date.now);
+  assert.equal(
+    (await agent.execute({ id: 'c1', kind: 'switch', actuatorId: 'fan', on: true, source: 'manual' })).ok,
+    true,
+  );
+  let opened = () => {};
+  drivers.opening = new Promise((r) => (opened = r));
+  drivers.log.length = 0;
+  const message = agent['onMessage'](topics.config('pi-1'), windowOn('new'));
+  await until(() => drivers.log.includes('open fan'));
+  const stopping = agent.stop();
+  try {
+    await until(() => drivers.states.get('fan') === false);
+  } finally {
+    opened();
+    await stopping;
+    await message;
+  }
+});
+
+test('a switch-on under way when stop() is called is off again when stop() settles (B-034)', async () => {
+  const drivers = new NotedDrivers();
+  const agent = await agentWith(fanOnly, drivers, Date.now);
+  drivers.log.length = 0;
+  let reached = () => {};
+  drivers.switchingOn = new Promise((r) => (reached = r));
+  const on = agent.execute({ id: 'c1', kind: 'switch', actuatorId: 'fan', on: true, source: 'manual' });
+  await until(() => drivers.log.includes('on fan'));
+  const stopping = agent.stop();
+  setTimeout(reached, 200);
+  await stopping;
+  assert.equal(drivers.states.get('fan'), false, 'off when stop() settles');
+  assert.equal((await on).ok, false);
+  assert.deepEqual(drivers.log, ['on fan', 'off fan', 'close']);
+});
+
+test('a switch-on that never returns does not keep stop() from settling (B-034)', async () => {
+  const drivers = new NotedDrivers();
+  const agent = await agentWith(fanOnly, drivers, Date.now);
+  drivers.switchingOn = new Promise(() => {});
+  void agent.execute({ id: 'c1', kind: 'switch', actuatorId: 'fan', on: true, source: 'manual' });
+  await until(() => drivers.log.includes('on fan'));
+  const settled = await Promise.race([
+    agent.stop().then(() => true),
+    new Promise((r) => setTimeout(() => r(false), 5_000).unref()),
+  ]);
+  assert.equal(settled, true);
 });
 
 test('a window switch that fails is tried again on the next tick', async () => {
