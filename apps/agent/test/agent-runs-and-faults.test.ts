@@ -106,6 +106,39 @@ test('a timed run of a switch (an every rule with a duration) turns it on, then 
   await agent.stop();
 });
 
+test('a switch turned on by hand after Stop all holds: the old timed run no longer ends it (B-053)', async () => {
+  const t = Date.parse('2026-06-01T10:00:00Z');
+  const drivers = new MockDrivers();
+  const { agent } = await agentWith(
+    {
+      mode: 'normal',
+      probes: [],
+      actuators: [switchOf('fan', 'fan')],
+      schedules: [
+        {
+          id: 'e',
+          target: { type: 'actuator', actuatorId: 'fan' },
+          rule: { kind: 'every', everyMinutes: 1, durationMs: 600 },
+          enabled: true,
+        },
+      ],
+    },
+    drivers,
+    () => t,
+  );
+  try {
+    assert.equal(drivers.states.get('fan'), true, 'on at 10:00, the minute the rule fires');
+    await agent.execute({ id: 's', kind: 'stop_all', source: 'manual' });
+    assert.equal(drivers.states.get('fan'), false, 'Stop all switched it off');
+    const ack = await agent.execute({ id: 'h', kind: 'switch', actuatorId: 'fan', on: true, source: 'manual' });
+    assert.equal(ack.ok, true);
+    await new Promise((r) => setTimeout(r, 1000));
+    assert.equal(drivers.states.get('fan'), true, 'the hand switch holds past the end of the old run');
+  } finally {
+    await agent.stop();
+  }
+});
+
 test('a scheduled probe read that fails is reported as a fault of the probe, and stores no reading', async () => {
   const t = Date.parse('2026-06-01T10:00:00Z');
   const drivers = new MockDrivers();

@@ -4,7 +4,7 @@
   "parent": "B-053",
   "title": "Failing test first, then drop a timed run's end when something else took over",
   "goal": "Failing test first, then drop a timed run's end when something else took over",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A failing test committed first: a hand switch after a stopped timed run holds; a timed run that is not interrupted still ends on time; no safety-layer limit is loosened; npm test and CI pass"
   ],
