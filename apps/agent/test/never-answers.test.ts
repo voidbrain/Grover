@@ -31,7 +31,7 @@ const never = () => new Promise<never>(() => {});
 const within = <T>(p: Promise<T>, ms: number): Promise<T | 'nothing'> =>
   Promise.race([p, new Promise<'nothing'>((r) => setTimeout(() => r('nothing'), ms).unref())]);
 
-/** Outputs that never answer what `hangs` lists, as "on fan"; `calls` has every call. */
+/** Outputs that never answer what `hangs` lists, as "on fan", or once, as "once off fan"; `calls` has every call. */
 class Hanging extends MockDrivers {
   readonly hangs = new Set<string>();
   /** Calls that throw, listed the same way. */
@@ -48,6 +48,7 @@ class Hanging extends MockDrivers {
         const call = `${on ? 'on' : 'off'} ${a.id}`;
         this.calls.push(call);
         if (this.hangs.has(call)) await never();
+        if (this.hangs.delete(`once ${call}`)) await never();
         if (on && this.hangs.has(`late ${a.id}`)) await this.late;
         if (this.fails.has(call)) throw new Error('i2c error');
         await driver.set(on);
@@ -119,7 +120,7 @@ test('one output that never answers does not stop the schedules of the others; a
   assert.ok(r.faults().some((f) => f.includes('fan')));
 });
 
-test('a switch-off that never answers is reported, not repeated on top of itself, and the others go on', async (t) => {
+test('a switch-off that never answers is reported and sent again, and the others go on', async (t) => {
   const r = await rig(t, config([output('fan'), output('light', 'light')], [window('light', '10:00', '10:02')]));
   await r.switchTo('fan', true);
   r.drivers.hangs.add('off fan');
@@ -131,7 +132,7 @@ test('a switch-off that never answers is reported, not repeated on top of itself
   for (let i = 0; i < 3; i++) await within(r.agent.tick(), 5_000);
   assert.equal(r.drivers.states.get('light'), false);
   assert.deepEqual(r.agent.state.active, ['fan']);
-  assert.equal(r.drivers.calls.slice(before).filter((c) => c === 'off fan').length, 1);
+  assert.ok(r.drivers.calls.slice(before).filter((c) => c === 'off fan').length > 1, 'every retry is really sent');
 });
 
 test('a switch-off given while its switch-on never answers is answered as failed', async (t) => {
@@ -219,4 +220,42 @@ test('a pump that fails to switch on after Stop all dropped its run is no fault'
     r.faults().filter((f) => f.includes('did not switch on')),
     [],
   );
+});
+
+test('a switch-off that hangs once does not leave a pump on: the watchdog sends it again', async (t) => {
+  const r = await rig(t, config([{ ...output('pump', 'pump_grow'), maxRunMs: 500 }]));
+  r.drivers.hangs.add('once off pump');
+  await r.agent.execute({ id: 'p', kind: 'run', actuatorId: 'pump', durationMs: 50, source: 'manual' });
+  await new Promise((done) => setTimeout(done, 2_200)); // the end of the run, and its time limit
+  assert.equal(r.drivers.states.get('pump'), true);
+  await r.agent.tick();
+  assert.equal(r.drivers.states.get('pump'), false);
+  assert.deepEqual(r.agent.state.active, []);
+});
+
+for (const how of ['Stop all', 'stop()'])
+  test(`${how} sends its own switch-off on top of one that hangs`, async (t) => {
+    const r = await rig(t, config([output('fan')]));
+    await r.switchTo('fan', true);
+    r.drivers.hangs.add('once off fan');
+    void r.switchTo('fan', false);
+    await new Promise((done) => setTimeout(done, 20));
+    if (how === 'stop()') await r.agent.stop();
+    else {
+      const ack = await r.agent.execute({ id: 's', kind: 'stop_all', source: 'manual' });
+      assert.equal(ack.ok, true);
+    }
+    assert.equal(r.drivers.states.get('fan'), false);
+  });
+
+test('while a switch-off has not answered the output is not switched on: the old one could still land', async (t) => {
+  const r = await rig(t, config([output('fan')]));
+  await r.switchTo('fan', true);
+  r.drivers.hangs.add('once off fan');
+  await r.switchTo('fan', false);
+  await r.agent.tick();
+  assert.equal(r.drivers.states.get('fan'), false);
+  const before = r.drivers.calls.filter((c) => c === 'on fan').length;
+  assert.equal((await r.switchTo('fan', true)).ok, false);
+  assert.equal(r.drivers.calls.filter((c) => c === 'on fan').length, before);
 });
