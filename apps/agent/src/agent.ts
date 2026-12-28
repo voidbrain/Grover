@@ -84,6 +84,8 @@ export class Agent {
   private attempts = 0;
   /** Bumped when the agent forgets its config: one that was still waiting to be applied is dropped. */
   private generation = 0;
+  /** stop() has settled and closed the outbox. */
+  private ended = false;
   /** Settings received and not applied yet: until then `hash` is not what the agent ends up with (B-041). */
   private waiting = 0;
   private applying: Promise<void> = Promise.resolve();
@@ -263,6 +265,7 @@ export class Agent {
     }
     // Force: with the hub unreachable a graceful end would wait for a connection that never comes.
     await this.client?.endAsync(true);
+    this.ended = true;
     this.outbox.close();
   }
 
@@ -694,6 +697,7 @@ export class Agent {
   }
 
   private publishEvent(body: Parameters<Outbox['push']>[0]): void {
+    if (this.ended) return; // a call that ran out of time after stop(): the log has its fault
     this.outbox.push(body);
     if (body.type === 'actuation' || (body.type === 'feed' && body.state !== 'step')) this.publishStatus();
     void this.flush();
