@@ -135,6 +135,30 @@ test('a switch-off that fails stays "on" and the watchdog keeps trying', async (
   assert.equal(events.at(-1)!.state, 'off');
 });
 
+// B-047: a hardware settings change forgot an output that would not switch off, so it read as off.
+test('an output that fails to switch off stays reported on across a reload, until a switch-off works', async () => {
+  const events: Actuation[] = [];
+  const acts = new Actuators((a) => events.push(a));
+  let fail = false;
+  let pin = false;
+  const flaky = {
+    set: async (on: boolean) => {
+      if (!on && fail) throw new Error('i2c error');
+      pin = on;
+    },
+  };
+  await acts.load([{ actuator: light, driver: flaky }]);
+  await acts.switch('light', true, 'manual');
+  fail = true;
+  await acts.load([{ actuator: light, driver: flaky }]);
+  assert.deepEqual(acts.active(), ['light'], 'still reported on');
+  assert.deepEqual(await acts.watchdog(), [], 'the watchdog names only what it switched off');
+  fail = false;
+  assert.deepEqual(await acts.watchdog(), ['light']);
+  assert.equal(pin, false);
+  assert.equal(events.at(-1)!.state, 'off');
+});
+
 test('pumps cannot be switched on; switches can', async () => {
   const { acts, pins, load } = rig();
   await load([pump('a'), light]);

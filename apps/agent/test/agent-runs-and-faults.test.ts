@@ -134,6 +134,80 @@ test('a scheduled probe read that fails is reported as a fault of the probe, and
   assert.equal(readings(dir), 0, 'no reading queued');
 });
 
+/** Mock drivers whose outputs named in `failing` throw when switched off, and stay on. */
+function driversFailingOff(): { drivers: MockDrivers; failing: Set<string> } {
+  const drivers = new MockDrivers();
+  const failing = new Set<string>();
+  const make = drivers.actuator.bind(drivers);
+  drivers.actuator = async (a) => {
+    const driver = await make(a);
+    return {
+      set: async (on) => {
+        if (!on && failing.has(a.id)) throw new Error('i2c error');
+        await driver.set(on);
+      },
+    };
+  };
+  return { drivers, failing };
+}
+
+// B-047: a failed switch-off was answered as done, and its fault said "switched off" every second.
+test('a switch-off or Stop all that leaves an output on is answered as failed and names it', async (t) => {
+  const { drivers, failing } = driversFailingOff();
+  const { agent } = await agentWith(
+    { mode: 'normal', probes: [], actuators: [switchOf('fan', 'fan'), switchOf('light', 'light')], schedules: [] },
+    drivers,
+    Date.now,
+  );
+  t.after(() => agent.stop());
+  const off = { id: 'o', kind: 'switch', actuatorId: 'fan', on: false, source: 'manual' } as const;
+  await agent.execute({ ...off, id: 'f', on: true });
+  await agent.execute({ ...off, id: 'l', actuatorId: 'light', on: true });
+  failing.add('fan');
+  const one = await agent.execute(off);
+  assert.equal(one.ok, false);
+  assert.match(one.error ?? '', /\bfan failed to switch off/);
+  assert.deepEqual(one.stuck, ['fan']);
+  const all = await agent.execute({ id: 's', kind: 'stop_all', source: 'manual' });
+  assert.equal(all.ok, false);
+  assert.match(all.error ?? '', /\bfan failed to switch off/);
+  assert.deepEqual(all.stuck, ['fan'], 'only the output still on');
+  assert.equal(drivers.states.get('light'), false, 'the others are off');
+  assert.deepEqual(agent.state.active, ['fan']);
+  failing.clear();
+  const again = await agent.execute({ id: 's2', kind: 'stop_all', source: 'manual' });
+  assert.equal(again.ok, true);
+  assert.deepEqual(agent.state.active, []);
+});
+
+test('a failed switch-off is one fault while it lasts, and "switched off by the watchdog" only once it is', async (t) => {
+  const { drivers, failing } = driversFailingOff();
+  const { agent, dir } = await agentWith(
+    { mode: 'normal', probes: [], actuators: [switchOf('fan', 'fan')], schedules: [] },
+    drivers,
+    Date.now,
+  );
+  t.after(() => agent.stop());
+  await agent.execute({ id: 'f', kind: 'switch', actuatorId: 'fan', on: true, source: 'manual' });
+  failing.add('fan');
+  await agent.execute({ id: 'o', kind: 'switch', actuatorId: 'fan', on: false, source: 'manual' });
+  for (let i = 0; i < 3; i++) await agent.tick();
+  const stuck = faults(dir);
+  assert.equal(stuck.length, 1, 'not repeated on every tick');
+  assert.equal(stuck[0]!.subject, 'actuator fan');
+  assert.match(stuck[0]!.message, /^failed to switch off/);
+  assert.equal(drivers.states.get('fan'), true);
+  failing.clear();
+  for (let i = 0; i < 2; i++) await agent.tick();
+  assert.equal(drivers.states.get('fan'), false, 'the watchdog kept trying');
+  assert.deepEqual(
+    faults(dir)
+      .slice(1)
+      .map((f) => f.message),
+    ['had failed to switch off: switched off by the watchdog'],
+  );
+});
+
 test('a probe read whose driver fails is answered with the error, not a value', async () => {
   const drivers = new MockDrivers();
   drivers.probe = async () => ({ read: async () => Promise.reject(new Error('bus error')) });
