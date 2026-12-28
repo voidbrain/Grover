@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-056-T02",
+  "parent": "B-056",
+  "title": "Failing test first, then switch off before the outputs of new settings are opened",
+  "goal": "A tent set to off is off at once, also when its new outputs do not answer",
+  "status": "planned",
+  "acceptance": [
+    "A failing test committed first: settings that change the hardware and set the tent to off, with outputs that never open, switch the old outputs off at once instead of after 5 s for each output that does not open; silent does the same for all but the lights; no safety-layer limit is loosened; npm test and CI pass"
+  ],
+  "dependsOn": [
+    "B-056-T01"
+  ],
+  "resources": [
+    "apps/agent/src/agent.ts",
+    "apps/agent/test/never-answers.test.ts",
+    "docs/DESIGN.md",
+    "docs/work/records/B-056.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "hardware"
+  ]
+}
