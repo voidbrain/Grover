@@ -261,6 +261,21 @@ test('grover_alerts over MCP answers the contract fixture NERV tests against (do
   }
 });
 
+test('an agent that had the output before does not clear the alert of the deleted agent that reported it (B-054)', () => {
+  const { store, alerts, bus } = rig();
+  const status = (agentId: string, roomId: string | null, stuck: string[]) =>
+    bus.emit({ type: 'agent', agent: { ...agentView(true, null, Date.now(), stuck), agentId, roomId } });
+  for (const id of ['pi-1', 'pi-2']) store.issueAgentToken(id);
+  store.putRoom({ ...store.getRoom('grow-1'), agentId: 'pi-2' });
+  status('pi-2', 'grow-1', ['fan']);
+  store.deleteEntity('actuators', 'fan');
+  store.deleteAgent('pi-2');
+  status('pi-1', null, []);
+  assert.equal(alerts.forClient()[0]?.text?.code, 'alert.stuckGone');
+  assert.equal(alerts.dismissStuck('fan'), true);
+  assert.deepEqual(alerts.list(), []);
+});
+
 test('an output that would not switch off is named after it was removed, and by an agent without a tent (B-047, B-048)', () => {
   const { store, alerts, bus } = rig();
   const status = (roomId: string | null, stuck: string[]) =>
