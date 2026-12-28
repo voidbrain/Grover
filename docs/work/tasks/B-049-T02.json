@@ -42,5 +42,11 @@
       "kind": "distinct",
       "why": "T01 covers an output whose relay is already switching on; this one a pump run that has not started."
     }
+  ],
+  "prs": [
+    {
+      "pr": 230,
+      "note": "implemented"
+    }
   ]
 }
