@@ -48,6 +48,10 @@
     {
       "pr": 230,
       "note": "implemented"
+    },
+    {
+      "pr": 233,
+      "note": "derived closing 2026-12-28"
     }
   ]
 }
