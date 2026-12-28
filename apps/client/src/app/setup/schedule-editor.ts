@@ -2,6 +2,7 @@ import { Component, computed, inject, input, linkedSignal, output } from '@angul
 import { FormField, form, max, min, pattern, required, submit, validate } from '@angular/forms/signals';
 import { Schedule, type Actuator, type Probe } from '@grover/contracts';
 import { isPump } from '@grover/contracts/kinds';
+import { BxButton } from '@voidbrain/bricks/components';
 import { Language } from '../language';
 import { FieldError } from './field-error';
 import { WEEKDAY_KEYS, issueLines, scheduleDraft, slugify, toSchedule, uniqueId } from './drafts';
@@ -12,7 +13,7 @@ const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 @Component({
   selector: 'gr-schedule-editor',
-  imports: [FormField, FieldError],
+  imports: [BxButton, FormField, FieldError],
   template: `
     <form class="editor" (submit)="save($event)" novalidate>
       <h3>{{ lang.t(isNew() ? 'se.new' : 'se.edit') }}</h3>
@@ -110,9 +111,9 @@ const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
             </span>
           </div>
           <span class="day-shortcuts">
-            <button type="button" class="ghost small" (click)="setDays(all)">{{ lang.t('se.everyDay') }}</button>
-            <button type="button" class="ghost small" (click)="setDays(weekdays)">{{ lang.t('se.weekdays') }}</button>
-            <button type="button" class="ghost small" (click)="setDays(weekend)">{{ lang.t('se.weekend') }}</button>
+            <bx-button variant="ghost" size="sm" (pressed)="setDays(all)">{{ lang.t('se.everyDay') }}</bx-button>
+            <bx-button variant="ghost" size="sm" (pressed)="setDays(weekdays)">{{ lang.t('se.weekdays') }}</bx-button>
+            <bx-button variant="ghost" size="sm" (pressed)="setDays(weekend)">{{ lang.t('se.weekend') }}</bx-button>
           </span>
           @if (!model().days.length) {
             <span class="form-errors" role="alert">{{ lang.t('se.pickDay') }}</span>
@@ -128,11 +129,11 @@ const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
         </ul>
       }
       <div class="form-actions">
-        <button type="submit" [disabled]="busy()">{{ lang.t('setup.save') }}</button>
-        <button type="button" class="ghost" (click)="done.emit()">{{ lang.t('setup.cancel') }}</button>
+        <bx-button variant="primary" type="submit" [disabled]="busy()">{{ lang.t('setup.save') }}</bx-button>
+        <bx-button variant="ghost" (pressed)="done.emit()">{{ lang.t('setup.cancel') }}</bx-button>
         <span class="spacer"></span>
         @if (!isNew()) {
-          <button type="button" class="danger" [disabled]="busy()" (click)="remove()">{{ lang.t('setup.delete') }}</button>
+          <bx-button variant="danger" [disabled]="busy()" (pressed)="remove()">{{ lang.t('setup.delete') }}</bx-button>
         }
       </div>
     </form>

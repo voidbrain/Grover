@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { BxButton } from '@voidbrain/bricks/components';
 import type { Actuator, FeedView, OperatingMode, Phase, Pot, Probe } from '@grover/contracts';
 import { SUPPLY_TANKS, TANK_PUMP, TANK_ROLES, isPlantClosed, isPump, tankColour } from '@grover/contracts/kinds';
 import { Clock } from '../clock';
@@ -16,7 +17,7 @@ type RoomView = Snapshot['rooms'][number];
 /** One tent: its own probes, the tanks, each pot with its feed, switches and manual pump runs. */
 @Component({
   selector: 'gr-room-card',
-  imports: [AlertLines, NgTemplateOutlet, RouterLink, PumpControl, TimedSwitch],
+  imports: [AlertLines, BxButton, NgTemplateOutlet, RouterLink, PumpControl, TimedSwitch],
   templateUrl: './room-card.html',
   styleUrl: './room-card.scss',
 })

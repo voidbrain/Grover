@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { isPlantClosed } from '@grover/contracts/kinds';
+import { BxButton } from '@voidbrain/bricks/components';
 import { Clock } from '../clock';
 import { Hub } from '../hub';
 import { Language } from '../language';
@@ -11,7 +12,7 @@ type Editing = { kind: 'breeder' | 'strain' | 'plant'; id: string | null } | nul
 /** What grows: plants (origin, generation, pot, dates), strains (ancestry, genetics) and breeders. */
 @Component({
   selector: 'gr-plants-setup',
-  imports: [RouterLink, BreederEditor, StrainEditor, PlantEditor],
+  imports: [BxButton, RouterLink, BreederEditor, StrainEditor, PlantEditor],
   templateUrl: './plants-setup.html',
   styles: `
     :host {
