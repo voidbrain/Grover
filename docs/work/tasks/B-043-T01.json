@@ -11,7 +11,14 @@
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "apps/agent/src/actuators.ts",
+    "apps/agent/src/agent.ts",
+    "apps/agent/test/actuators.test.ts",
+    "apps/hub/src/agents.ts",
+    "apps/hub/test/no-tent.test.ts",
+    "docs/DESIGN.md",
+    "docs/work/records/B-043.md",
+    "docs/work/records/B-045.md"
   ],
   "capabilities": [
     "bounded-edit"
