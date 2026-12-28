@@ -79,7 +79,7 @@ test('repeated dropped events about one subject add a bounded number of faults; 
   assert.ok(dropped.length <= 3, `a bounded number of faults, not ${dropped.length}`);
   assert.match(dropped[dropped.length - 1]!.message, /dropped: not in a room of this agent/);
   assert.ok(
-    hub.store.faults(t - 2000, 200).some((f) => f.agentId === 'pi-1' && f.message === 'a real fault from before'),
+    hub.store.faults(t - 2000).some((f) => f.agentId === 'pi-1' && f.message === 'a real fault from before'),
     'the earlier real fault is still listed',
   );
 
