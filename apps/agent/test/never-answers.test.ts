@@ -78,13 +78,17 @@ class Hanging extends MockDrivers {
   /** The ports of probes that were closed. */
   readonly closedPorts: string[] = [];
   override async probe(p: Probe) {
+    this.calls.push(`open ${p.id}`);
     if (this.hangs.has(`open ${p.id}`)) await never();
+    if (this.fails.has(`open ${p.id}`)) throw new Error('no such port');
     const driver = await super.probe(p);
     return {
       ...driver,
-      close: async () => {
-        if (this.hangs.has(`close ${p.id}`)) await never();
+      close: () => {
+        if (this.fails.has(`close ${p.id}`)) throw new Error('no such port');
+        if (this.hangs.has(`close ${p.id}`)) return never();
         this.closedPorts.push(p.id);
+        return Promise.resolve();
       },
     };
   }
@@ -473,4 +477,50 @@ test('"no tent" is confirmed while a probe never closes', async (t) => {
   assert.notEqual(await within(r.agent['forget']('h'), 1_000), 'nothing');
   assert.equal(r.agent['hash'], 'h');
   assert.equal(r.drivers.states.get('fan'), false);
+});
+
+for (const [how, fault] of [
+  ['a port that fails at once when it is closed', null],
+  ['a fault that cannot be saved while a port is closed', 'close'],
+  ['a fault that cannot be saved while a probe is opened', 'open'],
+] as const)
+  test(`${how} stops neither the other probes nor the next settings`, async (t) => {
+    const r = await rig(t, config([output('fan')], [], { probes: [probe('air'), probe('old')] }));
+    await r.agent.execute({ id: 'o', kind: 'read', probeId: 'old', raw: false });
+    const outbox = r.agent['outbox'];
+    const push = outbox.push.bind(outbox);
+    let refused = 0;
+    if (fault)
+      outbox.push = (e) => {
+        if (e.type === 'fault' && !refused++) throw new Error('database or disk is full');
+        return push(e);
+      };
+    if (fault === 'open') r.drivers.fails.add('open water');
+    else if (fault === 'close') r.drivers.hangs.add('close air');
+    else r.drivers.fails.add('close air');
+    const next = config([output('light', 'light')], [], { issuedAt: 2, probes: [probe('water'), probe('new')] });
+    await r.apply(next);
+    const read = (probeId: string) => r.agent.execute({ id: probeId, kind: 'read', probeId, raw: false });
+    assert.equal((await read('new')).ok, true, 'the other probe is opened');
+    assert.equal(refused, fault ? 1 : 0);
+    assert.ok(r.drivers.closedPorts.includes('old'), 'the other port is closed');
+    await r.apply(config([output('light', 'light')], [], { issuedAt: 3, probes: [probe('last')] }));
+    assert.equal((await read('last')).ok, true, 'and so is one of the next settings');
+    assert.equal((await r.switchTo('light', true)).ok, true);
+    assert.equal(r.drivers.states.get('light'), true);
+  });
+
+test('probes of settings that newer ones replaced meanwhile are not opened; a reading gets the newest', async (t) => {
+  const r = await rig(t, config([output('fan')], [], { probes: [probe('air')] }));
+  await r.agent.execute({ id: 'a', kind: 'read', probeId: 'air', raw: false });
+  r.drivers.hangs.add('close air');
+  void r.apply(config([output('fan')], [], { issuedAt: 2, probes: [probe('air'), probe('between')] }));
+  await new Promise((done) => setTimeout(done, 20));
+  const read = r.agent['read']('newest').then(
+    () => 'read',
+    (err: Error) => err.message,
+  );
+  void r.apply(config([output('fan')], [], { issuedAt: 3, probes: [probe('newest')] }));
+  assert.equal(await read, 'read');
+  assert.ok(!r.drivers.calls.includes('open between'));
 });
