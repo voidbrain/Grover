@@ -101,7 +101,18 @@ export class AgentLink {
           !!t &&
           t.agentId === client.id &&
           (t.kind === 'status' || t.kind === 'events' || t.kind === 'acks');
-        done(ok ? null : new Error(`not allowed: ${packet.topic}`));
+        if (!ok) return done(new Error(`not allowed: ${packet.topic}`));
+        if (t.kind !== 'events') return done(null);
+        // An event is stored before the broker confirms it (QoS 1): when the write fails the agent is dropped without
+        // a confirmation and sends it again from its outbox (B-045).
+        let failed: Error | null = null;
+        try {
+          this.handle(client.id, packet.topic, packet.payload.toString());
+        } catch (err) {
+          console.error('hub: an event of', client.id, 'was not stored:', err);
+          failed = err instanceof Error ? err : new Error(String(err));
+        }
+        done(failed);
       },
       authorizeSubscribe: (client, sub, done) => {
         const t = parseTopic(sub.topic);
@@ -110,24 +121,27 @@ export class AgentLink {
       },
     });
     this.broker.on('client', (client) => {
+      // Each step on its own: a failed write must not keep the agent from getting its config.
       this.online.add(client.id);
-      this.forgetRefusals(client.id);
-      this.store.touchAgent(client.id);
-      this.holdIdle(client.id);
-      this.startWait(client.id);
-      void this.publishConfig(client.id);
-      this.emitAgent(client.id);
+      this.guarded('forget refusals', () => this.forgetRefusals(client.id));
+      this.guarded('touch agent', () => this.store.touchAgent(client.id));
+      this.guarded('hold idle', () => this.holdIdle(client.id));
+      this.guarded('start wait', () => this.startWait(client.id));
+      this.guarded('publish config', () => void this.publishConfig(client.id));
+      this.guarded('emit agent', () => this.emitAgent(client.id));
     });
     this.broker.on('clientDisconnect', (client) => {
       this.online.delete(client.id);
       this.heard.delete(client.id);
-      this.endWait(client.id);
-      this.endHolds(client.id);
-      this.emitAgent(client.id);
+      this.guarded('end wait', () => this.endWait(client.id));
+      this.guarded('end holds', () => this.endHolds(client.id));
+      this.guarded('emit agent', () => this.emitAgent(client.id));
     });
+    // Events are handled before they are confirmed (authorizePublish); the status and the acks, and an agent's last
+    // will, here.
     this.broker.on('publish', (packet, client) => {
-      if (!client) return;
-      this.handle(client.id, packet.topic, packet.payload.toString());
+      if (!client || parseTopic(packet.topic)?.kind === 'events') return;
+      this.guarded('handle a message', () => this.handle(client.id, packet.topic, packet.payload.toString()));
     });
 
     this.server = createServer(this.broker.handle as never);
@@ -231,7 +245,7 @@ export class AgentLink {
     this.holds.push({ roomId: r.roomId, agentId: r.agentId, unsure });
     const timer = setTimeout(() => {
       this.confirmTimers.delete(timer);
-      this.onAgent(this.view(r.agentId));
+      this.guarded('confirm wait', () => this.onAgent(this.view(r.agentId)));
     }, CONFIRM_MS);
     this.confirmTimers.add(timer);
   }
@@ -326,7 +340,7 @@ export class AgentLink {
   private startWait(agentId: string): void {
     this.endWait(agentId);
     if (this.store.roomForAgent(agentId) || this.store.lostTent(agentId)) return;
-    const timer = setTimeout(() => this.tellNoTent(agentId), NO_RECORD_MS);
+    const timer = setTimeout(() => this.guarded('tell no tent', () => this.tellNoTent(agentId)), NO_RECORD_MS);
     this.waits.set(agentId, { until: Date.now() + NO_RECORD_MS, shown: false, timer });
   }
 
@@ -366,10 +380,12 @@ export class AgentLink {
     const since = before?.since ?? Date.now();
     const shown = !!before?.why || known || Date.now() - since >= KEEPS_ASKING_MS;
     const over = setInterval(() => {
-      // An older agent asks once and runs on: while the hub knows no agent at all, its alert stays.
-      if (this.store.refusalOf(agentId) === 'noAgents') return;
-      this.forgetRefusals(agentId);
-      this.onAgent(this.view(agentId));
+      this.guarded('end refusals', () => {
+        // An older agent asks once and runs on: while the hub knows no agent at all, its alert stays.
+        if (this.store.refusalOf(agentId) === 'noAgents') return;
+        this.forgetRefusals(agentId);
+        this.onAgent(this.view(agentId));
+      });
     }, REFUSAL_OVER_MS);
     over.unref();
     this.refusals.set(agentId, { since, why: shown ? why : null, over });
@@ -606,6 +622,18 @@ export class AgentLink {
       status.configHash === this.configHashes.get(agentId) &&
       status.active.every((id) => this.store.agentOwns(agentId, 'actuators', id))
     );
+  }
+
+  /**
+   * Runs what the hub does on its own (a message, a connection, a timer): a failed database call is logged and the
+   * hub carries on, since nothing there has a caller to tell (B-045).
+   */
+  private guarded(what: string, fn: () => void): void {
+    try {
+      fn();
+    } catch (err) {
+      console.error(`hub: ${what} failed:`, err);
+    }
   }
 
   private emitAgent(agentId: string): void {

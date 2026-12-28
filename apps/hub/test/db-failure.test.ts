@@ -14,6 +14,7 @@ import { seedDemo } from '../src/seed.ts';
 // when it was not.
 
 let hub: RunningHub;
+let token: string;
 const dir = mkdtempSync(join(tmpdir(), 'grover-db-failure-'));
 const clients: MqttClient[] = [];
 const logged: string[] = [];
@@ -33,7 +34,7 @@ async function connect(configs: string[] = []): Promise<MqttClient> {
   const client = await mqtt.connectAsync(`mqtt://127.0.0.1:${hub.mqttPort}`, {
     clientId: 'pi-1',
     username: 'pi-1',
-    password: hub.store.issueAgentToken('pi-1'),
+    password: token,
     reconnectPeriod: 0,
   });
   clients.push(client);
@@ -79,6 +80,14 @@ function breakWrites(): void {
       `CREATE TRIGGER broken_${table} BEFORE ${on} ON ${table} BEGIN SELECT RAISE(ABORT, 'database or disk is full'); END`,
     );
 }
+/** The database is locked: the list of agents cannot be read. */
+function lockReads(): void {
+  Object.assign(hub.store, {
+    listAgents: () => {
+      throw new Error('database is locked');
+    },
+  });
+}
 function mendWrites(): void {
   for (const table of ['agents', 'actuations', 'faults']) hub.store.db.exec(`DROP TRIGGER IF EXISTS broken_${table}`);
 }
@@ -97,6 +106,7 @@ before(async () => {
     }),
   );
   seedDemo(hub.store, 'pi-1');
+  token = hub.store.issueAgentToken('pi-1');
   console.error = (...args: unknown[]) => {
     logged.push(args.map(String).join(' '));
   };
@@ -110,49 +120,58 @@ afterEach(() => {
 
 after(async () => {
   console.error = realError;
-  for (const c of clients) await c.endAsync(true);
+  for (const c of clients) if (c.connected) await c.endAsync(true);
   await hub.close();
 });
 
-test('with the database refusing writes, a status, an event, a connect and Stop all leave the hub up (B-045)', async () => {
-  const first = await connect();
-  await until(() => hub.agents.isOnline('pi-1'), 'pi-1 online');
-  breakWrites();
+test(
+  'with the database refusing writes, a status, an event, a connect and Stop all leave the hub up (B-045)',
+  { timeout: 20_000 },
+  async () => {
+    const first = await connect();
+    await until(() => hub.agents.isOnline('pi-1'), 'pi-1 online');
+    breakWrites();
 
-  // A status that cannot be stored: logged, and the hub carries on.
-  await first.publishAsync(topics.status('pi-1'), JSON.stringify(status()), { qos: 1 });
-  await until(() => logged.some((l) => l.includes('database or disk is full')), 'the failed write logged');
-  assert.equal(hub.agents.isOnline('pi-1'), true);
+    // A status that cannot be stored: logged, and the hub carries on.
+    await first.publishAsync(topics.status('pi-1'), JSON.stringify(status()), { qos: 1 });
+    await until(() => logged.some((l) => l.includes('database or disk is full')), 'the failed write logged');
+    assert.equal(hub.agents.isOnline('pi-1'), true);
 
-  // Stop all still reaches the connected agent.
-  const stop = await hub.commands.stopAll('grow-1', 'manual');
-  assert.equal(stop.ok, true);
+    // Stop all still reaches the connected agent.
+    const stop = await hub.commands.stopAll('grow-1', 'manual');
+    assert.equal(stop.ok, true);
 
-  // An event that could not be stored is not confirmed: the agent keeps it and sends it again.
-  const at = Date.now();
-  await assert.rejects(first.publishAsync(topics.events('pi-1'), JSON.stringify(fanOn(at)), { qos: 1 }));
-  assert.equal(hub.store.actuatorOn('fan'), false);
+    // An event that could not be stored is not confirmed: the agent keeps it and sends it again.
+    const at = Date.now();
+    const sent = await Promise.race([
+      first.publishAsync(topics.events('pi-1'), JSON.stringify(fanOn(at)), { qos: 1 }).then(
+        () => 'confirmed',
+        () => 'refused',
+      ),
+      new Promise((r) => setTimeout(() => r('unanswered'), 2000)),
+    ]);
+    assert.notEqual(sent, 'confirmed');
+    assert.equal(hub.store.actuatorOn('fan'), false);
 
-  // It connects again while the database still refuses: it gets its config all the same.
-  const configs: string[] = [];
-  const second = await connect(configs);
-  await until(() => configs.length > 0, 'the config sent to the agent that reconnected');
+    // It connects again while the database still refuses: it gets its config all the same.
+    const configs: string[] = [];
+    const second = await connect(configs);
+    await until(() => configs.length > 0, 'the config sent to the agent that reconnected');
 
-  // The database answers again: the next status is stored, and the event it sent again is stored and confirmed.
-  mendWrites();
-  const next = status();
-  await second.publishAsync(topics.status('pi-1'), JSON.stringify(next), { qos: 1 });
-  await until(() => storedAt() === next.at, 'the next status stored');
-  await second.publishAsync(topics.events('pi-1'), JSON.stringify(fanOn(at)), { qos: 1 });
-  await until(() => hub.store.actuatorOn('fan'), 'the event stored');
-});
+    // The database answers again: the next status is stored, and the event it sent again is stored and confirmed.
+    mendWrites();
+    const next = status();
+    await second.publishAsync(topics.status('pi-1'), JSON.stringify(next), { qos: 1 });
+    await until(() => storedAt() === next.at, 'the next status stored');
+    await second.publishAsync(topics.events('pi-1'), JSON.stringify(fanOn(at)), { qos: 1 });
+    await until(() => hub.store.actuatorOn('fan'), 'the event stored');
+  },
+);
 
-test('a disconnect while the hub cannot read its agents leaves the hub up (B-045)', async () => {
+test('a disconnect while the hub cannot read its agents leaves the hub up (B-045)', { timeout: 20_000 }, async () => {
   const client = await connect();
   await until(() => hub.agents.isOnline('pi-1'), 'pi-1 online');
-  (hub.store as { listAgents: () => never }).listAgents = () => {
-    throw new Error('database is locked');
-  };
+  lockReads();
   await client.endAsync(true);
   await until(() => !hub.agents.isOnline('pi-1'), 'pi-1 gone');
   await until(() => logged.some((l) => l.includes('database is locked')), 'the failure logged');
@@ -162,9 +181,7 @@ test('a timer that cannot read the database leaves the hub up (B-045)', () => {
   mock.timers.enable({ apis: ['setTimeout'] });
   // An agent with no tent whose loss the hub has no record of: after a while it is told "no tent" and the owner warned.
   (hub.agents as unknown as { startWait(agentId: string): void }).startWait('pi-orphan');
-  (hub.store as { listAgents: () => never }).listAgents = () => {
-    throw new Error('database is locked');
-  };
+  lockReads();
   mock.timers.tick(10 * 60_000);
   assert.ok(logged.some((l) => l.includes('database is locked')));
 });
