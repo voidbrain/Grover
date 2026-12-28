@@ -179,3 +179,25 @@ test('a relay still switching on during a settings change that then will not swi
   assert.equal(pin, false);
   assert.deepEqual(acts.active(), []);
 });
+
+test('a stuck bridge whose retry fails half-way still leaves the output that uses one of its pins off (review of #211)', async () => {
+  const bridge: ActuatorBinding = { driver: 'l298n', i2cBus: 1, i2cAddress: 32, in1: 5, in2: 6, enable: null };
+  const relay: ActuatorBinding = { driver: 'mcp23017', i2cBus: 1, i2cAddress: 32, pin: 6, activeLow: true };
+  const high = new Map<number, boolean>();
+  let broken = false;
+  const acts = new Actuators(() => {});
+  const old = {
+    set: async (on: boolean) => {
+      high.set(6, false);
+      if (broken) throw new Error('i2c error');
+      high.set(5, on);
+    },
+  };
+  await acts.load([{ actuator: make('a', 'pump_grow', bridge), driver: old }]);
+  broken = true;
+  await acts.run('a', 20, 'manual').done;
+  await acts.load([{ actuator: make('fan', 'fan', relay), driver: { set: async (on) => void high.set(6, !on) } }]);
+  await acts.watchdog();
+  assert.deepEqual(acts.active(), ['a']);
+  assert.equal(high.get(6), true, 'active-low: high is off');
+});
