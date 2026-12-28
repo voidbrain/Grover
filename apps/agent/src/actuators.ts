@@ -77,7 +77,10 @@ export class Actuators {
   private readonly now: () => number;
   private readonly fault: (message: string) => void;
 
-  /** `fault` reports a failure that must not stop a switch-off (a throwing `emit`: the outbox insert, B-035). */
+  /**
+   * `fault` reports a failure that must not stop a switch-off (a throwing `emit`: the outbox insert, B-035), and a
+   * queued pump run whose pump did not switch on (B-051).
+   */
   constructor(emit: (a: Actuation) => void, now: () => number = Date.now, fault: (message: string) => void = () => {}) {
     this.emit = emit;
     this.now = now;
@@ -208,14 +211,13 @@ export class Actuators {
     const queued = this.pumpQueue.then(
       () =>
         new Promise<boolean>((resolve) => {
-          if (
-            epoch !== this.epoch ||
-            !slot.actuator.enabled ||
-            ms === 0 ||
-            this.slots.get(id) !== slot ||
-            this.stuckPump()
-          )
+          if (epoch !== this.epoch || !slot.actuator.enabled || ms === 0 || this.slots.get(id) !== slot)
             return resolve(false);
+          const stuckBefore = this.stuckPump();
+          if (stuckBefore) {
+            this.reportFault(`${id} did not switch on: ${stuckBefore} failed to switch off`);
+            return resolve(false);
+          }
           slot.busy = 'running';
           void this.inTurn(slot, () => {
             // Only now: a switch-off that came before this run must not settle it.
@@ -225,7 +227,11 @@ export class Actuators {
                 if (on) slot.timer = setTimeout(() => void this.turnOff(slot, source, commandId), ms);
                 else this.settle(slot, false);
               },
-              () => this.settle(slot, false),
+              (err: Error) => {
+                // Whoever asked was only told "queued" (B-051). A run a stop dropped meanwhile is no fault.
+                if (epoch === this.epoch) this.reportFault(`${id} did not switch on: ${err.message}`);
+                this.settle(slot, false);
+              },
             );
           });
         }),
@@ -414,11 +420,17 @@ export class Actuators {
     try {
       this.emit(a);
     } catch (err) {
-      try {
-        this.fault(`${a.actuatorId} switched ${a.state}, but the event was not recorded: ${(err as Error).message}`);
-      } catch {
-        // The fault sink may share the failing outbox: nothing more can be done here.
-      }
+      this.reportFault(
+        `${a.actuatorId} switched ${a.state}, but the event was not recorded: ${(err as Error).message}`,
+      );
+    }
+  }
+
+  private reportFault(message: string): void {
+    try {
+      this.fault(message);
+    } catch {
+      // The fault sink may share the failing outbox: nothing more can be done here.
     }
   }
 
