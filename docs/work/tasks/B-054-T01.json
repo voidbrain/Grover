@@ -10,7 +10,9 @@
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "apps/hub/src/alerts.ts",
+    "apps/hub/src/http.ts",
+    "apps/client/src/app/room/alert-lines.ts"
   ],
   "capabilities": [
     "bounded-edit"
