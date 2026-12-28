@@ -2,6 +2,7 @@ import { Component, computed, inject, input, linkedSignal } from '@angular/core'
 import { FormField, applyEach, form, max, min, required, submit, validate } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { Calendar, DEFAULT_CALENDAR, type Phase } from '@grover/contracts';
+import { BxButton } from '@voidbrain/bricks/components';
 import { Hub } from '../hub';
 import type { MessageKey } from '../i18n';
 import { Language } from '../language';
@@ -26,7 +27,7 @@ const blankPhase = (): Phase => ({
 /** Edits a grow calendar: its phases, in order, with doses (mL per 10 L) and target ranges. */
 @Component({
   selector: 'gr-calendar-setup',
-  imports: [FormField, FieldError, RouterLink],
+  imports: [BxButton, FormField, FieldError, RouterLink],
   templateUrl: './calendar-setup.html',
   styles: `
     :host {

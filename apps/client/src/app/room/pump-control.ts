@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import type { Actuator } from '@grover/contracts';
+import { BxButton } from '@voidbrain/bricks/components';
 import { Hub } from '../hub';
 import { Language } from '../language';
 
@@ -9,6 +10,7 @@ import { Language } from '../language';
  */
 @Component({
   selector: 'gr-pump-control',
+  imports: [BxButton],
   template: `
     @if (showName()) {
       <span class="name">
@@ -32,7 +34,7 @@ import { Language } from '../language';
         (change)="setAmount($any($event.target).value)"
       />
       <span class="unit">{{ pump().mlPerSecond ? 'mL' : 's' }}</span>
-      <button type="button" class="small" [disabled]="!canRun()" (click)="run()">{{ lang.t('pump.run') }}</button>
+      <bx-button variant="primary" size="sm" [disabled]="!canRun()" (pressed)="run()">{{ lang.t('pump.run') }}</bx-button>
     </span>
   `,
   styles: `

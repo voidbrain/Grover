@@ -1,5 +1,6 @@
 import { Component, inject, input } from '@angular/core';
 import type { Alert } from '@grover/contracts';
+import { BxButton } from '@voidbrain/bricks/components';
 import { Hub } from '../hub';
 import { Language } from '../language';
 
@@ -9,6 +10,7 @@ import { Language } from '../language';
  */
 @Component({
   selector: 'gr-alert-lines',
+  imports: [BxButton],
   template: `
     <ul class="alerts" [attr.aria-label]="lang.t('room.alerts')">
       @for (a of alerts(); track a.key) {
@@ -19,14 +21,14 @@ import { Language } from '../language';
             a.text?.code === 'alert.agentHolds' ||
             a.text?.code === 'alert.stuckGone'
           ) {
-            <button
-              type="button"
-              class="ghost small"
+            <bx-button
+              variant="ghost"
+              size="sm"
               [disabled]="!hub.connected() || hub.busy().has(a.key)"
-              (click)="hub.dismiss(a.key)"
+              (pressed)="hub.dismiss(a.key)"
             >
               {{ lang.t('shell.dismiss') }}
-            </button>
+            </bx-button>
           }
         </li>
       }

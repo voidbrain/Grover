@@ -4,9 +4,10 @@
   "parent": "B-044",
   "title": "Failing test first, then bound the faults logged for dropped events",
   "goal": "Failing test first, then bound the faults logged for dropped events",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A failing test committed first: repeated dropped events of one agent about one subject add a bounded number of faults, the first one is still logged with its reason, and an earlier real fault stays in GET /api/faults; the agent's own reported faults are not limited; B-036's and B-042's tests pass unchanged; npm test and CI pass"
+    "A failing test committed first: repeated dropped events of one agent about one subject add a bounded number of faults, the first one is still logged with its reason, and an earlier real fault stays in GET /api/faults; the agent's own reported faults are not limited; B-036's and B-042's tests pass unchanged; npm test and CI pass",
+    "2026-12-28, Only a stored fault counts toward the limit (with B-045); reviewed by someone who did not build it. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -34,6 +35,14 @@
     {
       "pr": 210,
       "note": "opened"
+    },
+    {
+      "pr": 242,
+      "note": "opened by NERV from coding/b-044-t01-42e24681"
+    },
+    {
+      "pr": 247,
+      "note": "implemented"
     }
   ],
   "areas": [

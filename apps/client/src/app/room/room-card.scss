@@ -76,7 +76,7 @@ h3 {
   &[data-health='unknown'] {
     border-left-color: var(--bx-text-muted);
   }
-  button {
+  bx-button {
     position: absolute;
     top: var(--bx-space-2);
     right: var(--bx-space-2);

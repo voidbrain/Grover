@@ -57,6 +57,10 @@ describe('ProbePage', () => {
     return fixture;
   }
 
+  it('is the file that ran before: it leaves English saved, as other client test files do', () => {
+    localStorage.setItem('grover.lang', 'en');
+  });
+
   it('renders the bricks line chart with local point labels, target band, stats and data table', async () => {
     const fixture = setup([
       { at: now - 3_600_000, value: 1.4 },

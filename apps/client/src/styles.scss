@@ -27,6 +27,10 @@ body {
 
 /* Bricks foundations set 14 px body text; Grover keeps 16 px and its line height, read on a phone in the tent. */
 body[data-bx-theme] {
+  /* Grover's danger button is an outline, so a Delete is not louder than the Save beside it. */
+  --bx-button-danger-bg: transparent;
+  --bx-button-danger-border: var(--bx-danger);
+  --bx-button-danger-fg: var(--bx-danger);
   font-size: var(--bx-font-size-lg);
   line-height: 1.45;
 }
@@ -35,7 +39,10 @@ a {
   color: var(--bx-accent);
 }
 
-button {
+/* What is left of the global button rules: the switch and the language buttons, which wait for F-020-T12. Every other
+   button is a bricks `bx-button` (F-020-T03). */
+button.toggle,
+.lang button {
   font: inherit;
   font-size: 0.875rem;
   padding: var(--bx-space-2) var(--bx-space-4);
@@ -49,11 +56,6 @@ button {
     background: transparent;
     color: var(--bx-text);
     border-color: var(--bx-border);
-  }
-  &.danger {
-    background: transparent;
-    color: var(--bx-danger);
-    border-color: var(--bx-danger);
   }
   &.small {
     min-height: 1.75rem;
