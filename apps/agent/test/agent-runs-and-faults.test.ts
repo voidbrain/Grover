@@ -3,7 +3,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { AgentConfig, PROTOCOL_VERSION, type Actuator, type Probe } from '@grover/contracts';
+import { AgentConfig, noTentConfig, PROTOCOL_VERSION, topics, type Actuator, type Probe } from '@grover/contracts';
 import { Agent } from '../src/agent.ts';
 import { MockDrivers } from '../src/drivers/mock.ts';
 import { Outbox } from '../src/outbox.ts';
@@ -385,4 +385,52 @@ test('a probe read whose driver fails is answered with the error, not a value', 
   assert.equal(ack.ok, false);
   assert.match(ack.error ?? '', /bus error/);
   await agent.stop();
+});
+
+test('settings that come back while a change is still waiting are applied last, not taken for the current ones (B-041)', async () => {
+  const drivers = new MockDrivers();
+  const normal = {
+    mode: 'normal' as const,
+    probes: [],
+    actuators: [switchOf('fan', 'fan')],
+    schedules: [
+      {
+        id: 'w',
+        target: { type: 'actuator', actuatorId: 'fan' },
+        rule: { kind: 'window', from: '00:00', to: '23:59' },
+        enabled: true,
+        days: null,
+      },
+    ],
+  };
+  const { agent } = await agentWith(normal, drivers, () => Date.parse('2026-06-01T10:00:30Z'));
+  const send = (more: object) =>
+    agent['onMessage'](
+      topics.config('pi-1'),
+      JSON.stringify({
+        protocol: PROTOCOL_VERSION,
+        agentId: 'pi-1',
+        roomId: 'r',
+        timezone: 'UTC',
+        issuedAt: 2,
+        ...more,
+      }),
+    );
+  try {
+    await Promise.all([send({ ...normal, mode: 'silent' }), send(normal)]);
+    assert.equal(agent.state.config?.mode, 'normal', 'silent and back');
+
+    await send({ ...normal, mode: 'off' });
+    await Promise.all([send(normal), send({ ...normal, mode: 'off' })]);
+    assert.equal(agent.state.config?.mode, 'off', 'on again and back to off');
+    assert.equal(drivers.states.get('fan'), false, 'nothing runs in a tent that is off');
+
+    const none = JSON.stringify(noTentConfig('pi-1'));
+    await agent['onMessage'](topics.config('pi-1'), none);
+    await Promise.all([send(normal), agent['onMessage'](topics.config('pi-1'), none)]);
+    assert.equal(agent.state.config, null, 'a tent given and taken away again');
+    assert.equal(drivers.states.get('fan'), false);
+  } finally {
+    await agent.stop();
+  }
 });
