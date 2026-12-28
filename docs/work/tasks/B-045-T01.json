@@ -4,13 +4,16 @@
   "parent": "B-045",
   "title": "Failing test first, then keep the hub up when a write fails in the agent message handler",
   "goal": "Failing test first, then keep the hub up when a write fails in the agent message handler",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A failing test committed first: with the database failing, a status, an event and an ack from an agent do not end the hub; Stop all still reaches a connected agent; the error is logged; an event that was not stored is not confirmed as stored; once the database answers again the hub stores the next status. npm test and CI pass"
+    "A failing test committed first: with the database failing, a status, an event and an ack from an agent do not end the hub; Stop all still reaches a connected agent; the error is logged; an event that was not stored is not confirmed as stored; once the database answers again the hub stores the next status. npm test and CI pass",
+    "2026-12-28, implemented on coding/b-045-t01-c90a38ff: failing test first in apps/hub/test/db-failure.test.ts (writes refused by triggers: status, event, reconnect, Stop all, recovery; a disconnect and a timer that cannot read). AgentLink logs and goes on for a message, a connect, a disconnect and its timers; an event is now stored before the broker confirms it (authorizePublish), so a failed write drops the agent without a PUBACK and it sends the event again. Left: CI, and a review by someone who did not build it"
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "AGENTS.md",
+    "apps/hub/src/agents.ts",
+    "apps/hub/test/db-failure.test.ts"
   ],
   "capabilities": [
     "bounded-edit"
@@ -27,13 +30,17 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 211,
       "note": "opened"
+    },
+    {
+      "pr": 243,
+      "note": "opened by NERV from coding/b-045-t01-c90a38ff"
     }
   ],
   "areas": [
