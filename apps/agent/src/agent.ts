@@ -259,6 +259,8 @@ export class Agent {
         await off;
         // A config being applied or a tick still running could have switched something on meanwhile.
         await this.ticks;
+        // Nor is "off" true while an output is still switching on: one that never answers is never confirmed.
+        await this.actuators.settled();
         await this.actuators.allOff('safety');
         for (const p of this.probes.values()) await p.driver.close?.().catch(() => {});
         this.probes.clear();

@@ -27,6 +27,17 @@ export class CommandTimeout extends Error {}
 
 type Refusal = ReturnType<Store['refusalOf']>;
 
+/** The new agent of `roomId` waits for `agentId`. `unsure`: it has not said yet whether it runs the tent already. */
+interface Hold {
+  roomId: string;
+  agentId: string;
+  unsure: boolean;
+}
+
+/** By its own word: it was told "no tent" and is off, or it has no settings. */
+const runsNothing = (agentId: string, status: AgentStatus) =>
+  confirmsNoTent(agentId, status) || (status.configHash === null && !status.active.length);
+
 /** How long a connected agent that lost its tent may take to confirm before the owner is told (B-043). */
 export const CONFIRM_MS = 10_000;
 /** An agent the hub never knew counts as "keeps asking" once its refusals span this long. */
@@ -46,6 +57,8 @@ export class AgentLink {
   private broker!: Aedes;
   private server!: Server;
   private readonly online = new Set<string>();
+  /** Agents that said what they run since they connected: a stored status may be from before a hub restart. */
+  private readonly heard = new Set<string>();
   private readonly configHashes = new Map<string, string>();
   private readonly pending = new Map<string, { resolve: (ack: CommandAck) => void; timer: NodeJS.Timeout }>();
   private readonly store: Store;
@@ -98,6 +111,7 @@ export class AgentLink {
     });
     this.broker.on('client', (client) => {
       this.online.add(client.id);
+      this.heard.delete(client.id);
       this.forgetRefusals(client.id);
       this.store.touchAgent(client.id);
       this.holdIdle(client.id);
@@ -107,6 +121,7 @@ export class AgentLink {
     });
     this.broker.on('clientDisconnect', (client) => {
       this.online.delete(client.id);
+      this.heard.delete(client.id);
       this.endWait(client.id);
       this.endHolds(client.id);
       this.emitAgent(client.id);
@@ -172,7 +187,7 @@ export class AgentLink {
   }
 
   /** Tents whose new agent waits, each with the connected agents that have not confirmed yet that they are off. */
-  private readonly holds: { roomId: string; agentId: string }[] = [];
+  private readonly holds: Hold[] = [];
   private readonly confirmTimers = new Set<NodeJS.Timeout>();
   /** Tents lost that were already looked at, so each is held at most once: a new agent that started is not stopped. */
   private readonly seenReleases = new Set<string>();
@@ -207,14 +222,14 @@ export class AgentLink {
     }
   }
 
-  private dropHolds(over: (h: { roomId: string; agentId: string }) => boolean): void {
+  private dropHolds(over: (h: Hold) => boolean): void {
     const kept = this.holds.filter((h) => !over(h));
     this.holds.splice(0, this.holds.length, ...kept);
   }
 
-  private hold(r: ReleasedTent): void {
+  private hold(r: ReleasedTent, unsure = false): void {
     this.dropHolds((h) => h.roomId === r.roomId && h.agentId === r.agentId);
-    this.holds.push({ roomId: r.roomId, agentId: r.agentId });
+    this.holds.push({ roomId: r.roomId, agentId: r.agentId, unsure });
     const timer = setTimeout(() => {
       this.confirmTimers.delete(timer);
       this.onAgent(this.view(r.agentId));
@@ -223,20 +238,32 @@ export class AgentLink {
   }
 
   /**
-   * An old agent came back, or the new one reported that it runs nothing: while both are connected and the old one has
-   * not confirmed, the new one waits. One that already runs the tent is left alone.
+   * An agent connected or said what it runs: while the old one is connected and has not confirmed, the new one waits.
+   * One that already runs the tent is left alone. As long as the new one has not spoken since it connected, that is
+   * not known: it is sent nothing at all, neither its settings nor "no tent".
    */
   private holdIdle(agentId: string): void {
     for (const r of this.store.releasedTents()) {
       const next = this.store.listRooms().find((room) => room.id === r.roomId)?.agentId;
       if (!next || (r.agentId !== agentId && next !== agentId)) continue;
       if (!this.online.has(r.agentId)) continue;
-      if (this.holds.some((h) => h.roomId === r.roomId && h.agentId === r.agentId)) continue;
-      const status = this.view(next).status;
-      if (!status || !confirmsNoTent(next, status)) continue;
-      this.hold(r);
+      const held = this.holds.find((h) => h.roomId === r.roomId && h.agentId === r.agentId);
+      if (held && !held.unsure) continue;
+      const heard = this.heard.has(next);
+      if (heard && this.runsItsTent(next)) {
+        if (!held) continue;
+        this.dropHolds((h) => h === held);
+      } else if (!held) this.hold(r, !heard);
+      else if (heard) held.unsure = false;
+      else continue;
       void this.publishConfig(next);
     }
+  }
+
+  /** By its last status: it runs settings, and not those of another tent it lost. */
+  private runsItsTent(agentId: string): boolean {
+    const status = this.view(agentId).status;
+    return !!status && !runsNothing(agentId, status) && !this.store.lostTent(agentId);
   }
 
   /** The agent is off, gone or dismissed: the agents that waited for it get their settings. */
@@ -319,8 +346,7 @@ export class AgentLink {
   private answerWait(agentId: string, status: AgentStatus): void {
     const wait = this.waits.get(agentId);
     if (!wait) return;
-    if (confirmsNoTent(agentId, status) || (status.configHash === null && !status.active.length))
-      this.tellNoTent(agentId);
+    if (runsNothing(agentId, status)) this.tellNoTent(agentId);
     else wait.shown = true;
   }
 
@@ -406,16 +432,20 @@ export class AgentLink {
   /**
    * Publishes (retained) the current config. Call after anything an agent runs on changes. An agent without a tent, or
    * whose tent another one still has to let go, is told so in plain terms: it switches everything off (B-043). One
-   * whose loss of a tent is not on record waits first (`waits`), and nothing is left retained for it meanwhile.
+   * whose loss of a tent is not on record waits first (`waits`), and nothing is left retained for it meanwhile; so
+   * does one that has a tent but has not said yet whether it runs it (`holdIdle`).
    */
   publishConfig(agentId: string): Promise<void> {
     const room = this.store.roomForAgent(agentId);
     if (room && this.waits.has(agentId)) this.endWait(agentId);
-    if (!room && !this.store.lostTent(agentId) && (this.waits.has(agentId) || !this.online.has(agentId))) {
+    const holds = this.holds.filter((h) => h.roomId === room?.id);
+    const unsure = holds.length > 0 && holds.every((h) => h.unsure);
+    const unknown = !room && !this.store.lostTent(agentId) && (this.waits.has(agentId) || !this.online.has(agentId));
+    if (unsure || unknown) {
       this.configHashes.delete(agentId);
       return this.send(agentId, topics.config(agentId), '', true, 1);
     }
-    const config = !room || this.heldBy(room.id) ? noTentConfig(agentId) : this.buildConfig(agentId);
+    const config = !room || holds.length ? noTentConfig(agentId) : this.buildConfig(agentId);
     if (!config) return Promise.resolve();
     this.configHashes.set(agentId, configHash(config));
     return this.send(agentId, topics.config(agentId), JSON.stringify(config), true, 1);
@@ -486,6 +516,7 @@ export class AgentLink {
         this.endHolds(agentId);
       }
       if (status.data.state === 'online') {
+        this.heard.add(agentId);
         this.holdIdle(agentId);
         this.answerWait(agentId, status.data);
       }
