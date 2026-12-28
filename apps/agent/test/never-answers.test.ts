@@ -524,3 +524,90 @@ test('probes of settings that newer ones replaced meanwhile are not opened; a re
   assert.equal(await read, 'read');
   assert.ok(!r.drivers.calls.includes('open between'));
 });
+
+// B-056-T02: off and Stop all reach every output that answers at once, whatever the others do.
+const silentOpen = ['a', 'b', 'c'];
+const slowSettings = (more: Partial<AgentConfig> = {}, schedules: Schedule[] = []) =>
+  config([output('fan'), output('light', 'light'), ...silentOpen.map((id) => output(id))], schedules, {
+    issuedAt: 2,
+    ...more,
+  });
+/** A fan and a light that are on, then outputs that never open. */
+async function twoOn(t: TestContext) {
+  const r = await rig(t, config([output('fan'), output('light', 'light')]));
+  await r.switchTo('fan', true);
+  await r.switchTo('light', true);
+  for (const id of silentOpen) r.drivers.hangs.add(`open ${id}`);
+  const since = r.drivers.calls.length;
+  const soon = () => new Promise((done) => setTimeout(done, 100));
+  return { ...r, soon, sent: (call: string) => r.drivers.calls.slice(since).includes(call) };
+}
+
+test('off switches everything off at once although outputs of the same settings never open', async (t) => {
+  const r = await twoOn(t);
+  void r.apply(slowSettings({ mode: 'off' }));
+  await r.soon();
+  assert.deepEqual([r.sent('off fan'), r.sent('off light'), r.agent.state.active], [true, true, []]);
+});
+
+test('off comes at once while earlier settings are still being applied, and nothing goes on after it', async (t) => {
+  const r = await twoOn(t);
+  const before = r.apply(slowSettings({}, [window('fan', '09:00', '11:00'), window('light', '09:00', '11:00')]));
+  const byHand = r.switchTo('fan', true);
+  const off = r.apply(slowSettings({ issuedAt: 3, mode: 'off' }));
+  await r.soon();
+  assert.deepEqual([r.sent('off fan'), r.sent('off light'), r.agent.state.active], [true, true, []]);
+  r.clock.now += 60_000;
+  await r.agent.tick();
+  await Promise.all([before, byHand, off]);
+  await r.agent.tick();
+  assert.deepEqual([r.sent('on fan'), r.sent('on light'), r.agent.state.active], [false, false, []]);
+  // And back to normal the windows act again.
+  await r.apply(slowSettings({ issuedAt: 4 }, [window('fan', '09:00', '11:00'), window('light', '09:00', '11:00')]));
+  assert.deepEqual(r.agent.state.active, ['fan', 'light']);
+});
+
+test('silent switches off all but the lights at once although other outputs never open', async (t) => {
+  const r = await twoOn(t);
+  void r.apply(slowSettings());
+  void r.apply(slowSettings({ issuedAt: 3, mode: 'silent' }));
+  await r.soon();
+  assert.deepEqual([r.sent('off fan'), r.sent('off light'), r.agent.state.active], [true, false, ['light']]);
+});
+
+test('a tick that waits for an output switches nothing on after off came', async (t) => {
+  const both = [window('fan', '10:01', '11:00'), window('light', '10:01', '11:00')];
+  const r = await rig(t, config([output('fan'), output('light', 'light')], both));
+  r.drivers.hangs.add('on fan');
+  r.clock.now += 60_000;
+  const tick = r.agent.tick();
+  await new Promise((done) => setTimeout(done, 20));
+  await r.apply(config([output('fan'), output('light', 'light')], both, { issuedAt: 2, mode: 'off' }));
+  await tick;
+  assert.equal(r.drivers.states.get('light'), false);
+  assert.ok(!r.drivers.calls.includes('on light'));
+});
+
+test('Stop all switches off at once and is answered in time although three outputs never open', async (t) => {
+  const r = await twoOn(t);
+  void r.apply(slowSettings());
+  const ack = within(r.agent.execute({ id: 's', kind: 'stop_all', source: 'manual' }), 9_000);
+  await r.soon();
+  assert.deepEqual([r.sent('off fan'), r.sent('off light'), r.agent.state.active], [true, true, []]);
+  const answer = await ack;
+  assert.ok(answer !== 'nothing' && answer.ok, 'answered');
+});
+
+test('loading outputs sends every first switch-off at once, whatever the others do', async (t) => {
+  const r = await rig(t, config([]));
+  for (const id of silentOpen) r.drivers.hangs.add(`off ${id}`);
+  void r.apply(
+    config(
+      [...silentOpen, 'last'].map((id) => output(id)),
+      [],
+      { issuedAt: 2 },
+    ),
+  );
+  await new Promise((done) => setTimeout(done, 100));
+  assert.ok(r.drivers.calls.includes('off last'));
+});
