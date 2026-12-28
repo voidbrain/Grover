@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `912508d`. Closing sweep #219: PRs #191–#218 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 50.5 h agent + 11.25 h owner across 51 open steps of 18 features and 8 other records. Generated from the task files.
+**Remaining effort:** 50.75 h agent + 11.25 h owner across 52 open steps of 18 features and 9 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1222,6 +1222,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-054-T01: [PR #229](https://github.com/voidbrain/Grover/pull/229) recorded; [PR #234](https://github.com/voidbrain/Grover/pull/234) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### <a id="b-055"></a>[🐞 B-055](#top)
+
+**The light amber is under AA contrast on the page background**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-055-T01 — Failing test first, then the amber of Bricks' grover theme (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | The light `--bx-warn` (`#a86400` in apps/client/src/grover-theme.css) has 4.31:1 on `--bx-surface` and 4.46:1 on `--bx-surface-sunken`; docs/STYLE-GUIDE.md asks 4.5:1 for text (WCAG AA). Bricks draws text in this colour (outline badge). Grover's axe scan misses it because no scanned page shows such text there. Found by the review of bricks:F-008-T04 (bricks#758) on 2026-12-28. |
+| **Reproduce** | Work out the contrast of the two colours, or run the contrast test of apps/client/src/theme.spec.ts with the old value. |
+| **Check** | The light amber is the shade of Bricks' grover theme, `#a36100`, in the theme and the style guide; a client spec, committed failing first, holds every text colour of the theme at 4.5:1 or more on every surface, light and dark |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-055-t01"></a>B-055-T01 — Failing test first, then the amber of Bricks' grover theme | — | 0 h | 0.25 h | Implemented; verification pending | bricks-adoption | [PR #236](https://github.com/voidbrain/Grover/pull/236) implemented |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-055.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-055-T01: [PR #236](https://github.com/voidbrain/Grover/pull/236) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |

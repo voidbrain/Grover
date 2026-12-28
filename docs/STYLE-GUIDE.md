@@ -39,7 +39,7 @@ This guide governs the application UI and repository writing; [Backlog rules](BA
 | `--bx-on-accent` | `#ffffff` | `#0b1a10` | Text on accent |
 | `--bx-focus` | `#2f7d4f` | `#5cc285` | Focus ring |
 | `--bx-ok` | `#2f7d4f` | `#5cc285` | In range, agent online, target band |
-| `--bx-warn` | `#a86400` | `#e3a44a` | Offline badges |
+| `--bx-warn` | `#a36100` | `#e3a44a` | Offline badges |
 | `--bx-danger` | `#b3261e` | `#f2867d` | Out of range, errors, "Stop all" |
 | `--bx-info` | `#1f6391` | `#7cc0ea` | Bricks' info tone (badge); not used by the client yet |
 | `--bx-on-status` | `#ffffff` | `#0b1a10` | Text on an ok, warn, danger or info fill (bricks badge) |
