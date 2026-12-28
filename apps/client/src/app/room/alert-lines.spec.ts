@@ -50,6 +50,29 @@ describe('AlertLines', () => {
       expect(http.expectOne('/api/agents/pi-9/warning').request.method).toBe('DELETE');
     });
 
+  const stuck = (code: string) => ({
+    ...alert('gone', code),
+    key: 'stuck:fan-9',
+    text: { code, params: { actuator: 'Old fan' } },
+  });
+
+  for (const [lang, words, dismiss] of [
+    ['it', 'controllare sul posto', 'Chiudi'],
+    ['en', 'check it in the tent', 'Dismiss'],
+  ] as const)
+    it(`says what to check of an output that is gone with its agent, and dismisses it (B-054, ${lang})`, async () => {
+      const { http, el, button } = await dashboard(lang, [stuck('alert.stuckGone')]);
+      expect(el.querySelector('gr-alert-lines li')?.textContent?.toLowerCase()).toContain(words);
+      button(dismiss)!.click();
+      expect(http.expectOne('/api/actuators/fan-9/warning').request.method).toBe('DELETE');
+    });
+
+  it('shows an output that may still be on after its tent is gone, without a dismissal while its agent exists', async () => {
+    const { el, button } = await dashboard('en', [stuck('alert.stuckOn')]);
+    expect(el.querySelectorAll('gr-alert-lines li').length).toBe(1);
+    expect(button('Dismiss')).toBeUndefined();
+  });
+
   it('offers no dismissal of a refused key, and shows a tent’s own alert once', async () => {
     const { el, button } = await dashboard('en', [
       alert('none', 'alert.agentRefused'),

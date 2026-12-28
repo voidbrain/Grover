@@ -711,6 +711,49 @@ test('Stop all names the output that an agent without the tent could not switch 
   assert.equal(drivers.states.get('fan'), false);
 });
 
+test('an output that may still be on, with its agent also deleted: the owner is told what to check and can end the alert (B-054)', async () => {
+  const drivers = new BrokenOff();
+  const { agent } = await running('pi-1', { drivers });
+  hub.store.issueAgentToken('pi-2'); // an agent that never had the output does not count
+  const alert = () => hub.alerts.forClient().find((a) => a.key === 'stuck:fan');
+  const dismiss = async () => (await api('DELETE', '/api/actuators/fan/warning')).status;
+  assert.equal(await dismiss(), 404, 'nothing to dismiss');
+
+  drivers.broken = true;
+  assert.equal((await api('DELETE', '/api/actuators/fan')).status, 204);
+  await until(() => !!alert(), 'the alert');
+  const raised = alert()!;
+  assert.equal(raised.text?.code, 'alert.stuckOn');
+  assert.equal(await dismiss(), 404, 'its agent still answers for it');
+  assert.deepEqual(alert(), raised);
+
+  await agent.stop();
+  assert.equal(await dismiss(), 404, 'its agent may come back');
+  assert.equal((await api('DELETE', '/api/agents/pi-1')).status, 204);
+  assert.equal(alert()?.text?.code, 'alert.stuckGone');
+  assert.match(alert()!.message, /may still be on.*check it in the tent/i);
+  assert.equal(hub.alerts.list().find((a) => a.key === 'stuck:fan')?.message, alert()!.message, 'NERV reads it too');
+  assert.equal(alert()!.since, raised.since, 'the same episode');
+
+  assert.equal(await dismiss(), 204);
+  assert.equal(alert(), undefined);
+  assert.equal(await dismiss(), 404);
+});
+
+test('an output that may still be on and is still in the setup keeps its alert when only its agent is deleted (B-054)', async () => {
+  const drivers = new BrokenOff();
+  const { agent } = await running('pi-1', { drivers });
+  drivers.broken = true;
+  await giveTentTo(null);
+  const alert = () => hub.alerts.forClient().find((a) => a.key === 'stuck:fan');
+  await until(() => !!alert(), 'the alert');
+  await agent.stop();
+  assert.equal((await api('DELETE', '/api/agents/pi-1')).status, 204);
+  assert.equal(alert()?.text?.code, 'alert.stuckOn');
+  assert.equal((await api('DELETE', '/api/actuators/fan/warning')).status, 404);
+  assert.ok(alert());
+});
+
 test('an agent refused for long that restarts still tries to switch off what would not go off', async () => {
   const drivers = new BrokenOff();
   const { agent, token } = await running('pi-1', { drivers });
