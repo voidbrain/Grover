@@ -126,7 +126,9 @@ test('Stop all is sent at QoS 1 and delivered on reconnect; an ordinary command 
       ],
     );
     const stop = sent[1]!;
-    await until(() => acked.has(stop.id), 'the agent to run the Stop all sent while it was gone', 5000);
+    // "connected" can flip true on a first reconnect the broker then drops while it redelivers the queue (as in the first
+    // test); the agent's client retries every 5 s, so the redelivered Stop all can arrive one period late, more under load.
+    await until(() => acked.has(stop.id), 'the agent to run the Stop all sent while it was gone', 16_000);
   } finally {
     broker.publish = publish;
     events.off('publish', onPublish);
