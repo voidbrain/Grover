@@ -157,7 +157,7 @@ Closing sweep #219, records only: PRs #191–#194, #199, #201, #203, #206, #208�
 
 ## 2026-12-28 — main `74ef0a5`
 
-Records only: PRs #195, #211, #219 to #232 and #234 to #237 merged on green CI. Closed B-041, B-047 to B-053, F-015 and F-115, each checked on this main. The session that closed them built B-041 and B-047 to B-053 in whole or in part (#211, #228, #229, #230); their steps were closed before by a reviewer who did not build them (#232), who replayed the failing tests. It built neither F-015 nor F-115. Everything was seen on mock drivers or a fake pinctrl; nothing ran on a real tent.
+Records only: PRs #195, #211, #219 to #232 and #234 to #237 merged on green CI. Closed B-041, B-047 to B-053, F-015 and F-115, each checked on this main. The session that closed them built B-041 and B-047 to B-053 in whole or in part (#211, #228, #229, #230); their steps were closed before by reviewers who did not build them (#232; B-049-T01 in #229), who saw the tests fail without the fixes. It built neither F-015 nor F-115. Everything was seen on mock drivers or a fake pinctrl; nothing ran on a real tent.
 
 Opened from what the closed records left: B-056 (a probe whose port never closes keeps every later setting from being applied; run on mock drivers) and B-057 (the test of Stop all after a reconnect).
 

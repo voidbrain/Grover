@@ -2687,7 +2687,7 @@ nerv chat "quali genetiche ho?"
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |
-| Verification | 2026-12-28, on main 74ef0a5f: npm test passes (444 tests), CI run 52292796876 green, the tests of a switch-off during a switch-on and of a waiting pump run among them. Failing tests replayed by a reviewer who did not build it (its step, #232). Mock drivers only, no real rig |
+| Verification | 2026-12-28, on main 74ef0a5f: npm test passes (444 tests), CI run 52292796876 green, the tests of a switch-off during a switch-on and of a waiting pump run among them. Its two steps were closed by reviewers who did not build them (#229 for T01, #232 for T02): the failing tests of T02 replayed, those of T01 seen to fail with the turn order taken out. Mock drivers only, no real rig |
 | Reviewed | 2026-12-28 |
 
 </details>
