@@ -621,6 +621,124 @@ async function restoreWithoutTheLink(): Promise<void> {
   await restartHub();
 }
 
+test('"no tent" while an output is still switching on: confirmed only once that one is off too', async () => {
+  let reached = () => {};
+  let switching = false;
+  class SlowOn extends MockDrivers {
+    override async actuator(a: Actuator): Promise<ActuatorDriver> {
+      const d = await super.actuator(a);
+      if (a.kind !== 'pump_water') return d;
+      const set = d.set.bind(d);
+      d.set = async (on) => {
+        // The relay is on from the start of the write; only the answer is slow.
+        await set(on);
+        if (!on) return;
+        switching = true;
+        await new Promise<void>((r) => (reached = r));
+      };
+      return d;
+    }
+  }
+  const drivers = new SlowOn();
+  await running('pi-1', { drivers });
+  const pump = hub.store.listActuators('grow-1').find((a) => a.kind === 'pump_water')!.id;
+  void api('POST', `/api/actuators/${pump}/run`, { durationMs: 5000 });
+  await until(() => switching, 'the pump switching on');
+  await giveTentTo(null);
+  await until(() => drivers.states.get('fan') === false, 'the other outputs off');
+  await new Promise((r) => setTimeout(r, 500));
+  assert.equal(drivers.states.get(pump), true);
+  assert.equal(hub.store.releasedTents('pi-1').length, 1, 'not confirmed while the pump is on');
+  reached();
+  await until(() => hub.store.releasedTents('pi-1').length === 0, 'confirmed');
+  assert.equal(drivers.states.get(pump), false);
+});
+
+/** A handover under way when the hub restarts: pi-2 has the tent, pi-1 lost it and is back, still running. */
+async function restartedHandover(): Promise<Awaited<ReturnType<typeof rawAgent>>> {
+  const before = await rawAgent('pi-1');
+  await status(before.client, 'pi-1', 'old-settings', ['fan']);
+  await giveTentTo('pi-2');
+  await restartHub();
+  const old = await rawAgent('pi-1');
+  await status(old.client, 'pi-1', 'old-settings', ['fan']);
+  return old;
+}
+const tentConfigs = (r: { got: { topic: string; data: any }[] }, agentId: string) =>
+  r.got.filter((g) => g.topic === topics.config(agentId) && !g.data.noTent);
+
+test('after a hub restart a new agent the hub has never heard from waits for the connected old one', async () => {
+  const old = await restartedHandover();
+  const { agent } = await startAgent('pi-2');
+  await until(() => !!hub.agents.view('pi-2').status?.configHash, 'the new agent told');
+  assert.equal(hub.agents.heldBy('grow-1'), 'pi-1');
+  assert.deepEqual(agent.state.active, []);
+  await status(old.client, 'pi-1', configHash(noTentConfig('pi-1')));
+  await until(() => agent.state.active.includes('fan'), 'the new agent started');
+});
+
+test('after a hub restart what a new agent said before it does not count: it waits until it says what it runs', async () => {
+  const old = await restartedHandover();
+  hub.store.issueAgentToken('pi-2');
+  hub.store.recordAgentStatus('pi-2', {
+    ...hub.agents.view('pi-1').status!,
+    configHash: 'settings-of-the-tent',
+    active: ['fan'],
+  });
+  const next = await rawAgent('pi-2');
+  await new Promise((r) => setTimeout(r, 300));
+  assert.deepEqual(next.got, [], 'told nothing before it has spoken');
+  await status(next.client, 'pi-2', null);
+  await until(() => lastConfig(next, 'pi-2')?.noTent === true, 'the new agent told to wait');
+  assert.deepEqual(tentConfigs(next, 'pi-2'), []);
+  await status(old.client, 'pi-1', configHash(noTentConfig('pi-1')));
+  await until(() => tentConfigs(next, 'pi-2').length > 0, 'its settings');
+});
+
+test('after a hub restart a new agent that says it runs the tent goes on, although the old one was back first', async () => {
+  await restartedHandover();
+  const next = await rawAgent('pi-2');
+  await status(next.client, 'pi-2', 'settings-of-the-tent', ['fan']);
+  await until(() => tentConfigs(next, 'pi-2').length > 0, 'its settings');
+  assert.ok(
+    next.got.every((g) => !g.data.noTent),
+    'never told to switch off',
+  );
+  assert.equal(hub.agents.heldBy('grow-1'), null);
+});
+
+test('after a hub restart a new agent that still runs another tent it lost waits too', async () => {
+  const before = await rawAgent('pi-1');
+  await status(before.client, 'pi-1', 'old-settings', ['fan']);
+  const busy = await rawAgent('pi-2');
+  await status(busy.client, 'pi-2', 'settings-of-the-other-tent', ['light']);
+  hub.store.putRoom({ ...hub.store.getRoom('grow-1')!, id: 'other', name: 'Other', agentId: 'pi-2' });
+  await busy.client.endAsync(true);
+  await until(() => !hub.agents.isOnline('pi-2'), 'the new agent gone');
+  hub.store.putRoom({ ...hub.store.getRoom('other')!, agentId: null });
+  await giveTentTo('pi-2');
+  await restartHub();
+  const old = await rawAgent('pi-1');
+  await status(old.client, 'pi-1', 'old-settings', ['fan']);
+  const next = await rawAgent('pi-2');
+  await status(next.client, 'pi-2', 'settings-of-the-other-tent', ['light']);
+  await until(() => lastConfig(next, 'pi-2')?.noTent === true, 'the new agent told to switch off');
+  assert.deepEqual(tentConfigs(next, 'pi-2'), []);
+});
+
+for (const [how, end] of [
+  ['the old one disconnects', async (old: MqttClient) => old.endAsync(true)],
+  ['the owner dismisses the warning', async () => api('DELETE', '/api/agents/pi-1/warning')],
+] as const)
+  test(`after a hub restart a new agent that has not spoken yet gets its settings when ${how}`, async () => {
+    const old = await restartedHandover();
+    const next = await rawAgent('pi-2');
+    await new Promise((r) => setTimeout(r, 300));
+    assert.deepEqual(next.got, []);
+    await end(old.client);
+    await until(() => tentConfigs(next, 'pi-2').length > 0, 'its settings');
+  });
+
 test('a restored backup without the tent link: the agent runs on with an alert, and is told after 10 minutes', async (t) => {
   const { agent, saved } = await running();
   await restoreWithoutTheLink();
