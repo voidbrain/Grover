@@ -149,6 +149,7 @@ async function readAds1115(bus: import('i2c-bus').PromisifiedBus, address: numbe
 export class Mcp23017 {
   private olat = 0;
   private writing: Promise<void> = Promise.resolve();
+  private closing = false;
   private iodir = 0xffff;
   /** Bit set: that pin is active-low (off = high). */
   private activeLowMask = 0;
@@ -181,6 +182,8 @@ export class Mcp23017 {
     return done;
   }
   private async writePin(pin: number, on: boolean, activeLow: boolean): Promise<void> {
+    // A pump's switch-on is several writes: none of them may follow the "all off" of close().
+    if (this.closing) throw new Error('the chip is being closed');
     const high = on !== activeLow;
     const next = high ? this.olat | (1 << pin) : this.olat & ~(1 << pin);
     try {
@@ -195,6 +198,7 @@ export class Mcp23017 {
     }
   }
   async close(): Promise<void> {
+    this.closing = true;
     // Every claimed pin to its off level: high for active-low relays, low for the others.
     this.olat = this.activeLowMask;
     await this.bus.writeByte(this.address, 0x14, this.olat & 0xff).catch(() => {});

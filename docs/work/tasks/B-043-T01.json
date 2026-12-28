@@ -13,6 +13,9 @@
   "resources": [
     "apps/agent/src/actuators.ts",
     "apps/agent/src/agent.ts",
+    "apps/agent/src/drivers/hardware.ts",
+    "apps/agent/test/actuators-reload.test.ts",
+    "apps/agent/test/hardware.test.ts",
     "apps/agent/test/actuators.test.ts",
     "apps/hub/src/agents.ts",
     "apps/hub/test/no-tent.test.ts",

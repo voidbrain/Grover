@@ -38,10 +38,10 @@ const newSlot = (actuator: Actuator, driver: ActuatorDriver): Slot => ({
   commandId: null,
 });
 
-/** The same pin, or the same simulated output (which has none). */
-function sameOutput(a: Actuator, b: Actuator): boolean {
+/** The pins an actuator drives; a simulated one has none and stands for itself. */
+function outputs(a: Actuator): string[] {
   const pins = actuatorPins(a.binding);
-  return pins.length === 0 ? a.id === b.id : actuatorPins(b.binding).some((p) => pins.includes(p));
+  return pins.length ? pins : [`mock ${a.id}`];
 }
 
 /**
@@ -53,12 +53,13 @@ function sameOutput(a: Actuator, b: Actuator): boolean {
  * - a stop (Stop all, mode change, config change, shutdown) switches everything off AND drops every run still
  *   waiting, including one whose relay is still switching on: nothing starts after a stop;
  * - a relay that fails to switch off stays reported on until a retry succeeds; so does one whose switch-on failed
- *   and whose switch-off right after failed too (the failed write may have reached it).
+ *   and whose switch-off right after failed too (the failed write may have reached it). New settings do not end
+ *   that, also when the actuator is renamed, rewired or removed (B-048).
  */
 export class Actuators {
   private readonly slots = new Map<string, Slot>();
-  /** Outputs that would not switch off and are in no settings any more. */
-  private left: Slot[] = [];
+  /** Stuck slots of earlier settings: reported on and retried until off, never switched on again. */
+  private readonly leftovers = new Set<Slot>();
   private pumpQueue: Promise<unknown> = Promise.resolve();
   /** Bumped by every stop; a run queued or switching on under an older epoch never (stays) on. */
   private epoch = 0;
@@ -74,26 +75,20 @@ export class Actuators {
     this.fault = fault;
   }
 
-  /**
-   * Replaces every output. One that would not switch off is not forgotten (B-043): it stays reported on and is retried
-   * by the watchdog until it is off, also when the new settings no longer have it. A pin the new settings use belongs
-   * to its new entry, which then counts as on until it is off: "off" for the old wiring could switch it on.
-   */
+  /** Replaces every output. One that would not switch off is kept as a leftover (B-048). */
   async load(entries: Entry[]): Promise<void> {
     await this.allOff('safety');
     await this.settled();
     await this.allOff('safety');
-    const stillOn = this.all().filter((s) => s.on);
-    for (const s of this.slots.values()) if (!s.on) await s.driver.close?.().catch(() => {});
+    for (const s of this.slots.values())
+      if (s.on) {
+        s.stuck = true;
+        this.leftovers.add(s);
+      } else await s.driver.close?.().catch(() => {});
     this.slots.clear();
-    this.left = stillOn.filter((s) => !entries.some((e) => sameOutput(s.actuator, e.actuator)));
     for (const { actuator, driver } of entries) {
-      const slot = newSlot(actuator, driver);
-      this.slots.set(actuator.id, slot);
-      if (stillOn.some((s) => sameOutput(s.actuator, actuator))) {
-        this.mayBeOn(slot);
-        await this.turnOff(slot, 'safety', null);
-      } else await driver.set(false).catch(() => {});
+      this.slots.set(actuator.id, newSlot(actuator, driver));
+      await driver.set(false).catch(() => {});
     }
   }
 
@@ -101,8 +96,8 @@ export class Actuators {
   async adopt(entries: Entry[]): Promise<void> {
     for (const { actuator, driver } of entries) {
       const slot = newSlot(actuator, driver);
+      this.leftovers.add(slot);
       this.mayBeOn(slot);
-      this.left.push(slot);
     }
     await this.allOff('safety');
   }
@@ -120,12 +115,43 @@ export class Actuators {
   }
 
   private all(): Slot[] {
-    return [...this.slots.values(), ...this.left.filter((s) => s.on)];
+    return [...this.leftovers, ...this.slots.values()];
+  }
+
+  /** The slots of the current settings that drive an output of this leftover. */
+  private sharers(leftover: Slot): Slot[] {
+    const held = outputs(leftover.actuator);
+    return [...this.slots.values()].filter((s) => outputs(s.actuator).some((o) => held.includes(o)));
+  }
+
+  /** An output a leftover still holds is not switched on: the retries would switch it off again. */
+  private refuseHeld(slot: Slot): void {
+    for (const l of this.leftovers)
+      if (this.sharers(l).includes(slot))
+        throw new Error(`${l.actuator.id} failed to switch off: ${slot.actuator.id} uses its output and waits for it`);
+  }
+
+  /**
+   * Switches the relay off. A leftover's outputs that the current settings use end at the off level of those settings
+   * (an active-low relay may have changed); its old driver writes only while an output is its alone.
+   */
+  private async writeOff(slot: Slot): Promise<void> {
+    if (!this.leftovers.has(slot)) return slot.driver.set(false);
+    const sharers = this.sharers(slot);
+    const taken = sharers.flatMap((s) => outputs(s.actuator));
+    if (!outputs(slot.actuator).every((o) => taken.includes(o))) await slot.driver.set(false);
+    for (const s of sharers) await s.driver.set(false);
+  }
+
+  /** A failed switch-off; a slot dropped by new settings meanwhile is kept as a leftover. */
+  private markStuck(slot: Slot): void {
+    slot.on = true;
+    slot.stuck = true;
+    if (this.slots.get(slot.actuator.id) !== slot) this.leftovers.add(slot);
   }
 
   private mayBeOn(slot: Slot): void {
-    slot.on = true;
-    slot.stuck = true;
+    this.markStuck(slot);
     slot.unconfirmed = true;
     slot.since = this.now();
   }
@@ -162,6 +188,7 @@ export class Actuators {
     if (!(slot.actuator.maxRunMs > 0)) throw new Error(`${id} has no run cap (maxRunMs): refusing to run it`);
     const stuck = this.stuckPump();
     if (stuck) throw new Error(`${stuck} failed to switch off: no pump runs until it does`);
+    this.refuseHeld(slot);
     if (slot.busy) throw new Error(`${id} is already ${slot.busy}: wait for it to finish, or Stop all`);
     const ms = Math.max(0, Math.min(durationMs, slot.actuator.maxRunMs));
     const epoch = this.epoch;
@@ -278,6 +305,7 @@ export class Actuators {
   ): Promise<boolean> {
     // A stuck slot only may be on: switching it on is a real write (a schedule or a hand asks for it).
     if (slot.on && !slot.stuck) return true;
+    this.refuseHeld(slot);
     try {
       await slot.driver.set(true);
     } catch (err) {
@@ -292,10 +320,7 @@ export class Actuators {
     }
     if (epoch !== this.epoch || this.slots.get(slot.actuator.id) !== slot) {
       // A stop came in while the relay was switching on: it must not stay on.
-      await slot.driver.set(false).catch(() => {
-        slot.stuck = true;
-        slot.on = true;
-      });
+      await slot.driver.set(false).catch(() => this.markStuck(slot));
       return false;
     }
     const at = this.now();
@@ -316,7 +341,7 @@ export class Actuators {
     }
     if (!slot.on) return this.settle(slot, false);
     try {
-      await slot.driver.set(false);
+      await this.writeOff(slot);
     } catch {
       // The relay may still be on: keep it reported on; the watchdog retries on the next tick. Whoever waits on
       // this run is told it did not run cleanly, and no other pump runs meanwhile (one pump at a time).
@@ -325,6 +350,7 @@ export class Actuators {
       return;
     }
     slot.stuck = false;
+    const leftover = this.leftovers.delete(slot);
     const at = this.now();
     // After a failed switch-on it may never have run: no run time rather than a made-up one.
     const ranMs = slot.since !== null && !slot.unconfirmed ? at - slot.since : null;
@@ -335,6 +361,7 @@ export class Actuators {
     slot.commandId = commandId;
     this.report({ actuatorId: slot.actuator.id, state: 'off', at, ranMs, source, commandId });
     this.settle(slot, true);
+    if (leftover) await slot.driver.close?.().catch(() => {});
   }
 
   /** The relay is already switched: a failing event sink (the outbox insert) is reported, never allowed to unwind. */

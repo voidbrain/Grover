@@ -68,9 +68,13 @@ test('L298N on an MCP23017: forward on, both inputs low when off, at start-up an
   const in2High = b.log.some(([reg, v]) => reg === 0x14 && (v & (1 << 5)) !== 0);
   assert.equal(in2High, false, 'IN2 was never written high');
   // On: IN2 is set low before IN1 goes high; off: the enable drops before IN1.
-  const noEnable = await l298n(chip, { in1: 0, in2: 1, enable: null });
+  // Its own chip: a closed one refuses writes since the review of #195.
+  const b2 = bus();
+  const open = new Mcp23017(b2 as never, 0x20);
+  await open.init();
+  const noEnable = await l298n(open, { in1: 0, in2: 1, enable: null });
   await noEnable.set(true);
-  assert.deepEqual([driven(b, 0), driven(b, 1)], [1, 0], 'enable jumpered on the board: IN1 alone');
+  assert.deepEqual([driven(b2, 0), driven(b2, 1)], [1, 0], 'enable jumpered on the board: IN1 alone');
 });
 
 test('L298N through the safety layer: Stop all leaves both inputs low while the pump was running', async () => {
