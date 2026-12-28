@@ -650,7 +650,7 @@ export class Agent {
           for (const t of this.config?.timers ?? []) this.released.add(t.actuatorId);
           await this.actuators.allOff(cmd.source);
           await this.applying.catch(() => {});
-          await this.actuators.allOff(cmd.source);
+          await this.actuators.offForGood(cmd.source);
           const stuck = this.stuckIds();
           return stuck.length ? leftOn(stuck) : ack(true, null);
         }

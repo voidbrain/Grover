@@ -97,8 +97,12 @@ export class Actuators {
       } else await s.driver.close?.().catch(() => {});
     this.slots.clear();
     for (const { actuator, driver } of entries) {
-      this.slots.set(actuator.id, newSlot(actuator, driver));
-      await driver.set(false).catch(() => {});
+      const slot = newSlot(actuator, driver);
+      this.slots.set(actuator.id, slot);
+      await driver.set(false).catch(() => {
+        // Not known to be off. Where a leftover holds its output, the leftover already says so.
+        if (![...this.leftovers].some((l) => this.sharers(l).includes(slot))) this.mayBeOn(slot);
+      });
     }
   }
 
@@ -301,10 +305,10 @@ export class Actuators {
    * Everything off, a switch-on under way included. One that does not answer in time counts as stuck, so it neither
    * holds up what comes next nor passes for off.
    */
-  async offForGood(): Promise<void> {
-    await this.allOff('safety');
+  async offForGood(source: ActuationSource = 'safety'): Promise<void> {
+    await this.allOff(source);
     await Promise.race([this.settled(), new Promise((r) => setTimeout(r, SWITCH_ON_WAIT_MS))]);
-    await this.allOff('safety');
+    await this.allOff(source);
     for (const slot of this.switchingOn.values()) this.mayBeOn(slot);
   }
 
