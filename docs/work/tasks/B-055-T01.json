@@ -4,7 +4,7 @@
   "parent": "B-055",
   "title": "Failing test first, then the amber of Bricks' grover theme",
   "goal": "Failing test first, then the amber of Bricks' grover theme",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "The light amber is the shade of Bricks' grover theme, `#a36100`, in the theme and the style guide; a client spec, committed failing first, holds every text colour of the theme at 4.5:1 or more on every surface, light and dark"
   ],
@@ -32,7 +32,12 @@
     "agentHours": 0.25
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 236,
+      "note": "implemented"
+    }
+  ],
   "areas": [
     "bricks-adoption"
   ]
