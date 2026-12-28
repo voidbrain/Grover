@@ -256,6 +256,8 @@ select[aria-invalid='true'] {
 }
 
 .table-wrap {
+  /* Also for what is placed absolutely inside, such as the words only a screen reader hears (B-059). */
+  position: relative;
   overflow-x: auto;
 }
 

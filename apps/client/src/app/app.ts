@@ -80,6 +80,10 @@ import { Notices, whenText } from './nerv-notice';
       justify-content: space-between;
       align-items: center;
       margin-bottom: var(--bx-space-6);
+      @media (max-width: 40rem) {
+        flex-wrap: wrap;
+        row-gap: var(--bx-space-2);
+      }
     }
     .brand {
       font-weight: 700;
