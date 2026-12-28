@@ -4,9 +4,10 @@
   "parent": "B-058",
   "title": "Force the leftover language, then clear it for every client test file",
   "goal": "Force the leftover language, then clear it for every client test file",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A run that forces it first: English saved before probe-page.spec.ts fails the six tests; then no client test file depends on the language another one left, for instance by one shared clean-up in the test set-up; no page is changed; the client tests and CI pass"
+    "A run that forces it first: English saved before probe-page.spec.ts fails the six tests; then no client test file depends on the language another one left, for instance by one shared clean-up in the test set-up; no page is changed; the client tests and CI pass",
+    "2026-12-28, Run without and with the clean-up: six tests fail, then all 117 pass. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -38,6 +39,10 @@
     {
       "pr": 244,
       "note": "opened by NERV from coding/b-058-t01-56a623d1"
+    },
+    {
+      "pr": 246,
+      "note": "implemented"
     }
   ],
   "areas": [

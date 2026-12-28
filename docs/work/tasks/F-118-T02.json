@@ -6,7 +6,8 @@
   "goal": "Write the architecture review that is due",
   "status": "implemented",
   "acceptance": [
-    "docs/reviews/architecture/<date>.md follows docs/agents/architecture-review.md; check:freshness no longer names it"
+    "docs/reviews/architecture/<date>.md follows docs/agents/architecture-review.md; check:freshness no longer names it",
+    "2026-12-28, Reviewed: counts corrected, outside search run with sources, failure paths traced; check:freshness no longer names the review. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -38,6 +39,10 @@
     {
       "pr": 245,
       "note": "opened by NERV from coding/f-118-t02-df1ee4c4"
+    },
+    {
+      "pr": 246,
+      "note": "implemented"
     }
   ],
   "areas": [
