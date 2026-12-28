@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-117",
+  "kind": "feature",
+  "title": "Smart plugs: the nursery and the tent watched, then switched, until the tent Pi takes over",
+  "priority": "P2",
+  "opened": "2026-12-24",
+  "reviewed": "2026-12-24"
+}

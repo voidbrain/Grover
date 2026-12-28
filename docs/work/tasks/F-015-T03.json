@@ -4,10 +4,11 @@
   "parent": "F-015",
   "title": "Record the try of the rig map; fix what it found",
   "goal": "The owner's findings are fixed (test first for a defect) or recorded as new records, and the record closes",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "Each finding is fixed in a PR with a test or has its own B-/F- record",
-    "The record's Verification row names the owner's try and its date"
+    "The record's Verification row names the owner's try and its date",
+    "2026-12-23, 2026-12-23, closed: the try is recorded in docs/acceptance/f015-rig-map-2026-12-23.md and found nothing to fix"
   ],
   "dependsOn": [
     "F-015-T02"
@@ -33,7 +34,7 @@
     "estimate": "0.25 h agent",
     "basis": "Estimated 2026-11-24: 0.5 h agent for small fixes; a larger finding gets its own record instead of growing this step. Re-estimated 2026-12-13 from the calibration (23 closed steps since 2026-11-24, median actual/baseline 0.5): the 0.5 h record-and-fix and agent-try steps took 0.25 h each, and this step is the same kind. Not a measurement.",
     "reviewed": "2026-12-13",
-    "agentHours": 0.25,
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 0.5,
     "estimateAgentHours": 0.25
@@ -41,5 +42,11 @@
   "category": "code",
   "areas": [
     "app"
+  ],
+  "prs": [
+    {
+      "pr": 222,
+      "note": "agent check"
+    }
   ]
 }

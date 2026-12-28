@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-041",
+  "kind": "bug",
+  "title": "The e2e test \"MCP: a run started over MCP is logged with source mcp\" timed out once in CI",
+  "priority": "P3",
+  "opened": "2026-12-21",
+  "reviewed": "2026-12-21"
+}

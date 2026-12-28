@@ -125,3 +125,32 @@ Backlog reconcile (PR #193, records only). PRs #185–#190 merged on green CI (c
 ## 2026-12-20 - Harness 14.9.0
 
 Minor reconcile 14.8.1 -> 14.9.0 (F-113-T01, PR #192), 14.8.2 included; the owner's full maintenance sweep of 2026-12-20 ("full sweep, all repos, distributed") authorises it although the template backlog is not empty. 13 copied files re-copied from the tag; the adapted backlog pages, AGENTS.md (sweep exception) and angular.md carried by three-way merge, every project line kept. UI baseline still waits on Bricks' role map (F-103-T02). CI pending at this entry.
+
+## 2026-12-21 — main `c2e4c12`
+
+Closing sweep #199, records only, against PRs #192, #193, #194 and #191, all merged on green CI: F-113-T01 closed (#192); B-033 (its step closed by derived-closing #191) and F-113 archived. #193 and #194 were the reconcile and the full audit of 2026-12-20 (B-034 to B-039).
+
+Kept implemented: F-008-T07 (owner phone check), F-026-T04 (36 h threshold and plist parts), F-029-T05 (owner decides), F-030-T02 (visual, not checked on Calvary). Audit not due: check:audits reads every area fresh (full report 2026-12-20).
+## 2026-12-21 — merge train #201
+
+Merge train #201: #196, #197, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-21 — merge train #208
+
+Merge train #208: #204, #205, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-22 — main `fca91f11`
+
+Records only, against PRs #204 and #205 (merge train #208, CI green on main): B-036 and B-037 closed and archived with their steps. B-042 opened: a genuine late event of a deleted or moved actuator is dropped with a false fault since #204; its fix is B-042-T01. The other records and the ledger header were not reviewed here.
+
+## 2026-12-22 — main `2fbfd1f`
+
+Closing sweep #213, records only. PRs #191–#194, #199, #201, #203, #206, #208 and #209 merged on green CI. Closed and archived B-038 (#206) and B-039 (#197).
+
+One main run failed, 50868541206 at a1f968f (#206, documentation only): the coverage check read apps/agent functions at 82.6%, more than 2 points under the 85.2% baseline. The run before it was near the limit; the agent tests of #205 raised the figure and main is green since #208. Nothing to fix.
+
+Left: B-035-T01 to the derived-closing PR #202, whose CI failed on the B-041 timeout; F-008-T07 (owner phone check with the app closed); F-026-T04 (the alert fires after 48 h, the acceptance says 36 h; the launchd plist is not written); F-029-T05 (owner decides on localStamp); F-030-T02 (not looked at on Calvary).
+
+## 2026-12-23 — main `912508d`
+
+Closing sweep #219, records only: PRs #191–#194, #199, #201, #203, #206, #208–#210, #212–#215 and #218 merged on green CI. Closed B-035, B-042 and F-116. Replaces the derived-closing PR #202.

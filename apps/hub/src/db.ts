@@ -153,6 +153,45 @@ export const MIGRATIONS: readonly string[] = [
     created_at INTEGER NOT NULL
   );
   `,
+  // 16: who owned what (B-042): the agent that reported each stored actuation, and when an agent stopped having a tent,
+  // probe or actuator (moved, deleted, or its tent given to another agent), by the hub's clock. Triggers, so no way of
+  // changing the setup can leave it out.
+  `
+  ALTER TABLE actuations ADD COLUMN agent_id TEXT;
+  CREATE TABLE past_ownership (kind TEXT NOT NULL, id TEXT NOT NULL, agent_id TEXT NOT NULL, ended_at INTEGER NOT NULL);
+  CREATE INDEX past_ownership_of ON past_ownership (kind, id, agent_id);
+  CREATE TRIGGER probes_moved AFTER UPDATE OF room_id ON probes WHEN OLD.room_id <> NEW.room_id BEGIN
+    INSERT INTO past_ownership SELECT 'probes', OLD.id, agent_id, CAST(unixepoch('subsec') * 1000 AS INTEGER)
+      FROM rooms WHERE id = OLD.room_id AND agent_id IS NOT NULL;
+  END;
+  CREATE TRIGGER probes_deleted BEFORE DELETE ON probes BEGIN
+    INSERT INTO past_ownership SELECT 'probes', OLD.id, agent_id, CAST(unixepoch('subsec') * 1000 AS INTEGER)
+      FROM rooms WHERE id = OLD.room_id AND agent_id IS NOT NULL;
+  END;
+  CREATE TRIGGER actuators_moved AFTER UPDATE OF room_id ON actuators WHEN OLD.room_id <> NEW.room_id BEGIN
+    INSERT INTO past_ownership SELECT 'actuators', OLD.id, agent_id, CAST(unixepoch('subsec') * 1000 AS INTEGER)
+      FROM rooms WHERE id = OLD.room_id AND agent_id IS NOT NULL;
+  END;
+  CREATE TRIGGER actuators_deleted BEFORE DELETE ON actuators BEGIN
+    INSERT INTO past_ownership SELECT 'actuators', OLD.id, agent_id, CAST(unixepoch('subsec') * 1000 AS INTEGER)
+      FROM rooms WHERE id = OLD.room_id AND agent_id IS NOT NULL;
+  END;
+  CREATE TRIGGER rooms_agent_changed AFTER UPDATE OF agent_id ON rooms
+    WHEN OLD.agent_id IS NOT NULL AND OLD.agent_id IS NOT NEW.agent_id BEGIN
+    INSERT INTO past_ownership VALUES ('rooms', OLD.id, OLD.agent_id, CAST(unixepoch('subsec') * 1000 AS INTEGER));
+    INSERT INTO past_ownership SELECT 'probes', id, OLD.agent_id, CAST(unixepoch('subsec') * 1000 AS INTEGER)
+      FROM probes WHERE room_id = OLD.id;
+    INSERT INTO past_ownership SELECT 'actuators', id, OLD.agent_id, CAST(unixepoch('subsec') * 1000 AS INTEGER)
+      FROM actuators WHERE room_id = OLD.id;
+  END;
+  CREATE TRIGGER rooms_deleted BEFORE DELETE ON rooms WHEN OLD.agent_id IS NOT NULL BEGIN
+    INSERT INTO past_ownership VALUES ('rooms', OLD.id, OLD.agent_id, CAST(unixepoch('subsec') * 1000 AS INTEGER));
+    INSERT INTO past_ownership SELECT 'probes', id, OLD.agent_id, CAST(unixepoch('subsec') * 1000 AS INTEGER)
+      FROM probes WHERE room_id = OLD.id;
+    INSERT INTO past_ownership SELECT 'actuators', id, OLD.agent_id, CAST(unixepoch('subsec') * 1000 AS INTEGER)
+      FROM actuators WHERE room_id = OLD.id;
+  END;
+  `,
 ];
 
 export function openDb(path: string): DatabaseSync {

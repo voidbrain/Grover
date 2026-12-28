@@ -179,7 +179,7 @@ export class AgentLink {
     const config = this.buildConfig(agentId);
     if (!config) return Promise.resolve();
     this.configHashes.set(agentId, configHash(config));
-    return this.send(agentId, topics.config(agentId), JSON.stringify(config), true);
+    return this.send(agentId, topics.config(agentId), JSON.stringify(config), true, 1);
   }
 
   /** Per agent, the last config or command handed to the broker. */
@@ -190,13 +190,12 @@ export class AgentLink {
    * extra async step in aedes, so a command published right after it overtook it and aedes dropped the agent ("no
    * such packet"). In this order the agent also applies a config before the command that follows it.
    */
-  private send(agentId: string, topic: string, payload: string, retain: boolean): Promise<void> {
+  private send(agentId: string, topic: string, payload: string, retain: boolean, qos: 0 | 1): Promise<void> {
     const sent = (this.outbound.get(agentId) ?? Promise.resolve()).then(
       () =>
         new Promise<void>((resolve) =>
-          this.broker.publish(
-            { cmd: 'publish', topic, payload: Buffer.from(payload), qos: 1, retain, dup: false },
-            () => resolve(),
+          this.broker.publish({ cmd: 'publish', topic, payload: Buffer.from(payload), qos, retain, dup: false }, () =>
+            resolve(),
           ),
         ),
     );
@@ -219,7 +218,10 @@ export class AgentLink {
       }, this.opts.commandTimeoutMs);
       this.pending.set(cmd.id, { resolve, timer });
     });
-    void this.send(agentId, topics.commands(agentId), JSON.stringify(cmd), false);
+    // A command is QoS 0 (B-039): the broker keeps none for a dropped agent, so one the hub has given up on (its timeout
+    // told the user it failed) never runs when the agent reconnects. Stop all is QoS 1 (owner, 2026-12-21): turning
+    // everything off late is safe, and it must reach an agent that was gone.
+    void this.send(agentId, topics.commands(agentId), JSON.stringify(cmd), false, cmd.kind === 'stop_all' ? 1 : 0);
     return ack;
   }
 
@@ -250,12 +252,51 @@ export class AgentLink {
       if (!parsed.success) return;
       const ev = parsed.data;
       this.store.touchAgent(agentId);
+      // The broker keeps an agent on its own topics; the ids inside an event must be of its own rooms too (B-036).
+      const about =
+        ev.type === 'reading'
+          ? {
+              table: 'probes' as const,
+              subject: `probe ${ev.reading.probeId}`,
+              id: ev.reading.probeId,
+              at: ev.reading.at,
+            }
+          : ev.type === 'actuation'
+            ? {
+                table: 'actuators' as const,
+                subject: `actuator ${ev.actuation.actuatorId}`,
+                id: ev.actuation.actuatorId,
+                at: ev.actuation.at,
+              }
+            : ev.type === 'feed'
+              ? { table: 'feeds' as const, subject: `feed ${ev.feedId}`, id: ev.feedId, at: ev.at }
+              : null;
+      if (about && !this.store.agentOwns(agentId, about.table, about.id)) {
+        // It may have had it until a moment ago, deleted or moved while its event was on the way (B-042).
+        const endedAt = this.store.ownershipEnded(agentId, about.table, about.id);
+        if (ev.type === 'actuation' && endedAt !== null) {
+          if (this.store.hasActuation(agentId, ev.actuation)) return;
+          if (this.store.closesOwnOn(agentId, ev.actuation, endedAt)) {
+            this.store.addActuation(ev.actuation, agentId);
+            this.bus.emit({ type: 'actuation', actuation: ev.actuation });
+            return;
+          }
+        }
+        const message =
+          endedAt === null
+            ? `${ev.type} event dropped: not in a room of this agent`
+            : `late ${ev.type} event dropped: not in a room of this agent since ${new Date(endedAt).toISOString()}`;
+        if (this.store.addFault(agentId, about.at, about.subject, message))
+          this.bus.emit({ type: 'fault', agentId, subject: about.subject, message, at: about.at });
+        return;
+      }
       // Inserts are idempotent, so a replay after an outage is stored and announced once.
       if (ev.type === 'reading') {
         if (this.store.acceptReading(ev.reading, ev.calibratedAt))
           this.bus.emit({ type: 'reading', reading: ev.reading });
       } else if (ev.type === 'actuation') {
-        if (this.store.addActuation(ev.actuation)) this.bus.emit({ type: 'actuation', actuation: ev.actuation });
+        if (this.store.addActuation(ev.actuation, agentId))
+          this.bus.emit({ type: 'actuation', actuation: ev.actuation });
       } else if (ev.type === 'feed') {
         const before = this.store.getFeed(ev.feedId);
         if (!before) return;

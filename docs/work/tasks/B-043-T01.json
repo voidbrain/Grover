@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-043-T01",
+  "parent": "B-043",
+  "title": "Failing test first, then tell an agent that lost its tent to switch everything off and run nothing",
+  "goal": "Failing test first, then tell an agent that lost its tent to switch everything off and run nothing",
+  "status": "planned",
+  "acceptance": [
+    "A failing test committed first (real hub, mock agent): an online agent that loses its tent switches everything off and runs no schedule, also after a restart; one that was offline does so when it reconnects; giving a tent back restores its config. What a deleted agent does is decided and stated in DESIGN (its token is revoked, so it must be told before that). The dashboard does not call the config of an agent without a tent current. No safety-layer limit is loosened; a protocol change bumps PROTOCOL_VERSION. npm test and CI pass"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 210,
+      "note": "opened"
+    }
+  ],
+  "areas": [
+    "hardware"
+  ]
+}
