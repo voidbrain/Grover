@@ -16,6 +16,8 @@ interface Slot {
   unconfirmed: boolean;
   /** A run of this pump is queued or running: another is refused until it ends (B-005). */
   busy: 'waiting' | 'running' | null;
+  /** Counts the waiting runs a switch-off dropped (B-049): a run starts only while the count is still its own. */
+  dropped: number;
   /** Settles once every command given to this output so far has been carried out (B-049). */
   turn: Promise<unknown>;
   /** How many driver calls have not answered yet, also past their time limit (B-050). */
@@ -44,6 +46,7 @@ const newSlot = (actuator: Actuator, driver: ActuatorDriver): Slot => ({
   stuck: false,
   unconfirmed: false,
   busy: null,
+  dropped: 0,
   turn: Promise.resolve(),
   pending: { on: 0, off: 0 },
   source: 'safety',
@@ -234,11 +237,18 @@ export class Actuators {
     if (slot.busy) throw new Error(`${id} is already ${slot.busy}: wait for it to finish, or Stop all`);
     const ms = Math.max(0, Math.min(durationMs, slot.actuator.maxRunMs));
     const epoch = this.epoch;
+    const { dropped } = slot;
     slot.busy = 'waiting';
     const queued = this.pumpQueue.then(
       () =>
         new Promise<boolean>((resolve) => {
-          if (epoch !== this.epoch || !slot.actuator.enabled || ms === 0 || this.slots.get(id) !== slot)
+          if (
+            epoch !== this.epoch ||
+            dropped !== slot.dropped ||
+            !slot.actuator.enabled ||
+            ms === 0 ||
+            this.slots.get(id) !== slot
+          )
             return resolve(false);
           const stuckBefore = this.stuckPump();
           if (stuckBefore) {
@@ -264,7 +274,7 @@ export class Actuators {
         }),
     );
     const done = queued.finally(() => {
-      slot.busy = null;
+      if (dropped === slot.dropped) slot.busy = null; // else it is free already, or a newer run has it
     });
     this.pumpQueue = done;
     return { durationMs: ms, done };
@@ -282,7 +292,13 @@ export class Actuators {
     forMs: number | null = null,
   ): Promise<void> {
     const slot = this.require(id);
-    if (!on) return this.inTurn(slot, () => this.turnOff(slot, source, commandId));
+    if (!on) {
+      if (slot.busy === 'waiting') {
+        slot.dropped++;
+        slot.busy = null;
+      }
+      return this.inTurn(slot, () => this.turnOff(slot, source, commandId));
+    }
     if (!slot.actuator.enabled) throw new Error(`${id} is disabled`);
     if (isPump(slot.actuator.kind)) throw new Error(`${id} is a pump: use a bounded run`);
     const epoch = this.epoch;

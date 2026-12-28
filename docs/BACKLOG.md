@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `912508d`. Closing sweep #219: PRs #191–#218 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 56 h agent + 11.25 h owner across 58 open steps of 18 features and 16 other records. Generated from the task files.
+**Remaining effort:** 55.5 h agent + 11.25 h owner across 58 open steps of 18 features and 16 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -326,9 +326,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-049-T02 — Failing test first, then let a switch-off drop a pump run still waiting in the queue (Planned).
+💻 **→** Next: B-049-T02 — Failing test first, then let a switch-off drop a pump run still waiting in the queue (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -340,8 +340,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-049-t02"></a>B-049-T02 — Failing test first, then let a switch-off drop a pump run still waiting in the queue | — | 0 h | 0.5 h | Planned | hardware | — |
-| 🟢 Small | **Total** | 1 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0.5 h | 1 of 2 completed | | |
+| 🟢 Small | <a id="b-049-t02"></a>B-049-T02 — Failing test first, then let a switch-off drop a pump run still waiting in the queue | — | 0 h | 0 h | Implemented; verification pending | hardware | [PR #230](https://github.com/voidbrain/Grover/pull/230) implemented |
+| 🟢 Small | **Total** | 1 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0 h | 1 of 2 completed | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -358,7 +358,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-049-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #227](https://github.com/voidbrain/Grover/pull/227) opened by NERV from coding/b-049-t01-92367308; [PR #228](https://github.com/voidbrain/Grover/pull/228) recorded. — |
+| PR / evidence | Steps: B-049-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #227](https://github.com/voidbrain/Grover/pull/227) opened by NERV from coding/b-049-t01-92367308; [PR #228](https://github.com/voidbrain/Grover/pull/228) recorded · B-049-T02: [PR #230](https://github.com/voidbrain/Grover/pull/230) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |

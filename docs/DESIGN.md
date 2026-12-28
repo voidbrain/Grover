@@ -124,7 +124,7 @@ Owner answers (F-028-T05, 2026-12-05 in chat):
 Enforced on the agent ([`actuators.ts`](../apps/agent/src/actuators.ts)) whatever the hub sends, and checked again by the hub ([`commands.ts`](../apps/hub/src/commands.ts)) so refusals come back early with a reason:
 
 - Pumps only run bounded: a run is clamped to `maxRunMs`, which every pump must have (above 0; the schema and the agent both refuse a pump without one); a pump cannot be switched on.
-- One pump at a time (shared supply; a dose must not mix mid-measurement). Runs queue, but a pump that is already waiting or running cannot be queued again (B-005).
+- One pump at a time (shared supply; a dose must not mix mid-measurement). Runs queue, but a pump that is already waiting or running cannot be queued again (B-005). Switching a waiting pump off drops its run; the others keep their turn (B-049).
 - A watchdog on every tick forces off any pump past its cap, even if its timer was lost.
 - A driver gets 2 seconds to switch an output; after that the call counts as failed, so one output that never answers holds up neither the schedules nor the watchdog. A switch-off is always sent, also on top of one that has not answered; a switch-on is not while a call is unanswered. The output is reported on until a switch-off worked and no switch-on is unanswered (B-050).
 - A switch-on that fails is switched off again at once; if that fails too, the actuator is treated like one that failed to switch off (reported on, stuck: no other pump runs, the watchdog retries off), since the failed write may have reached the relay (B-007). A queued pump run whose pump does not switch on is logged as a fault naming the pump; one dropped by a stop is not (B-051).
