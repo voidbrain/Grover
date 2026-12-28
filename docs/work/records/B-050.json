@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-050",
+  "kind": "bug",
+  "title": "One output that never answers stops every schedule and the watchdog, without a word",
+  "priority": "P2",
+  "opened": "2026-12-28",
+  "reviewed": "2026-12-28"
+}

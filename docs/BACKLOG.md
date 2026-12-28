@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `912508d`. Closing sweep #219: PRs #191–#218 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 49.5 h agent + 11.25 h owner across 47 open steps of 17 features and 7 other records. Generated from the task files.
+**Remaining effort:** 62 h agent + 11.25 h owner across 56 open steps of 18 features and 14 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -197,6 +197,211 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="b-047"></a>[🐞 B-047](#top)
+
+**An output that fails to switch off is answered as switched off, and nobody is alerted**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔺 P1 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-047-T01 — Failing tests first, then report a failed switch-off as failed and raise an alert until it is off (Planned).
+
+| | |
+|---|---|
+| **Issue** | Actuators.turnOff (apps/agent/src/actuators.ts) keeps a failed switch-off to itself: the slot stays on and stuck, but switch() and allOff() return normally. So a switch-off command and Stop all are acknowledged ok, a timed switch is closed as 'reverted: off' (apps/hub/src/timers.ts), and the watchdog's fault says 'switched off by the watchdog' on every tick although its retry failed too (watchdog() returns the ids it tried, not those it switched off). A fault is only shown for a moment in an open app; no alert is raised, so NERV and Web Push say nothing. The status does list the output as on. Found by the audit of 2026-12-28 on mock drivers at df9d86be. |
+| **Reproduce** | Mock drivers, a fan switched on, then a driver whose set(false) throws: execute switch off and stop_all both answer ok: true, the fan stays on, and two ticks log 'had failed to switch off: switched off by the watchdog' twice. |
+| **Check** | Failing tests committed first: a switch-off or Stop all that leaves an output on is answered as failed and names it; the timed switch stays open and is retried; the watchdog's fault says what really happened and is not repeated every second; an alert names the output until it is off, for the client, NERV and Web Push; no safety-layer limit is loosened; npm test and CI pass |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-047-t01"></a>B-047-T01 — Failing tests first, then report a failed switch-off as failed and raise an alert until it is off | — | 0 h | 2 h | Planned | hardware | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-047.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-047-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### <a id="b-048"></a>[🐞 B-048](#top)
+
+**A settings change forgets an output that would not switch off**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔺 P1 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-048-T01 — Failing tests first, then keep an output that would not switch off through a settings change (Planned).
+
+| | |
+|---|---|
+| **Issue** | Actuators.load (apps/agent/src/actuators.ts) runs allOff, then drops every slot, a stuck one too, and makes new ones that count as off; the switch-off it tries on a new slot has its error swallowed. After a settings change that touches the hardware (a new name is enough), an output that failed to switch off is no longer reported on, the watchdog no longer retries it and other pumps may run beside it. An actuator removed from the settings is forgotten the same way. On the Pi, opening the driver again writes off once more first, so the fault must last until then; a removed actuator does not get even that write. DESIGN.md (Safety) promises a retry on every tick. Found by the audit of 2026-12-28 on mock drivers at df9d86be. |
+| **Reproduce** | Mock drivers, a pump whose set(false) throws at the end of its run: it is stuck and reported on. Send the same config with the pump renamed: active is empty, stuckPump() is null and the relay is still on; once the relay answers again, a tick does not switch it off. The same with a fan removed from the config. |
+| **Check** | Failing tests committed first: an output that failed to switch off stays reported on and is retried on every tick through a settings change, renamed, rewired or removed, until it is off; no pump runs meanwhile; no safety-layer limit is loosened; npm test and CI pass |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-048-t01"></a>B-048-T01 — Failing tests first, then keep an output that would not switch off through a settings change | — | 0 h | 1.5 h | Planned | hardware | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-048.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-048-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### <a id="b-049"></a>[🐞 B-049](#top)
+
+**Switching off an output while it is still switching on does nothing, and is answered ok**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-049-T01 — Failing test first, then let a switch-off win over a switch-on still under way (Planned).
+
+| | |
+|---|---|
+| **Issue** | Actuators.turnOff returns at once when the slot is not on yet, and while switchOn waits for its driver the slot is still off. A switch-off of one output that arrives in that moment writes nothing and is acknowledged ok; the output then comes on and stays on, a light until its window or dark period acts, a fan or loop until someone looks. Stop all and mode changes are not affected (they count an epoch). The moment is as long as the driver's write: milliseconds on I2C, longer when a write is slow. Found by the audit of 2026-12-28 on mock drivers at df9d86be. |
+| **Reproduce** | Mock drivers, a fan whose set(true) takes 200 ms: send switch on and, 50 ms later, switch off. Both are answered ok and the fan is on afterwards. |
+| **Check** | A failing test committed first: the last command wins, so the output is off after a switch-off that arrives while it is switching on; no safety-layer limit is loosened; npm test and CI pass |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-049-t01"></a>B-049-T01 — Failing test first, then let a switch-off win over a switch-on still under way | — | 0 h | 1 h | Planned | hardware | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-049.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-049-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### <a id="b-051"></a>[🐞 B-051](#top)
+
+**A pump that fails to switch on is not reported**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-051-T01 — Failing test first, then log a fault when a pump does not switch on (Planned).
+
+| | |
+|---|---|
+| **Issue** | Actuators.run catches a failed switch-on and only settles the queue; the caller of a command or a schedule never looks at done. A hand run is acknowledged ok (queued) and nothing else follows; a scheduled run, such as a pump on a timer, fails silently every time. Only a feed notices. The plants then go without water and no fault or alert says so. Found by the audit of 2026-12-28 on mock drivers at df9d86be. |
+| **Reproduce** | Mock drivers, a pump whose set(true) throws: a run command answers ok, no fault is logged and no event leaves. The same path serves schedules. |
+| **Check** | A failing test committed first: a run by hand or by schedule whose pump does not switch on is logged as a fault that names the pump; one dropped by Stop all is not; no safety-layer limit is loosened; npm test and CI pass |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-051-t01"></a>B-051-T01 — Failing test first, then log a fault when a pump does not switch on | — | 0 h | 1 h | Planned | hardware | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-051.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-051-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### <a id="b-052"></a>[🐞 B-052](#top)
+
+**The agent can leave with outputs on when it is stopped or fails while starting**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-052-T01 — Failing test first, then listen for a stop before the agent starts (Planned).
+
+| | |
+|---|---|
+| **Issue** | apps/agent/src/main.ts waits for agent.start() before it listens for SIGINT, SIGTERM and uncaught errors. start() applies the saved settings and runs the first tick, which can switch lights, fans and loops on. A stop from systemd or an error in that time ends the process without switching anything off, and a gpio level stays after the process is gone. After an error systemd starts it again after 3 s and opening the drivers writes off; after a stop nothing does. Code read by the audit of 2026-12-28 at df9d86be, not run. |
+| **Reproduce** | Not run yet. In a test: start main.ts with a driver that is slow while the first tick runs, send SIGTERM, and look at the outputs' last level. |
+| **Check** | A failing test committed first shows an output left on after a SIGTERM and after an error during start; then both end with everything off; no safety-layer limit is loosened; npm test and CI pass |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-052-t01"></a>B-052-T01 — Failing test first, then listen for a stop before the agent starts | — | 0 h | 1 h | Planned | hardware | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-052.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-052-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
 ### <a id="f-015"></a>[✨ F-015](#top)
 
 **Rig map: the tent as a live diagram, with its controls**
@@ -332,6 +537,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-20 |
 | Verification | Pending |
 | Reviewed | 2026-12-20 |
+
+</details>
+
+---
+
+### <a id="b-050"></a>[🐞 B-050](#top)
+
+**One output that never answers stops every schedule and the watchdog, without a word**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-050-T01 — Failing tests first, then keep the tick going when one output does not answer (Planned).
+
+| | |
+|---|---|
+| **Issue** | Agent.runTick waits for each driver write without a time limit, and the ticker starts no new tick while one runs (apps/agent/src/agent.ts). A write that never returns stops all later ticks: windows no longer switch other outputs off, a stuck relay is no longer retried, the pump cap check is gone (each pump's own timer still works), and no fault or alert is raised. A stop waits for the same tick; main.ts leaves after 5 s with outputs still on (PR #195 switches the others off first). Probes have a time limit; outputs do not. Whether a write on the Pi can hang that long is not known: gpio runs pinctrl without a time limit, I2C relies on the kernel's. Found by the audit of 2026-12-28 on mock drivers at df9d86be. |
+| **Reproduce** | Mock drivers: a fan whose set(true) never returns, its window opening at 10:01, and a light whose window ends at 10:02. After 10:02 the light is still on, no fault is logged and no tick starts. |
+| **Check** | Failing tests committed first: with one output that never answers, the schedules of the others and the watchdog go on, a fault and an alert name it, it is never reported as off, and a stop switches the others off; no safety-layer limit is loosened; npm test and CI pass |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-050-t01"></a>B-050-T01 — Failing tests first, then keep the tick going when one output does not answer | — | 0 h | 2 h | Planned | hardware | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-050.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-050-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
 
 </details>
 
@@ -724,6 +970,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="b-053"></a>[🐞 B-053](#top)
+
+**The end of a timed run switches off a fan that was switched on by hand meanwhile**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-053-T01 — Failing test first, then drop a timed run's end when something else took over (Planned).
+
+| | |
+|---|---|
+| **Issue** | A schedule that runs a switch for a time (at, every) sets a plain timer for its end (Agent.runTick, apps/agent/src/agent.ts). Nothing cancels it: after Stop all or a hand switch the old timer still switches the output off. It errs to off, but a fan switched on by hand goes off by itself. Noted in the audit of 2026-12-20 (finding 13) as untracked; reproduced by the audit of 2026-12-28 on mock drivers at df9d86be. |
+| **Reproduce** | Mock drivers, a fan with an every-minute run of 600 ms: Stop all during the run, then switch the fan on by hand: it goes off when the old run would have ended. |
+| **Check** | A failing test committed first: a hand switch after a stopped timed run holds; a timed run that is not interrupted still ends on time; no safety-layer limit is loosened; npm test and CI pass |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-053-t01"></a>B-053-T01 — Failing test first, then drop a timed run's end when something else took over | — | 0 h | 1 h | Planned | hardware | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-053.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-053-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
 ### <a id="f-030"></a>[✨ F-030](#top)
 
 **Probe page readings chart with 🧱 bricks `bx-line-chart`**
@@ -1040,6 +1327,48 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-21 |
 | Verification | Pending |
 | Reviewed | 2026-12-21 |
+
+</details>
+
+---
+
+### <a id="f-118"></a>[✨ F-118](#top)
+
+**Reconcile Harness 14.16.0 and write the architecture review**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-118-T01 — Reconcile Harness 14.14.0 to 14.16.0 (Planned).
+
+| | |
+|---|---|
+| **Issue** | check:freshness on 2026-12-28: the project is on Harness 14.14.0, the template on 14.16.0; the last architecture review is of 2026-11-26, 32 days old where the limit is 30. |
+| **Reproduce** | npm run check:freshness |
+| **Check** | check:freshness names neither; the reconcile follows docs/agents/maintenance.md and the review docs/agents/architecture-review.md; CI passes |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-118-t01"></a>F-118-T01 — Reconcile Harness 14.14.0 to 14.16.0 | — | 0 h | 2 h | Planned | maintenance | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded |
+| 🟢 Small | <a id="f-118-t02"></a>F-118-T02 — Write the architecture review that is due | — | 0 h | 1 h | Planned | maintenance | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 3 h | 0 of 2 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-118.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-118-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded · F-118-T02: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
 
 </details>
 

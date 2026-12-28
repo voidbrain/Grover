@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-118-T02",
+  "parent": "F-118",
+  "title": "Write the architecture review that is due",
+  "goal": "Write the architecture review that is due",
+  "status": "planned",
+  "acceptance": [
+    "docs/reviews/architecture/<date>.md follows docs/agents/architecture-review.md; check:freshness no longer names it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 1
+  },
+  "category": "docs",
+  "prs": [
+    {
+      "pr": 226,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}
