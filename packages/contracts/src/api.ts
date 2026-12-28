@@ -32,6 +32,8 @@ export const CommandResult = z.object({
   ok: z.boolean(),
   error: z.string().nullable(),
   value: z.number().nullable(),
+  /** Only when a switch-off or Stop all failed: the actuators it left on, which the agent keeps trying (B-047). */
+  stuck: z.array(z.string()).optional(),
 });
 export type CommandResult = z.infer<typeof CommandResult>;
 

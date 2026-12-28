@@ -316,7 +316,7 @@ export class Actuators {
 
   /**
    * Watchdog, on every tick: forces off any pump past its cap (in case a timer was lost) and retries any relay
-   * whose switch-off failed. Returns the ids it acted on.
+   * whose switch-off failed. Returns the ids it switched off; one that failed again is in `stuck()`.
    */
   async watchdog(): Promise<string[]> {
     const acted: string[] = [];
@@ -326,7 +326,7 @@ export class Actuators {
         slot.on && isPump(slot.actuator.kind) && slot.since !== null && this.now() - slot.since > cap + 1000;
       if (overdue || slot.stuck) {
         await this.turnOff(slot, 'safety', null);
-        acted.push(slot.actuator.id);
+        if (!slot.on) acted.push(slot.actuator.id);
       }
     }
     return acted;

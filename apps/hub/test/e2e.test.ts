@@ -14,6 +14,8 @@ import { speedUpRig } from './fast-rig.ts';
 let hub: RunningHub;
 let agent: Agent;
 let drivers: MockDrivers;
+/** Outputs whose driver throws when switched off (they stay on). */
+const failsOff = new Set<string>();
 let base: string;
 let token: string;
 let auth: Record<string, string>;
@@ -56,6 +58,16 @@ before(async () => {
   base = `http://127.0.0.1:${hub.httpPort}`;
   auth = { authorization: `Bearer ${hub.store.issueApiToken('test', 'full')}` };
   drivers = new MockDrivers();
+  const make = drivers.actuator.bind(drivers);
+  drivers.actuator = async (a) => {
+    const driver = await make(a);
+    return {
+      set: async (on) => {
+        if (!on && failsOff.has(a.id)) throw new Error('i2c error');
+        await driver.set(on);
+      },
+    };
+  };
   agent = new Agent(
     {
       agentId: 'pi-1',
@@ -145,6 +157,27 @@ test('mode off reaches the agent, stops everything and refuses commands', async 
   assert.equal((await api('POST', '/api/actuators/pump-grow/run', { durationMs: 100 })).status, 409);
   await api('PUT', '/api/rooms/grow-1/mode', { mode: 'normal' });
   await until(() => agent.state.config?.mode === 'normal', 'agent back to normal');
+});
+
+// B-047: it was answered as switched off, and nobody was alerted.
+test('an output that will not switch off: the answer says so, and an alert names it until it is off', async () => {
+  const alerts = async () => (await api('GET', '/api/alerts')).json as { key: string; message: string }[];
+  await api('POST', '/api/actuators/fan/switch', { on: true });
+  await until(() => drivers.states.get('fan') === true, 'fan on');
+  failsOff.add('fan');
+  try {
+    const off = await api('POST', '/api/actuators/fan/switch', { on: false });
+    assert.equal(off.json.ok, false);
+    assert.match(off.json.error, /\bfan failed to switch off/);
+    const stop = await api('POST', '/api/rooms/grow-1/stop');
+    assert.equal(stop.json.ok, false);
+    assert.match(stop.json.error, /\bfan failed to switch off/);
+    await until(async () => (await alerts()).some((a) => a.key === 'stuck:fan'), 'the alert');
+  } finally {
+    failsOff.clear();
+  }
+  await until(() => drivers.states.get('fan') === false, 'the watchdog switched it off');
+  await until(async () => !(await alerts()).some((a) => a.key === 'stuck:fan'), 'the alert cleared');
 });
 
 test('agents can only use their own topics', async () => {
