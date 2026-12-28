@@ -63,6 +63,8 @@ export const AgentStatus = z.object({
   mode: OperatingMode.nullable(),
   /** Actuators currently on. */
   active: z.array(Id),
+  /** Actuators whose switch-off failed: they may still be on, and the agent keeps trying (B-047). An older agent sends none. */
+  stuck: z.array(Id).optional(),
   /** The feed the agent is running, if any: lets the hub close a feed it lost track of. */
   feed: z.string().nullable().default(null),
   /** Events still in the agent's outbox: until it is 0, a feed report may be on its way. */
@@ -179,6 +181,8 @@ export const CommandAck = z.object({
   at: z.number().int(),
   /** For a read: `calibratedAt` of the calibration applied (null: none, or a raw read). */
   calibratedAt: z.number().int().nullable().default(null),
+  /** For a switch-off or Stop all that failed: the actuators it left on; the agent keeps trying (B-047). */
+  stuck: z.array(Id).optional(),
 });
 export type CommandAck = z.infer<typeof CommandAck>;
 

@@ -8,7 +8,7 @@ import type { Store } from './store.ts';
  *
  * Sources: probe thresholds (`alertBelow` / `alertAbove`, e.g. a supply tank running low; clears only past the
  * probe kind's hysteresis margin so a reading at the threshold does not flap), feeds that were refused or aborted
- * (raised by the Feeder), and agents that go offline.
+ * (raised by the Feeder), agents that go offline, and outputs an agent's status says failed to switch off.
  */
 export class Alerts {
   private readonly store: Store;
@@ -36,6 +36,8 @@ export class Alerts {
             message: `Agent ${ev.agent.agentId} is offline: the tent runs on its own schedules, no feeds.`,
             text: { code: 'alert.agentOffline', params: { agent: ev.agent.agentId } },
           });
+        // Only a running agent knows: one that is away says nothing about its outputs, so their alerts stay.
+        if (ev.agent.online && ev.agent.status?.state === 'online') this.onStuck(room, ev.agent.status.stuck ?? []);
       }
     });
   }
@@ -77,6 +79,27 @@ export class Alerts {
   clear(key: string): void {
     const alert = this.store.clearAlert(key);
     if (alert) this.bus.emit({ type: 'alert', alert, cleared: true });
+  }
+
+  /** One alert per output of the room that failed to switch off, until the agent no longer lists it (B-047). */
+  private onStuck(roomId: string, stuck: string[]): void {
+    const names = new Map(
+      this.store
+        .listActuators(roomId)
+        .filter((a) => stuck.includes(a.id))
+        .map((a) => [`stuck:${a.id}`, a.name]),
+    );
+    for (const a of this.store.alerts())
+      if (a.key.startsWith('stuck:') && a.roomId === roomId && !names.has(a.key)) this.clear(a.key);
+    for (const [key, name] of names)
+      this.raise({
+        key,
+        roomId,
+        potId: null,
+        level: 'bad',
+        message: `${name} failed to switch off and may still be on. The agent tries again every second; check it in the tent.`,
+        text: { code: 'alert.stuckOn', params: { actuator: name } },
+      });
   }
 
   private onReading(r: Reading): void {

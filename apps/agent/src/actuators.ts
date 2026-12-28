@@ -49,22 +49,27 @@ export class Actuators {
   async load(entries: { actuator: Actuator; driver: ActuatorDriver }[]): Promise<void> {
     await this.allOff('safety');
     for (const s of this.slots.values()) await s.driver.close?.().catch(() => {});
+    const before = new Map(this.slots);
     this.slots.clear();
     for (const { actuator, driver } of entries) {
-      this.slots.set(actuator.id, {
+      // One that would not switch off is still reported on, until its new driver switches it off (B-047).
+      const stuck = before.get(actuator.id)?.stuck ? before.get(actuator.id)! : null;
+      const slot: Slot = {
         actuator,
         driver,
-        on: false,
-        since: null,
+        on: stuck !== null,
+        since: stuck?.since ?? null,
         timer: null,
         release: null,
-        stuck: false,
-        unconfirmed: false,
+        stuck: stuck !== null,
+        unconfirmed: stuck?.unconfirmed ?? false,
         busy: null,
         source: 'safety',
         commandId: null,
-      });
-      await driver.set(false).catch(() => {});
+      };
+      this.slots.set(actuator.id, slot);
+      if (stuck) await this.turnOff(slot, 'safety', null);
+      else await driver.set(false).catch(() => {});
     }
   }
 
@@ -156,7 +161,7 @@ export class Actuators {
 
   /**
    * Watchdog, on every tick: forces off any pump past its cap (in case a timer was lost) and retries any relay
-   * whose switch-off failed. Returns the ids it acted on.
+   * whose switch-off failed. Returns the ids it switched off; one that failed again is in `stuck()`.
    */
   async watchdog(): Promise<string[]> {
     const acted: string[] = [];
@@ -166,10 +171,15 @@ export class Actuators {
         slot.on && isPump(slot.actuator.kind) && slot.since !== null && this.now() - slot.since > cap + 1000;
       if (overdue || slot.stuck) {
         await this.turnOff(slot, 'safety', null);
-        acted.push(slot.actuator.id);
+        if (!slot.on) acted.push(slot.actuator.id);
       }
     }
     return acted;
+  }
+
+  /** Every actuator whose switch-off failed: it may still be on. */
+  stuck(): string[] {
+    return [...this.slots.values()].filter((s) => s.stuck).map((s) => s.actuator.id);
   }
 
   /** Whether a switch-off of this actuator failed (it may still be on; the watchdog retries). */
