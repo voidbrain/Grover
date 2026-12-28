@@ -286,3 +286,12 @@ test('the list is gone once everything is off: after new settings, after "no ten
   assert.equal(s.drivers.states.get('fan'), false, 'switched off at the start');
   assert.deepEqual(s.stillOn(), []);
 });
+
+test('a time limit that runs out after stop() is only logged: the outbox is closed by then', async (t) => {
+  const r = await rig(t, config([output('fan')]));
+  r.drivers.hangs.add('open fan');
+  const applied = r.apply(config([output('fan'), output('light', 'light')], [], { issuedAt: 2 }));
+  await r.agent.stop();
+  await assert.doesNotReject(applied);
+  assert.notEqual(r.drivers.states.get('light'), true);
+});
