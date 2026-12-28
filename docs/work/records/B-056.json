@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "id": "B-052",
+  "id": "B-056",
   "kind": "bug",
-  "title": "The agent can leave with outputs on when it is stopped or fails while starting",
+  "title": "A probe whose port never closes keeps every later setting from being applied",
   "priority": "P2",
   "opened": "2026-12-28",
   "reviewed": "2026-12-28"

@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "B-057-T01",
+  "parent": "B-057",
+  "title": "Show why the test of Stop all after a reconnect times out, then repair the test or the agent",
+  "goal": "Show why the test of Stop all after a reconnect times out, then repair the test or the agent",
+  "status": "planned",
+  "acceptance": [
+    "The cause is shown (the first reconnect dropped in a test, or a run that logs it); the test then waits for what it means, or the agent is repaired if a Stop all can really be lost or late; Stop all stays QoS 1 (B-039); npm test and CI pass"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "hardware"
+  ]
+}
