@@ -19,3 +19,29 @@ for (const width of [1280, 390])
     expect(row!.x + row!.width - (button!.x + button!.width), 'Stop all at the right edge').toBeLessThan(2);
     expect(await page.evaluate('document.documentElement.scrollWidth - innerWidth')).toBeLessThanOrEqual(0);
   });
+
+// Bricks' own default is the plain button and its danger one is filled: Grover's main action stays the accent one, and
+// a Delete beside Save is not the loudest thing on the page.
+test('a main action has the accent, a danger one is an outline', async ({ page }) => {
+  await page.goto('/setup/rooms/grow-1');
+  const look = (name: string) =>
+    page
+      .getByRole('button', { name, exact: true })
+      .evaluate((b) => [
+        getComputedStyle(b).backgroundColor,
+        getComputedStyle(b).color,
+        getComputedStyle(b).borderColor,
+      ]);
+  const colour = (token: string) =>
+    page.evaluate((t) => {
+      const probe = document.body.appendChild(document.createElement('i'));
+      probe.style.color = `var(${t})`;
+      const { color } = getComputedStyle(probe);
+      probe.remove();
+      return color;
+    }, token);
+  await expect(page.getByRole('button', { name: 'Save room' })).toBeVisible();
+  expect((await look('Save room'))[0]).toBe(await colour('--bx-accent'));
+  const danger = await colour('--bx-danger');
+  expect(await look('Delete room')).toEqual(['rgba(0, 0, 0, 0)', danger, danger]);
+});
