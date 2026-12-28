@@ -121,6 +121,11 @@ export class Alerts {
   /** The open alerts as the client gets them: with each one's text code (F-104-T06). */
   forClient(): Alert[] {
     return this.store.alerts().map((a) => {
+      if (this.isLeftOver(a)) {
+        const actuator = String(a.text?.params['actuator'] ?? a.key.slice(6));
+        const message = `${actuator} failed to switch off and may still be on. It and its agent are no longer in the setup, so the hub cannot tell when it is off: check it in the tent and switch it off there, then dismiss this.`;
+        return { ...a, message, text: { code: 'alert.stuckGone', params: { actuator } } };
+      }
       const probeId = /^probe:(.+):(?:below|above)$/.exec(a.key)?.[1];
       if (probeId === undefined) return a;
       try {
@@ -142,14 +147,37 @@ export class Alerts {
   }
 
   /**
+   * An output that may still be on, deleted from the setup together with the agent that reported it: no status can
+   * clear its alert any more, only the owner who checked it (B-054).
+   */
+  private isLeftOver({ key, text }: Alert): boolean {
+    if (!key.startsWith('stuck:') || this.hasActuator(key.slice(6))) return false;
+    return !this.store.listAgents().some((a) => a.id === text?.params['agent']);
+  }
+
+  private hasActuator(id: string): boolean {
+    return this.store.listActuators().some((a) => a.id === id);
+  }
+
+  /** The owner checked a left-over output. False when there is no such alert, or a status can still clear it. */
+  dismissStuck(actuatorId: string): boolean {
+    const alert = this.store.alerts().find((a) => a.key === `stuck:${actuatorId}`);
+    if (!alert || !this.isLeftOver(alert)) return false;
+    this.clear(alert.key);
+    return true;
+  }
+
+  /**
    * One alert per output that failed to switch off, until the agent no longer lists it (B-047). Also one that was
-   * removed from the setup or is in a tent the agent lost; another agent that has the output now cannot clear it.
+   * removed from the setup or is in a tent the agent lost; another agent that has the output now cannot clear it, nor
+   * can one that had a removed output before the agent that reported it (B-054).
    */
   private onStuck({ agentId, roomId }: AgentView, stuck: string[]): void {
     const others = this.store.listAgents().flatMap((a) => (a.id === agentId ? [] : (a.status?.stuck ?? [])));
-    for (const { key } of this.store.alerts()) {
+    for (const { key, text } of this.store.alerts()) {
       const id = key.startsWith('stuck:') ? key.slice(6) : null;
       if (id === null || stuck.includes(id) || others.includes(id)) continue;
+      if (text?.params['agent'] !== agentId && !this.hasActuator(id)) continue;
       const had =
         this.store.agentOwns(agentId, 'actuators', id) || this.store.ownershipEnded(agentId, 'actuators', id) !== null;
       if (had) this.clear(key);
@@ -167,7 +195,7 @@ export class Alerts {
         potId: null,
         level: 'bad',
         message: `${output.name} failed to switch off and may still be on. The agent tries again every second; check it in the tent.`,
-        text: { code: 'alert.stuckOn', params: { actuator: output.name } },
+        text: { code: 'alert.stuckOn', params: { actuator: output.name, agent: agentId } },
       });
     }
   }

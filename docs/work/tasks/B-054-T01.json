@@ -4,7 +4,7 @@
   "parent": "B-054",
   "title": "Failing test first, then let the alert end once its output and agent are both gone",
   "goal": "Failing test first, then let the alert end once its output and agent are both gone",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A failing test committed first: after the output and its agent are both deleted the alert can be ended, and never silently while the output may still be on: the owner is told what to check in the tent, as with the warning about an agent that will not come back; while either of the two exists nothing changes; npm test and CI pass"
   ],
@@ -27,7 +27,7 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
     "reviewed": "2026-12-28",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

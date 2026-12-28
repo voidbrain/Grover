@@ -324,6 +324,11 @@ export async function createHttp(hub: Hub): Promise<FastifyInstance> {
     if (!agents.dismissReleased(req.params.id)) throw new NotFound(`warning about agent ${req.params.id}`);
     return reply.code(204).send();
   });
+  /** Dismisses the alert of an output that may still be on, once it and its agent are both deleted (B-054). */
+  app.delete<{ Params: { id: string } }>('/api/actuators/:id/warning', async (req, reply: FastifyReply) => {
+    if (!alerts.dismissStuck(req.params.id)) throw new NotFound(`warning to dismiss about actuator ${req.params.id}`);
+    return reply.code(204).send();
+  });
 
   // ── Web Push (F-008-T07) ─────────────────────────────────────────────────
   app.get('/api/push/key', async () => ({ publicKey: hub.push.publicKey() }));

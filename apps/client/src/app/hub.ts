@@ -332,11 +332,15 @@ export class Hub {
       firstValueFrom(this.http.post<CommandResult>(`/api/rooms/${roomId}/stop`, {})),
     );
   }
-  /** Dismisses the warning under this alert key that an agent that lost its tent may still be running (B-043). */
-  dismissAgent(alertKey: string) {
-    const agentId = alertKey.slice('agent:'.length);
+  /**
+   * Dismisses the warning under this alert key: an agent that lost its tent may still be running (B-043), or an output
+   * deleted with its agent may still be on (B-054).
+   */
+  dismiss(alertKey: string) {
+    const [kind, id] = alertKey.split(':') as [string, string];
+    const path = kind === 'agent' ? 'agents' : 'actuators';
     return this.act(alertKey, async () => {
-      await firstValueFrom(this.http.delete(`/api/agents/${encodeURIComponent(agentId)}/warning`));
+      await firstValueFrom(this.http.delete(`/api/${path}/${encodeURIComponent(id)}/warning`));
       await this.refresh();
     });
   }
