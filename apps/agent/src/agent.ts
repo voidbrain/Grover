@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import mqtt, { type MqttClient } from 'mqtt';
 import {
   REFUSED_CODE,
+  Actuator,
   AgentCommand,
   AgentConfig,
   applyCalibration,
@@ -23,7 +24,7 @@ import {
 import { Actuators } from './actuators.ts';
 import { FeedRunner } from './feed.ts';
 import type { AgentEnv } from './config.ts';
-import type { DriverFactory, ProbeDriver } from './drivers/types.ts';
+import type { ActuatorDriver, DriverFactory, ProbeDriver } from './drivers/types.ts';
 import { Outbox } from './outbox.ts';
 
 const READ_TIMEOUT_MS = 5000;
@@ -114,6 +115,7 @@ export class Agent {
   }
 
   async start(): Promise<void> {
+    await this.adoptStillOn();
     await this.loadCachedConfig();
     // A tick still running (a slow relay) is not queued behind: the next second tries again.
     this.ticker = setInterval(() => {
@@ -144,6 +146,52 @@ export class Agent {
       console.error(`mqtt: ${err.message}`);
       if ((err as { code?: unknown }).code === REFUSED_CODE) this.onRefused();
     });
+  }
+
+  private get stillOnPath(): string {
+    return join(this.env.stateDir, 'still-on.json');
+  }
+  private remembered = '[]';
+
+  /**
+   * Keeps on disk the outputs that may still be on, so a restart goes on switching them off although the settings that
+   * named them are gone (B-043): all of them before the settings go, then only those that would not switch off.
+   */
+  private rememberOn(outputs: Actuator[]): void {
+    const text = JSON.stringify(outputs);
+    if (text === this.remembered) return;
+    try {
+      if (outputs.length) writeFileSync(this.stillOnPath, text);
+      else rmSync(this.stillOnPath, { force: true });
+      this.remembered = text;
+    } catch (err) {
+      this.fault('actuators', `what may still be on could not be saved: ${(err as Error).message}`);
+    }
+  }
+
+  private async adoptStillOn(): Promise<void> {
+    let text: string;
+    try {
+      text = readFileSync(this.stillOnPath, 'utf8');
+    } catch {
+      return; // Nothing was left on.
+    }
+    this.remembered = text;
+    let outputs: Actuator[];
+    try {
+      outputs = JSON.parse(text).map((a: unknown) => Actuator.parse(a));
+    } catch (err) {
+      return this.fault('actuators', `what may still be on could not be read: ${(err as Error).message}`);
+    }
+    await this.actuators.adopt(
+      outputs.map((actuator) => {
+        // Opened at each try until that works: one that cannot be reached is not known to be off.
+        let driver: ActuatorDriver | null = null;
+        const set = async (on: boolean) => (driver ??= await this.drivers.actuator(actuator)).set(on);
+        return { actuator, driver: { set } };
+      }),
+    );
+    this.rememberOn(this.actuators.stuck());
   }
 
   /** Runs the config cached by the last run, so the agent works before (and without) the hub. */
@@ -246,13 +294,15 @@ export class Agent {
     this.generation++;
     this.config = null;
     this.hash = null;
+    this.feeds.cancel('this agent has no tent any more');
+    // Before the files: a full disk must not delay it.
+    const off = this.actuators.allOff('safety');
+    this.rememberOn(this.actuators.known());
     try {
       rmSync(this.configPath, { force: true });
     } catch (err) {
       this.fault('config', `the saved config could not be deleted: ${(err as Error).message}`);
     }
-    this.feeds.cancel('this agent has no tent any more');
-    const off = this.actuators.allOff('safety');
     this.applying = this.applying
       .catch(() => {})
       .then(async () => {
@@ -262,6 +312,7 @@ export class Agent {
         // Nor is "off" true while an output is still switching on: one that never answers is never confirmed.
         await this.actuators.settled();
         await this.actuators.allOff('safety');
+        this.rememberOn(this.actuators.stuck());
         for (const p of this.probes.values()) await p.driver.close?.().catch(() => {});
         this.probes.clear();
         this.darkOverride.clear();
@@ -279,7 +330,9 @@ export class Agent {
     if (!modeOnly) this.feeds.cancel('the hardware settings changed');
     else if (config.mode !== 'normal') this.feeds.cancel(`the tent was set to ${config.mode}`);
     this.config = config;
-    this.hash = hash;
+    // New hardware settings are confirmed only once the old outputs are dealt with (below, B-043).
+    if (modeOnly) this.hash = hash;
+    else if (persist) this.rememberOn(this.actuators.known());
     if (persist) writeFileSync(this.configPath, JSON.stringify(config));
 
     if (!modeOnly) {
@@ -301,6 +354,8 @@ export class Agent {
         }
       }
       await this.actuators.load(entries);
+      this.rememberOn(this.actuators.stuck());
+      if (this.config === config) this.hash = hash; // not when "no tent" came meanwhile
     }
     await this.enforceMode();
     if (previous && modeOnly && previous.mode === config.mode && previous.timezone === config.timezone) {
@@ -338,7 +393,9 @@ export class Agent {
 
   private async runTick(): Promise<void> {
     const stuck = new Set(this.actuators.active().filter((id) => this.actuators.isStuck(id)));
-    for (const id of await this.actuators.watchdog())
+    const acted = await this.actuators.watchdog();
+    if (acted.length) this.rememberOn(this.actuators.stuck());
+    for (const id of acted)
       this.fault(
         `actuator ${id}`,
         stuck.has(id)

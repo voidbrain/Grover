@@ -1,4 +1,4 @@
-import { isPump, type Actuation, type ActuationSource, type Actuator } from '@grover/contracts';
+import { actuatorPins, isPump, type Actuation, type ActuationSource, type Actuator } from '@grover/contracts';
 import type { ActuatorDriver } from './drivers/types.ts';
 
 interface Slot {
@@ -19,6 +19,31 @@ interface Slot {
   commandId: string | null;
 }
 
+interface Entry {
+  actuator: Actuator;
+  driver: ActuatorDriver;
+}
+
+const newSlot = (actuator: Actuator, driver: ActuatorDriver): Slot => ({
+  actuator,
+  driver,
+  on: false,
+  since: null,
+  timer: null,
+  release: null,
+  stuck: false,
+  unconfirmed: false,
+  busy: null,
+  source: 'safety',
+  commandId: null,
+});
+
+/** The same pin, or the same simulated output (which has none). */
+function sameOutput(a: Actuator, b: Actuator): boolean {
+  const pins = actuatorPins(a.binding);
+  return pins.length === 0 ? a.id === b.id : actuatorPins(b.binding).some((p) => pins.includes(p));
+}
+
 /**
  * Owns every actuator on the agent and the safety rules that hold whatever the hub says:
  * - a pump never runs longer than its maxRunMs (timer, plus a watchdog that checks on every tick); a pump
@@ -32,6 +57,8 @@ interface Slot {
  */
 export class Actuators {
   private readonly slots = new Map<string, Slot>();
+  /** Outputs that would not switch off and are in no settings any more. */
+  private left: Slot[] = [];
   private pumpQueue: Promise<unknown> = Promise.resolve();
   /** Bumped by every stop; a run queued or switching on under an older epoch never (stays) on. */
   private epoch = 0;
@@ -47,26 +74,60 @@ export class Actuators {
     this.fault = fault;
   }
 
-  async load(entries: { actuator: Actuator; driver: ActuatorDriver }[]): Promise<void> {
+  /**
+   * Replaces every output. One that would not switch off is not forgotten (B-043): it stays reported on and is retried
+   * by the watchdog until it is off, also when the new settings no longer have it. A pin the new settings use belongs
+   * to its new entry, which then counts as on until it is off: "off" for the old wiring could switch it on.
+   */
+  async load(entries: Entry[]): Promise<void> {
     await this.allOff('safety');
-    for (const s of this.slots.values()) await s.driver.close?.().catch(() => {});
+    await this.settled();
+    await this.allOff('safety');
+    const stillOn = this.all().filter((s) => s.on);
+    for (const s of this.slots.values()) if (!s.on) await s.driver.close?.().catch(() => {});
     this.slots.clear();
+    this.left = stillOn.filter((s) => !entries.some((e) => sameOutput(s.actuator, e.actuator)));
     for (const { actuator, driver } of entries) {
-      this.slots.set(actuator.id, {
-        actuator,
-        driver,
-        on: false,
-        since: null,
-        timer: null,
-        release: null,
-        stuck: false,
-        unconfirmed: false,
-        busy: null,
-        source: 'safety',
-        commandId: null,
-      });
-      await driver.set(false).catch(() => {});
+      const slot = newSlot(actuator, driver);
+      this.slots.set(actuator.id, slot);
+      if (stillOn.some((s) => sameOutput(s.actuator, actuator))) {
+        this.mayBeOn(slot);
+        await this.turnOff(slot, 'safety', null);
+      } else await driver.set(false).catch(() => {});
     }
+  }
+
+  /** Outputs of settings that are gone and that may still be on: switched off now, or by the watchdog. */
+  async adopt(entries: Entry[]): Promise<void> {
+    for (const { actuator, driver } of entries) {
+      const slot = newSlot(actuator, driver);
+      this.mayBeOn(slot);
+      this.left.push(slot);
+    }
+    await this.allOff('safety');
+  }
+
+  /** Every output known here, those of earlier settings that would not switch off included. */
+  known(): Actuator[] {
+    return this.all().map((s) => s.actuator);
+  }
+
+  /** The outputs that would not switch off. */
+  stuck(): Actuator[] {
+    return this.all()
+      .filter((s) => s.stuck)
+      .map((s) => s.actuator);
+  }
+
+  private all(): Slot[] {
+    return [...this.slots.values(), ...this.left.filter((s) => s.on)];
+  }
+
+  private mayBeOn(slot: Slot): void {
+    slot.on = true;
+    slot.stuck = true;
+    slot.unconfirmed = true;
+    slot.since = this.now();
   }
 
   has(id: string): boolean {
@@ -82,7 +143,7 @@ export class Actuators {
   }
 
   active(): string[] {
-    return [...this.slots.values()].filter((s) => s.on).map((s) => s.actuator.id);
+    return [...new Set(this.all().flatMap((s) => (s.on ? [s.actuator.id] : [])))];
   }
 
   /**
@@ -153,7 +214,7 @@ export class Actuators {
     this.epoch++;
     // All at once: an output that hangs must not keep the ones after it on (B-043).
     await Promise.all(
-      [...this.slots.values()]
+      this.all()
         .filter((slot) => (slot.on || slot.timer) && !except(slot.actuator))
         .map((slot) => this.turnOff(slot, source, null)),
     );
@@ -173,7 +234,7 @@ export class Actuators {
    */
   async watchdog(): Promise<string[]> {
     const acted: string[] = [];
-    for (const slot of this.slots.values()) {
+    for (const slot of this.all()) {
       const cap = slot.actuator.maxRunMs;
       const overdue =
         slot.on && isPump(slot.actuator.kind) && slot.since !== null && this.now() - slot.since > cap + 1000;
@@ -187,12 +248,12 @@ export class Actuators {
 
   /** Whether a switch-off of this actuator failed (it may still be on; the watchdog retries). */
   isStuck(id: string): boolean {
-    return this.slots.get(id)?.stuck ?? false;
+    return this.all().some((s) => s.stuck && s.actuator.id === id);
   }
 
   /** A pump whose relay failed to switch off, if any. */
   stuckPump(): string | null {
-    for (const s of this.slots.values()) if (s.stuck && isPump(s.actuator.kind)) return s.actuator.id;
+    for (const s of this.all()) if (s.stuck && isPump(s.actuator.kind)) return s.actuator.id;
     return null;
   }
 
@@ -225,10 +286,7 @@ export class Actuators {
       // no other pump runs, the watchdog retries off).
       await slot.driver.set(false).catch(() => {
         if (slot.on) return; // already reported on: it stays as it was
-        slot.stuck = true;
-        slot.on = true;
-        slot.unconfirmed = true;
-        slot.since = this.now();
+        this.mayBeOn(slot);
       });
       throw err;
     }

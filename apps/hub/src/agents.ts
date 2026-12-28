@@ -111,7 +111,6 @@ export class AgentLink {
     });
     this.broker.on('client', (client) => {
       this.online.add(client.id);
-      this.heard.delete(client.id);
       this.forgetRefusals(client.id);
       this.store.touchAgent(client.id);
       this.holdIdle(client.id);
@@ -593,12 +592,20 @@ export class AgentLink {
     }
   }
 
-  /** The agent runs what it was sent after it lost the tent: nothing and all off, or another tent's settings. */
+  /**
+   * The agent runs what it was sent after it lost the tent: nothing and all off, or another tent's settings with
+   * nothing of the old tent on.
+   */
   private confirmsRelease(agentId: string, status: AgentStatus): boolean {
     if (!this.store.lostTent(agentId)) return false;
     if (confirmsNoTent(agentId, status)) return true;
     const room = this.store.roomForAgent(agentId);
-    return !!room && !this.heldBy(room.id) && status.configHash === this.configHashes.get(agentId);
+    return (
+      !!room &&
+      !this.heldBy(room.id) &&
+      status.configHash === this.configHashes.get(agentId) &&
+      status.active.every((id) => this.store.agentOwns(agentId, 'actuators', id))
+    );
   }
 
   private emitAgent(agentId: string): void {
