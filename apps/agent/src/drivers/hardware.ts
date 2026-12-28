@@ -6,6 +6,8 @@ import type { MockDrivers } from './mock.ts';
 import type { ActuatorDriver, DriverFactory, ProbeDriver } from './types.ts';
 
 const run = promisify(execFile);
+/** `pinctrl` is stopped after this time, so that retries do not pile up processes (B-050). */
+const PINCTRL_TIMEOUT_MS = 1500;
 
 /**
  * Raspberry Pi drivers. Each binding maps to one driver:
@@ -65,8 +67,11 @@ export class HardwareDrivers implements DriverFactory {
         return this.mock.actuator(actuator);
       case 'gpio': {
         const level = (on: boolean) => (on !== b.activeLow ? 'dh' : 'dl');
-        await run('pinctrl', ['set', String(b.pin), 'op', level(false)]);
-        return { set: async (on) => void (await run('pinctrl', ['set', String(b.pin), 'op', level(on)])) };
+        await run('pinctrl', ['set', String(b.pin), 'op', level(false)], { timeout: PINCTRL_TIMEOUT_MS });
+        return {
+          set: async (on) =>
+            void (await run('pinctrl', ['set', String(b.pin), 'op', level(on)], { timeout: PINCTRL_TIMEOUT_MS })),
+        };
       }
       case 'mcp23017': {
         const c = await this.expander(b.i2cBus, b.i2cAddress);

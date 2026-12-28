@@ -211,6 +211,7 @@ test('serious at night follows the grover table in SOLUTION.md', () => {
   assert.equal(seriousAtNight(a('probe:p:above', 'warn', 'ec')), true);
   assert.equal(seriousAtNight(a('feed:pot-1', 'bad')), true);
   assert.equal(seriousAtNight(a('timer:fan', 'warn')), true);
+  assert.equal(seriousAtNight(a('stuck:fan', 'bad')), true, 'an output left on (B-047)');
   assert.equal(seriousAtNight(a('probe:p:below', 'warn', 'air_temperature')), false);
   assert.equal(seriousAtNight(a('probe:p:below', 'warn', 'water_temperature')), false);
   assert.equal(seriousAtNight(a('probe:p:below', 'warn', 'water_level')), false);

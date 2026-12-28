@@ -14,6 +14,8 @@ import { speedUpRig } from './fast-rig.ts';
 let hub: RunningHub;
 let agent: Agent;
 let drivers: MockDrivers;
+/** Outputs whose driver throws when switched off (they stay on). */
+const failsOff = new Set<string>();
 let base: string;
 let token: string;
 let auth: Record<string, string>;
@@ -56,6 +58,16 @@ before(async () => {
   base = `http://127.0.0.1:${hub.httpPort}`;
   auth = { authorization: `Bearer ${hub.store.issueApiToken('test', 'full')}` };
   drivers = new MockDrivers();
+  const make = drivers.actuator.bind(drivers);
+  drivers.actuator = async (a) => {
+    const driver = await make(a);
+    return {
+      set: async (on) => {
+        if (!on && failsOff.has(a.id)) throw new Error('i2c error');
+        await driver.set(on);
+      },
+    };
+  };
   agent = new Agent(
     {
       agentId: 'pi-1',
@@ -145,6 +157,27 @@ test('mode off reaches the agent, stops everything and refuses commands', async 
   assert.equal((await api('POST', '/api/actuators/pump-grow/run', { durationMs: 100 })).status, 409);
   await api('PUT', '/api/rooms/grow-1/mode', { mode: 'normal' });
   await until(() => agent.state.config?.mode === 'normal', 'agent back to normal');
+});
+
+// B-047: it was answered as switched off, and nobody was alerted.
+test('an output that will not switch off: the answer says so, and an alert names it until it is off', async () => {
+  const alerts = async () => (await api('GET', '/api/alerts')).json as { key: string; message: string }[];
+  await api('POST', '/api/actuators/fan/switch', { on: true });
+  await until(() => drivers.states.get('fan') === true, 'fan on');
+  failsOff.add('fan');
+  try {
+    const off = await api('POST', '/api/actuators/fan/switch', { on: false });
+    assert.equal(off.json.ok, false);
+    assert.match(off.json.error, /\bfan failed to switch off/);
+    const stop = await api('POST', '/api/rooms/grow-1/stop');
+    assert.equal(stop.json.ok, false);
+    assert.match(stop.json.error, /\bfan failed to switch off/);
+    await until(async () => (await alerts()).some((a) => a.key === 'stuck:fan'), 'the alert');
+  } finally {
+    failsOff.clear();
+  }
+  await until(() => drivers.states.get('fan') === false, 'the watchdog switched it off');
+  await until(async () => !(await alerts()).some((a) => a.key === 'stuck:fan'), 'the alert cleared');
 });
 
 test('agents can only use their own topics', async () => {
@@ -331,6 +364,8 @@ test('Switch to bloom reaches the agent as a shorter light window (calendar-driv
 
 test('one feed per tent at a time, and none outside normal mode', async () => {
   await api('PUT', '/api/rooms/grow-1/mode', { mode: 'silent' });
+  // Or "back to normal" below is true before the agent ever heard of silent (B-041).
+  await until(() => agent.state.config?.mode === 'silent', 'agent silent');
   const refused = (await api('POST', '/api/pots/pot-3/feed')).json;
   assert.equal(refused.state, 'refused');
   assert.match(refused.message, /silent/);
@@ -449,7 +484,9 @@ test('MCP: a run started over MCP is logged with source mcp (threat map MCP08)',
       params: { name: 'grover_run_pump', arguments: { actuatorId: 'pump-grow', durationMs: 100 } },
     }),
   });
-  assert.equal(((await res.json()) as any).result.isError, undefined);
+  const { isError, content } = ((await res.json()) as any).result;
+  assert.equal(isError, undefined);
+  assert.equal(JSON.parse(content[0].text).ok, true, content[0].text);
   await until(
     () => hub.store.actuations(since, 'pump-grow').some((a) => a.state === 'off'),
     'off actuation of the MCP run',

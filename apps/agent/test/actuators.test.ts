@@ -104,6 +104,103 @@ test('a stop that arrives while a relay is still switching on wins', async () =>
   assert.deepEqual(acts.active(), []);
 });
 
+// B-049: a switch-off of one output that arrived while its relay was still switching on wrote nothing and was lost.
+/** Drivers whose set(true) takes 50 ms. */
+function slowRig() {
+  const events: Actuation[] = [];
+  const pins = new Map<string, boolean>();
+  const acts = new Actuators((a) => events.push(a));
+  const driver = (id: string) => ({
+    set: async (on: boolean) => {
+      if (on) await new Promise((r) => setTimeout(r, 50));
+      pins.set(id, on);
+    },
+  });
+  return {
+    events,
+    pins,
+    acts,
+    load: (list: Actuator[]) => acts.load(list.map((actuator) => ({ actuator, driver: driver(actuator.id) }))),
+  };
+}
+
+test('a switch-off that arrives while the output is still switching on wins', async () => {
+  const { acts, events, pins, load } = slowRig();
+  await load([light]);
+  const on = acts.switch('light', true, 'schedule');
+  await new Promise((r) => setTimeout(r, 10));
+  await acts.switch('light', false, 'manual');
+  assert.equal(pins.get('light'), false, 'off once the switch-off is answered');
+  await on;
+  assert.equal(pins.get('light'), false, 'and it stays off');
+  assert.deepEqual(acts.active(), []);
+  assert.equal(events.at(-1)?.state, 'off');
+});
+
+test('on, off, on while the output is still switching on: the last command wins', async () => {
+  const { acts, pins, load } = slowRig();
+  await load([light]);
+  const first = acts.switch('light', true, 'manual');
+  await new Promise((r) => setTimeout(r, 10));
+  const off = acts.switch('light', false, 'manual');
+  const last = acts.switch('light', true, 'manual');
+  await Promise.all([first, off, last]);
+  assert.equal(pins.get('light'), true);
+  assert.deepEqual(acts.active(), ['light']);
+});
+
+test('Stop all still wins over a switch-on waiting behind a switch-off', async () => {
+  const { acts, pins, load } = slowRig();
+  await load([light]);
+  const all = [
+    acts.switch('light', true, 'manual'),
+    acts.switch('light', false, 'manual'),
+    acts.switch('light', true, 'manual'),
+  ];
+  await new Promise((r) => setTimeout(r, 10));
+  await acts.allOff('manual');
+  await Promise.allSettled(all);
+  assert.equal(pins.get('light'), false);
+  assert.deepEqual(acts.active(), []);
+});
+
+test('a pump switched off while its relay is still switching on stops, and the next pump waits until it is off', async () => {
+  const { acts, pins, load } = slowRig();
+  await load([pump('a', 10_000), pump('b', 100)]);
+  const a = acts.run('a', 5_000, 'manual');
+  const b = acts.run('b', 20, 'manual');
+  await new Promise((r) => setTimeout(r, 10));
+  await acts.switch('a', false, 'manual');
+  assert.equal(pins.get('a'), false, 'off once the switch-off is answered');
+  assert.notEqual(pins.get('b'), true, 'b did not start while a was switching on');
+  await a.done;
+  assert.equal(await b.done, true);
+  assert.equal(pins.get('a'), false, 'a stays off');
+  assert.deepEqual(acts.active(), []);
+});
+
+test('a refused switch-on of a running pump leaves its end in place (B-053)', async () => {
+  const { acts, pins, load } = rig();
+  await load([pump('a', 10_000)]);
+  const { done } = acts.run('a', 100, 'manual');
+  await new Promise((r) => setTimeout(r, 10));
+  await assert.rejects(acts.switch('a', true, 'manual'), /use a bounded run/);
+  await Promise.race([done, new Promise((r) => setTimeout(r, 1_000))]);
+  assert.equal(pins.get('a'), false);
+  await acts.allOff('manual');
+});
+
+test('a hand switch given while a timed run is still switching on is not ended by that run (B-053, B-049)', async () => {
+  const { acts, pins, load } = slowRig();
+  await load([light]);
+  const timed = acts.switch('light', true, 'schedule', null, 100);
+  await new Promise((r) => setTimeout(r, 10));
+  await acts.switch('light', true, 'manual');
+  await timed;
+  await new Promise((r) => setTimeout(r, 300));
+  assert.equal(pins.get('light'), true);
+});
+
 test('a pump without a cap does not run', async () => {
   const { acts, load } = rig();
   await load([pump('a', 0)]);
@@ -132,6 +229,30 @@ test('a switch-off that fails stays "on" and the watchdog keeps trying', async (
   await acts.watchdog();
   assert.equal(pin, false);
   assert.deepEqual(acts.active(), []);
+  assert.equal(events.at(-1)!.state, 'off');
+});
+
+// B-047: a hardware settings change forgot an output that would not switch off, so it read as off.
+test('an output that fails to switch off stays reported on across a reload, until a switch-off works', async () => {
+  const events: Actuation[] = [];
+  const acts = new Actuators((a) => events.push(a));
+  let fail = false;
+  let pin = false;
+  const flaky = {
+    set: async (on: boolean) => {
+      if (!on && fail) throw new Error('i2c error');
+      pin = on;
+    },
+  };
+  await acts.load([{ actuator: light, driver: flaky }]);
+  await acts.switch('light', true, 'manual');
+  fail = true;
+  await acts.load([{ actuator: light, driver: flaky }]);
+  assert.deepEqual(acts.active(), ['light'], 'still reported on');
+  assert.deepEqual(await acts.watchdog(), [], 'the watchdog names only what it switched off');
+  fail = false;
+  assert.deepEqual(await acts.watchdog(), ['light']);
+  assert.equal(pin, false);
   assert.equal(events.at(-1)!.state, 'off');
 });
 
@@ -215,7 +336,7 @@ test('a pump that is running or waiting cannot be queued again; after it ends it
 test('a failed switch-on is switched off again; if that fails too, the pump counts as stuck until off works', async () => {
   const r = rig();
   let failOn = true;
-  let failOff = true;
+  let failOff = false;
   const pins = new Map<string, boolean>();
   const driver = (id: string) => ({
     set: async (on: boolean) => {
@@ -257,7 +378,7 @@ test('a failed switch-on is switched off again; if that fails too, the pump coun
 test('switching on a switch marked stuck really switches it on; the off after a failed switch-on reports no run time', async () => {
   const events: Actuation[] = [];
   const acts = new Actuators((a) => events.push(a));
-  let fail = true;
+  let fail = false;
   const pins = new Map<string, boolean>();
   const driver = (id: string) => ({
     set: async (on: boolean) => {
@@ -269,6 +390,7 @@ test('switching on a switch marked stuck really switches it on; the off after a 
     { actuator: light, driver: driver('light') },
     { actuator: pump('a', 1000), driver: driver('a') },
   ]);
+  fail = true;
   await assert.rejects(acts.switch('light', true, 'manual'));
   assert.equal(acts.isOn('light'), true, 'stuck: may be on');
   fail = false;
@@ -406,4 +528,14 @@ test('a pin that new settings use again is left to them, or "off" for the old wi
   assert.equal(pins.get('new'), false);
   assert.equal(pins.get('old'), true, 'nothing written for the old wiring');
   assert.deepEqual(acts.active(), []);
+});
+
+test('an output whose first switch-off fails while settings load is not taken for off (B-048)', async () => {
+  const { pins, state, acts, load } = brokenRig();
+  state.broken = true;
+  await load([light]);
+  assert.deepEqual(acts.active(), ['light']);
+  state.broken = false;
+  assert.deepEqual(await acts.watchdog(), ['light']);
+  assert.equal(pins.get('light'), false);
 });

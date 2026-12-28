@@ -1,5 +1,6 @@
 import { actuatorPins, isPump, type Actuation, type ActuationSource, type Actuator } from '@grover/contracts';
 import type { ActuatorDriver } from './drivers/types.ts';
+import { withTimeout } from './timeout.ts';
 
 interface Slot {
   actuator: Actuator;
@@ -15,10 +16,16 @@ interface Slot {
   unconfirmed: boolean;
   /** A run of this pump is queued or running: another is refused until it ends (B-005). */
   busy: 'waiting' | 'running' | null;
+  /** Settles once every command given to this output so far has been carried out (B-049). */
+  turn: Promise<unknown>;
+  /** How many driver calls have not answered yet, also past their time limit (B-050). */
+  pending: { on: number; off: number };
   source: ActuationSource;
   commandId: string | null;
 }
 
+/** How long a driver gets to switch an output before that counts as failed (B-050). */
+const WRITE_TIMEOUT_MS = 2000;
 /** How long new settings wait for a switch-on under way before it counts as one that may be on. */
 const SWITCH_ON_WAIT_MS = 2000;
 
@@ -37,6 +44,8 @@ const newSlot = (actuator: Actuator, driver: ActuatorDriver): Slot => ({
   stuck: false,
   unconfirmed: false,
   busy: null,
+  turn: Promise.resolve(),
+  pending: { on: 0, off: 0 },
   source: 'safety',
   commandId: null,
 });
@@ -55,6 +64,8 @@ function outputs(a: Actuator): string[] {
  * - pumps only run in bounded runs, never "on" indefinitely;
  * - a stop (Stop all, mode change, config change, shutdown) switches everything off AND drops every run still
  *   waiting, including one whose relay is still switching on: nothing starts after a stop;
+ * - commands for one output are carried out in order, so the last one wins: a switch-off that arrives while the
+ *   output is still switching on waits for that and then switches it off (a stop never waits);
  * - a relay that fails to switch off stays reported on until a retry succeeds; so does one whose switch-on failed
  *   and whose switch-off right after failed too (the failed write may have reached it). New settings do not end
  *   that, also when the actuator is renamed, rewired or removed (B-048).
@@ -72,7 +83,10 @@ export class Actuators {
   private readonly now: () => number;
   private readonly fault: (message: string) => void;
 
-  /** `fault` reports a failure that must not stop a switch-off (a throwing `emit`: the outbox insert, B-035). */
+  /**
+   * `fault` reports a failure that must not stop a switch-off (a throwing `emit`: the outbox insert, B-035), and a
+   * queued pump run whose pump did not switch on (B-051).
+   */
   constructor(emit: (a: Actuation) => void, now: () => number = Date.now, fault: (message: string) => void = () => {}) {
     this.emit = emit;
     this.now = now;
@@ -89,8 +103,12 @@ export class Actuators {
       } else await s.driver.close?.().catch(() => {});
     this.slots.clear();
     for (const { actuator, driver } of entries) {
-      this.slots.set(actuator.id, newSlot(actuator, driver));
-      await driver.set(false).catch(() => {});
+      const slot = newSlot(actuator, driver);
+      this.slots.set(actuator.id, slot);
+      await this.write(slot, false).catch(() => {
+        // Not known to be off. Where a leftover holds its output, the leftover already says so.
+        if (![...this.leftovers].some((l) => this.sharers(l).includes(slot))) this.mayBeOn(slot);
+      });
     }
   }
 
@@ -134,19 +152,36 @@ export class Actuators {
   }
 
   /**
+   * One driver call, with a time limit: an output that never answers must not hold up the others (B-050). An "off" is
+   * always sent, also on top of one that has not answered. An "on" is not while anything is unanswered: the older call
+   * could still land after it.
+   */
+  private write(slot: Slot, on: boolean): Promise<void> {
+    const { pending } = slot;
+    if (on && (pending.on || pending.off))
+      return Promise.reject(new Error(`${slot.actuator.id} has not answered an earlier switch yet`));
+    const key = on ? 'on' : 'off';
+    pending[key]++;
+    const call = slot.driver.set(on);
+    const answered = () => void pending[key]--;
+    call.then(answered, answered);
+    return withTimeout(call, WRITE_TIMEOUT_MS, `${slot.actuator.id} did not answer`);
+  }
+
+  /**
    * Switches the relay off. A leftover's outputs that the current settings use end at the off level of those settings
    * (an active-low relay may have changed); its old driver writes only while an output is its alone.
    */
   private async writeOff(slot: Slot): Promise<void> {
-    if (!this.leftovers.has(slot)) return slot.driver.set(false);
+    if (!this.leftovers.has(slot)) return this.write(slot, false);
     const sharers = this.sharers(slot);
     const taken = sharers.flatMap((s) => outputs(s.actuator));
     const own = !outputs(slot.actuator).every((o) => taken.includes(o));
     // The sharers last, also when the old driver fails half-way: it may have left one of their pins on.
     try {
-      if (own) await slot.driver.set(false);
+      if (own) await this.write(slot, false);
     } finally {
-      for (const s of sharers) await s.driver.set(false);
+      for (const s of sharers) await this.write(s, false);
     }
   }
 
@@ -203,23 +238,29 @@ export class Actuators {
     const queued = this.pumpQueue.then(
       () =>
         new Promise<boolean>((resolve) => {
-          if (
-            epoch !== this.epoch ||
-            !slot.actuator.enabled ||
-            ms === 0 ||
-            this.slots.get(id) !== slot ||
-            this.stuckPump()
-          )
+          if (epoch !== this.epoch || !slot.actuator.enabled || ms === 0 || this.slots.get(id) !== slot)
             return resolve(false);
-          slot.release = resolve;
+          const stuckBefore = this.stuckPump();
+          if (stuckBefore) {
+            this.reportFault(`${id} did not switch on: ${stuckBefore} failed to switch off`);
+            return resolve(false);
+          }
           slot.busy = 'running';
-          this.turnOn(slot, source, commandId, epoch).then(
-            (on) => {
-              if (on) slot.timer = setTimeout(() => void this.turnOff(slot, source, commandId), ms);
-              else this.settle(slot, false);
-            },
-            () => this.settle(slot, false),
-          );
+          void this.inTurn(slot, () => {
+            // Only now: a switch-off that came before this run must not settle it.
+            slot.release = resolve;
+            return this.turnOn(slot, source, commandId, epoch).then(
+              (on) => {
+                if (on) slot.timer = setTimeout(() => void this.turnOff(slot, source, commandId), ms);
+                else this.settle(slot, false);
+              },
+              (err: Error) => {
+                // Whoever asked was only told "queued" (B-051). A run a stop dropped meanwhile is no fault.
+                if (epoch === this.epoch) this.reportFault(`${id} did not switch on: ${err.message}`);
+                this.settle(slot, false);
+              },
+            );
+          });
         }),
     );
     const done = queued.finally(() => {
@@ -229,15 +270,36 @@ export class Actuators {
     return { durationMs: ms, done };
   }
 
-  /** Switch kinds only (light, fan, water loop). */
-  async switch(id: string, on: boolean, source: ActuationSource, commandId: string | null = null): Promise<void> {
+  /**
+   * Switch kinds only (light, fan, water loop). With `forMs` it goes off again after that time, unless something else
+   * switches it (or a stop) first: whoever switches it takes over (B-053).
+   */
+  async switch(
+    id: string,
+    on: boolean,
+    source: ActuationSource,
+    commandId: string | null = null,
+    forMs: number | null = null,
+  ): Promise<void> {
     const slot = this.require(id);
-    if (on && !slot.actuator.enabled) throw new Error(`${id} is disabled`);
-    if (on && isPump(slot.actuator.kind)) throw new Error(`${id} is a pump: use a bounded run`);
-    if (on) {
-      if (!(await this.turnOn(slot, source, commandId, this.epoch)))
-        throw new Error(`${id}: stopped while switching on`);
-    } else await this.turnOff(slot, source, commandId);
+    if (!on) return this.inTurn(slot, () => this.turnOff(slot, source, commandId));
+    if (!slot.actuator.enabled) throw new Error(`${id} is disabled`);
+    if (isPump(slot.actuator.kind)) throw new Error(`${id} is a pump: use a bounded run`);
+    const epoch = this.epoch;
+    const done = await this.inTurn(slot, async () => {
+      this.cancelTimer(slot);
+      const isOn = await this.turnOn(slot, source, commandId, epoch);
+      if (isOn && forMs !== null) slot.timer = setTimeout(() => void this.turnOff(slot, source, null), forMs);
+      return isOn;
+    });
+    if (!done) throw new Error(`${id}: stopped while switching on`);
+  }
+
+  /** Runs a command for one output after the ones it was given before, whether those worked or failed. */
+  private inTurn<T>(slot: Slot, command: () => Promise<T>): Promise<T> {
+    const result = slot.turn.then(command);
+    slot.turn = result.catch(() => {});
+    return result;
   }
 
   /**
@@ -266,10 +328,10 @@ export class Actuators {
    * Everything off, a switch-on under way included. One that does not answer in time counts as stuck, so it neither
    * holds up what comes next nor passes for off.
    */
-  async offForGood(): Promise<void> {
-    await this.allOff('safety');
+  async offForGood(source: ActuationSource = 'safety'): Promise<void> {
+    await this.allOff(source);
     await Promise.race([this.settled(), new Promise((r) => setTimeout(r, SWITCH_ON_WAIT_MS))]);
-    await this.allOff('safety');
+    await this.allOff(source);
     for (const slot of this.switchingOn.values()) this.mayBeOn(slot);
   }
 
@@ -281,7 +343,7 @@ export class Actuators {
 
   /**
    * Watchdog, on every tick: forces off any pump past its cap (in case a timer was lost) and retries any relay
-   * whose switch-off failed. Returns the ids it acted on.
+   * whose switch-off failed. Returns the ids it switched off; one that failed again is in `stuck()`.
    */
   async watchdog(): Promise<string[]> {
     const acted: string[] = [];
@@ -291,7 +353,7 @@ export class Actuators {
         slot.on && isPump(slot.actuator.kind) && slot.since !== null && this.now() - slot.since > cap + 1000;
       if (overdue || slot.stuck) {
         await this.turnOff(slot, 'safety', null);
-        acted.push(slot.actuator.id);
+        if (!slot.on) acted.push(slot.actuator.id);
       }
     }
     return acted;
@@ -328,24 +390,27 @@ export class Actuators {
     epoch: number,
   ): Promise<boolean> {
     if (this.closed) return false;
+    // A stop came in while this waited its turn: never touch the relay.
+    if (epoch !== this.epoch) return false;
     // A stuck slot only may be on: switching it on is a real write (a schedule or a hand asks for it).
     if (slot.on && !slot.stuck) return true;
     this.refuseHeld(slot);
     try {
-      await slot.driver.set(true);
+      await this.write(slot, true);
     } catch (err) {
       // The write may have reached the relay although it reported an error (B-007, approved by the owner on
       // 2026-11-24): switch it off again; if that fails too, treat it like a failed switch-off (reported on, stuck:
       // no other pump runs, the watchdog retries off).
-      await slot.driver.set(false).catch(() => {
-        if (slot.on) return; // already reported on: it stays as it was
-        this.mayBeOn(slot);
-      });
+      const isOff = await this.write(slot, false).then(
+        () => !slot.pending.on, // one that has not answered may still come on
+        () => false,
+      );
+      if (!isOff && !slot.on) this.mayBeOn(slot); // already reported on: it stays as it was
       throw err;
     }
     if (epoch !== this.epoch || this.slots.get(slot.actuator.id) !== slot) {
       // A stop came in while the relay was switching on: it must not stay on.
-      await slot.driver.set(false).catch(() => this.markStuck(slot));
+      await this.write(slot, false).catch(() => this.markStuck(slot));
       return false;
     }
     const at = this.now();
@@ -359,23 +424,30 @@ export class Actuators {
     return true;
   }
 
-  private async turnOff(slot: Slot, source: ActuationSource, commandId: string | null): Promise<void> {
+  private cancelTimer(slot: Slot): void {
     if (slot.timer) {
       clearTimeout(slot.timer);
       slot.timer = null;
     }
+  }
+
+  private async turnOff(slot: Slot, source: ActuationSource, commandId: string | null): Promise<void> {
+    this.cancelTimer(slot);
     if (!slot.on) return this.settle(slot, false);
     try {
       await this.writeOff(slot);
     } catch {
       // The relay may still be on: keep it reported on; the watchdog retries on the next tick. Whoever waits on
       // this run is told it did not run cleanly, and no other pump runs meanwhile (one pump at a time).
-      slot.stuck = true;
+      // Unless another switch-off worked meanwhile (B-050).
+      if (slot.on) slot.stuck = true;
       this.settle(slot, false);
       return;
     }
+    if (!slot.on) return this.settle(slot, false); // another switch-off was first, and recorded it
     // Its switch-on has not answered yet and may still take effect: not known to be off.
-    if (slot.stuck && [...this.switchingOn.values()].includes(slot)) return this.settle(slot, false);
+    if (slot.stuck && (slot.pending.on || [...this.switchingOn.values()].includes(slot)))
+      return this.settle(slot, false);
     slot.stuck = false;
     const leftover = this.leftovers.delete(slot);
     const at = this.now();
@@ -396,11 +468,17 @@ export class Actuators {
     try {
       this.emit(a);
     } catch (err) {
-      try {
-        this.fault(`${a.actuatorId} switched ${a.state}, but the event was not recorded: ${(err as Error).message}`);
-      } catch {
-        // The fault sink may share the failing outbox: nothing more can be done here.
-      }
+      this.reportFault(
+        `${a.actuatorId} switched ${a.state}, but the event was not recorded: ${(err as Error).message}`,
+      );
+    }
+  }
+
+  private reportFault(message: string): void {
+    try {
+      this.fault(message);
+    } catch {
+      // The fault sink may share the failing outbox: nothing more can be done here.
     }
   }
 

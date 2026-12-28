@@ -412,7 +412,12 @@ test('a tick under way when stop() is called switches nothing more on (B-034)', 
 test('an output that never answers inside a tick does not keep stop() from settling (B-034)', async () => {
   const { agent, log } = await threeFans({ a: new Promise(() => {}) });
   assert.equal(await settles(agent.stop()), true);
-  assert.deepEqual(log, ['on a'], 'the others were not switched on');
+  // Since B-050 it is also told to switch off again.
+  assert.deepEqual(
+    log.filter((l) => l.startsWith('on')),
+    ['on a'],
+    'the others were not switched on',
+  );
 });
 
 test('an output that never opens while a config is applied does not keep stop() from settling (B-034)', async () => {

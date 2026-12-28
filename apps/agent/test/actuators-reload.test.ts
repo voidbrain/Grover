@@ -76,7 +76,7 @@ test('a stuck pump that is renamed stays reported on, is retried on every tick a
   for (const id of ['a', 'b']) assert.throws(() => r.acts.run(id, 20, 'manual'), /a failed to switch off/);
   for (let tick = 0; tick < 2; tick++) {
     const before = r.offWrites.length;
-    assert.deepEqual(await r.acts.watchdog(), ['a']);
+    assert.deepEqual(await r.acts.watchdog(), [], 'it names only what it switched off (B-047)');
     assert.ok(r.offWrites.length > before, 'the relay was asked again');
     assert.deepEqual(r.acts.active(), ['a'], 'still reported on');
   }

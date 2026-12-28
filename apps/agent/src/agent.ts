@@ -26,6 +26,7 @@ import { FeedRunner } from './feed.ts';
 import type { AgentEnv } from './config.ts';
 import type { ActuatorDriver, DriverFactory, ProbeDriver } from './drivers/types.ts';
 import { Outbox } from './outbox.ts';
+import { withTimeout } from './timeout.ts';
 
 const READ_TIMEOUT_MS = 5000;
 /** How long the hub must keep refusing this agent's key before it switches everything off (owner, B-043). */
@@ -50,6 +51,8 @@ export class Agent {
    */
   private readonly lastWindow = new Map<string, string>();
   private lastMinute = '';
+  /** Actuators already reported as failing to switch off (B-047). */
+  private toldStuck = new Set<string>();
   /**
    * Actuators whose timer the hub just closed (F-032): the revert, or the command that cancelled the timer, is the
    * hub's, so the next tick records their window edges without switching them.
@@ -80,6 +83,8 @@ export class Agent {
   private attempts = 0;
   /** Bumped when the agent forgets its config: one that was still waiting to be applied is dropped. */
   private generation = 0;
+  /** Settings received and not applied yet: until then `hash` is not what the agent ends up with (B-041). */
+  private waiting = 0;
   private applying: Promise<void> = Promise.resolve();
   /** Ticks run one at a time (F-032): a tick on an old config must not resume after a newer one ran. */
   private ticks: Promise<void> = Promise.resolve();
@@ -271,9 +276,10 @@ export class Agent {
   // ── config ───────────────────────────────────────────────────────────────
   private apply(config: AgentConfig, persist = true): Promise<void> {
     const generation = this.generation;
-    this.applying = this.applying.then(() =>
-      generation === this.generation ? this.doApply(config, persist) : undefined,
-    );
+    this.waiting++;
+    this.applying = this.applying
+      .then(() => (generation === this.generation ? this.doApply(config, persist) : undefined))
+      .finally(() => void this.waiting--);
     return this.applying;
   }
 
@@ -397,17 +403,30 @@ export class Agent {
     return run;
   }
 
+  /** Every output that failed to switch off and may still be on, those of earlier settings included. */
+  private stuckIds(): string[] {
+    return [...new Set(this.actuators.stuck().map((a) => a.id))];
+  }
+
   private async runTick(): Promise<void> {
-    const stuck = new Set(this.actuators.active().filter((id) => this.actuators.isStuck(id)));
+    const before = new Set(this.stuckIds());
     const acted = await this.actuators.watchdog();
-    if (acted.length) this.rememberOn(this.actuators.stuck());
     for (const id of acted)
       this.fault(
         `actuator ${id}`,
-        stuck.has(id)
+        before.has(id)
           ? 'had failed to switch off: switched off by the watchdog'
           : 'ran past its cap: forced off by the watchdog',
       );
+    // One fault when an output will not switch off, not one per retry (B-047); the status carries it to the hub.
+    const stuck = this.stuckIds();
+    const told = this.toldStuck;
+    this.toldStuck = new Set(stuck);
+    const fresh = stuck.filter((id) => !told.has(id));
+    for (const id of fresh)
+      this.fault(`actuator ${id}`, 'failed to switch off: it may still be on, trying again every second');
+    if (acted.length || fresh.length) this.rememberOn(this.actuators.stuck());
+    if (fresh.length || told.size !== stuck.length) this.publishStatus();
     const config = this.config;
     // Once stop() began nothing is switched on again (the watchdog above still runs).
     if (!config || config.mode === 'off' || this.stopping) return;
@@ -503,11 +522,7 @@ export class Agent {
             this.fault(`actuator ${actuator.id}`, (err as Error).message);
           }
         } else if (s.rule.durationMs > 0) {
-          await this.actuators.switch(actuator.id, true, 'schedule').catch(() => {});
-          setTimeout(
-            () => void this.actuators.switch(actuator.id, false, 'schedule').catch(() => {}),
-            s.rule.durationMs,
-          );
+          await this.actuators.switch(actuator.id, true, 'schedule', null, s.rule.durationMs).catch(() => {});
         }
       }
     }
@@ -573,7 +588,7 @@ export class Agent {
       if (!parsed.success) return this.fault('config', parsed.error.message);
       if (parsed.data.agentId !== this.env.agentId) return this.fault('config', `config is for ${parsed.data.agentId}`);
       const hash = configHash(parsed.data);
-      if (hash === this.hash) {
+      if (hash === this.hash && !this.waiting) {
         // Asked again: the hub may be waiting for this answer before another agent starts (B-043).
         if (parsed.data.noTent) this.publishStatus();
         return;
@@ -601,6 +616,10 @@ export class Agent {
       at = this.now(),
       calibratedAt: number | null = null,
     ): CommandAck => ({ id: cmd.id, ok, error, value, at, calibratedAt });
+    const leftOn = (stuck: string[]): CommandAck => ({
+      ...ack(false, `${stuck.join(', ')} failed to switch off and may still be on: the agent keeps trying`),
+      stuck,
+    });
     try {
       const mode = this.config?.mode ?? 'off';
       switch (cmd.kind) {
@@ -625,17 +644,20 @@ export class Agent {
           if (!cmd.on) this.darkOverride.delete(cmd.actuatorId);
           if (cmd.on && (cmd.source === 'manual' || cmd.source === 'mcp') && this.config)
             this.darkOverride.set(cmd.actuatorId, localTime(new Date(this.now()), this.config.timezone).day);
+          if (!cmd.on && this.actuators.isStuck(cmd.actuatorId)) return leftOn([cmd.actuatorId]);
           return ack(true, null, cmd.on ? 1 : 0);
         }
-        case 'stop_all':
+        case 'stop_all': {
           this.feeds.cancel('Stop all was used');
           // No timer holds anything on after Stop all, whatever config comes after it, and dark holds again.
           this.darkOverride.clear();
           for (const t of this.config?.timers ?? []) this.released.add(t.actuatorId);
           await this.actuators.allOff(cmd.source);
           await this.applying.catch(() => {});
-          await this.actuators.allOff(cmd.source);
-          return ack(true, null);
+          await this.actuators.offForGood(cmd.source);
+          const stuck = this.stuckIds();
+          return stuck.length ? leftOn(stuck) : ack(true, null);
+        }
         case 'feed': {
           if (mode !== 'normal') return ack(false, `agent is ${mode}`);
           void this.feeds.start(cmd.plan);
@@ -694,6 +716,7 @@ export class Agent {
       configHash: this.hash,
       mode: this.config?.mode ?? null,
       active: state === 'online' ? this.actuators.active() : [],
+      stuck: state === 'online' ? this.stuckIds() : [],
       feed: state === 'online' ? this.feeds.busy : null,
       queued: this.outbox.size(),
       at: this.now(),
@@ -710,20 +733,4 @@ export class Agent {
 /** True when only the mode (or schedules) changed, so drivers need not be rebuilt. */
 function sameHardware(a: AgentConfig, b: AgentConfig): boolean {
   return JSON.stringify([a.probes, a.actuators]) === JSON.stringify([b.probes, b.actuators]);
-}
-
-function withTimeout<T>(p: Promise<T>, ms: number, message: string): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const t = setTimeout(() => reject(new Error(message)), ms);
-    p.then(
-      (v) => {
-        clearTimeout(t);
-        resolve(v);
-      },
-      (e) => {
-        clearTimeout(t);
-        reject(e);
-      },
-    );
-  });
 }

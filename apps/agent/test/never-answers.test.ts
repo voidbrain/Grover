@@ -1,0 +1,313 @@
+import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test, type TestContext } from 'node:test';
+import { AgentConfig, PROTOCOL_VERSION, topics, type Actuator, type Schedule } from '@grover/contracts';
+import { Agent } from '../src/agent.ts';
+import { MockDrivers } from '../src/drivers/mock.ts';
+import { Outbox } from '../src/outbox.ts';
+
+// B-050: an output whose driver never answers must not hold up anything else, and never passes for off.
+const output = (id: string, kind: Actuator['kind'] = 'fan'): Actuator => ({
+  id,
+  roomId: 'r',
+  potId: null,
+  kind,
+  name: id,
+  enabled: true,
+  binding: { driver: 'mock' },
+  maxRunMs: kind.startsWith('pump') ? 5000 : 0,
+  mlPerSecond: null,
+});
+const window = (actuatorId: string, from: string, to: string): Schedule => ({
+  id: `w-${actuatorId}`,
+  target: { type: 'actuator', actuatorId },
+  rule: { kind: 'window', from, to },
+  enabled: true,
+  days: null,
+});
+const never = () => new Promise<never>(() => {});
+const within = <T>(p: Promise<T>, ms: number): Promise<T | 'nothing'> =>
+  Promise.race([p, new Promise<'nothing'>((r) => setTimeout(() => r('nothing'), ms).unref())]);
+
+/** Outputs that never answer what `hangs` lists, as "on fan", or once, as "once off fan"; `calls` has every call. */
+class Hanging extends MockDrivers {
+  readonly hangs = new Set<string>();
+  /** Calls that throw, listed the same way. */
+  readonly fails = new Set<string>();
+  /** What the switch-on of an output listed as "late" waits for. */
+  late: Promise<void> = Promise.resolve();
+  /** How long every switch-off takes, in ms. */
+  slowOff = 0;
+  readonly calls: string[] = [];
+  /** Calls that took effect, in that order. */
+  readonly landed: string[] = [];
+  override async actuator(a: Actuator) {
+    const driver = await super.actuator(a);
+    return {
+      set: async (on: boolean) => {
+        const call = `${on ? 'on' : 'off'} ${a.id}`;
+        this.calls.push(call);
+        if (this.hangs.has(call)) await never();
+        if (this.hangs.delete(`once ${call}`)) await never();
+        if (on && this.hangs.has(`late ${a.id}`)) await this.late;
+        if (this.fails.has(call)) throw new Error('i2c error');
+        if (!on && this.slowOff) await new Promise((r) => setTimeout(r, this.slowOff));
+        await driver.set(on);
+        this.landed.push(call);
+      },
+    };
+  }
+}
+
+const config = (actuators: Actuator[], schedules: Schedule[] = [], more: Partial<AgentConfig> = {}) =>
+  AgentConfig.parse({
+    protocol: PROTOCOL_VERSION,
+    agentId: 'pi-1',
+    roomId: 'r',
+    timezone: 'UTC',
+    issuedAt: 1,
+    mode: 'normal',
+    probes: [],
+    actuators,
+    schedules,
+    ...more,
+  });
+
+async function rig(t: TestContext, first: AgentConfig, leftOn: Actuator[] = []) {
+  const clock = { now: Date.parse('2026-06-01T10:00:30Z') };
+  const dir = mkdtempSync(join(tmpdir(), 'grover-never-'));
+  writeFileSync(join(dir, 'config.json'), JSON.stringify(first));
+  if (leftOn.length) writeFileSync(join(dir, 'still-on.json'), JSON.stringify(leftOn));
+  const drivers = new Hanging();
+  const agent = new Agent(
+    { agentId: 'pi-1', token: 't', hubUrl: 'mqtt://127.0.0.1:9', stateDir: dir, drivers: 'mock', version: 't' },
+    drivers,
+    () => clock.now,
+  );
+  await agent.start();
+  t.after(() => agent.stop());
+  const events = () => {
+    const outbox = new Outbox(join(dir, 'outbox.sqlite'));
+    try {
+      return outbox.peek();
+    } finally {
+      outbox.close();
+    }
+  };
+  const faults = () => events().flatMap((e) => (e.type === 'fault' ? [`${e.subject} ${e.message}`] : []));
+  const saved = join(dir, 'still-on.json');
+  const stillOn = () => (existsSync(saved) ? JSON.parse(readFileSync(saved, 'utf8')).map((a: Actuator) => a.id) : []);
+  const apply = (c: AgentConfig) => agent['onMessage'](topics.config('pi-1'), JSON.stringify(c));
+  const switchTo = (actuatorId: string, on: boolean) =>
+    agent.execute({ id: `${actuatorId}-${on}`, kind: 'switch', actuatorId, on, source: 'manual' });
+  return { agent, drivers, clock, events, faults, stillOn, apply, switchTo };
+}
+
+test('one output that never answers does not stop the schedules of the others; a fault names it, and it is never off', async (t) => {
+  const r = await rig(
+    t,
+    config(
+      [output('fan'), output('light', 'light')],
+      [window('fan', '10:01', '11:00'), window('light', '10:00', '10:02')],
+    ),
+  );
+  assert.equal(r.drivers.states.get('light'), true);
+  r.drivers.hangs.add('on fan');
+  r.clock.now += 60_000;
+  assert.notEqual(await within(r.agent.tick(), 5_000), 'nothing', 'the tick ends');
+  r.clock.now += 60_000;
+  await within(r.agent.tick(), 5_000);
+  assert.equal(r.drivers.states.get('light'), false, 'the light went off at 10:02');
+  assert.deepEqual(r.agent.state.active, ['fan'], 'it may still come on');
+  assert.ok(r.faults().some((f) => f.includes('fan')));
+});
+
+test('a switch-off that never answers is reported and sent again, and the others go on', async (t) => {
+  const r = await rig(t, config([output('fan'), output('light', 'light')], [window('light', '10:00', '10:02')]));
+  await r.switchTo('fan', true);
+  r.drivers.hangs.add('off fan');
+  const before = r.drivers.calls.length;
+  const ack = await within(r.switchTo('fan', false), 5_000);
+  assert.ok(ack !== 'nothing');
+  assert.deepEqual([ack.ok, ack.stuck], [false, ['fan']]);
+  r.clock.now += 120_000;
+  for (let i = 0; i < 3; i++) await within(r.agent.tick(), 5_000);
+  assert.equal(r.drivers.states.get('light'), false);
+  assert.deepEqual(r.agent.state.active, ['fan']);
+  assert.ok(r.drivers.calls.slice(before).filter((c) => c === 'off fan').length > 1, 'every retry is really sent');
+});
+
+test('a switch-off given while its switch-on never answers is answered as failed', async (t) => {
+  const r = await rig(t, config([output('fan')]));
+  r.drivers.hangs.add('on fan');
+  void r.switchTo('fan', true);
+  const ack = await within(r.switchTo('fan', false), 6_000);
+  assert.ok(ack !== 'nothing');
+  assert.deepEqual([ack.ok, ack.stuck], [false, ['fan']]);
+});
+
+test('a hand switch-on that never answers does not stop the ticks: the windows and the caps of the others go on', async (t) => {
+  const r = await rig(
+    t,
+    config(
+      [output('fan'), output('light', 'light')],
+      [window('fan', '10:05', '11:00'), window('light', '09:00', '10:10')],
+    ),
+  );
+  r.drivers.hangs.add('on fan');
+  void r.switchTo('fan', true);
+  await new Promise((done) => setTimeout(done, 20));
+  r.clock.now += 6 * 60_000;
+  assert.notEqual(await within(r.agent.tick(), 8_000), 'nothing', 'the tick ends');
+  r.clock.now += 6 * 60_000;
+  assert.notEqual(await within(r.agent.tick(), 8_000), 'nothing', 'and the next');
+  assert.equal(r.drivers.states.get('light'), false, 'the light went off at 10:10');
+  assert.equal(r.drivers.calls.filter((c) => c === 'on fan').length, 1, 'not sent again on top of itself');
+});
+
+test('a switch-on that answers after its switch-off was refused ends off, and the output works again', async (t) => {
+  const r = await rig(t, config([output('fan')]));
+  let answer = () => {};
+  r.drivers.late = new Promise<void>((done) => (answer = done));
+  r.drivers.hangs.add('late fan');
+  void r.switchTo('fan', true);
+  const off = await within(r.switchTo('fan', false), 6_000);
+  assert.ok(off !== 'nothing' && !off.ok);
+  const stop = await r.agent.execute({ id: 's', kind: 'stop_all', source: 'manual' });
+  assert.deepEqual(stop.stuck, ['fan'], 'Stop all names it too');
+  answer();
+  await new Promise((done) => setTimeout(done, 20));
+  assert.ok(r.drivers.landed.includes('on fan'), 'the late switch-on landed');
+  await r.agent.tick();
+  assert.equal(r.drivers.states.get('fan'), false);
+  assert.deepEqual(r.agent.state.active, []);
+  r.drivers.hangs.clear();
+  assert.equal((await r.switchTo('fan', true)).ok, true, 'a command after Stop all works');
+  assert.equal(r.drivers.states.get('fan'), true);
+});
+
+test('the hub hears at once when one of two stuck outputs is off again', async (t) => {
+  const r = await rig(t, config([output('fan'), output('loop')]));
+  await r.switchTo('fan', true);
+  await r.switchTo('loop', true);
+  r.drivers.fails.add('off fan').add('off loop');
+  await r.switchTo('fan', false);
+  await r.switchTo('loop', false);
+  await r.agent.tick();
+  const sent: (string[] | undefined)[] = [];
+  const publish = r.agent['publishStatus'].bind(r.agent);
+  r.agent['publishStatus'] = () => {
+    sent.push(r.agent['actuators'].stuck().map((a) => a.id));
+    publish();
+  };
+  // By way of the watchdog alone: no event of its own is recorded for a switch-off whose event sink fails.
+  Object.assign(r.agent['actuators'], { emit: () => {} });
+  r.drivers.fails.delete('off fan');
+  await r.agent.tick();
+  assert.deepEqual(sent.at(-1), ['loop']);
+});
+
+test('a pump that fails to switch on after Stop all dropped its run is no fault', async (t) => {
+  const r = await rig(t, config([output('pump', 'pump_grow')]));
+  let answer = () => {};
+  r.drivers.late = new Promise<void>((done) => (answer = done));
+  r.drivers.hangs.add('late pump');
+  r.drivers.fails.add('on pump');
+  await r.agent.execute({ id: 'p', kind: 'run', actuatorId: 'pump', durationMs: 100, source: 'manual' });
+  await new Promise((done) => setTimeout(done, 20));
+  const stop = r.agent.execute({ id: 's', kind: 'stop_all', source: 'manual' });
+  answer();
+  await stop;
+  assert.deepEqual(
+    r.faults().filter((f) => f.includes('did not switch on')),
+    [],
+  );
+});
+
+test('a switch-off that hangs once does not leave a pump on: the watchdog sends it again', async (t) => {
+  const r = await rig(t, config([{ ...output('pump', 'pump_grow'), maxRunMs: 500 }]));
+  r.drivers.hangs.add('once off pump');
+  await r.agent.execute({ id: 'p', kind: 'run', actuatorId: 'pump', durationMs: 50, source: 'manual' });
+  await new Promise((done) => setTimeout(done, 2_200)); // the end of the run, and its time limit
+  assert.equal(r.drivers.states.get('pump'), true);
+  await r.agent.tick();
+  assert.equal(r.drivers.states.get('pump'), false);
+  assert.deepEqual(r.agent.state.active, []);
+});
+
+for (const how of ['Stop all', 'stop()'])
+  test(`${how} sends its own switch-off on top of one that hangs`, async (t) => {
+    const r = await rig(t, config([output('fan')]));
+    await r.switchTo('fan', true);
+    r.drivers.hangs.add('once off fan');
+    void r.switchTo('fan', false);
+    await new Promise((done) => setTimeout(done, 20));
+    if (how === 'stop()') await r.agent.stop();
+    else {
+      const ack = await r.agent.execute({ id: 's', kind: 'stop_all', source: 'manual' });
+      assert.equal(ack.ok, true);
+    }
+    assert.equal(r.drivers.states.get('fan'), false);
+  });
+
+test('while a switch-off has not answered the output is not switched on: the old one could still land', async (t) => {
+  const r = await rig(t, config([output('fan')]));
+  await r.switchTo('fan', true);
+  r.drivers.hangs.add('once off fan');
+  await r.switchTo('fan', false);
+  await r.agent.tick();
+  assert.equal(r.drivers.states.get('fan'), false);
+  const before = r.drivers.calls.filter((c) => c === 'on fan').length;
+  assert.equal((await r.switchTo('fan', true)).ok, false);
+  assert.equal(r.drivers.calls.filter((c) => c === 'on fan').length, before);
+});
+
+test('a second switch-off that works is the last word: the first one timing out later marks nothing stuck', async (t) => {
+  const r = await rig(t, config([output('fan'), output('pump', 'pump_grow')]));
+  await r.switchTo('fan', true);
+  r.drivers.hangs.add('once off fan');
+  void r.switchTo('fan', false);
+  await new Promise((done) => setTimeout(done, 20));
+  assert.equal((await r.agent.execute({ id: 's', kind: 'stop_all', source: 'manual' })).ok, true);
+  await new Promise((done) => setTimeout(done, 2_200)); // past the time limit of the first
+  await r.agent.tick();
+  assert.deepEqual([r.agent.state.active, r.agent['actuators'].stuck()], [[], []]);
+  assert.deepEqual(r.faults(), []);
+
+  // The same for a pump that the watchdog switched off: the other pumps may run.
+  r.drivers.hangs.add('once off pump');
+  await r.agent.execute({ id: 'p', kind: 'run', actuatorId: 'pump', durationMs: 20, source: 'manual' });
+  await new Promise((done) => setTimeout(done, 60));
+  r.clock.now += 60_000; // past its cap
+  await r.agent.tick();
+  assert.equal(r.drivers.states.get('pump'), false);
+  await new Promise((done) => setTimeout(done, 2_200));
+  await r.agent.tick();
+  assert.equal(r.agent['actuators'].stuckPump(), null);
+  assert.equal(r.faults().length, 1, 'only that it ran past its cap');
+});
+
+test('two switch-offs that both work are recorded as one', async (t) => {
+  const r = await rig(t, config([output('fan')]));
+  await r.switchTo('fan', true);
+  const offs = () => r.events().filter((e) => e.type === 'actuation' && e.actuation.state === 'off');
+  const before = offs().length;
+  r.drivers.slowOff = 50;
+  await Promise.all([r.switchTo('fan', false), r.agent.execute({ id: 's', kind: 'stop_all', source: 'manual' })]);
+  await new Promise((done) => setTimeout(done, 80));
+  assert.equal(offs().length - before, 1);
+});
+
+test('an output whose first switch-off hangs while settings load does not hold up the others, and may be on', async (t) => {
+  const r = await rig(t, config([]));
+  r.drivers.hangs.add('off fan');
+  const next = config([output('fan'), output('light', 'light')], [window('light', '10:00', '11:00')], { issuedAt: 2 });
+  assert.notEqual(await within(r.apply(next), 6_000), 'nothing');
+  assert.equal(r.drivers.states.get('light'), true);
+  assert.deepEqual(
+    r.agent['actuators'].stuck().map((a) => a.id),
+    ['fan'],
+  );
+});

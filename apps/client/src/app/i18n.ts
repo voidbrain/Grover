@@ -697,6 +697,8 @@ export const messages = {
       '{actuator} doveva accendersi alle {due}, ma l’agente non ha risposto: nuovo tentativo ogni minuto.',
     'hub.alert.timerLateOff':
       '{actuator} doveva spegnersi alle {due}, ma l’agente non ha risposto: nuovo tentativo ogni minuto.',
+    'hub.alert.stuckOn':
+      '{actuator}: spegnimento non riuscito, può essere ancora in funzione. L’agente riprova ogni secondo; controllare sul posto.',
     'hub.alert.feedRefused': '{pot} ha bisogno di un’alimentazione, ma è stata rifiutata: {reason}.',
     'hub.alert.feedAgentRefused': '{pot} ha bisogno di un’alimentazione, ma l’agente l’ha rifiutata: {reason}.',
     'hub.alert.feedStopped':
@@ -1411,6 +1413,8 @@ export const messages = {
       '{actuator} should have switched on at {due}, but the agent did not answer: retrying every minute.',
     'hub.alert.timerLateOff':
       '{actuator} should have switched off at {due}, but the agent did not answer: retrying every minute.',
+    'hub.alert.stuckOn':
+      '{actuator} failed to switch off and may still be on. The agent tries again every second; check it in the tent.',
     'hub.alert.feedRefused': '{pot} needs a feed but it was refused: {reason}.',
     'hub.alert.feedAgentRefused': '{pot} needs a feed but the agent refused it: {reason}.',
     'hub.alert.feedStopped': '{pot}: feed stopped, {reason}. Everything was switched off; check the mixing tank.',
