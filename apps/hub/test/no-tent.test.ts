@@ -654,6 +654,109 @@ test('"no tent" while an output is still switching on: confirmed only once that 
   assert.equal(drivers.states.get(pump), false);
 });
 
+/** Outputs whose switch-off fails while `broken` is set; `states` lives on over a restart of the agent, as a relay. */
+class BrokenOff extends MockDrivers {
+  broken = false;
+  override async actuator(a: Actuator): Promise<ActuatorDriver> {
+    const d = await super.actuator(a);
+    const set = d.set.bind(d);
+    d.set = async (on) => {
+      if (this.broken && !on) throw new Error('the relay does not answer');
+      return set(on);
+    };
+    return d;
+  }
+}
+/** Moves grow-1 to pi-2 and gives pi-1 another tent in one step, so pi-1 gets settings and no "no tent" between. */
+function swapTents(): void {
+  const grow = hub.store.getRoom('grow-1');
+  hub.store.putRoom({ ...grow, agentId: 'pi-2' });
+  hub.store.putRoom({ ...grow, id: 'other', name: 'Other', agentId: 'pi-1' });
+  hub.agents.publishAllConfigs();
+}
+
+test('an output that will not switch off is remembered over a restart of the agent, and never confirmed as off', async () => {
+  const drivers = new BrokenOff();
+  const { agent, token, saved } = await running('pi-1', { drivers });
+  drivers.broken = true;
+  await giveTentTo('pi-2');
+  await until(() => agent.state.config === null, 'the agent told');
+  await agent.stop();
+  const back = await startAgent('pi-1', { token, drivers });
+  await until(() => hub.agents.isOnline('pi-1'), 'the agent back');
+  await new Promise((r) => setTimeout(r, 1500));
+  assert.equal(existsSync(saved), false, 'its settings are gone');
+  assert.ok(back.agent.state.active.includes('fan'), 'reported as on');
+  assert.equal(hub.store.releasedTents('pi-1').length, 1, 'not confirmed');
+  assert.equal(hub.agents.heldBy('grow-1'), 'pi-1');
+  drivers.broken = false;
+  await until(() => hub.store.releasedTents('pi-1').length === 0, 'confirmed once it went off');
+  assert.equal(drivers.states.get('fan'), false);
+});
+
+test('an agent refused for long that restarts still tries to switch off what would not go off', async () => {
+  const drivers = new BrokenOff();
+  const { agent, token } = await running('pi-1', { drivers });
+  drivers.broken = true;
+  await agent['forget'](null);
+  await agent.stop();
+  await hub.close();
+  const back = await startAgent('pi-1', { token, drivers, port: 9 });
+  assert.ok(back.agent.state.active.includes('fan'));
+  drivers.broken = false;
+  await until(() => drivers.states.get('fan') === false, 'off');
+  await until(() => back.agent.state.active.length === 0, 'reported as off');
+  hub = await newHub();
+});
+
+test('an agent given another tent confirms the old one only when what was still switching on is off', async () => {
+  let reached = () => {};
+  let switching = false;
+  class SlowOn extends MockDrivers {
+    override async actuator(a: Actuator): Promise<ActuatorDriver> {
+      const d = await super.actuator(a);
+      if (a.kind !== 'pump_water') return d;
+      const set = d.set.bind(d);
+      d.set = async (on) => {
+        await set(on);
+        if (!on) return;
+        switching = true;
+        await new Promise<void>((r) => (reached = r));
+      };
+      return d;
+    }
+  }
+  const drivers = new SlowOn();
+  await running('pi-1', { drivers });
+  const water = hub.store.listActuators('grow-1').find((a) => a.kind === 'pump_water')!.id;
+  void api('POST', `/api/actuators/${water}/run`, { durationMs: 5000 });
+  await until(() => switching, 'the pump switching on');
+  swapTents();
+  await until(() => drivers.states.get('fan') === false, 'the other outputs off');
+  await new Promise((r) => setTimeout(r, 500));
+  assert.equal(drivers.states.get(water), true);
+  assert.equal(hub.store.releasedTents('pi-1').length, 1, 'not confirmed while the pump is on');
+  assert.equal(hub.agents.heldBy('grow-1'), 'pi-1');
+  reached();
+  await until(() => hub.store.releasedTents('pi-1').length === 0, 'confirmed');
+  assert.equal(drivers.states.get(water), false);
+});
+
+test('an agent given another tent keeps trying an output of the old one that will not switch off', async () => {
+  const drivers = new BrokenOff();
+  const { agent } = await running('pi-1', { drivers });
+  drivers.broken = true;
+  swapTents();
+  await until(() => agent.state.config?.roomId === 'other', 'the other settings');
+  await new Promise((r) => setTimeout(r, 1500));
+  assert.ok(agent.state.active.includes('fan'), 'reported as on');
+  assert.equal(hub.store.releasedTents('pi-1').length, 1, 'not confirmed');
+  assert.equal(hub.agents.heldBy('grow-1'), 'pi-1');
+  drivers.broken = false;
+  await until(() => hub.store.releasedTents('pi-1').length === 0, 'confirmed once it went off');
+  assert.equal(drivers.states.get('fan'), false);
+});
+
 /** A handover under way when the hub restarts: pi-2 has the tent, pi-1 lost it and is back, still running. */
 async function restartedHandover(): Promise<Awaited<ReturnType<typeof rawAgent>>> {
   const before = await rawAgent('pi-1');
