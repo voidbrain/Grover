@@ -22,15 +22,26 @@ function rig(dbPath = ':memory:', seed = true) {
   if (seed) seedDemo(store, 'pi-1');
   const clock = { now: Date.parse('2026-12-07T10:00:00Z') };
   const sent: { actuatorId: string; on: boolean; source: string }[] = [];
-  const agent = { online: true };
+  const agent = { online: true, stuck: [] as string[] };
   const agents = {
     publishConfig: () => {},
     buildConfig: () => null,
     isOnline: () => agent.online,
+    heldBy: () => null,
+    mayStillDrive: () => [],
     command: async (_id: string, body: { actuatorId: string; on: boolean; source: string }) => {
       if (!agent.online) throw new AgentOffline('agent pi-1 is offline');
       sent.push({ actuatorId: body.actuatorId, on: body.on, source: body.source });
-      return { id: 'c', ok: true, error: null, value: null, at: clock.now, calibratedAt: null };
+      const failed = !body.on && agent.stuck.includes(body.actuatorId);
+      return {
+        id: 'c',
+        ok: !failed,
+        error: failed ? `${body.actuatorId} failed to switch off` : null,
+        value: null,
+        at: clock.now,
+        calibratedAt: null,
+        stuck: failed ? [body.actuatorId] : [],
+      };
     },
   };
   const bus = new Bus();
@@ -164,6 +175,38 @@ test('an agent offline at revert time is retried every minute, with an alert unt
     'cleared once it landed',
   );
   assert.deepEqual(r.store.openTimers(), []);
+});
+
+// B-047: a revert whose switch-off failed on the agent closed the timer.
+test('a revert that leaves the output on keeps the timer open and is retried until it is off', async () => {
+  const r = rig();
+  const fanDay = r.store.listSchedules().find((s) => s.id === 'fan-day')!;
+  r.store.putSchedule({ ...fanDay, enabled: false });
+  await r.commands.switch('fan', true, 'mcp', 60);
+  r.advance(60);
+  r.agent.stuck = ['fan'];
+  await r.timers.check();
+  assert.equal(r.store.openTimers().length, 1, 'still open');
+  assert.equal(r.store.openTimers()[0]!.failures, 1);
+  r.agent.stuck = [];
+  r.advance(1);
+  await r.timers.check();
+  assert.deepEqual(r.sent.at(-1), { actuatorId: 'fan', on: false, source: 'timer' });
+  assert.equal(r.store.getTimer(1).outcome, 'reverted: off');
+});
+
+test('a timed switch-off that leaves the output on is answered as failed, and its timer still reverts it', async () => {
+  const r = rig();
+  r.unscheduledFanOn();
+  r.agent.stuck = ['fan'];
+  const res = await r.commands.switch('fan', false, 'mcp', 60);
+  assert.equal(res.ok, false);
+  assert.match(res.error ?? '', /fan failed to switch off/);
+  assert.equal(r.store.openTimers().length, 1, 'the agent keeps switching it off, so the timer must bring it back');
+  r.agent.stuck = [];
+  r.advance(60);
+  await r.timers.check();
+  assert.deepEqual(r.sent.at(-1), { actuatorId: 'fan', on: true, source: 'timer' });
 });
 
 test('a revert the mode refuses closes the timer with the reason', async () => {

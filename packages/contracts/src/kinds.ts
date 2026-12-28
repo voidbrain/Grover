@@ -288,6 +288,12 @@ export function applyCalibration(raw: number, c: CalibrationData, tempC: number 
  */
 export const HUB_TEXT_CODES = [
   'alert.agentOffline',
+  'alert.agentMayRun',
+  'alert.agentHolds',
+  'alert.agentRefused',
+  'alert.agentUnknown',
+  'alert.noAgents',
+  'alert.agentNoTent',
   'alert.tankLow',
   'alert.tankHeld',
   'alert.probeBelow',
@@ -296,6 +302,7 @@ export const HUB_TEXT_CODES = [
   'alert.probeAboveHeld',
   'alert.timerLateOn',
   'alert.timerLateOff',
+  'alert.stuckOn',
   'alert.feedRefused',
   'alert.feedAgentRefused',
   'alert.feedStopped',
@@ -318,6 +325,8 @@ export const HUB_TEXT_CODES = [
   'refuse.darkPeriod',
   'refuse.pumpOn',
   'refuse.roomSilent',
+  'refuse.handover',
+  'refuse.stopNotReached',
 ] as const;
 export type HubTextCode = (typeof HUB_TEXT_CODES)[number];
 export interface HubText {

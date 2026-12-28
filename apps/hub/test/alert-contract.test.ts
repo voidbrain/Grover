@@ -20,12 +20,17 @@ import { Store } from '../src/store.ts';
 
 const FIELDS = ['key', 'level', 'message', 'potId', 'roomId', 'since'];
 const KEY =
-  /^(probe:[a-z0-9][a-z0-9_-]*:(below|above)|feed:[a-z0-9][a-z0-9_-]*|agent:[a-z0-9][a-z0-9_-]*|timer:[a-z0-9][a-z0-9_-]*)$/;
+  /^(probe:[a-z0-9][a-z0-9_-]*:(below|above)|feed:[a-z0-9][a-z0-9_-]*|agent:[a-z0-9][a-z0-9_-]*|timer:[a-z0-9][a-z0-9_-]*|stuck:[a-z0-9][a-z0-9_-]*)$/;
 
 const ok = (): Promise<CommandAck> =>
   Promise.resolve({ id: 'x', ok: true, error: null, value: null, at: Date.now(), calibratedAt: null });
 
-function agentView(isOnline: boolean, feed: string | null = null, seen = Date.now() + 1): AgentView {
+function agentView(
+  isOnline: boolean,
+  feed: string | null = null,
+  seen = Date.now() + 1,
+  stuck: string[] = [],
+): AgentView {
   return {
     agentId: 'pi-1',
     roomId: 'grow-1',
@@ -38,7 +43,8 @@ function agentView(isOnline: boolean, feed: string | null = null, seen = Date.no
       version: 't',
       configHash: null,
       mode: 'normal',
-      active: [],
+      active: stuck,
+      stuck,
       feed,
       queued: 0,
       at: seen,
@@ -100,6 +106,41 @@ test('an agent offline: key agent:<id>, level bad, no pot; back online clears it
   assert.equal(a!.potId, null);
   assert.equal(a!.roomId, 'grow-1');
   agentEvent(true);
+  assert.deepEqual(alerts.list(), []);
+});
+
+test('an output that failed to switch off: key stuck:<actuator>, level bad, named, until the agent says it is off', () => {
+  const { store, alerts, bus } = rig();
+  const status = (isOnline: boolean, stuck: string[]) =>
+    bus.emit({ type: 'agent', agent: agentView(isOnline, null, Date.now(), stuck) });
+  status(true, ['fan']);
+  const [a, ...rest] = alerts.list();
+  assert.equal(rest.length, 0);
+  assertShape(a!);
+  assert.match(a!.key, KEY);
+  assert.equal(a!.key, 'stuck:fan');
+  assert.equal(a!.level, 'bad');
+  assert.equal(a!.roomId, 'grow-1');
+  assert.equal(a!.potId, null);
+  assert.ok(a!.message.startsWith(`${store.getActuator('fan').name} failed to switch off`), a!.message);
+  // An agent that went away says nothing about the output: the alert stays.
+  status(false, []);
+  assert.ok(alerts.list().some((x) => x.key === 'stuck:fan'));
+  status(true, ['fan', 'light']);
+  assert.deepEqual(
+    alerts
+      .list()
+      .map((x) => x.key)
+      .sort(),
+    ['stuck:fan', 'stuck:light'],
+  );
+  assert.equal(alerts.list().find((x) => x.key === 'stuck:fan')!.since, a!.since, 'the same episode');
+  status(true, ['light']);
+  assert.deepEqual(
+    alerts.list().map((x) => x.key),
+    ['stuck:light'],
+  );
+  status(true, []);
   assert.deepEqual(alerts.list(), []);
 });
 
@@ -218,4 +259,23 @@ test('grover_alerts over MCP answers the contract fixture NERV tests against (do
   } finally {
     await hub.close();
   }
+});
+
+test('an output that would not switch off is named after it was removed, and by an agent without a tent (B-047, B-048)', () => {
+  const { store, alerts, bus } = rig();
+  const status = (roomId: string | null, stuck: string[]) =>
+    bus.emit({ type: 'agent', agent: { ...agentView(true, null, Date.now(), stuck), roomId } });
+  const keys = () => alerts.list().filter((a) => a.key.startsWith('stuck:'));
+  store.deleteEntity('actuators', 'fan');
+  status('grow-1', ['fan']);
+  assert.match(keys()[0]!.message, /^fan failed to switch off/);
+  status('grow-1', []);
+  assert.deepEqual(keys(), []);
+
+  status('grow-1', ['light']);
+  store.putRoom({ ...store.getRoom('grow-1'), agentId: null });
+  status(null, ['light']);
+  assert.equal(keys()[0]!.roomId, 'grow-1');
+  status(null, []);
+  assert.deepEqual(keys(), []);
 });

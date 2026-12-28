@@ -12,7 +12,8 @@ export const TIMER_CHECK_MS = 60_000;
  * happens whether or not NERV is online, and one that fell due while the hub was down runs at the first check after
  * a restart. A revert follows what the actuator's schedule says at that moment (the grow calendar for a light); an
  * actuator with no schedule goes back to its state before the timer. An agent that does not answer is retried every
- * check, with an alert (`timer:<actuatorId>`) until the revert lands; any other refusal closes the timer with it.
+ * check, with an alert (`timer:<actuatorId>`) until the revert lands, and so is a revert that left the output on
+ * (alert `stuck:<actuatorId>`, from the agent's status); any other refusal closes the timer with it.
  */
 export class Timers {
   private readonly store: Store;
@@ -66,6 +67,12 @@ export class Timers {
     try {
       target = this.wanted(t);
       const res = await this.commands.switch(t.actuatorId, target, 'timer');
+      if (res.stuck) {
+        // The agent answered, but the output is still on: not reverted yet. The `stuck:` alert names it (B-047).
+        this.store.timerFailed(t.id);
+        this.alerts.clear(key);
+        return;
+      }
       this.commands.closeTimer(
         t.id,
         t.roomId,

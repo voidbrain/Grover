@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "B-053-T01",
+  "parent": "B-053",
+  "title": "Failing test first, then drop a timed run's end when something else took over",
+  "goal": "Failing test first, then drop a timed run's end when something else took over",
+  "status": "implemented",
+  "acceptance": [
+    "A failing test committed first: a hand switch after a stopped timed run holds; a timed run that is not interrupted still ends on time; no safety-layer limit is loosened; npm test and CI pass"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 226,
+      "note": "recorded"
+    },
+    {
+      "pr": 228,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "hardware"
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "B-052-T01",
+  "parent": "B-052",
+  "title": "Failing test first, then listen for a stop before the agent starts",
+  "goal": "Failing test first, then listen for a stop before the agent starts",
+  "status": "implemented",
+  "acceptance": [
+    "A failing test committed first shows an output left on after a SIGTERM and after an error during start; then both end with everything off; no safety-layer limit is loosened; npm test and CI pass"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 226,
+      "note": "recorded"
+    },
+    {
+      "pr": 228,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "hardware"
+  ]
+}

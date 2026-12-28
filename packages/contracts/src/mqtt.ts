@@ -63,6 +63,8 @@ export const AgentStatus = z.object({
   mode: OperatingMode.nullable(),
   /** Actuators currently on. */
   active: z.array(Id),
+  /** Actuators whose switch-off failed: they may still be on, and the agent keeps trying (B-047). An older agent sends none. */
+  stuck: z.array(Id).optional(),
   /** The feed the agent is running, if any: lets the hub close a feed it lost track of. */
   feed: z.string().nullable().default(null),
   /** Events still in the agent's outbox: until it is 0, a feed report may be on its way. */
@@ -117,6 +119,12 @@ export const AgentConfig = z
      * timer still here (the hub is away), the actuator catches up to its schedules. The hub sends the revert.
      */
     timers: z.array(z.object({ actuatorId: Id, on: z.boolean(), until: z.number().int() })).default([]),
+    /**
+     * The agent has no tent (B-043): it switches everything off, forgets this and any saved config, and confirms with
+     * this config's hash in its status. Only `noTentConfig` sets it. No protocol bump: an agent from before it drops
+     * the field and runs a config that is off and empty, which is as safe.
+     */
+    noTent: z.literal(true).optional(),
     /** IANA zone for schedule times. */
     timezone: z.string(),
     issuedAt: z.number().int(),
@@ -139,6 +147,37 @@ export const AgentConfig = z
     }
   });
 export type AgentConfig = z.infer<typeof AgentConfig>;
+
+/**
+ * The CONNACK code of the hub's clear refusal: this agent was deleted, or its key replaced (B-043). Refused for 10
+ * minutes, an agent switches everything off, so the code ("identifier rejected") is one that nothing else gives our
+ * agents: a hub from before it answers 4 to everyone, other brokers answer 4 or 5 to a bad login, and 4 from this hub
+ * only says "I do not know you", as a hub that lost its list does.
+ */
+export const REFUSED_CODE = 2;
+
+/** What the hub sends an agent that has no tent (B-043). `roomId` is a filler an older agent's schema asks for. */
+export function noTentConfig(agentId: string): AgentConfig {
+  return AgentConfig.parse({
+    protocol: PROTOCOL_VERSION,
+    agentId,
+    roomId: 'none',
+    mode: 'off',
+    probes: [],
+    actuators: [],
+    schedules: [],
+    noTent: true,
+    timezone: 'UTC',
+    issuedAt: Date.now(),
+  });
+}
+
+/** Whether a status says the agent has no tent and everything is off, in the words of a current or an older agent. */
+export function confirmsNoTent(agentId: string, status: Pick<AgentStatus, 'configHash' | 'active'>): boolean {
+  const config = noTentConfig(agentId);
+  const { noTent: _unknownToOlder, ...older } = config;
+  return status.active.length === 0 && [configHash(config), configHash(older)].includes(status.configHash ?? '');
+}
 
 /**
  * The agent's own cached `config.json` at start (B-006): a config of the previous protocol is still run, with the
@@ -179,6 +218,8 @@ export const CommandAck = z.object({
   at: z.number().int(),
   /** For a read: `calibratedAt` of the calibration applied (null: none, or a raw read). */
   calibratedAt: z.number().int().nullable().default(null),
+  /** For a switch-off or Stop all that failed: the actuators it left on; the agent keeps trying (B-047). */
+  stuck: z.array(Id).optional(),
 });
 export type CommandAck = z.infer<typeof CommandAck>;
 
