@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `912508d`. Closing sweep #219: PRs #191–#218 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 53.75 h agent + 11.25 h owner across 58 open steps of 18 features and 16 other records. Generated from the task files.
+**Remaining effort:** 52.75 h agent + 11.25 h owner across 58 open steps of 18 features and 16 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1148,9 +1148,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-054-T01 — Failing test first, then let the alert end once its output and agent are both gone (Planned).
+💻 **→** Next: B-054-T01 — Failing test first, then let the alert end once its output and agent are both gone (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1162,8 +1162,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-054-t01"></a>B-054-T01 — Failing test first, then let the alert end once its output and agent are both gone | — | 0 h | 1 h | Planned | hardware | [PR #229](https://github.com/voidbrain/Grover/pull/229) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+| 🟢 Small | <a id="b-054-t01"></a>B-054-T01 — Failing test first, then let the alert end once its output and agent are both gone | — | 0 h | 0 h | Implemented; verification pending | hardware | [PR #229](https://github.com/voidbrain/Grover/pull/229) recorded; [PR #234](https://github.com/voidbrain/Grover/pull/234) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -1172,7 +1172,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-054-T01: [PR #229](https://github.com/voidbrain/Grover/pull/229) recorded. — |
+| PR / evidence | Steps: B-054-T01: [PR #229](https://github.com/voidbrain/Grover/pull/229) recorded; [PR #234](https://github.com/voidbrain/Grover/pull/234) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |
