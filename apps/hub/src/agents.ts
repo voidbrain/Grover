@@ -48,6 +48,11 @@ const NO_RECORD_MS = 10 * 60_000;
 const REFUSAL_OVER_MS = 2 * 60_000;
 /** Unknown agents watched at once, so made-up names cannot fill the alerts. */
 const MAX_REFUSED = 10;
+/** Dropped events of one agent about one subject are logged as faults at most `MAX_DROP_FAULTS` times in this long (B-044). */
+const DROP_FAULT_MS = 60 * 60_000;
+const MAX_DROP_FAULTS = 3;
+/** Subjects of one agent whose dropped events are logged within `DROP_FAULT_MS`. */
+const MAX_DROP_SUBJECTS = 20;
 
 /**
  * The hub side of the MQTT protocol: an embedded broker, agent authentication and
@@ -513,6 +518,30 @@ export class AgentLink {
     return ack;
   }
 
+  /** Per agent, when a dropped event was last logged as a fault, by subject (B-044). */
+  private readonly droppedLogged = new Map<string, Map<string, { since: number; count: number }>>();
+
+  /**
+   * Whether a dropped event is logged as a fault: at most `MAX_DROP_FAULTS` per agent and subject per `DROP_FAULT_MS`,
+   * and for at most `MAX_DROP_SUBJECTS` subjects of one agent in that time, so a misbehaving agent cannot fill the
+   * fault list. The first ones are kept, with their reasons.
+   */
+  private mayLogDrop(agentId: string, subject: string): boolean {
+    const now = Date.now();
+    const seen = this.droppedLogged.get(agentId) ?? new Map<string, { since: number; count: number }>();
+    this.droppedLogged.set(agentId, seen);
+    for (const [s, e] of seen) if (now - e.since >= DROP_FAULT_MS) seen.delete(s);
+    const entry = seen.get(subject);
+    if (entry) {
+      if (entry.count >= MAX_DROP_FAULTS) return false;
+      entry.count += 1;
+      return true;
+    }
+    if (seen.size >= MAX_DROP_SUBJECTS) return false;
+    seen.set(subject, { since: now, count: 1 });
+    return true;
+  }
+
   private handle(agentId: string, topic: string, payload: string): void {
     const t = parseTopic(topic);
     if (!t) return;
@@ -583,7 +612,7 @@ export class AgentLink {
           endedAt === null
             ? `${ev.type} event dropped: not in a room of this agent`
             : `late ${ev.type} event dropped: not in a room of this agent since ${new Date(endedAt).toISOString()}`;
-        if (this.store.addFault(agentId, about.at, about.subject, message))
+        if (this.mayLogDrop(agentId, about.subject) && this.store.addFault(agentId, about.at, about.subject, message))
           this.bus.emit({ type: 'fault', agentId, subject: about.subject, message, at: about.at });
         return;
       }
