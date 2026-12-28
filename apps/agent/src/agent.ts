@@ -92,6 +92,8 @@ export class Agent {
   private applying: Promise<void> = Promise.resolve();
   /** The probes being closed and opened. Only a reading waits for it: nothing that switches an output does (B-056). */
   private probing: Promise<void> = Promise.resolve();
+  /** Counts the changes of probes, so that one a newer change replaced is dropped. */
+  private probeChange = 0;
   /** Ticks run one at a time (F-032): a tick on an old config must not resume after a newer one ran. */
   private ticks: Promise<void> = Promise.resolve();
   private ticking = 0;
@@ -353,29 +355,46 @@ export class Agent {
     return withTimeout(driver, OPEN_TIMEOUT_MS, 'did not answer while it was opened');
   }
 
-  /** Closes the probes in use and opens these, after any change of probes still under way. Every wait has a limit. */
+  /**
+   * Closes the probes in use and opens these, after any change of probes still under way. Every wait has a limit, and a
+   * change that a newer one replaced opens nothing.
+   */
   private useProbes(probes: Probe[]): void {
-    this.probing = this.probing.then(async () => {
-      const old = [...this.probes.values()];
-      this.probes.clear();
-      await Promise.all(
-        old.map(async ({ probe, driver }) => {
-          const closed = driver.close?.().catch(() => {});
-          if (closed)
-            await withTimeout(closed, CLOSE_TIMEOUT_MS, 'did not answer while its port was closed').catch(
-              (err: Error) => this.fault(`probe ${probe.id}`, err.message),
-            );
-        }),
-      );
-      for (const probe of probes) {
-        if (this.stopping) return;
-        try {
-          this.probes.set(probe.id, { probe, driver: await this.open(this.drivers.probe(probe)) });
-        } catch (err) {
-          this.fault(`probe ${probe.id}`, (err as Error).message);
+    const change = ++this.probeChange;
+    this.probing = this.probing
+      .then(async () => {
+        const old = [...this.probes.values()];
+        this.probes.clear();
+        await Promise.all(
+          old.map(({ probe, driver }) =>
+            this.tryProbe(probe, async () => {
+              const closed = driver.close?.();
+              if (closed) await withTimeout(closed, CLOSE_TIMEOUT_MS, 'did not answer while its port was closed');
+            }),
+          ),
+        );
+        for (const probe of probes) {
+          if (this.stopping || change !== this.probeChange) return;
+          await this.tryProbe(probe, async () => {
+            this.probes.set(probe.id, { probe, driver: await this.open(this.drivers.probe(probe)) });
+          });
         }
+      })
+      // Whatever went wrong, the next change starts clean.
+      .catch((err) => console.error('probes:', err));
+  }
+
+  /** A probe that fails is a fault that names it, and stops no other: not even when the fault cannot be saved. */
+  private async tryProbe(probe: Probe, step: () => Promise<void>): Promise<void> {
+    try {
+      await step();
+    } catch (err) {
+      try {
+        this.fault(`probe ${probe.id}`, (err as Error).message);
+      } catch (unsaved) {
+        console.error(`probe ${probe.id}: the fault was not saved: ${(unsaved as Error).message}`);
       }
-    });
+    }
   }
 
   private async doApply(config: AgentConfig, persist: boolean): Promise<void> {
@@ -587,7 +606,11 @@ export class Agent {
     probeId: string,
     raw = false,
   ): Promise<{ value: number; at: number; calibratedAt: number | null }> {
-    await this.probing;
+    // Also for a change that comes while this waits.
+    for (let change = -1; change !== this.probeChange;) {
+      change = this.probeChange;
+      await this.probing;
+    }
     const entry = this.probes.get(probeId);
     if (!entry) throw new Error(`unknown or disabled probe ${probeId}`);
     try {
