@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "F-020-T10",
+  "parent": "F-020",
+  "title": "Move the client from bricks 0.33.0 to 0.41.0",
+  "goal": "The client installs the release that carries ui-roles.json and the number and null fields, so F-103-T02 and F-020-T03 can start",
+  "status": "implemented",
+  "acceptance": [
+    "apps/client/package.json and package-lock.json pin @voidbrain/bricks 0.41.0 and no other package changes version; the Grover theme sets every semantic token of that release (theme.spec.ts); only what the release forces is changed",
+    "Client specs, build, check:fast and CI pass; the client's pages before and after are compared at 1280 and 390 px, light and dark",
+    "2026-12-28, implemented: the lock changes bricks only. Forced by the release: six new theme tokens (five chart tones with Bricks' own values, at least 4.9:1 on every Grover surface, and the display font), and plant-page.spec.ts follows the chart class names Bricks renamed in 0.37.0. Seven pages at 1280 and 390 px, light and dark, are the same pixel for pixel; so are an alert and the pairing form. One change by eye: the legend squares of Given per day lose their rounded outline"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "apps/client/package.json",
+    "package-lock.json",
+    "apps/client/src/grover-theme.css",
+    "docs/work/records/F-020.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement. 2026-12-28: built; CI and the merge remain.",
+    "reviewed": "2026-12-28",
+    "agentHours": 0.25,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 235,
+      "note": "implemented"
+    }
+  ],
+  "areas": [
+    "bricks-adoption"
+  ]
+}

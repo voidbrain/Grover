@@ -10,7 +10,8 @@
     "The global rules for these in styles.scss are removed; no local override of a bricks component",
     "Client specs pass; disabled states, focus and aria-invalid still shown",
     "2026-12-13: bricks:F-003-T01 and bricks:F-008-T03 met (externalMet): both closed and published in @voidbrain/bricks (0.32.0 current); the client moves to that release in F-020-T09 first (2026-12-13 gap review proposal 6, coordinator:F-039-T03, accepted by the owner in chat (\"accept all\"))",
-    "2026-12-15 (queue GR, branch queue/gr-1215-2): skipped, not started. Needs bricks:F-077-T01 (bx-input and bx-select hold numbers and null, bx-input takes inputMode), implemented on Bricks branch queue/bn-1215, PR bricks#419 open, not in a published @voidbrain/bricks release (0.34.0 current: value is still model<string>). Added to dependsOn; record it in externalMet once a release carries it, then move the client to that release first."
+    "2026-12-15 (queue GR, branch queue/gr-1215-2): skipped, not started. Needs bricks:F-077-T01 (bx-input and bx-select hold numbers and null, bx-input takes inputMode), implemented on Bricks branch queue/bn-1215, PR bricks#419 open, not in a published @voidbrain/bricks release (0.34.0 current: value is still model<string>). Added to dependsOn; record it in externalMet once a release carries it, then move the client to that release first.",
+    "2026-12-28: bricks:F-077-T01 met (externalMet): published in @voidbrain/bricks 0.36.0; the client is on 0.41.0 with F-020-T10. Nothing in Bricks holds this step any more"
   ],
   "dependsOn": [
     "F-020-T02",
@@ -21,7 +22,8 @@
   ],
   "externalMet": [
     "bricks:F-003-T01",
-    "bricks:F-008-T03"
+    "bricks:F-008-T03",
+    "bricks:F-077-T01"
   ],
   "resources": [
     "apps/client/src/**",
@@ -72,6 +74,10 @@
     {
       "pr": 183,
       "note": "skipped, waits on bricks:F-077-T01"
+    },
+    {
+      "pr": 235,
+      "note": "bricks:F-077-T01 met"
     }
   ]
 }

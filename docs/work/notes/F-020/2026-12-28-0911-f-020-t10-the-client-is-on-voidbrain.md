@@ -1,0 +1,1 @@
+F-020-T10: the client is on @voidbrain/bricks 0.41.0 (from 0.33.0). No breaking entry of 0.34.0 to 0.41.0 touches what it uses. F-020-T03 (number and null fields, since 0.36.0) and F-103-T02 (ui-roles.json, since 0.41.0) can start.

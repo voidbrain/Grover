@@ -48,6 +48,11 @@ This guide governs the application UI and repository writing; [Backlog rules](BA
 | `--bx-series-orange` | `#9a4708` | `#f59e0b` | Chart series: Bloom |
 | `--bx-series-blue` | `#1d4ed8` | `#60a5fa` | Chart series: Micro |
 | `--bx-series-violet` | `#6d28d9` | `#a78bfa` | Bricks' `violet` chart tone (bricks 0.13.0); not used by the client yet |
+| `--bx-series-neutral` | `#52525b` | `#a1a1aa` | Bricks' `neutral` chart tone (F-020-T10); not used by the client yet |
+| `--bx-series-teal` | `#0b6478` | `#5eead4` | Bricks' `teal` chart tone (F-020-T10); not used by the client yet |
+| `--bx-series-pink` | `#b5179e` | `#f472b6` | Bricks' `pink` chart tone (F-020-T10); not used by the client yet |
+| `--bx-series-yellow` | `#5a4300` | `#fde047` | Bricks' `yellow` chart tone (F-020-T10); not used by the client yet |
+| `--bx-series-lime` | `#567500` | `#a3e635` | Bricks' `lime` chart tone (F-020-T10); not used by the client yet |
 
 - Use tokens (`var(--…)`), never a new literal colour. A new colour is a new token, added here in the same change. Tints are `color-mix()` of a token with `transparent` or `--bx-surface-raised`.
 - Change fill and foreground as a pair, and check contrast (WCAG AA: 4.5:1 for text, 3:1 for large text and UI parts).
@@ -57,7 +62,7 @@ This guide governs the application UI and repository writing; [Backlog rules](BA
 
 ### Type
 
-System UI stack (`--bx-font`: Inter if installed, then bricks' `--bx-font-sans`); no web fonts are loaded. Base 16 px (`--bx-font-size-lg`), line height 1.45: Grover keeps these over the bricks foundations' 14 px and 1.5, for reading on a phone in the tent. Probe values 1.75 rem semibold with tabular numbers; room titles 1.375 rem; section labels 0.8125 rem uppercase with 0.06 em tracking in `--bx-text-muted`.
+System UI stack (`--bx-font`: Inter if installed, then bricks' `--bx-font-sans`); no web fonts are loaded; titles use the same (`--bx-font-display`). Base 16 px (`--bx-font-size-lg`), line height 1.45: Grover keeps these over the bricks foundations' 14 px and 1.5, for reading on a phone in the tent. Probe values 1.75 rem semibold with tabular numbers; room titles 1.375 rem; section labels 0.8125 rem uppercase with 0.06 em tracking in `--bx-text-muted`.
 
 ### Spacing and layout
 
@@ -131,7 +136,7 @@ The client is moving to 🧱 bricks (`@voidbrain/bricks`, [F-020](BACKLOG.md#f-0
 | `.empty` | none | bricks F-003-T05 (empty state) |
 | `.segmented` (mode, chart range) | none | Not planned in bricks: contributed in F-020-T07 |
 | Probe and tank tiles (value, unit, label, tone) | none | Not planned in bricks: contributed in F-020-T07 |
-| Plant readings charts, probe page chart, feeds per day | `BxLineChart` `bx-line-chart`, `BxStackedBarChart` `bx-stacked-bar-chart` (0.33.0) | Adopted (F-029, F-030). `--bx-chart-*` defaults read the Grover theme's tokens; nothing overridden |
+| Plant readings charts, probe page chart, feeds per day | `BxLineChart` `bx-line-chart`, `BxStackedBarChart` `bx-stacked-bar-chart` (0.41.0) | Adopted (F-029, F-030). `--bx-chart-*` defaults read the Grover theme's tokens; nothing overridden |
 | Pump control, rig map, nutrient bars and `.swatch`, schedule-days fieldset, `.form-grid` | none | Grover-only: hardware- and grow-specific, or one layout |
 | genUI surfaces (`BxSurface` and the four cards) | — | Not used: the client has no model output to render |
 
