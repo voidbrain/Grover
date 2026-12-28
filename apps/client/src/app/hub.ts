@@ -304,7 +304,8 @@ export class Hub {
         ),
       ),
     );
-    if (result?.ok) await this.refreshTimers();
+    // Also when it failed: the hub ends the timer that was open before it asks the agent.
+    await this.refreshTimers();
     return result;
   }
   /**
