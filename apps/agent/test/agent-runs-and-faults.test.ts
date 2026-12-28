@@ -134,6 +134,118 @@ test('a scheduled probe read that fails is reported as a fault of the probe, and
   assert.equal(readings(dir), 0, 'no reading queued');
 });
 
+// B-051: a pump run is answered "queued", so a pump that then does not switch on must be logged as a fault.
+const pumpOf = (id: string): Actuator => ({ ...switchOf(id, 'pump_grow'), maxRunMs: 5000, mlPerSecond: 1 });
+const runOf = (actuatorId: string) => ({
+  id: `run-${actuatorId}`,
+  kind: 'run' as const,
+  actuatorId,
+  durationMs: 50,
+  source: 'manual' as const,
+});
+const settle = (ms: number) => new Promise((r) => setTimeout(r, ms));
+async function faultsWithin(dir: string, ms: number): Promise<{ subject: string; message: string }[]> {
+  const end = Date.now() + ms;
+  while (!faults(dir).length && Date.now() < end) await settle(10);
+  return faults(dir);
+}
+
+test('a pump run by hand that does not switch on is logged as a fault naming the pump', async () => {
+  const drivers = new MockDrivers();
+  drivers.actuator = async () => ({
+    set: async (on) => {
+      if (on) throw new Error('i2c error');
+    },
+  });
+  const { agent, dir } = await agentWith(
+    { mode: 'normal', probes: [], actuators: [pumpOf('grow-pump')], schedules: [] },
+    drivers,
+    Date.now,
+  );
+  assert.equal((await agent.execute(runOf('grow-pump'))).ok, true, 'queued');
+  const found = await faultsWithin(dir, 2000);
+  await agent.stop();
+  assert.equal(found.length, 1);
+  assert.match(`${found[0]!.subject} ${found[0]!.message}`, /grow-pump.*i2c error/);
+});
+
+test('a scheduled pump run that does not switch on is logged as a fault naming the pump', async () => {
+  const t = Date.parse('2026-06-01T10:00:00Z');
+  const drivers = new MockDrivers();
+  drivers.actuator = async () => ({
+    set: async (on) => {
+      if (on) throw new Error('i2c error');
+    },
+  });
+  const { agent, dir } = await agentWith(
+    {
+      mode: 'normal',
+      probes: [],
+      actuators: [pumpOf('grow-pump')],
+      schedules: [
+        {
+          id: 'e',
+          target: { type: 'actuator', actuatorId: 'grow-pump' },
+          rule: { kind: 'every', everyMinutes: 60, durationMs: 50 },
+          enabled: true,
+        },
+      ],
+    },
+    drivers,
+    () => t,
+  );
+  const found = await faultsWithin(dir, 2000);
+  await agent.stop();
+  assert.equal(found.length, 1);
+  assert.match(`${found[0]!.subject} ${found[0]!.message}`, /grow-pump.*i2c error/);
+});
+
+test('a queued pump run refused because the pump before it stuck on is logged as a fault naming the waiting pump', async () => {
+  const drivers = new MockDrivers();
+  let failOff = false;
+  drivers.actuator = async (a) => ({
+    set: async (on) => {
+      if (!on && failOff && a.id === 'grow-pump') throw new Error('i2c error');
+    },
+  });
+  const { agent, dir } = await agentWith(
+    { mode: 'normal', probes: [], actuators: [pumpOf('grow-pump'), pumpOf('micro-pump')], schedules: [] },
+    drivers,
+    Date.now,
+  );
+  failOff = true;
+  await agent.execute(runOf('grow-pump'));
+  await agent.execute(runOf('micro-pump'));
+  const found = await faultsWithin(dir, 2000);
+  failOff = false;
+  await agent.stop();
+  assert.ok(
+    found.some((f) => /micro-pump did not/.test(f.message)),
+    JSON.stringify(found),
+  );
+});
+
+test('pump runs dropped by Stop all, waiting or still switching on, log no fault', async () => {
+  const drivers = new MockDrivers();
+  drivers.actuator = async () => ({
+    set: async (on) => {
+      if (on) await settle(50);
+    },
+  });
+  const { agent, dir } = await agentWith(
+    { mode: 'normal', probes: [], actuators: [pumpOf('grow-pump'), pumpOf('micro-pump')], schedules: [] },
+    drivers,
+    Date.now,
+  );
+  await agent.execute(runOf('grow-pump'));
+  await agent.execute(runOf('micro-pump'));
+  await settle(10);
+  await agent.execute({ id: 's', kind: 'stop_all', source: 'manual' });
+  await settle(150);
+  await agent.stop();
+  assert.deepEqual(faults(dir), []);
+});
+
 test('a probe read whose driver fails is answered with the error, not a value', async () => {
   const drivers = new MockDrivers();
   drivers.probe = async () => ({ read: async () => Promise.reject(new Error('bus error')) });
