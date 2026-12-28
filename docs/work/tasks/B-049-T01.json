@@ -4,9 +4,10 @@
   "parent": "B-049",
   "title": "Failing test first, then let a switch-off win over a switch-on still under way",
   "goal": "Failing test first, then let a switch-off win over a switch-on still under way",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A failing test committed first: the last command wins, so the output is off after a switch-off that arrives while it is switching on; no safety-layer limit is loosened; npm test and CI pass"
+    "A failing test committed first: the last command wins, so the output is off after a switch-off that arrives while it is switching on; no safety-layer limit is loosened; npm test and CI pass",
+    "2026-12-28, implemented on branch coding/b-049-t01-92367308: the failing tests are the first commit (apps/agent/test/actuators.test.ts, \"a switch-off that arrives while the output is still switching on wins\" and the same for a pump); the fix carries out the commands for one output in order (Actuators.inTurn), while Stop all, the run timer and the watchdog never wait. No limit changed; the existing tests are unedited; npm test passed (321 tests, mock drivers). Nothing is left to check."
   ],
   "dependsOn": [],
   "resources": [
@@ -25,9 +26,11 @@
   "effort": {
     "size": "small",
     "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement. Implemented 2026-12-28: no hours remain.",
     "reviewed": "2026-12-28",
-    "agentHours": 1
+    "agentHours": 0,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
   },
   "category": "code",
   "prs": [

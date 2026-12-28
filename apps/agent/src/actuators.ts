@@ -15,6 +15,8 @@ interface Slot {
   unconfirmed: boolean;
   /** A run of this pump is queued or running: another is refused until it ends (B-005). */
   busy: 'waiting' | 'running' | null;
+  /** Settles once every command given to this output so far has been carried out (B-049). */
+  turn: Promise<unknown>;
   source: ActuationSource;
   commandId: string | null;
 }
@@ -27,6 +29,8 @@ interface Slot {
  * - pumps only run in bounded runs, never "on" indefinitely;
  * - a stop (Stop all, mode change, config change, shutdown) switches everything off AND drops every run still
  *   waiting, including one whose relay is still switching on: nothing starts after a stop;
+ * - commands for one output are carried out in order, so the last one wins: a switch-off that arrives while the
+ *   output is still switching on waits for that and then switches it off (a stop never waits);
  * - a relay that fails to switch off stays reported on until a retry succeeds; so does one whose switch-on failed
  *   and whose switch-off right after failed too (the failed write may have reached it).
  */
@@ -61,6 +65,7 @@ export class Actuators {
         stuck: false,
         unconfirmed: false,
         busy: null,
+        turn: Promise.resolve(),
         source: 'safety',
         commandId: null,
       });
@@ -115,15 +120,18 @@ export class Actuators {
             this.stuckPump()
           )
             return resolve(false);
-          slot.release = resolve;
           slot.busy = 'running';
-          this.turnOn(slot, source, commandId, epoch).then(
-            (on) => {
-              if (on) slot.timer = setTimeout(() => void this.turnOff(slot, source, commandId), ms);
-              else this.settle(slot, false);
-            },
-            () => this.settle(slot, false),
-          );
+          void this.inTurn(slot, () => {
+            // Only now: a switch-off that came before this run must not settle it.
+            slot.release = resolve;
+            return this.turnOn(slot, source, commandId, epoch).then(
+              (on) => {
+                if (on) slot.timer = setTimeout(() => void this.turnOff(slot, source, commandId), ms);
+                else this.settle(slot, false);
+              },
+              () => this.settle(slot, false),
+            );
+          });
         }),
     );
     const done = queued.finally(() => {
@@ -138,10 +146,18 @@ export class Actuators {
     const slot = this.require(id);
     if (on && !slot.actuator.enabled) throw new Error(`${id} is disabled`);
     if (on && isPump(slot.actuator.kind)) throw new Error(`${id} is a pump: use a bounded run`);
+    const epoch = this.epoch;
     if (on) {
-      if (!(await this.turnOn(slot, source, commandId, this.epoch)))
+      if (!(await this.inTurn(slot, () => this.turnOn(slot, source, commandId, epoch))))
         throw new Error(`${id}: stopped while switching on`);
-    } else await this.turnOff(slot, source, commandId);
+    } else await this.inTurn(slot, () => this.turnOff(slot, source, commandId));
+  }
+
+  /** Runs a command for one output after the ones it was given before, whether those worked or failed. */
+  private inTurn<T>(slot: Slot, command: () => Promise<T>): Promise<T> {
+    const result = slot.turn.then(command);
+    slot.turn = result.catch(() => {});
+    return result;
   }
 
   /**
@@ -191,6 +207,8 @@ export class Actuators {
 
   /** Switches on unless a stop happened meanwhile (then it makes sure the relay is off). True when on. */
   private async turnOn(slot: Slot, source: ActuationSource, commandId: string | null, epoch: number): Promise<boolean> {
+    // A stop came in while this waited its turn: never touch the relay.
+    if (epoch !== this.epoch) return false;
     // A stuck slot only may be on: switching it on is a real write (a schedule or a hand asks for it).
     if (slot.on && !slot.stuck) return true;
     try {
