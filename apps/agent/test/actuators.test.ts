@@ -179,6 +179,28 @@ test('a pump switched off while its relay is still switching on stops, and the n
   assert.deepEqual(acts.active(), []);
 });
 
+test('a refused switch-on of a running pump leaves its end in place (B-053)', async () => {
+  const { acts, pins, load } = rig();
+  await load([pump('a', 10_000)]);
+  const { done } = acts.run('a', 100, 'manual');
+  await new Promise((r) => setTimeout(r, 10));
+  await assert.rejects(acts.switch('a', true, 'manual'), /use a bounded run/);
+  await Promise.race([done, new Promise((r) => setTimeout(r, 1_000))]);
+  assert.equal(pins.get('a'), false);
+  await acts.allOff('manual');
+});
+
+test('a hand switch given while a timed run is still switching on is not ended by that run (B-053, B-049)', async () => {
+  const { acts, pins, load } = slowRig();
+  await load([light]);
+  const timed = acts.switchFor('light', 100, 'schedule');
+  await new Promise((r) => setTimeout(r, 10));
+  await acts.switch('light', true, 'manual');
+  await timed;
+  await new Promise((r) => setTimeout(r, 300));
+  assert.equal(pins.get('light'), true);
+});
+
 test('a pump without a cap does not run', async () => {
   const { acts, load } = rig();
   await load([pump('a', 0)]);
