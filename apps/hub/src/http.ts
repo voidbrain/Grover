@@ -302,6 +302,7 @@ export async function createHttp(hub: Hub): Promise<FastifyInstance> {
     });
     app.delete<{ Params: { id: string } }>(`/api/${entity}/:id`, async (req, reply: FastifyReply) => {
       if (!store.deleteEntity(entity, req.params.id)) throw new NotFound(`${entity} ${req.params.id}`);
+      alerts.findLeftOver();
       agents.publishAllConfigs();
       return reply.code(204).send();
     });
@@ -315,6 +316,7 @@ export async function createHttp(hub: Hub): Promise<FastifyInstance> {
   app.delete<{ Params: { id: string } }>('/api/agents/:id', async (req, reply: FastifyReply) => {
     await agents.letGo(req.params.id);
     if (!store.deleteAgent(req.params.id)) throw new NotFound(`agent ${req.params.id}`);
+    alerts.findLeftOver();
     agents.disconnect(req.params.id);
     agents.publishAllConfigs();
     return reply.code(204).send();

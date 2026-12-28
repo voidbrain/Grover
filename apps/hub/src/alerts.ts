@@ -12,6 +12,9 @@ import { CONFIRM_MS, type AgentLink } from './agents.ts';
 import type { Bus } from './events.ts';
 import type { Store } from './store.ts';
 
+/** The text of an output deleted together with its agent, which only the owner can end (B-054). */
+const LEFT_OVER = 'alert.stuckGone';
+
 /**
  * Keeps the list of things that need the owner, and announces each change on the bus (the client shows them,
  * NERV picks them up over MCP and delivers them). An alert is raised once and stays until its condition clears.
@@ -48,6 +51,7 @@ export class Alerts {
   /** What the alerts ask about an agent beyond its view (B-043). */
   private link: Pick<AgentLink, 'refusal' | 'isWaiting' | 'isHolding' | 'setAgentWatcher' | 'view'> | null = null;
   watch(link: NonNullable<typeof this.link>): void {
+    this.findLeftOver();
     this.link = link;
     link.setAgentWatcher((agent) => this.onAgent(agent));
     // What was open before this start: a refusal is only known while it goes on, a lost tent is stored.
@@ -121,11 +125,6 @@ export class Alerts {
   /** The open alerts as the client gets them: with each one's text code (F-104-T06). */
   forClient(): Alert[] {
     return this.store.alerts().map((a) => {
-      if (this.isLeftOver(a)) {
-        const actuator = String(a.text?.params['actuator'] ?? a.key.slice(6));
-        const message = `${actuator} failed to switch off and may still be on. It and its agent are no longer in the setup, so the hub cannot tell when it is off: check it in the tent and switch it off there, then dismiss this.`;
-        return { ...a, message, text: { code: 'alert.stuckGone', params: { actuator } } };
-      }
       const probeId = /^probe:(.+):(?:below|above)$/.exec(a.key)?.[1];
       if (probeId === undefined) return a;
       try {
@@ -147,22 +146,44 @@ export class Alerts {
   }
 
   /**
-   * An output that may still be on, deleted from the setup together with the agent that reported it: no status can
-   * clear its alert any more, only the owner who checked it (B-054).
+   * Marks the alerts of outputs that may still be on and were deleted together with the agent that reported them: no
+   * status can tell any more, so only the owner who checked the output ends such an alert (B-054). The mark is stored:
+   * a new agent or a new output under the old id knows nothing of the old one and must not end it by itself. Called
+   * after each deletion and at the start.
    */
-  private isLeftOver({ key, text }: Alert): boolean {
-    if (!key.startsWith('stuck:') || this.hasActuator(key.slice(6))) return false;
-    return !this.store.listAgents().some((a) => a.id === text?.params['agent']);
+  findLeftOver(): void {
+    const agents = this.store.listAgents();
+    for (const a of this.store.alerts()) {
+      if (!a.key.startsWith('stuck:') || a.text?.code === LEFT_OVER) continue;
+      const id = a.key.slice(6);
+      const reporter = a.text?.params['agent'];
+      if (this.hasActuator(id) || agents.some((g) => g.id === reporter || g.status?.stuck?.includes(id))) continue;
+      // An alert from before B-054 does not name its agent: any that had the output may still tell.
+      if (reporter === undefined && agents.some((g) => this.had(g.id, id))) continue;
+      const actuator = String(a.text?.params['actuator'] ?? id);
+      this.raise({
+        ...a,
+        message: `${actuator} failed to switch off and may still be on. It and its agent are no longer in the setup, so the hub cannot tell when it is off: check it in the tent and switch it off there, then dismiss this.`,
+        text: { code: LEFT_OVER, params: { actuator } },
+      });
+    }
   }
 
   private hasActuator(id: string): boolean {
     return this.store.listActuators().some((a) => a.id === id);
   }
 
+  /** The agent has the output, or had it before. */
+  private had(agentId: string, id: string): boolean {
+    return (
+      this.store.agentOwns(agentId, 'actuators', id) || this.store.ownershipEnded(agentId, 'actuators', id) !== null
+    );
+  }
+
   /** The owner checked a left-over output. False when there is no such alert, or a status can still clear it. */
   dismissStuck(actuatorId: string): boolean {
     const alert = this.store.alerts().find((a) => a.key === `stuck:${actuatorId}`);
-    if (!alert || !this.isLeftOver(alert)) return false;
+    if (alert?.text?.code !== LEFT_OVER) return false;
     this.clear(alert.key);
     return true;
   }
@@ -177,10 +198,10 @@ export class Alerts {
     for (const { key, text } of this.store.alerts()) {
       const id = key.startsWith('stuck:') ? key.slice(6) : null;
       if (id === null || stuck.includes(id) || others.includes(id)) continue;
-      if (text?.params['agent'] !== agentId && !this.hasActuator(id)) continue;
-      const had =
-        this.store.agentOwns(agentId, 'actuators', id) || this.store.ownershipEnded(agentId, 'actuators', id) !== null;
-      if (had) this.clear(key);
+      if (text?.code === LEFT_OVER) continue; // Only the owner's own press ends it.
+      const reporter = text?.params['agent'];
+      if (reporter !== undefined && reporter !== agentId && !this.hasActuator(id)) continue;
+      if (this.had(agentId, id)) this.clear(key);
     }
     for (const id of stuck) {
       let output = { name: id, roomId: roomId ?? 'none' };
