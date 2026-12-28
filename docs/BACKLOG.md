@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `74ef0a5`. PRs #219–#237 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 52.75 h agent + 11.25 h owner across 56 open steps of 18 features and 11 other records. Generated from the task files.
+**Remaining effort:** 52.25 h agent + 11.25 h owner across 58 open steps of 18 features and 12 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -244,9 +244,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-056-T01 — Failing test first, then give the closing of a probe a time limit (Planned).
+💻 **→** Next: B-056-T01 — Failing test first, then give the closing of a probe a time limit (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -258,8 +258,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-056-t01"></a>B-056-T01 — Failing test first, then give the closing of a probe a time limit | — | 0 h | 1 h | Planned | hardware | [PR #238](https://github.com/voidbrain/Grover/pull/238) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+| 🟢 Small | <a id="b-056-t01"></a>B-056-T01 — Failing test first, then give the closing of a probe a time limit | — | 0 h | 0 h | Implemented; verification pending | hardware | [PR #238](https://github.com/voidbrain/Grover/pull/238) recorded; [PR #239](https://github.com/voidbrain/Grover/pull/239) recorded |
+| 🟢 Small | <a id="b-056-t02"></a>B-056-T02 — Failing test first, then switch off before the outputs of new settings are opened | — | 0 h | 0 h | Implemented; verification pending | hardware | [PR #239](https://github.com/voidbrain/Grover/pull/239) implemented |
+| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0 h | 0 of 2 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -268,7 +269,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-056-T01: [PR #238](https://github.com/voidbrain/Grover/pull/238) recorded. — |
+| PR / evidence | Steps: B-056-T01: [PR #238](https://github.com/voidbrain/Grover/pull/238) recorded; [PR #239](https://github.com/voidbrain/Grover/pull/239) recorded · B-056-T02: [PR #239](https://github.com/voidbrain/Grover/pull/239) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |
@@ -910,6 +911,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-057-T01: [PR #238](https://github.com/voidbrain/Grover/pull/238) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### <a id="b-058"></a>[🐞 B-058](#top)
+
+**The probe page's client tests can meet the English another test file left behind**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-058-T01 — Force the leftover language, then clear it for every client test file (Planned).
+
+| | |
+|---|---|
+| **Issue** | apps/client/src/app/probe-page.spec.ts expects Italian, the default, but does not clear the saved language (localStorage, grover.lang) first. Other test files set English, and several do not take it back. When one of them runs before it in the same worker, the probe page comes up in English and six tests fail. The page itself is right. |
+| **Reproduce** | Seen once, 2026-12-28, in a full local run of npm run test:client on main 74ef0a5f: 6 of 116 failed, all in probe-page.spec.ts ('2 readings' instead of '2 letture'). Together with rig-map.spec.ts, and three times with language.spec.ts, it passed; CI was green. The cause is read from the code and the texts, not forced. |
+| **Check** | A run that forces it first: English saved before probe-page.spec.ts fails the six tests; then no client test file depends on the language another one left, for instance by one shared clean-up in the test set-up; no page is changed; the client tests and CI pass |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-058-t01"></a>B-058-T01 — Force the leftover language, then clear it for every client test file | — | 0 h | 0.5 h | Planned | maintenance | [PR #239](https://github.com/voidbrain/Grover/pull/239) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-058.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-058-T01: [PR #239](https://github.com/voidbrain/Grover/pull/239) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |

@@ -105,14 +105,16 @@ export class Actuators {
         this.leftovers.add(s);
       } else await s.driver.close?.().catch(() => {});
     this.slots.clear();
-    for (const { actuator, driver } of entries) {
-      const slot = newSlot(actuator, driver);
-      this.slots.set(actuator.id, slot);
-      await this.write(slot, false).catch(() => {
-        // Not known to be off. Where a leftover holds its output, the leftover already says so.
-        if (![...this.leftovers].some((l) => this.sharers(l).includes(slot))) this.mayBeOn(slot);
-      });
-    }
+    for (const { actuator, driver } of entries) this.slots.set(actuator.id, newSlot(actuator, driver));
+    // All at once: one that hangs must not keep the ones after it waiting for their "off" (B-056).
+    await Promise.all(
+      [...this.slots.values()].map((slot) =>
+        this.write(slot, false).catch(() => {
+          // Not known to be off. Where a leftover holds its output, the leftover already says so.
+          if (![...this.leftovers].some((l) => this.sharers(l).includes(slot))) this.mayBeOn(slot);
+        }),
+      ),
+    );
   }
 
   /** Outputs of settings that are gone and that may still be on: switched off now, or by the watchdog. */

@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
-import { AgentConfig, PROTOCOL_VERSION, topics, type Actuator, type Schedule } from '@grover/contracts';
+import { AgentConfig, PROTOCOL_VERSION, topics, type Actuator, type Probe, type Schedule } from '@grover/contracts';
 import { Agent } from '../src/agent.ts';
 import { MockDrivers } from '../src/drivers/mock.ts';
 import { Outbox } from '../src/outbox.ts';
@@ -30,6 +30,20 @@ const window = (actuatorId: string, from: string, to: string): Schedule => ({
 const never = () => new Promise<never>(() => {});
 const within = <T>(p: Promise<T>, ms: number): Promise<T | 'nothing'> =>
   Promise.race([p, new Promise<'nothing'>((r) => setTimeout(() => r('nothing'), ms).unref())]);
+
+const probe = (id: string): Probe => ({
+  id,
+  roomId: 'r',
+  potId: null,
+  tank: null,
+  kind: 'air_temperature',
+  name: id,
+  enabled: true,
+  binding: { driver: 'mock' },
+  calibration: null,
+  alertBelow: null,
+  alertAbove: null,
+});
 
 /** Outputs that never answer what `hangs` lists, as "on fan" or "open fan", or once, as "once off fan"; `calls` has every call. */
 class Hanging extends MockDrivers {
@@ -58,6 +72,23 @@ class Hanging extends MockDrivers {
         if (!on && this.slowOff) await new Promise((r) => setTimeout(r, this.slowOff));
         await driver.set(on);
         this.landed.push(call);
+      },
+    };
+  }
+  /** The ports of probes that were closed. */
+  readonly closedPorts: string[] = [];
+  override async probe(p: Probe) {
+    this.calls.push(`open ${p.id}`);
+    if (this.hangs.has(`open ${p.id}`)) await never();
+    if (this.fails.has(`open ${p.id}`)) throw new Error('no such port');
+    const driver = await super.probe(p);
+    return {
+      ...driver,
+      close: () => {
+        if (this.fails.has(`close ${p.id}`)) throw new Error('no such port');
+        if (this.hangs.has(`close ${p.id}`)) return never();
+        this.closedPorts.push(p.id);
+        return Promise.resolve();
       },
     };
   }
@@ -385,4 +416,198 @@ test('an output whose first switch-off hangs while settings load does not hold u
     r.agent['actuators'].stuck().map((a) => a.id),
     ['fan'],
   );
+});
+
+// B-056: a probe must not hold up an output, whatever its port does.
+test('a tent set to off while a probe never closes switches its outputs off, and a fault names the probe', async (t) => {
+  const r = await rig(t, config([output('fan')], [], { probes: [probe('air')] }));
+  await r.switchTo('fan', true);
+  r.drivers.hangs.add('close air');
+  void r.apply(config([output('fan'), output('light', 'light')], [], { issuedAt: 2 }));
+  await new Promise((done) => setTimeout(done, 20));
+  const off = config([output('fan'), output('light', 'light')], [], { issuedAt: 3, mode: 'off' });
+  assert.notEqual(await within(r.apply(off), 1_000), 'nothing', 'off does not wait for the port');
+  assert.equal(r.drivers.states.get('fan'), false);
+  assert.deepEqual([r.agent.state.config?.mode, r.agent.state.active], ['off', []]);
+  await new Promise((done) => setTimeout(done, 5_200));
+  assert.equal(r.faults().filter((f) => f.startsWith('probe air')).length, 1, 'one fault names the probe');
+});
+
+test('settings that change the hardware and set the tent to off do not wait for a probe', async (t) => {
+  const r = await rig(t, config([output('fan')], [], { probes: [probe('air')] }));
+  await r.switchTo('fan', true);
+  r.drivers.hangs.add('close air').add('open water');
+  const off = config([output('fan')], [], { issuedAt: 2, mode: 'off', probes: [probe('water')] });
+  assert.notEqual(await within(r.apply(off), 1_000), 'nothing');
+  assert.equal(r.drivers.states.get('fan'), false);
+});
+
+test('Stop all is answered while a probe never closes', async (t) => {
+  const r = await rig(t, config([output('fan')], [], { probes: [probe('air')] }));
+  await r.switchTo('fan', true);
+  r.drivers.hangs.add('close air');
+  void r.apply(config([output('fan'), output('light', 'light')], [], { issuedAt: 2 }));
+  const ack = await within(r.agent.execute({ id: 's', kind: 'stop_all', source: 'manual' }), 1_000);
+  assert.ok(ack !== 'nothing', 'answered');
+  assert.equal(ack.ok, true);
+  assert.equal(r.drivers.states.get('fan'), false);
+});
+
+test('new settings are applied while a probe never closes and another never opens; the other probes are read', async (t) => {
+  const r = await rig(t, config([output('fan')], [], { probes: [probe('air'), probe('old')] }));
+  r.drivers.hangs.add('close air').add('open water');
+  const next = config([output('light', 'light')], [window('light', '10:00', '11:00')], {
+    issuedAt: 2,
+    probes: [probe('water'), probe('new')],
+  });
+  assert.notEqual(await within(r.apply(next), 1_000), 'nothing');
+  assert.equal(r.drivers.states.get('light'), true);
+  // A reading waits for its probe, and gets the one of the new settings.
+  const read = await within(r.agent.execute({ id: 'n', kind: 'read', probeId: 'new', raw: false }), 12_000);
+  assert.ok(read !== 'nothing' && read.ok, JSON.stringify(read));
+  assert.deepEqual(r.drivers.closedPorts, ['old'], 'the other port was closed');
+  const named = (id: string) => r.faults().filter((f) => f.startsWith(`probe ${id}`)).length;
+  assert.deepEqual([named('air'), named('water')], [1, 1]);
+});
+
+test('"no tent" is confirmed while a probe never closes', async (t) => {
+  const r = await rig(t, config([output('fan')], [], { probes: [probe('air')] }));
+  await r.switchTo('fan', true);
+  r.drivers.hangs.add('close air');
+  assert.notEqual(await within(r.agent['forget']('h'), 1_000), 'nothing');
+  assert.equal(r.agent['hash'], 'h');
+  assert.equal(r.drivers.states.get('fan'), false);
+});
+
+for (const [how, fault] of [
+  ['a port that fails at once when it is closed', null],
+  ['a fault that cannot be saved while a port is closed', 'close'],
+  ['a fault that cannot be saved while a probe is opened', 'open'],
+] as const)
+  test(`${how} stops neither the other probes nor the next settings`, async (t) => {
+    const r = await rig(t, config([output('fan')], [], { probes: [probe('air'), probe('old')] }));
+    await r.agent.execute({ id: 'o', kind: 'read', probeId: 'old', raw: false });
+    const outbox = r.agent['outbox'];
+    const push = outbox.push.bind(outbox);
+    let refused = 0;
+    if (fault)
+      outbox.push = (e) => {
+        if (e.type === 'fault' && !refused++) throw new Error('database or disk is full');
+        return push(e);
+      };
+    if (fault === 'open') r.drivers.fails.add('open water');
+    else if (fault === 'close') r.drivers.hangs.add('close air');
+    else r.drivers.fails.add('close air');
+    const next = config([output('light', 'light')], [], { issuedAt: 2, probes: [probe('water'), probe('new')] });
+    await r.apply(next);
+    const read = (probeId: string) => r.agent.execute({ id: probeId, kind: 'read', probeId, raw: false });
+    assert.equal((await read('new')).ok, true, 'the other probe is opened');
+    assert.equal(refused, fault ? 1 : 0);
+    assert.ok(r.drivers.closedPorts.includes('old'), 'the other port is closed');
+    await r.apply(config([output('light', 'light')], [], { issuedAt: 3, probes: [probe('last')] }));
+    assert.equal((await read('last')).ok, true, 'and so is one of the next settings');
+    assert.equal((await r.switchTo('light', true)).ok, true);
+    assert.equal(r.drivers.states.get('light'), true);
+  });
+
+test('probes of settings that newer ones replaced meanwhile are not opened; a reading gets the newest', async (t) => {
+  const r = await rig(t, config([output('fan')], [], { probes: [probe('air')] }));
+  await r.agent.execute({ id: 'a', kind: 'read', probeId: 'air', raw: false });
+  r.drivers.hangs.add('close air');
+  void r.apply(config([output('fan')], [], { issuedAt: 2, probes: [probe('air'), probe('between')] }));
+  await new Promise((done) => setTimeout(done, 20));
+  const read = r.agent['read']('newest').then(
+    () => 'read',
+    (err: Error) => err.message,
+  );
+  void r.apply(config([output('fan')], [], { issuedAt: 3, probes: [probe('newest')] }));
+  assert.equal(await read, 'read');
+  assert.ok(!r.drivers.calls.includes('open between'));
+});
+
+// B-056-T02: off and Stop all reach every output that answers at once, whatever the others do.
+const silentOpen = ['a', 'b', 'c'];
+const slowSettings = (more: Partial<AgentConfig> = {}, schedules: Schedule[] = []) =>
+  config([output('fan'), output('light', 'light'), ...silentOpen.map((id) => output(id))], schedules, {
+    issuedAt: 2,
+    ...more,
+  });
+/** A fan and a light that are on, then outputs that never open. */
+async function twoOn(t: TestContext) {
+  const r = await rig(t, config([output('fan'), output('light', 'light')]));
+  await r.switchTo('fan', true);
+  await r.switchTo('light', true);
+  for (const id of silentOpen) r.drivers.hangs.add(`open ${id}`);
+  const since = r.drivers.calls.length;
+  const soon = () => new Promise((done) => setTimeout(done, 100));
+  return { ...r, soon, sent: (call: string) => r.drivers.calls.slice(since).includes(call) };
+}
+
+test('off switches everything off at once although outputs of the same settings never open', async (t) => {
+  const r = await twoOn(t);
+  void r.apply(slowSettings({ mode: 'off' }));
+  await r.soon();
+  assert.deepEqual([r.sent('off fan'), r.sent('off light'), r.agent.state.active], [true, true, []]);
+});
+
+test('off comes at once while earlier settings are still being applied, and nothing goes on after it', async (t) => {
+  const r = await twoOn(t);
+  const before = r.apply(slowSettings({}, [window('fan', '09:00', '11:00'), window('light', '09:00', '11:00')]));
+  const byHand = r.switchTo('fan', true);
+  const off = r.apply(slowSettings({ issuedAt: 3, mode: 'off' }));
+  await r.soon();
+  assert.deepEqual([r.sent('off fan'), r.sent('off light'), r.agent.state.active], [true, true, []]);
+  r.clock.now += 60_000;
+  await r.agent.tick();
+  await Promise.all([before, byHand, off]);
+  await r.agent.tick();
+  assert.deepEqual([r.sent('on fan'), r.sent('on light'), r.agent.state.active], [false, false, []]);
+  // And back to normal the windows act again.
+  await r.apply(slowSettings({ issuedAt: 4 }, [window('fan', '09:00', '11:00'), window('light', '09:00', '11:00')]));
+  assert.deepEqual(r.agent.state.active, ['fan', 'light']);
+});
+
+test('silent switches off all but the lights at once although other outputs never open', async (t) => {
+  const r = await twoOn(t);
+  void r.apply(slowSettings());
+  void r.apply(slowSettings({ issuedAt: 3, mode: 'silent' }));
+  await r.soon();
+  assert.deepEqual([r.sent('off fan'), r.sent('off light'), r.agent.state.active], [true, false, ['light']]);
+});
+
+test('a tick that waits for an output switches nothing on after off came', async (t) => {
+  const both = [window('fan', '10:01', '11:00'), window('light', '10:01', '11:00')];
+  const r = await rig(t, config([output('fan'), output('light', 'light')], both));
+  r.drivers.hangs.add('on fan');
+  r.clock.now += 60_000;
+  const tick = r.agent.tick();
+  await new Promise((done) => setTimeout(done, 20));
+  await r.apply(config([output('fan'), output('light', 'light')], both, { issuedAt: 2, mode: 'off' }));
+  await tick;
+  assert.equal(r.drivers.states.get('light'), false);
+  assert.ok(!r.drivers.calls.includes('on light'));
+});
+
+test('Stop all switches off at once and is answered in time although three outputs never open', async (t) => {
+  const r = await twoOn(t);
+  void r.apply(slowSettings());
+  const ack = within(r.agent.execute({ id: 's', kind: 'stop_all', source: 'manual' }), 9_000);
+  await r.soon();
+  assert.deepEqual([r.sent('off fan'), r.sent('off light'), r.agent.state.active], [true, true, []]);
+  const answer = await ack;
+  assert.ok(answer !== 'nothing' && answer.ok, 'answered');
+});
+
+test('loading outputs sends every first switch-off at once, whatever the others do', async (t) => {
+  const r = await rig(t, config([]));
+  for (const id of silentOpen) r.drivers.hangs.add(`off ${id}`);
+  void r.apply(
+    config(
+      [...silentOpen, 'last'].map((id) => output(id)),
+      [],
+      { issuedAt: 2 },
+    ),
+  );
+  await new Promise((done) => setTimeout(done, 100));
+  assert.ok(r.drivers.calls.includes('off last'));
 });
