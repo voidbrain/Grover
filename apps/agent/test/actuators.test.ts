@@ -104,6 +104,81 @@ test('a stop that arrives while a relay is still switching on wins', async () =>
   assert.deepEqual(acts.active(), []);
 });
 
+// B-049: a switch-off of one output that arrived while its relay was still switching on wrote nothing and was lost.
+/** Drivers whose set(true) takes 50 ms. */
+function slowRig() {
+  const events: Actuation[] = [];
+  const pins = new Map<string, boolean>();
+  const acts = new Actuators((a) => events.push(a));
+  const driver = (id: string) => ({
+    set: async (on: boolean) => {
+      if (on) await new Promise((r) => setTimeout(r, 50));
+      pins.set(id, on);
+    },
+  });
+  return {
+    events,
+    pins,
+    acts,
+    load: (list: Actuator[]) => acts.load(list.map((actuator) => ({ actuator, driver: driver(actuator.id) }))),
+  };
+}
+
+test('a switch-off that arrives while the output is still switching on wins', async () => {
+  const { acts, events, pins, load } = slowRig();
+  await load([light]);
+  const on = acts.switch('light', true, 'schedule');
+  await new Promise((r) => setTimeout(r, 10));
+  await acts.switch('light', false, 'manual');
+  assert.equal(pins.get('light'), false, 'off once the switch-off is answered');
+  await on;
+  assert.equal(pins.get('light'), false, 'and it stays off');
+  assert.deepEqual(acts.active(), []);
+  assert.equal(events.at(-1)?.state, 'off');
+});
+
+test('on, off, on while the output is still switching on: the last command wins', async () => {
+  const { acts, pins, load } = slowRig();
+  await load([light]);
+  const first = acts.switch('light', true, 'manual');
+  await new Promise((r) => setTimeout(r, 10));
+  const off = acts.switch('light', false, 'manual');
+  const last = acts.switch('light', true, 'manual');
+  await Promise.all([first, off, last]);
+  assert.equal(pins.get('light'), true);
+  assert.deepEqual(acts.active(), ['light']);
+});
+
+test('Stop all still wins over a switch-on waiting behind a switch-off', async () => {
+  const { acts, pins, load } = slowRig();
+  await load([light]);
+  const all = [
+    acts.switch('light', true, 'manual'),
+    acts.switch('light', false, 'manual'),
+    acts.switch('light', true, 'manual'),
+  ];
+  await new Promise((r) => setTimeout(r, 10));
+  await acts.allOff('manual');
+  await Promise.allSettled(all);
+  assert.equal(pins.get('light'), false);
+  assert.deepEqual(acts.active(), []);
+});
+
+test('a pump switched off while its relay is still switching on stops, and the next pump waits until it is off', async () => {
+  const { acts, pins, load } = slowRig();
+  await load([pump('a', 10_000), pump('b', 100)]);
+  const a = acts.run('a', 5_000, 'manual');
+  const b = acts.run('b', 20, 'manual');
+  await new Promise((r) => setTimeout(r, 10));
+  await acts.switch('a', false, 'manual');
+  assert.equal(pins.get('a'), false, 'off once the switch-off is answered');
+  assert.notEqual(pins.get('b'), true, 'b did not start while a was switching on');
+  await a.done;
+  assert.equal(await b.done, true);
+  assert.equal(pins.get('a'), false, 'a stays off');
+  assert.deepEqual(acts.active(), []);
+});
+
 test('a pump without a cap does not run', async () => {
   const { acts, load } = rig();
   await load([pump('a', 0)]);
