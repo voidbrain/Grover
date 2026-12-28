@@ -9,6 +9,7 @@ import type { ActuatorDriver, DriverFactory, ProbeDriver } from './types.ts';
 const run = promisify(execFile);
 /** A write to the I2C bus that takes longer has failed (B-050). */
 const BUS_TIMEOUT_MS = 1000;
+/** `pinctrl` is stopped after this time, so that retries do not pile up processes (B-050). */
 const PINCTRL_TIMEOUT_MS = 1500;
 
 /**
