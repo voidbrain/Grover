@@ -74,6 +74,10 @@
     {
       "pr": 183,
       "note": "skipped, waits on bricks:F-077-T01"
+    },
+    {
+      "pr": 235,
+      "note": "bricks:F-077-T01 met"
     }
   ]
 }

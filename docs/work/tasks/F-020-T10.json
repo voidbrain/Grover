@@ -37,7 +37,12 @@
     "estimateAgentHours": 1
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 235,
+      "note": "implemented"
+    }
+  ],
   "areas": [
     "bricks-adoption"
   ]
