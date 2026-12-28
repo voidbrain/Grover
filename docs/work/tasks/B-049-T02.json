@@ -7,7 +7,7 @@
   "status": "implemented",
   "acceptance": [
     "A failing test committed first: pump b is queued behind pump a and switched off while it waits; its run settles false and b never switches on, other queued runs keep their turn; no safety-layer limit is loosened; npm test and CI pass",
-    "2026-12-28, implemented: two failing tests first in apps/agent/test/actuators.test.ts; the switch-off drops the waiting run and frees the pump"
+    "2026-12-28, implemented: two failing tests first in apps/agent/test/actuators.test.ts; the switch-off drops the waiting run and frees the pump. 2026-12-28, verified on main: failing tests (6bf45a57) before the fix (f664e8e5), merged with #230; no limit loosened. Nothing is left to check."
   ],
   "dependsOn": [
     "B-049-T01"
