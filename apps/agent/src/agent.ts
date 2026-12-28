@@ -90,6 +90,8 @@ export class Agent {
   /** Settings received and not applied yet: until then `hash` is not what the agent ends up with (B-041). */
   private waiting = 0;
   private applying: Promise<void> = Promise.resolve();
+  /** The mode of the newest settings received, applied or not (B-056). */
+  private askedMode: AgentConfig['mode'] = 'normal';
   /** The probes being closed and opened. Only a reading waits for it: nothing that switches an output does (B-056). */
   private probing: Promise<void> = Promise.resolve();
   /** Counts the changes of probes, so that one a newer change replaced is dropped. */
@@ -293,6 +295,12 @@ export class Agent {
   // ── config ───────────────────────────────────────────────────────────────
   private apply(config: AgentConfig, persist = true): Promise<void> {
     const generation = this.generation;
+    this.askedMode = config.mode;
+    if (config.mode !== 'normal') {
+      // At once: settings still being applied, or an output that does not answer, must not keep the others on (B-056).
+      this.feeds.cancel(`the tent was set to ${config.mode}`);
+      void this.enforceMode();
+    }
     this.waiting++;
     this.applying = this.applying
       .then(() => (generation === this.generation ? this.doApply(config, persist) : undefined))
@@ -401,9 +409,8 @@ export class Agent {
     const hash = configHash(config);
     const previous = this.hash !== null ? this.config : null;
     const modeOnly = previous !== null && sameHardware(previous, config);
-    // A feed survives a settings change that leaves its hardware alone, but not a mode change away from normal.
+    // A feed survives a settings change that leaves its hardware alone, but not a mode change away from normal (`apply`).
     if (!modeOnly) this.feeds.cancel('the hardware settings changed');
-    else if (config.mode !== 'normal') this.feeds.cancel(`the tent was set to ${config.mode}`);
     this.config = config;
     // New hardware settings are confirmed only once the old outputs are dealt with (below, B-043).
     if (modeOnly) this.hash = hash;
@@ -412,15 +419,18 @@ export class Agent {
 
     if (!modeOnly) {
       this.useProbes(config.probes.filter((p) => p.enabled));
-      const entries = [];
-      for (const actuator of config.actuators) {
-        try {
-          entries.push({ actuator, driver: await this.open(this.drivers.actuator(actuator)) });
-        } catch (err) {
-          this.fault(`actuator ${actuator.id}`, (err as Error).message);
-        }
-      }
-      await this.actuators.load(entries);
+      // All at once, so that several that never open cost one time limit: Stop all is answered after it (B-056).
+      const entries = await Promise.all(
+        config.actuators.map(async (actuator) => {
+          try {
+            return [{ actuator, driver: await this.open(this.drivers.actuator(actuator)) }];
+          } catch (err) {
+            this.fault(`actuator ${actuator.id}`, (err as Error).message);
+            return [];
+          }
+        }),
+      );
+      await this.actuators.load(entries.flat());
       this.rememberOn(this.actuators.stuck());
       if (this.config === config) this.hash = hash; // not when "no tent" came meanwhile
     }
@@ -444,8 +454,14 @@ export class Agent {
     this.quiet.clear();
   }
 
+  /** The mode in force: a stricter one counts from the moment it is received, a looser one once it is applied. */
+  private get mode(): AgentConfig['mode'] {
+    const modes = [this.config?.mode ?? 'off', this.askedMode];
+    return modes.includes('off') ? 'off' : modes.includes('silent') ? 'silent' : 'normal';
+  }
+
   private async enforceMode(): Promise<void> {
-    const mode = this.config?.mode ?? 'off';
+    const mode = this.mode;
     if (mode === 'off') await this.actuators.allOff('safety');
     else if (mode === 'silent') await this.actuators.allOff('safety', (a) => a.kind === 'light');
   }
@@ -484,7 +500,7 @@ export class Agent {
     if (fresh.length || told.size !== stuck.length) this.publishStatus();
     const config = this.config;
     // Once stop() began nothing is switched on again (the watchdog above still runs).
-    if (!config || config.mode === 'off' || this.stopping) return;
+    if (!config || this.mode === 'off' || this.stopping) return;
     const { day, minuteOfDay } = localTime(new Date(this.now()), config.timezone);
     const minuteKey = `${day} ${minuteOfDay}`;
     // An open timer holds its actuator in its timed state (F-032), also after a restart; none of its schedules acts
@@ -500,6 +516,8 @@ export class Agent {
         .filter((s) => scheduleOnDay(s, day, minuteOfDay))
         .map((s) => (s.target.type === 'actuator' ? s.target.actuatorId : '')),
     );
+    // Read anew before each switch: "off" may come while this tick waits for an output (B-056).
+    const allows = (a: Actuator) => this.mode === 'normal' || (this.mode === 'silent' && a.kind === 'light');
     const newMinute = minuteKey !== this.lastMinute;
     this.lastMinute = minuteKey;
 
@@ -509,7 +527,7 @@ export class Agent {
     for (const s of config.schedules) {
       if (!s.enabled || s.target.type !== 'actuator' || s.rule.kind !== 'window') continue;
       const a = this.actuators.get(s.target.actuatorId);
-      if (!a || !a.enabled || !(config.mode === 'normal' || a.kind === 'light')) continue;
+      if (!a || !a.enabled || !allows(a)) continue;
       if (scheduleOnDay(s, day, minuteOfDay) && windowActive(s.rule, minuteOfDay)) wantedOn.add(a.id);
     }
 
@@ -527,7 +545,7 @@ export class Agent {
         this.lastWindow.delete(s.id);
         continue;
       }
-      const allowed = config.mode === 'normal' || actuator.kind === 'light';
+      const allowed = allows(actuator);
       if (s.rule.kind === 'window' || s.rule.kind === 'dark') {
         const want = allowed && onDay && s.rule.kind === 'window' && windowActive(s.rule, minuteOfDay);
         // Dark is held, not just switched at an edge: a light switched on by hand goes off again on the next tick.
@@ -585,7 +603,7 @@ export class Agent {
     for (const [id, on] of timed) {
       const actuator = this.actuators.get(id);
       if (!actuator || !actuator.enabled || this.actuators.isOn(id) === on) continue;
-      if (on && (dark.has(id) || !(config.mode === 'normal' || actuator.kind === 'light'))) continue;
+      if (on && (dark.has(id) || !allows(actuator))) continue;
       await this.actuators.switch(id, on, 'timer').catch((err) => this.fault(`actuator ${id}`, err.message));
     }
   }
@@ -681,7 +699,7 @@ export class Agent {
       stuck,
     });
     try {
-      const mode = this.config?.mode ?? 'off';
+      const mode = this.mode;
       switch (cmd.kind) {
         case 'read':
           if (mode === 'off') return ack(false, 'agent is off');
