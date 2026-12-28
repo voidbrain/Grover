@@ -3,7 +3,10 @@ import type { Alert } from '@grover/contracts';
 import { Hub } from '../hub';
 import { Language } from '../language';
 
-/** Open alerts, one line each; a warning that an agent may still be running can be dismissed (B-043). */
+/**
+ * Open alerts, one line each. Two can be dismissed: an agent that may still be running (B-043), and an output that may
+ * still be on after it and its agent were deleted (B-054).
+ */
 @Component({
   selector: 'gr-alert-lines',
   template: `
@@ -11,12 +14,16 @@ import { Language } from '../language';
       @for (a of alerts(); track a.key) {
         <li [attr.data-level]="a.level">
           <span>{{ lang.hub(a.message, a.text) }}</span>
-          @if (a.text?.code === 'alert.agentMayRun' || a.text?.code === 'alert.agentHolds') {
+          @if (
+            a.text?.code === 'alert.agentMayRun' ||
+            a.text?.code === 'alert.agentHolds' ||
+            a.text?.code === 'alert.stuckGone'
+          ) {
             <button
               type="button"
               class="ghost small"
               [disabled]="!hub.connected() || hub.busy().has(a.key)"
-              (click)="hub.dismissAgent(a.key)"
+              (click)="hub.dismiss(a.key)"
             >
               {{ lang.t('shell.dismiss') }}
             </button>
