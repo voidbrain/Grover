@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "A failing test committed first: with a probe that never closes, new settings are applied, a tent set to off switches its outputs off, Stop all is answered, and a fault names the probe; no safety-layer limit is loosened; npm test and CI pass",
-    "2026-12-28, implemented: failing tests first in apps/agent/test/never-answers.test.ts (off, off together with new hardware, Stop all, new settings, \"no tent\"). The probes are closed and opened beside the outputs, closing has a limit of 2 s, and only a reading waits. The fault names the probe; like every fault it is kept in the log and shown in an open app, without an alert. Mock drivers only, no real rig. Left: a review by someone who did not build it"
+    "2026-12-28, implemented: failing tests first in apps/agent/test/never-answers.test.ts (off, off together with new hardware, Stop all, new settings, \"no tent\"). The probes are closed and opened beside the outputs, closing has a limit of 2 s, and only a reading waits. The fault names the probe; like every fault it is kept in the log and shown in an open app, without an alert. Mock drivers only, no real rig. Left: a review by someone who did not build it",
+    "2026-12-28, after the review of #239: one bad probe, or a fault that cannot be saved (a full disk), stops no other probe and no later change; settings that newer ones replaced open no probe. Failing tests first"
   ],
   "dependsOn": [],
   "resources": [
