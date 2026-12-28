@@ -72,7 +72,7 @@ test('a command the hub timed out on does not run when the agent reconnects (B-0
   // Now the connection breaks for good, and the agent reconnects (its client retries every 5 s).
   stream.destroy();
   await until(() => !agent.state.connected, 'the agent to see the drop', 2000);
-  // The broker may drop the first reconnect while it redelivers the queue ("no such packet"), so allow a second try.
+  // Time for a second try too, should the first one be lost.
   await until(() => agent.state.connected, 'the agent to reconnect', 16_000);
 
   // Give a redelivered command time to run, then look for it.

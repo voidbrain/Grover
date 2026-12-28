@@ -132,8 +132,12 @@ export class AgentLink {
       this.guarded('touch agent', () => this.store.touchAgent(client.id));
       this.guarded('hold idle', () => this.holdIdle(client.id));
       this.guarded('start wait', () => this.startWait(client.id));
-      this.guarded('publish config', () => void this.publishConfig(client.id));
       this.guarded('emit agent', () => this.emitAgent(client.id));
+    });
+    // Only once the broker has handed over what waited for the agent: a config published before that is handed over
+    // twice, and the agent's answer to the first copy can make the broker drop it (B-057).
+    this.broker.on('clientReady', (client) => {
+      this.guarded('publish config', () => void this.publishConfig(client.id));
     });
     this.broker.on('clientDisconnect', (client) => {
       this.online.delete(client.id);
@@ -522,24 +526,22 @@ export class AgentLink {
   private readonly droppedLogged = new Map<string, Map<string, { since: number; count: number }>>();
 
   /**
-   * Whether a dropped event is logged as a fault: at most `MAX_DROP_FAULTS` per agent and subject per `DROP_FAULT_MS`,
-   * and for at most `MAX_DROP_SUBJECTS` subjects of one agent in that time, so a misbehaving agent cannot fill the
-   * fault list. The first ones are kept, with their reasons.
+   * Logs a dropped event as a fault: at most `MAX_DROP_FAULTS` per agent and subject per `DROP_FAULT_MS`, and for at
+   * most `MAX_DROP_SUBJECTS` subjects of one agent in that time, so a misbehaving agent cannot fill the fault list. The
+   * first ones are kept, with their reasons. Only a fault that was stored counts: a write that fails throws, and the
+   * event comes again (B-045); a copy of one already stored changes nothing.
    */
-  private mayLogDrop(agentId: string, subject: string): boolean {
+  private logDrop(agentId: string, at: number, subject: string, message: string): void {
     const now = Date.now();
-    const seen = this.droppedLogged.get(agentId) ?? new Map<string, { since: number; count: number }>();
-    this.droppedLogged.set(agentId, seen);
-    for (const [s, e] of seen) if (now - e.since >= DROP_FAULT_MS) seen.delete(s);
-    const entry = seen.get(subject);
-    if (entry) {
-      if (entry.count >= MAX_DROP_FAULTS) return false;
-      entry.count += 1;
-      return true;
-    }
-    if (seen.size >= MAX_DROP_SUBJECTS) return false;
-    seen.set(subject, { since: now, count: 1 });
-    return true;
+    const logged = this.droppedLogged.get(agentId) ?? new Map<string, { since: number; count: number }>();
+    this.droppedLogged.set(agentId, logged);
+    for (const [s, e] of logged) if (now - e.since >= DROP_FAULT_MS) logged.delete(s);
+    const entry = logged.get(subject);
+    if (entry ? entry.count >= MAX_DROP_FAULTS : logged.size >= MAX_DROP_SUBJECTS) return;
+    if (!this.store.addFault(agentId, at, subject, message)) return;
+    if (entry) entry.count += 1;
+    else logged.set(subject, { since: now, count: 1 });
+    this.bus.emit({ type: 'fault', agentId, subject, message, at });
   }
 
   private handle(agentId: string, topic: string, payload: string): void {
@@ -612,8 +614,7 @@ export class AgentLink {
           endedAt === null
             ? `${ev.type} event dropped: not in a room of this agent`
             : `late ${ev.type} event dropped: not in a room of this agent since ${new Date(endedAt).toISOString()}`;
-        if (this.mayLogDrop(agentId, about.subject) && this.store.addFault(agentId, about.at, about.subject, message))
-          this.bus.emit({ type: 'fault', agentId, subject: about.subject, message, at: about.at });
+        this.logDrop(agentId, about.at, about.subject, message);
         return;
       }
       // Inserts are idempotent, so a replay after an outage is stored and announced once.
