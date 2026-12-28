@@ -3,9 +3,13 @@ import { readFile } from 'node:fs/promises';
 import { promisify } from 'node:util';
 import type { Actuator, ActuatorBinding, Probe, ProbeBinding } from '@grover/contracts';
 import type { MockDrivers } from './mock.ts';
+import { withTimeout } from '../timeout.ts';
 import type { ActuatorDriver, DriverFactory, ProbeDriver } from './types.ts';
 
 const run = promisify(execFile);
+/** A write to the I2C bus that takes longer has failed (B-050). */
+const BUS_TIMEOUT_MS = 1000;
+const PINCTRL_TIMEOUT_MS = 1500;
 
 /**
  * Raspberry Pi drivers. Each binding maps to one driver:
@@ -65,8 +69,11 @@ export class HardwareDrivers implements DriverFactory {
         return this.mock.actuator(actuator);
       case 'gpio': {
         const level = (on: boolean) => (on !== b.activeLow ? 'dh' : 'dl');
-        await run('pinctrl', ['set', String(b.pin), 'op', level(false)]);
-        return { set: async (on) => void (await run('pinctrl', ['set', String(b.pin), 'op', level(on)])) };
+        await run('pinctrl', ['set', String(b.pin), 'op', level(false)], { timeout: PINCTRL_TIMEOUT_MS });
+        return {
+          set: async (on) =>
+            void (await run('pinctrl', ['set', String(b.pin), 'op', level(on)], { timeout: PINCTRL_TIMEOUT_MS })),
+        };
       }
       case 'mcp23017': {
         const c = await this.expander(b.i2cBus, b.i2cAddress);
@@ -150,6 +157,8 @@ export class Mcp23017 {
   private olat = 0;
   private writing: Promise<void> = Promise.resolve();
   private closing = false;
+  /** Writes past their time limit that may still land (B-050). */
+  private unanswered = 0;
   private iodir = 0xffff;
   /** Bit set: that pin is active-low (off = high). */
   private activeLowMask = 0;
@@ -184,16 +193,43 @@ export class Mcp23017 {
   private async writePin(pin: number, on: boolean, activeLow: boolean): Promise<void> {
     // A pump's switch-on is several writes: none of them may follow the "all off" of close().
     if (this.closing) throw new Error('the chip is being closed');
+    if (on && this.unanswered) throw new Error('the I2C bus did not answer an earlier write');
     const high = on !== activeLow;
     const next = high ? this.olat | (1 << pin) : this.olat & ~(1 << pin);
     try {
-      await this.bus.writeByte(this.address, pin < 8 ? 0x14 : 0x15, pin < 8 ? next & 0xff : next >> 8);
+      await this.writeBank(pin < 8 ? 0x14 : 0x15, next);
       this.olat = next;
     } catch (err) {
       // The chip's latch is unknown now: remember this pin at its off level, so the next write of the bank drives it
       // off rather than pushing out an "on" that never took effect (or should not have).
       const off = activeLow ? this.olat | (1 << pin) : this.olat & ~(1 << pin);
       this.olat = off;
+      throw err;
+    }
+    if (this.unanswered) throw new Error('the I2C bus did not answer an earlier write, which may still land');
+  }
+  /**
+   * Sends one bank, with a time limit: a write that never answers must not hold every later one, the "off" of another
+   * pump included. Once it does answer it may have undone what was written since, so the bank is sent again.
+   */
+  private async writeBank(reg: 0x14 | 0x15, olat: number): Promise<void> {
+    const sent = this.bus.writeByte(this.address, reg, reg === 0x14 ? olat & 0xff : olat >> 8);
+    let answered = false;
+    const mark = () => void (answered = true);
+    sent.then(mark, mark);
+    try {
+      await withTimeout(sent, BUS_TIMEOUT_MS, 'the I2C bus did not answer');
+    } catch (err) {
+      if (!answered) {
+        this.unanswered++;
+        const repair = () => {
+          this.writing = this.writing
+            .then(() => (this.closing ? undefined : this.writeBank(reg, this.olat)))
+            .catch(() => {})
+            .then(() => void this.unanswered--);
+        };
+        sent.then(repair, repair);
+      }
       throw err;
     }
   }
