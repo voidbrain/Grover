@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `74ef0a5`. PRs #219–#237 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 50.25 h agent + 11.25 h owner across 58 open steps of 18 features and 12 other records. Generated from the task files.
+**Remaining effort:** 50.25 h agent + 11.25 h owner across 60 open steps of 18 features and 13 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -952,6 +952,48 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-058-T01: [PR #239](https://github.com/voidbrain/Grover/pull/239) recorded; [PR #244](https://github.com/voidbrain/Grover/pull/244) opened by NERV from coding/b-058-t01-56a623d1; [PR #247](https://github.com/voidbrain/Grover/pull/247) implemented. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### <a id="b-059"></a>[🐞 B-059](#top)
+
+**On a phone the page is wider than the screen**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-059-T01 — The header wraps on a phone (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | At 390 px the Italian header is 53 px wider than the screen: the connection's state is cut off. The setup pages of a room and of the plants scroll sideways in both languages, by 38 to 171 px, though nothing visible is outside. |
+| **Reproduce** | Open the dashboard in Italian, or /setup/rooms/<room> and /setup/plants in either language, at 390 px; compare the document's scrollWidth with its clientWidth |
+| **Check** | e2e/header.spec.ts and e2e/setup-width.spec.ts pass at 390 px in both languages; Stop all is fully visible; the header does not change at 1280 px |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-059-t01"></a>B-059-T01 — The header wraps on a phone | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #249](https://github.com/voidbrain/Grover/pull/249) implemented |
+| 🟢 Small | <a id="b-059-t02"></a>B-059-T02 — A wide table does not widen its setup page | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #249](https://github.com/voidbrain/Grover/pull/249) implemented |
+| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0 h | 0 of 2 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-059.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-059-T01: [PR #249](https://github.com/voidbrain/Grover/pull/249) implemented · B-059-T02: [PR #249](https://github.com/voidbrain/Grover/pull/249) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |
