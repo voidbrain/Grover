@@ -4,10 +4,11 @@
   "parent": "B-041",
   "title": "Reproduce the MCP-run e2e timeout, keep its output, make the test deterministic",
   "goal": "Reproduce the MCP-run e2e timeout, keep its output, make the test deterministic",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The test's flake is reproduced or bounded (repeated runs under load, output kept), the cause named, then a failing test or a deterministic wait fixes it; the fix keeps every safety-layer limit and B-039's QoS rule (Stop all QoS 1, ordinary commands QoS 0); npm test and CI pass",
-    "2026-12-28, implemented (#228): cause named (settings that come back while a change waits were taken for the current ones), failing test first in apps/agent/test/agent-runs-and-faults.test.ts, then the fix; the e2e waits are exact"
+    "2026-12-28, implemented (#228): cause named (settings that come back while a change waits were taken for the current ones), failing test first in apps/agent/test/agent-runs-and-faults.test.ts, then the fix; the e2e waits are exact",
+    "2026-12-28, closed (derived closing, F-034-T02): #206 merged 2026-12-21 and #228 merged 2026-12-28, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [

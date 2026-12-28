@@ -4,10 +4,11 @@
   "parent": "B-049",
   "title": "Failing test first, then let a switch-off drop a pump run still waiting in the queue",
   "goal": "A pump switched off while its run waits behind another pump does not start afterwards",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A failing test committed first: pump b is queued behind pump a and switched off while it waits; its run settles false and b never switches on, other queued runs keep their turn; no safety-layer limit is loosened; npm test and CI pass",
-    "2026-12-28, implemented: two failing tests first in apps/agent/test/actuators.test.ts; the switch-off drops the waiting run and frees the pump"
+    "2026-12-28, implemented: two failing tests first in apps/agent/test/actuators.test.ts; the switch-off drops the waiting run and frees the pump",
+    "2026-12-28, closed (derived closing, F-034-T02): #230 merged 2026-12-28, on green CI; validation automated"
   ],
   "dependsOn": [
     "B-049-T01"

@@ -4,9 +4,10 @@
   "parent": "B-052",
   "title": "Failing test first, then listen for a stop before the agent starts",
   "goal": "Failing test first, then listen for a stop before the agent starts",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "A failing test committed first shows an output left on after a SIGTERM and after an error during start; then both end with everything off; no safety-layer limit is loosened; npm test and CI pass"
+    "A failing test committed first shows an output left on after a SIGTERM and after an error during start; then both end with everything off; no safety-layer limit is loosened; npm test and CI pass",
+    "2026-12-28, closed (derived closing, F-034-T02): #226 merged 2026-12-28 and #228 merged 2026-12-28, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [

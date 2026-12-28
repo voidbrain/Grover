@@ -4,9 +4,10 @@
   "parent": "B-047",
   "title": "Failing tests first, then report a failed switch-off as failed and raise an alert until it is off",
   "goal": "Failing tests first, then report a failed switch-off as failed and raise an alert until it is off",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "Failing tests committed first: a switch-off or Stop all that leaves an output on is answered as failed and names it; the timed switch stays open and is retried; the watchdog's fault says what really happened and is not repeated every second; an alert names the output until it is off, for the client, NERV and Web Push; no safety-layer limit is loosened; npm test and CI pass"
+    "Failing tests committed first: a switch-off or Stop all that leaves an output on is answered as failed and names it; the timed switch stays open and is retried; the watchdog's fault says what really happened and is not repeated every second; an alert names the output until it is off, for the client, NERV and Web Push; no safety-layer limit is loosened; npm test and CI pass",
+    "2026-12-28, closed (derived closing, F-034-T02): #226 merged 2026-12-28 and #228 merged 2026-12-28, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
