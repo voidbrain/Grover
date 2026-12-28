@@ -4,10 +4,11 @@
   "parent": "B-057",
   "title": "Show why the test of Stop all after a reconnect times out, then repair the test or the agent",
   "goal": "Show why the test of Stop all after a reconnect times out, then repair the test or the agent",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The cause is shown (the first reconnect dropped in a test, or a run that logs it); the test then waits for what it means, or the agent is repaired if a Stop all can really be lost or late; Stop all stays QoS 1 (B-039); npm test and CI pass",
-    "2026-12-28, Cause shown and repaired: the hub publishes a returning agent's config once the broker is done with its queue; a test forces the dropped connection. Left: CI"
+    "2026-12-28, Cause shown and repaired: the hub publishes a returning agent's config once the broker is done with its queue; a test forces the dropped connection. Left: CI",
+    "2026-12-28, closed on main b4779aa1 (CI run 52338418694 green) by a reader who did not build it. With the config published on the broker's earlier signal again, the new test fails. Stop all is still QoS 1"
   ],
   "dependsOn": [],
   "resources": [
@@ -25,10 +26,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
     "reviewed": "2026-12-28",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -39,6 +40,10 @@
     {
       "pr": 247,
       "note": "implemented"
+    },
+    {
+      "pr": 248,
+      "note": "closed, records only"
     }
   ],
   "areas": [

@@ -162,3 +162,11 @@ Records only: PRs #195, #211, #219 to #232 and #234 to #237 merged on green CI. 
 Opened from what the closed records left: B-056 (a probe whose port never closes keeps every later setting from being applied; run on mock drivers) and B-057 (the test of Stop all after a reconnect).
 
 Not reviewed here: B-034-T01, B-040-T01, B-043-T01, B-054-T01, B-055-T01 and F-020-T10 (merged, still implemented), F-008-T07, F-026-T04, F-029-T05 and F-030-T02 (as on 2026-12-22). #216 (hono), #217 (domutils) and #233 (derived closing) are open.
+
+## 2026-12-28 — main `b4779aa`
+
+#248, records only: #247 merged on green CI. Closed B-044, B-045, B-057 and B-058, and the steps F-020-T03 and F-118-T02, by a reader who built none of them.
+
+Each hub fix was taken out on this main and its test failed. Two parts of B-044 have no test: the limit of 20 subjects per agent and the end of the hour. All on mock drivers; nothing ran on a real tent.
+
+Still open: B-056 (both steps on main since #239; the closing reader built them, so someone else closes them), F-020 (the next controls are F-020-T11) and F-118 (F-118-T01, the Harness reconcile). #240 was closed without merging; #247 repairs the cause instead.

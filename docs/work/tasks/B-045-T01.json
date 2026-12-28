@@ -4,11 +4,12 @@
   "parent": "B-045",
   "title": "Failing test first, then keep the hub up when a write fails in the agent message handler",
   "goal": "Failing test first, then keep the hub up when a write fails in the agent message handler",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A failing test committed first: with the database failing, a status, an event and an ack from an agent do not end the hub; Stop all still reaches a connected agent; the error is logged; an event that was not stored is not confirmed as stored; once the database answers again the hub stores the next status. npm test and CI pass",
     "2026-12-28, implemented on coding/b-045-t01-c90a38ff: failing test first in apps/hub/test/db-failure.test.ts (writes refused by triggers: status, event, reconnect, Stop all, recovery; a disconnect and a timer that cannot read). AgentLink logs and goes on for a message, a connect, a disconnect and its timers; an event is now stored before the broker confirms it (authorizePublish), so a failed write drops the agent without a PUBACK and it sends the event again. Left: CI, and a review by someone who did not build it",
-    "2026-12-28, Reviewed by someone who did not build it. Left: CI"
+    "2026-12-28, Reviewed by someone who did not build it. Left: CI",
+    "2026-12-28, closed on main b4779aa1 (CI run 52338418694 green) by a reader who did not build it. With the guard taken out, or with an event confirmed though it was not stored, its tests fail. A write is refused by triggers in the tests; no full disk was tried"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,7 +29,7 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
     "agentHours": 0
@@ -46,6 +47,10 @@
     {
       "pr": 247,
       "note": "implemented"
+    },
+    {
+      "pr": 248,
+      "note": "closed, records only"
     }
   ],
   "areas": [

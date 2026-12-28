@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 2 | 8 |
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 2 | 12 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 4 | 7 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 18 | 8 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 6 | 8 |
@@ -2905,6 +2905,150 @@ nerv chat "quali genetiche ho?"
 | Opened | 2026-12-22 |
 | Verification | 2026-12-28: run 52283283952 on 09ae6a7f skipped the heavy steps because PR run 52281751241 had passed them all on the same tree be4ac1b8; run 52292796876 on 74ef0a5f, whose PR run was records only, ran every one although the tree was the same. The required check is still check |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-044
+
+**Dropped events of an agent can flood the fault list**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-28: [#247](https://github.com/voidbrain/Grover/pull/247) merged as b4779aa1; main CI run 52338418694 green.
+
+| | |
+|---|---|
+| **Issue** | Each reading, actuation or feed event the hub drops because its id is not, or no longer, in a room of the agent becomes a fault of its own (AgentLink.handle; faults are unique by agent, time and subject). An agent that lost its tent keeps reading its probes (B-043), so every reading adds a fault, and a misbehaving agent can add as many as it likes. GET /api/faults returns the newest 200, so real faults drop out of view, and faults are kept for good. Found by the review of #210 and reproduced by its second review. |
+| **Reproduce** | Register an agent, take its tent away and publish 300 readings of its old probe with different times on its events topic: 300 faults, 200 listed, and an earlier real fault is no longer in GET /api/faults (reproduced 2026-12-22 in the second review of #210) |
+| **Check** | A failing test committed first: repeated dropped events of one agent about one subject add a bounded number of faults, the first one is still logged with its reason, and an earlier real fault stays in GET /api/faults; the agent's own reported faults are not limited; B-036's and B-042's tests pass unchanged; npm test and CI pass |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-28: [#247](https://github.com/voidbrain/Grover/pull/247) merged as b4779aa1; main CI run 52338418694 green. 2026-12-22: opened from the review of #210; first step B-044-T01. 2026-12-28: B-044-T01 implemented on branch coding/job-b-044-t01-42e24681 (failing test first, apps/hub/test/event-drop-flood.test.ts, then the fix in AgentLink): dropped events log at most 3 faults per agent and subject, and 20 subjects per agent, per hour; the agent's own faults are not limited; B-036's and B-042's tests pass unchanged. 0 h remain. Nothing is left to check. 2026-12-28, in the review for [#247](https://github.com/voidbrain/Grover/pull/247), with B-045 beside it: the limit counted a try, not a stored fault, so three writes the database refused would have used it up and the drop would never have been logged. Now only a stored fault counts (new test in event-drop-flood.test.ts, failing first).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | 2026-12-28, on main b4779aa1, by a reader who did not build it: its two tests pass and fail when the limit per subject, or the count of stored faults only, is taken out. The limit of 20 subjects per agent and the end of the hour have no test |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-045
+
+**A database error while an agent reports stops the hub**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-28: [#247](https://github.com/voidbrain/Grover/pull/247) merged as b4779aa1; main CI run 52338418694 green.
+
+| | |
+|---|---|
+| **Issue** | The hub writes an agent's status and events to SQLite inside the broker's publish handler (AgentLink.handle), and nothing catches an error there: it becomes an unhandled rejection, which ends the hub process. A full or missing disk, or a locked database, then takes down Stop all, the alerts and the app together. The tents are not affected: agents run on without the hub. On main before B-043 too; found on 2026-12-22 while finding out why a test file of #211 failed without a failing test. |
+| **Reproduce** | Real hub, one agent on mock drivers: rename the agents table and let the agent publish its status. The process gets an unhandled rejection 'no such table: agents' from Store.recordAgentStatus (reproduced 2026-12-22). |
+| **Check** | A failing test committed first: with the database failing, a status, an event and an ack from an agent do not end the hub; Stop all still reaches a connected agent; the error is logged; an event that was not stored is not confirmed as stored; once the database answers again the hub stores the next status. npm test and CI pass |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-28: [#247](https://github.com/voidbrain/Grover/pull/247) merged as b4779aa1; main CI run 52338418694 green. 2026-12-22: opened; first step B-045-T01. 2026-12-28, from the second safety review of #211: the same holds for the database calls #211 adds outside the publish handler, in AgentLink's connect and disconnect handlers (holdIdle, startWait, publishConfig, endHolds) and in its timers (CONFIRM_MS, NO_RECORD_MS, REFUSAL_OVER_MS). They are part of this record: the failing tests cover a connect, a disconnect and a timer too. 2026-12-28: B-045-T01 implemented on coding/b-045-t01-c90a38ff (failing test first, then the fix in AgentLink). Stop all itself still needs a readable database; the test refuses writes only. CI and a review by someone who did not build it are left. 2026-12-28: reviewed by someone who did not build it and taken into [#247](https://github.com/voidbrain/Grover/pull/247). While the database refuses writes, an agent that has an event to deliver is dropped and comes back about every 5 s until the event is stored.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | 2026-12-28, on main b4779aa1, by a reader who did not build it: its three tests pass; they fail when the guard is taken out and when an event is confirmed though it was not stored. The refused writes are made by triggers; no full disk was tried |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-057
+
+**The test of Stop all after a reconnect timed out twice under load**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-28: [#247](https://github.com/voidbrain/Grover/pull/247) merged as b4779aa1; main CI run 52338418694 green.
+
+| | |
+|---|---|
+| **Issue** | apps/hub/test/reconnect.test.ts, "Stop all is sent at QoS 1 and delivered on reconnect", timed out after 5 s in one full local run on 2026-12-21 and in one on 2026-12-28, each time under load; alone it passed. The second run logged "mqtt: read ECONNRESET" just before. Likely cause, not proven: the broker drops the first reconnect, the agent tries again after 5 s (reconnectPeriod), and the test waits 5 s for the answer. Moved here from B-041, whose own fault is fixed. |
+| **Reproduce** | Not reproduced on 2026-12-28 at 74ef0a5f: the full suite (444 tests) and one hub run with ten e2e runs beside it passed. |
+| **Check** | The cause is shown (the first reconnect dropped in a test, or a run that logs it); the test then waits for what it means, or the agent is repaired if a Stop all can really be lost or late; Stop all stays QoS 1 (B-039); npm test and CI pass |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-28: [#247](https://github.com/voidbrain/Grover/pull/247) merged as b4779aa1; main CI run 52338418694 green. 2026-12-28: opened; first step B-057-T01. 2026-12-28: seen again while B-056 was built, now counted: run alone, 16 times each, two at a time, it failed once on main 418c65d9 and three times on the branch of #239. Every time in the same way: the agent did get the Stop all and ran it, then the new connection was dropped ("mqtt: read ECONNRESET") before its answer came, and the test had stopped waiting before the next try. So in these runs the Stop all was not lost, only its answer was late. Why the broker drops that connection is still open. 2026-12-28: cause shown and repaired in [#247](https://github.com/voidbrain/Grover/pull/247). When an agent came back, the hub published its config while the broker was still handing over the messages that had waited for it. The broker could then send that config twice, and when the agent confirmed the first copy before the second was noted, the broker dropped the connection ("no such packet"); the agent tried again 5 s later. The new test in apps/hub/test/reconnect.test.ts delays the second hand-over by 20 ms, which made it happen on every reconnect. The hub now publishes the config once the broker is done with the queue (`clientReady`). Stop all stays QoS 1 and no wait in the tests is longer. #240, which only waited longer, is not taken.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | 2026-12-28, on main b4779aa1, by a reader who did not build it: the new reconnect test passes and fails when the config is published before the broker is done with the queue. Stop all stays QoS 1 |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### B-058
+
+**The probe page's client tests can meet the English another test file left behind**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-28: [#247](https://github.com/voidbrain/Grover/pull/247) merged as b4779aa1; main CI run 52338418694 green.
+
+| | |
+|---|---|
+| **Issue** | apps/client/src/app/probe-page.spec.ts expects Italian, the default, but does not clear the saved language (localStorage, grover.lang) first. Other test files set English, and several do not take it back. When one of them runs before it in the same worker, the probe page comes up in English and six tests fail. The page itself is right. |
+| **Reproduce** | Seen once, 2026-12-28, in a full local run of npm run test:client on main 74ef0a5f: 6 of 116 failed, all in probe-page.spec.ts ('2 readings' instead of '2 letture'). Together with rig-map.spec.ts, and three times with language.spec.ts, it passed; CI was green. The cause is read from the code and the texts, not forced. |
+| **Check** | A run that forces it first: English saved before probe-page.spec.ts fails the six tests; then no client test file depends on the language another one left, for instance by one shared clean-up in the test set-up; no page is changed; the client tests and CI pass |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-28: [#247](https://github.com/voidbrain/Grover/pull/247) merged as b4779aa1; main CI run 52338418694 green. 2026-12-28: opened; first step B-058-T01. 2026-12-28: B-058-T01 implemented on coding/job-b-058-t01-56a623d1: probe-page.spec.ts forces English saved (failing commit first), then apps/client/src/test-setup.ts clears grover.lang before every test (angular.json setupFiles). Not run here: the sandbox blocks `ng test` (global config unreadable); CI's client run is the check. About 0 h remain. 2026-12-28: run in [#247](https://github.com/voidbrain/Grover/pull/247): without the clean-up the six tests of probe-page.spec.ts fail, with it all 117 client tests pass.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | 2026-12-28, on main b4779aa1, by a reader who did not build it: without the clean-up six tests of probe-page.spec.ts fail, with it all 117 client tests pass |
+| Reviewed | 2026-12-28 |
 
 </details>
 

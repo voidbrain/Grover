@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-058",
-  "kind": "bug",
-  "title": "The probe page's client tests can meet the English another test file left behind",
-  "priority": "P3",
-  "opened": "2026-12-28",
-  "reviewed": "2026-12-28"
-}
