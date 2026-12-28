@@ -64,6 +64,7 @@ export class Actuators {
   /** Bumped by every stop; a run queued or switching on under an older epoch never (stays) on. */
   private epoch = 0;
   private readonly switchingOn = new Set<Promise<boolean>>();
+  private closed = false;
   private readonly emit: (a: Actuation) => void;
   private readonly now: () => number;
   private readonly fault: (message: string) => void;
@@ -255,6 +256,12 @@ export class Actuators {
     await Promise.allSettled(this.switchingOn);
   }
 
+  /** The agent stops: everything off, and nothing is ever switched on again, whoever asks. */
+  shutDown(): Promise<void> {
+    this.closed = true;
+    return this.allOff('safety');
+  }
+
   /**
    * Watchdog, on every tick: forces off any pump past its cap (in case a timer was lost) and retries any relay
    * whose switch-off failed. Returns the ids it acted on.
@@ -303,6 +310,7 @@ export class Actuators {
     commandId: string | null,
     epoch: number,
   ): Promise<boolean> {
+    if (this.closed) return false;
     // A stuck slot only may be on: switching it on is a real write (a schedule or a hand asks for it).
     if (slot.on && !slot.stuck) return true;
     this.refuseHeld(slot);
