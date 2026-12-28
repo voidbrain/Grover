@@ -2,16 +2,17 @@
   "version": 1,
   "id": "F-020-T03",
   "parent": "F-020",
-  "title": "Primitives: buttons, inputs, selects, switch and badges",
-  "goal": "Global button, input, select and .toggle styles are replaced by bricks primitives on every screen",
+  "title": "Primitives, part 1: buttons",
+  "goal": "Every button of the client is the bricks button; the global button rules are gone",
   "status": "planned",
   "acceptance": [
-    "Primary, ghost, danger and small buttons use the bricks button; inputs and selects use bricks input and select; switches use the bricks toggle with role=switch kept; status dots use badge",
-    "The global rules for these in styles.scss are removed; no local override of a bricks component",
-    "Client specs pass; disabled states, focus and aria-invalid still shown",
+    "Primary, ghost, danger and small buttons use the bricks button on every screen",
+    "The global button rules in styles.scss are removed; no local override of a bricks component",
+    "Client specs pass; disabled states and focus still shown",
     "2026-12-13: bricks:F-003-T01 and bricks:F-008-T03 met (externalMet): both closed and published in @voidbrain/bricks (0.32.0 current); the client moves to that release in F-020-T09 first (2026-12-13 gap review proposal 6, coordinator:F-039-T03, accepted by the owner in chat (\"accept all\"))",
     "2026-12-15 (queue GR, branch queue/gr-1215-2): skipped, not started. Needs bricks:F-077-T01 (bx-input and bx-select hold numbers and null, bx-input takes inputMode), implemented on Bricks branch queue/bn-1215, PR bricks#419 open, not in a published @voidbrain/bricks release (0.34.0 current: value is still model<string>). Added to dependsOn; record it in externalMet once a release carries it, then move the client to that release first.",
-    "2026-12-28: bricks:F-077-T01 met (externalMet): published in @voidbrain/bricks 0.36.0; the client is on 0.41.0 with F-020-T10. Nothing in Bricks holds this step any more"
+    "2026-12-28: bricks:F-077-T01 met (externalMet): published in @voidbrain/bricks 0.36.0; the client is on 0.41.0 with F-020-T10. Nothing in Bricks holds this step any more",
+    "2026-12-28: split, since all controls in 15 templates were more than one job does (two queue jobs stopped at it). Inputs and selects are F-020-T11, the switch, the badges and the last global rules F-020-T12. No part of any of them is built: the PRs named here only wrote records or moved the package"
   ],
   "dependsOn": [
     "F-020-T02",
@@ -49,14 +50,14 @@
     "A bricks component that cannot take Grover's look through the theme goes to bricks as a proposal, never a local override"
   ],
   "effort": {
-    "size": "medium",
-    "estimate": "3 h",
-    "basis": "Estimated 2026-11-25: about 75 buttons, 78 inputs and 23 selects across 15 templates, mostly mechanical. Not a measurement.",
-    "reviewed": "2026-11-25",
-    "agentHours": 3,
+    "size": "small",
+    "estimate": "1.25 h",
+    "basis": "Split on 2026-12-28 from 3 h for all controls. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 1.25,
     "ownerHours": 0,
-    "baselineAgentHours": 3,
-    "estimateAgentHours": 3
+    "baselineAgentHours": 1.25,
+    "estimateAgentHours": 1.25
   },
   "category": "code",
   "areas": [

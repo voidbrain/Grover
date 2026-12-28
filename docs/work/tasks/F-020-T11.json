@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "F-020-T11",
+  "parent": "F-020",
+  "title": "Primitives, part 2: inputs and selects",
+  "goal": "Every input and select of the client is the bricks one; their global rules are gone",
+  "status": "planned",
+  "acceptance": [
+    "Inputs and selects use the bricks input and select on every screen, with numbers and null kept as they are in the forms, and inputMode on the decimal fields (bricks:F-077-T01, in the client since F-020-T10)",
+    "The global input and select rules in styles.scss are removed; no local override of a bricks component",
+    "Client specs pass; disabled states, focus and aria-invalid still shown",
+    "2026-12-28: split from F-020-T03"
+  ],
+  "dependsOn": [
+    "F-020-T03"
+  ],
+  "resources": [
+    "apps/client/src/**",
+    "apps/client/package.json",
+    "package-lock.json",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/F-020.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral, invented test data only; no Tailscale names, IPs, agent tokens or personal data in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run check:work",
+    "npm run test:client",
+    "npm run build"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner",
+    "A bricks component that cannot take Grover's look through the theme goes to bricks as a proposal, never a local override"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1.25 h",
+    "basis": "Split on 2026-12-28 from 3 h for all controls. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 1.25,
+    "ownerHours": 0,
+    "baselineAgentHours": 1.25,
+    "estimateAgentHours": 1.25
+  },
+  "category": "code",
+  "areas": [
+    "bricks-adoption"
+  ]
+}
