@@ -152,13 +152,15 @@ describe('PlantPage', () => {
 
   it('draws the readings as bricks line charts labelled in local time', async () => {
     const el = await render(report());
-    const ec = [...el.querySelectorAll('bx-line-chart')].find((c) => c.querySelector('.title')?.textContent === 'EC')!;
+    const ec = [...el.querySelectorAll('bx-line-chart')].find(
+      (c) => c.querySelector('.bx-chart-frame-title')?.textContent === 'EC',
+    )!;
     expect(ec.querySelector('[role=button]')!.getAttribute('aria-label')).toBe('EC, 2026-11-01 10:00: 1.2 mS/cm');
     const from = new Date(report().fromMs);
     const day = `${String(from.getMonth() + 1).padStart(2, '0')}-${String(from.getDate()).padStart(2, '0')}`;
-    expect(ec.querySelector('text.tick:not([text-anchor])')!.textContent!.trim()).toBe(day);
-    expect(ec.querySelectorAll('rect.band').length).toBe(1);
-    expect(ec.querySelectorAll('line.marker').length).toBe(1);
+    expect(ec.querySelector('text.bx-chart-tick:not([text-anchor])')!.textContent!.trim()).toBe(day);
+    expect(ec.querySelectorAll('rect.bx-chart-band').length).toBe(1);
+    expect(ec.querySelectorAll('line.bx-chart-marker').length).toBe(1);
   });
 
   it('stacks what the feeds gave per day, and says so when there were none', async () => {
@@ -184,7 +186,7 @@ describe('PlantPage', () => {
     };
     const el = await render(report({ feeds: [done] }));
     const chart = el.querySelector('bx-stacked-bar-chart')!;
-    expect(chart.querySelector('.title')!.textContent).toBe('Given per day');
+    expect(chart.querySelector('.bx-chart-frame-title')!.textContent).toBe('Given per day');
     expect([...chart.querySelectorAll('[role=button]')].map((s) => s.getAttribute('aria-label'))).toEqual([
       'Grow, 11-01: 12 mL (66.7 %)',
       'Micro, 11-01: 6 mL (33.3 %)',
@@ -247,12 +249,12 @@ describe('PlantPage', () => {
     );
     for (const chart of el.querySelectorAll('bx-line-chart')) {
       // y-axis labels (the x axis's last label, a date, also ends at its anchor)
-      const ticks = [...chart.querySelectorAll('text.tick[text-anchor=end]')]
+      const ticks = [...chart.querySelectorAll('text.bx-chart-tick[text-anchor=end]')]
         .map((t) => t.textContent!.trim())
         .filter((t) => /^-?[\d.]+$/.test(t))
         .map(Number);
       expect(ticks.length).toBeGreaterThan(0);
-      expect(Math.min(...ticks), chart.querySelector('.title')!.textContent!).toBeGreaterThanOrEqual(0);
+      expect(Math.min(...ticks), chart.querySelector('.bx-chart-frame-title')!.textContent!).toBeGreaterThanOrEqual(0);
     }
   });
 
@@ -353,10 +355,10 @@ describe('PlantPage', () => {
       'pH down',
     ]);
     expect(el.querySelector('.doses .ml')!.textContent).toBe('12,5 mL');
-    const titles = [...el.querySelectorAll('bx-line-chart .title')].map((t) => t.textContent);
+    const titles = [...el.querySelectorAll('bx-line-chart .bx-chart-frame-title')].map((t) => t.textContent);
     expect(titles).toEqual(['Livello', 'EC', 'pH', 'Temperatura dell’acqua']);
     const chart = el.querySelector('bx-stacked-bar-chart')!;
-    expect(chart.querySelector('.title')!.textContent).toBe('Erogato per giorno');
+    expect(chart.querySelector('.bx-chart-frame-title')!.textContent).toBe('Erogato per giorno');
     expect(chart.textContent).toContain('01/11');
     const log = [...el.querySelectorAll('.log li')].map((li) =>
       [...li.children].map((c) => c.textContent!.trim()).join(' '),
