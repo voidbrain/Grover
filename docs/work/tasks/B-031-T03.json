@@ -10,10 +10,12 @@
     "On the hub machine, one paste: `cd ~/Grover && set -a && . /etc/grover/hub.env && set +a && npm run --silent hub -- token phone && npm run --silent hub -- token nerv --read-only`. Expected: two lines `phone (full) token: …` and `nerv (read-only) token: …`, each followed by a `https://<hub>.ts.net/#token=…` link. Never paste a token into chat or Git",
     "Open the `phone` link once on each phone and computer. Expected: the dashboard opens with live data, the address bar shows no token, and it stays paired after closing and reopening the browser. In the installed app, paste the `phone` token into the red pairing box and press Pair: same result",
     "On the NERV Mac, run `nerv tools token grover`, paste the `nerv` token, then run `nerv tools token grover status`; expected: `grover token: set`. Then `nerv chat \"ci sono allarmi Grover?\"` answers from Grover, and the dashboard shows no \"NERV silent\" notice",
-    "Check from the Mac: `curl -s -o /dev/null -w \"%{http_code}\\n\" https://<hub>.ts.net/api/snapshot`. Expected: `401`"
+    "Check from the Mac: `curl -s -o /dev/null -w \"%{http_code}\\n\" https://<hub>.ts.net/api/snapshot`. Expected: `401`",
+    "2026-12-23 (owner-step check): the hub must first run a build with B-031-T02: waits for F-029-T03, the update of the hub on Calvary"
   ],
   "dependsOn": [
-    "B-031-T02"
+    "B-031-T02",
+    "F-029-T03"
   ],
   "resources": [
     "README.md",
@@ -43,6 +45,10 @@
     {
       "pr": 164,
       "note": "owner step"
+    },
+    {
+      "pr": 220,
+      "note": "recorded"
     }
   ],
   "areas": [

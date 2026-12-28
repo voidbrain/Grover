@@ -32,6 +32,26 @@ jobs:
           node-version: 24
           cache: npm
 
+      # F-114 (project-harness:F-164-T01): before any step that writes a file. An empty output (main, a train, a plan that
+      # fails) runs every step. main's copy decides, so a change to the planner cannot skip its own tests.
+      - name: Records only, or everything?
+        id: plan
+        if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'train/')
+        continue-on-error: true
+        run: |
+          git show origin/main:tools/verification.mjs > "$RUNNER_TEMP/verification.mjs"
+          node "$RUNNER_TEMP/verification.mjs" --github-output
+
+      # F-115 (project-harness:F-165-T01): main skips the heavy steps when its pull request or train passed this very tree in full.
+      - name: Did this tree already pass?
+        id: tree
+        if: github.event_name == 'push'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }} # reads this repository's runs; without an answer every step runs
+        # the copy main had before this merge, so a change to the tool never decides to skip its own tests
+        run: git show HEAD^1:tools/passed-tree.mjs > "$RUNNER_TEMP/passed-tree.mjs" && node "$RUNNER_TEMP/passed-tree.mjs"
+
       - run: npm ci
 
       # Known vulnerabilities in production dependencies: warn by default, `audit.dependencies` in .harness.json (F-106).
@@ -129,12 +149,14 @@ jobs:
         run: npm run format:check && npm run check:tooling
 
       - name: Type check (backend and client)
+        if: steps.plan.outputs.records_only != 'true' && steps.tree.outputs.tree_passed != 'true'
         run: npm run typecheck
 
       - name: Gauntlet pack validates against the pinned gauntlet-protocol (F-027-T01)
         run: npm run check:gauntlet
 
       - name: Backend tests, with coverage (includes hub + agent end to end over MQTT)
+        if: steps.plan.outputs.records_only != 'true' && steps.tree.outputs.tree_passed != 'true'
         run: npm run test:coverage
 
       # Project step (B-037): test:coverage leaves out the tests of the project's own tools (threat map, client
@@ -143,12 +165,15 @@ jobs:
         run: node --test 'tools/test/*.test.mjs'
 
       - name: Code coverage table (enforced since 2026-11-26)
+        if: steps.plan.outputs.records_only != 'true' && steps.tree.outputs.tree_passed != 'true'
         run: node tools/coverage-table.mjs --check --github
 
       - name: Client tests
+        if: steps.plan.outputs.records_only != 'true' && steps.tree.outputs.tree_passed != 'true'
         run: npm run test:client
 
       - name: Build
+        if: steps.plan.outputs.records_only != 'true' && steps.tree.outputs.tree_passed != 'true'
         run: npm run build
 
       - name: Optional backlog dependency validation
@@ -162,11 +187,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the two decision steps compare with main; this job does not wait for check, so it has its own
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
+
+      # F-114 (project-harness:F-164-T01): before any step that writes a file. An empty output (main, a train, a plan that
+      # fails) runs every step. main's copy decides, so a change to the planner cannot skip its own tests.
+      - name: Records only, or everything?
+        id: plan
+        if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'train/')
+        continue-on-error: true
+        run: |
+          git show origin/main:tools/verification.mjs > "$RUNNER_TEMP/verification.mjs"
+          node "$RUNNER_TEMP/verification.mjs" --github-output
+
+      # F-115 (project-harness:F-165-T01): main skips the heavy steps when its pull request or train passed this very tree in full.
+      - name: Did this tree already pass?
+        id: tree
+        if: github.event_name == 'push'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }} # reads this repository's runs; without an answer every step runs
+        # the copy main had before this merge, so a change to the tool never decides to skip its own tests
+        run: git show HEAD^1:tools/passed-tree.mjs > "$RUNNER_TEMP/passed-tree.mjs" && node "$RUNNER_TEMP/passed-tree.mjs"
 
       - run: npm ci
 
@@ -182,14 +229,15 @@ jobs:
           key: playwright-chromium-${{ runner.os }}-${{ steps.pw.outputs.version }}
 
       - name: Install Chromium (headless shell) and its system libraries
-        if: steps.pw-cache.outputs.cache-hit != 'true'
+        if: steps.plan.outputs.records_only != 'true' && steps.pw-cache.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps --only-shell chromium
 
       - name: System libraries for the cached Chromium
-        if: steps.pw-cache.outputs.cache-hit == 'true'
+        if: steps.plan.outputs.records_only != 'true' && steps.pw-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
 
       - name: Browser tests with the axe scan of every route (build, dev stack, Chromium; F-023)
+        if: steps.plan.outputs.records_only != 'true' && steps.tree.outputs.tree_passed != 'true'
         run: npm run e2e
 
       - name: Playwright traces of failed tests
@@ -206,13 +254,36 @@ jobs:
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the two decision steps compare with main; this job does not wait for check, so it has its own
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
 
+      # F-114 (project-harness:F-164-T01): before any step that writes a file. An empty output (main, a train, a plan that
+      # fails) runs every step. main's copy decides, so a change to the planner cannot skip its own tests.
+      - name: Records only, or everything?
+        id: plan
+        if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'train/')
+        continue-on-error: true
+        run: |
+          git show origin/main:tools/verification.mjs > "$RUNNER_TEMP/verification.mjs"
+          node "$RUNNER_TEMP/verification.mjs" --github-output
+
+      # F-115 (project-harness:F-165-T01): main skips the heavy steps when its pull request or train passed this very tree in full.
+      - name: Did this tree already pass?
+        id: tree
+        if: github.event_name == 'push'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }} # reads this repository's runs; without an answer every step runs
+        # the copy main had before this merge, so a change to the tool never decides to skip its own tests
+        run: git show HEAD^1:tools/passed-tree.mjs > "$RUNNER_TEMP/passed-tree.mjs" && node "$RUNNER_TEMP/passed-tree.mjs"
+
       - run: npm ci
 
       - name: Agent tests (arm64)
+        if: steps.plan.outputs.records_only != 'true' && steps.tree.outputs.tree_passed != 'true'
         run: node --test 'apps/agent/test/*.test.ts'

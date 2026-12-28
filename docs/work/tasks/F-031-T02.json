@@ -2,14 +2,16 @@
   "version": 1,
   "id": "F-031-T02",
   "parent": "F-031",
-  "title": "Owner checks ended plant state on Calvary and optionally updates legacy stopgap plants",
+  "title": "Agent looks at the ended plant state on Calvary",
   "goal": "Ended plant state works on the live hub; owner decides whether to switch the nine legacy plants",
   "status": "planned",
   "acceptance": [
-    "The owner verifies the End control and Ended (no harvest) field on Calvary and optionally moves legacy stopgap plants from harvestedOn to endedOn"
+    "The owner verifies the End control and Ended (no harvest) field on Calvary and optionally moves legacy stopgap plants from harvestedOn to endedOn",
+    "2026-12-23 (owner-step check): no person is needed to see the two controls: after F-029-T03 an agent looks at the page read-only, with pictures, and changes no plant. Moving a legacy plant from Harvested to Ended stays optional and is the owner's own edit"
   ],
   "dependsOn": [
-    "F-031-T01"
+    "F-031-T01",
+    "F-029-T03"
   ],
   "resources": [
     "docs/work/records/F-031.md"
@@ -24,18 +26,20 @@
   "escalation": [
     "Live hub data is only changed by the owner"
   ],
-  "ownerLink": "docs/work/records/F-031.md",
   "effort": {
     "size": "small",
-    "estimate": "0.25 h owner",
-    "basis": "Owner check on Calvary. Estimated 2026-12-02.",
-    "reviewed": "2026-12-02",
-    "agentHours": 0,
-    "ownerHours": 0.25,
-    "ownerKind": "procedure"
+    "estimate": "0.25 h agent",
+    "basis": "Owner check on Calvary. Estimated 2026-12-02. 2026-12-23: owner step turned into agent work, estimated. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 0.25
   },
-  "category": "owner-check",
-  "prs": [],
+  "category": "docs",
+  "prs": [
+    {
+      "pr": 220,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "app"
   ]

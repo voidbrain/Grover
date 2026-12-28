@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-050-T01",
+  "parent": "B-050",
+  "title": "Failing tests first, then keep the tick going when one output does not answer",
+  "goal": "Failing tests first, then keep the tick going when one output does not answer",
+  "status": "planned",
+  "acceptance": [
+    "Failing tests committed first: with one output that never answers, the schedules of the others and the watchdog go on, a fault and an alert name it, it is never reported as off, and a stop switches the others off; no safety-layer limit is loosened; npm test and CI pass"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 226,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "hardware"
+  ]
+}
