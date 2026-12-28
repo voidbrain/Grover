@@ -327,3 +327,83 @@ test('an emit that throws on switch-off: Stop all still switches every slot off,
   assert.deepEqual(acts.active(), []);
   assert.ok(faults.length > 0 && faults.every((m) => /disk is full/.test(m)), 'the failure is reported as a fault');
 });
+
+test('an output that hangs while switching off does not keep the others on (B-043, review of #211)', async () => {
+  const pins = new Map<string, boolean>();
+  const acts = new Actuators(() => {});
+  const fan = { ...light, id: 'fan', kind: 'fan' as const };
+  await acts.load(
+    [light, fan, pump('a', 10_000)].map((actuator) => ({
+      actuator,
+      driver: {
+        set: (on: boolean) => {
+          if (actuator.id === 'light' && !on && pins.get('light')) return new Promise<void>(() => {});
+          pins.set(actuator.id, on);
+          return Promise.resolve();
+        },
+      },
+    })),
+  );
+  await acts.switch('light', true, 'manual');
+  await acts.switch('fan', true, 'manual');
+  void acts.run('a', 10_000, 'manual');
+  await new Promise((r) => setTimeout(r, 10));
+  assert.deepEqual(acts.active(), ['light', 'fan', 'a']);
+  void acts.allOff('safety');
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(pins.get('fan'), false);
+  assert.equal(pins.get('a'), false);
+  assert.deepEqual(acts.active(), ['light'], 'what hangs stays reported on');
+});
+
+/** Outputs whose switch-off fails while `broken` is set. */
+function brokenRig() {
+  const pins = new Map<string, boolean>();
+  const state = { broken: false };
+  const acts = new Actuators(() => {});
+  const entry = (actuator: Actuator) => ({
+    actuator,
+    driver: {
+      set: async (on: boolean) => {
+        if (state.broken && !on) throw new Error('no answer');
+        pins.set(actuator.id, on);
+      },
+    },
+  });
+  return { pins, state, acts, load: (list: Actuator[]) => acts.load(list.map(entry)) };
+}
+
+test('new settings do not forget an output that would not switch off: renamed or removed (B-043)', async () => {
+  for (const after of [[{ ...pump('a'), name: 'renamed' }, pump('b')], [pump('b')]]) {
+    const { pins, state, acts, load } = brokenRig();
+    await load([pump('a', 20), pump('b')]);
+    state.broken = true;
+    await acts.run('a', 20, 'manual').done;
+    await load(after);
+    assert.deepEqual(acts.active().includes('a'), true, 'reported as on');
+    assert.throws(() => acts.run('b', 20, 'manual'), /a failed to switch off/);
+    state.broken = false;
+    await acts.watchdog();
+    assert.equal(pins.get('a'), false);
+    assert.deepEqual(acts.active(), []);
+  }
+});
+
+test('a pin that new settings use again is left to them, or "off" for the old wiring could switch it on (B-043)', async () => {
+  const relay = (id: string, activeLow: boolean): Actuator => ({
+    ...light,
+    id,
+    binding: { driver: 'gpio', pin: 17, activeLow },
+  });
+  const { pins, state, acts, load } = brokenRig();
+  await load([relay('old', false)]);
+  await acts.switch('old', true, 'manual');
+  state.broken = true;
+  await load([relay('new', true)]);
+  assert.deepEqual(acts.active(), ['old'], 'reported under the name it was switched on by');
+  state.broken = false;
+  await acts.watchdog();
+  assert.equal(pins.get('new'), false);
+  assert.equal(pins.get('old'), true, 'nothing written for the old wiring');
+  assert.deepEqual(acts.active(), []);
+});

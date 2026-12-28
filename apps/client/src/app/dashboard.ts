@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { Hub } from './hub';
 import { Language } from './language';
+import { AlertLines } from './room/alert-lines';
 import { RoomCard } from './room/room-card';
 
 const sourceKey = {
@@ -14,8 +15,11 @@ const sourceKey = {
 
 @Component({
   selector: 'gr-dashboard',
-  imports: [RoomCard],
+  imports: [AlertLines, RoomCard],
   template: `
+    @if (adrift().length) {
+      <gr-alert-lines [alerts]="adrift()" />
+    }
     @for (room of hub.rooms(); track room.id) {
       <gr-room-card [room]="room" />
     } @empty {
@@ -75,6 +79,12 @@ export class Dashboard {
   protected readonly hub = inject(Hub);
   protected readonly i18n = inject(Language);
   protected readonly sourceKey = sourceKey;
+  /** Alerts about agents whose tent is gone, or that never had one: no room card shows them. */
+  protected readonly adrift = computed(() => {
+    const snap = this.hub.snapshot();
+    const rooms = new Set(snap?.rooms.map((r) => r.id));
+    return (snap?.alerts ?? []).filter((a) => a.key.startsWith('agent:') && !rooms.has(a.roomId));
+  });
   private readonly names = computed(() => new Map((this.hub.snapshot()?.actuators ?? []).map((a) => [a.id, a.name])));
   protected name(id: string): string {
     return this.names().get(id) ?? id;

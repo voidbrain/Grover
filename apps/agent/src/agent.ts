@@ -1,7 +1,9 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import mqtt, { type MqttClient } from 'mqtt';
 import {
+  REFUSED_CODE,
+  Actuator,
   AgentCommand,
   AgentConfig,
   applyCalibration,
@@ -22,10 +24,12 @@ import {
 import { Actuators } from './actuators.ts';
 import { FeedRunner } from './feed.ts';
 import type { AgentEnv } from './config.ts';
-import type { DriverFactory, ProbeDriver } from './drivers/types.ts';
+import type { ActuatorDriver, DriverFactory, ProbeDriver } from './drivers/types.ts';
 import { Outbox } from './outbox.ts';
 
 const READ_TIMEOUT_MS = 5000;
+/** How long the hub must keep refusing this agent's key before it switches everything off (owner, B-043). */
+export const REFUSED_OFF_MS = 10 * 60_000;
 
 /**
  * The agent runs one room's hardware. It keeps running on its last config when the hub is gone:
@@ -66,12 +70,28 @@ export class Agent {
   private readonly env: AgentEnv;
   private readonly drivers: DriverFactory;
   private readonly now: () => number;
+  /** A clock that never jumps, for the refusals: a Pi has no clock of its own and sets the time after it starts. */
+  private readonly monotonic: () => number;
+  /** When the hub last refused the key (`monotonic`), null since its last good answer. */
+  private refusedAt: number | null = null;
+  /** How long the hub has refused the key since its last good answer; time without its answer is left out. */
+  private refusedMs = 0;
+  /** Connections tried since the last refusal. */
+  private attempts = 0;
+  /** Bumped when the agent forgets its config: one that was still waiting to be applied is dropped. */
+  private generation = 0;
   private applying: Promise<void> = Promise.resolve();
   /** Ticks run one at a time (F-032): a tick on an old config must not resume after a newer one ran. */
   private ticks: Promise<void> = Promise.resolve();
   private ticking = 0;
 
-  constructor(env: AgentEnv, drivers: DriverFactory, now: () => number = Date.now) {
+  constructor(
+    env: AgentEnv,
+    drivers: DriverFactory,
+    now: () => number = Date.now,
+    monotonic: () => number = () => performance.now(),
+  ) {
+    this.monotonic = monotonic;
     this.env = env;
     this.drivers = drivers;
     this.now = now;
@@ -95,6 +115,7 @@ export class Agent {
   }
 
   async start(): Promise<void> {
+    await this.adoptStillOn();
     await this.loadCachedConfig();
     // A tick still running (a slow relay) is not queued behind: the next second tries again.
     this.ticker = setInterval(() => {
@@ -108,15 +129,69 @@ export class Agent {
       password: this.env.token,
       clean: false,
       reconnectPeriod: 5000,
+      // Without it the client gives up for good on the first refused key (B-043).
+      reconnectOnConnackError: true,
       will: { topic: topics.status(this.env.agentId), payload: Buffer.from(will), qos: 1, retain: true },
     });
     this.client.on('connect', () => {
+      this.refusedAt = null;
+      this.refusedMs = 0;
       this.client!.subscribe([topics.config(this.env.agentId), topics.commands(this.env.agentId)], { qos: 1 });
       this.publishStatus();
       void this.flush();
     });
     this.client.on('message', (topic, payload) => void this.onMessage(topic, payload.toString()));
-    this.client.on('error', (err) => console.error(`mqtt: ${err.message}`));
+    this.client.on('reconnect', () => this.attempts++);
+    this.client.on('error', (err) => {
+      console.error(`mqtt: ${err.message}`);
+      if ((err as { code?: unknown }).code === REFUSED_CODE) this.onRefused();
+    });
+  }
+
+  private get stillOnPath(): string {
+    return join(this.env.stateDir, 'still-on.json');
+  }
+  private remembered = '[]';
+
+  /**
+   * Keeps on disk the outputs that may still be on, so a restart goes on switching them off although the settings that
+   * named them are gone (B-043): all of them before the settings go, then only those that would not switch off.
+   */
+  private rememberOn(outputs: Actuator[]): void {
+    const text = JSON.stringify(outputs);
+    if (text === this.remembered) return;
+    try {
+      if (outputs.length) writeFileSync(this.stillOnPath, text);
+      else rmSync(this.stillOnPath, { force: true });
+      this.remembered = text;
+    } catch (err) {
+      this.fault('actuators', `what may still be on could not be saved: ${(err as Error).message}`);
+    }
+  }
+
+  private async adoptStillOn(): Promise<void> {
+    let text: string;
+    try {
+      text = readFileSync(this.stillOnPath, 'utf8');
+    } catch {
+      return; // Nothing was left on.
+    }
+    this.remembered = text;
+    let outputs: Actuator[];
+    try {
+      outputs = JSON.parse(text).map((a: unknown) => Actuator.parse(a));
+    } catch (err) {
+      return this.fault('actuators', `what may still be on could not be read: ${(err as Error).message}`);
+    }
+    await this.actuators.adopt(
+      outputs.map((actuator) => {
+        // Opened at each try until that works: one that cannot be reached is not known to be off.
+        let driver: ActuatorDriver | null = null;
+        const set = async (on: boolean) => (driver ??= await this.drivers.actuator(actuator)).set(on);
+        return { actuator, driver: { set } };
+      }),
+    );
+    this.rememberOn(this.actuators.stuck());
   }
 
   /** Runs the config cached by the last run, so the agent works before (and without) the hub. */
@@ -195,7 +270,61 @@ export class Agent {
 
   // ── config ───────────────────────────────────────────────────────────────
   private apply(config: AgentConfig, persist = true): Promise<void> {
-    this.applying = this.applying.then(() => this.doApply(config, persist));
+    const generation = this.generation;
+    this.applying = this.applying.then(() =>
+      generation === this.generation ? this.doApply(config, persist) : undefined,
+    );
+    return this.applying;
+  }
+
+  /**
+   * The hub itself refused the key: this agent was deleted, or its key replaced (B-043). Only that answer counts; a
+   * hub that is away, fails, lost its list or is hidden behind something else leaves the agent running on its own.
+   * The time between two refusals counts only when no other attempt came between them.
+   */
+  private onRefused(): void {
+    const now = this.monotonic();
+    if (this.refusedAt !== null && this.attempts === 1) this.refusedMs += now - this.refusedAt;
+    this.refusedAt = now;
+    this.attempts = 0;
+    if (!this.config || this.refusedMs < REFUSED_OFF_MS) return;
+    this.fault('agent', 'the hub has refused this agent’s key for 10 minutes: everything off, settings forgotten');
+    void this.forget(null);
+  }
+
+  /**
+   * The agent has no tent any more (B-043): everything off now, no schedule, no saved config for a restart to bring
+   * back. The outputs stay known, so one that fails to switch off stays reported on and the watchdog retries it.
+   * `hash`: that of the hub's message, which the status then carries as the confirmation.
+   */
+  private forget(hash: string | null): Promise<void> {
+    this.generation++;
+    this.config = null;
+    this.hash = null;
+    this.feeds.cancel('this agent has no tent any more');
+    // Before the files: a full disk must not delay it.
+    const off = this.actuators.allOff('safety');
+    this.rememberOn(this.actuators.known());
+    try {
+      rmSync(this.configPath, { force: true });
+    } catch (err) {
+      this.fault('config', `the saved config could not be deleted: ${(err as Error).message}`);
+    }
+    this.applying = this.applying
+      .catch(() => {})
+      .then(async () => {
+        await off;
+        // A config being applied or a tick still running could have switched something on meanwhile.
+        await this.ticks;
+        // Nor is "off" true while an output is still switching on: one that never answers is never confirmed.
+        await this.actuators.offForGood();
+        this.rememberOn(this.actuators.stuck());
+        for (const p of this.probes.values()) await p.driver.close?.().catch(() => {});
+        this.probes.clear();
+        this.darkOverride.clear();
+        this.hash = hash;
+        this.publishStatus();
+      });
     return this.applying;
   }
 
@@ -207,7 +336,9 @@ export class Agent {
     if (!modeOnly) this.feeds.cancel('the hardware settings changed');
     else if (config.mode !== 'normal') this.feeds.cancel(`the tent was set to ${config.mode}`);
     this.config = config;
-    this.hash = hash;
+    // New hardware settings are confirmed only once the old outputs are dealt with (below, B-043).
+    if (modeOnly) this.hash = hash;
+    else if (persist) this.rememberOn(this.actuators.known());
     if (persist) writeFileSync(this.configPath, JSON.stringify(config));
 
     if (!modeOnly) {
@@ -229,6 +360,8 @@ export class Agent {
         }
       }
       await this.actuators.load(entries);
+      this.rememberOn(this.actuators.stuck());
+      if (this.config === config) this.hash = hash; // not when "no tent" came meanwhile
     }
     await this.enforceMode();
     if (previous && modeOnly && previous.mode === config.mode && previous.timezone === config.timezone) {
@@ -266,7 +399,9 @@ export class Agent {
 
   private async runTick(): Promise<void> {
     const stuck = new Set(this.actuators.active().filter((id) => this.actuators.isStuck(id)));
-    for (const id of await this.actuators.watchdog())
+    const acted = await this.actuators.watchdog();
+    if (acted.length) this.rememberOn(this.actuators.stuck());
+    for (const id of acted)
       this.fault(
         `actuator ${id}`,
         stuck.has(id)
@@ -437,8 +572,13 @@ export class Agent {
       const parsed = AgentConfig.safeParse(data);
       if (!parsed.success) return this.fault('config', parsed.error.message);
       if (parsed.data.agentId !== this.env.agentId) return this.fault('config', `config is for ${parsed.data.agentId}`);
-      if (configHash(parsed.data) === this.hash) return;
-      await this.apply(parsed.data);
+      const hash = configHash(parsed.data);
+      if (hash === this.hash) {
+        // Asked again: the hub may be waiting for this answer before another agent starts (B-043).
+        if (parsed.data.noTent) this.publishStatus();
+        return;
+      }
+      await (parsed.data.noTent ? this.forget(hash) : this.apply(parsed.data));
     } else if (topic === topics.commands(this.env.agentId)) {
       const parsed = AgentCommand.safeParse(data);
       if (!parsed.success) return;
