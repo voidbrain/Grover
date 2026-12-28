@@ -400,7 +400,7 @@ test('a pin that new settings use again is left to them, or "off" for the old wi
   await acts.switch('old', true, 'manual');
   state.broken = true;
   await load([relay('new', true)]);
-  assert.deepEqual(acts.active(), ['new'], 'the pin counts as on under its new name');
+  assert.deepEqual(acts.active(), ['old'], 'reported under the name it was switched on by');
   state.broken = false;
   await acts.watchdog();
   assert.equal(pins.get('new'), false);

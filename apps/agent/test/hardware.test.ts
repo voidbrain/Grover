@@ -190,3 +190,32 @@ test('MCP23017: two outputs of one bank written at once both take effect (B-043,
   assert.equal(driven(b, 0), 0);
   assert.equal(driven(b, 1), 0);
 });
+
+test('MCP23017: a pump whose switch-on stalls while the chip is closed does not go on afterwards (review of #195)', async () => {
+  const b = bus();
+  let stalled = false;
+  let answer = () => {};
+  const stalling = {
+    ...b,
+    writeByte: async (addr: number, reg: number, value: number) => {
+      if (stalled) {
+        stalled = false;
+        await new Promise<void>((r) => (answer = r));
+      }
+      return b.writeByte(addr, reg, value);
+    },
+  };
+  const chip = new Mcp23017(stalling as never, 0x20);
+  await chip.init();
+  const pump = await l298n(chip, { in1: 0, in2: 1, enable: 2 });
+  stalled = true;
+  const on = pump.set(true).catch(() => {});
+  await new Promise((r) => setImmediate(r));
+  const closing = chip.close();
+  answer();
+  await Promise.all([on, closing]);
+  assert.deepEqual(
+    [0, 1, 2].map((pin) => driven(b, pin)),
+    [0, 0, 0],
+  );
+});
