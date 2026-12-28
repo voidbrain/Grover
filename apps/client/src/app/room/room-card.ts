@@ -6,6 +6,7 @@ import { SUPPLY_TANKS, TANK_PUMP, TANK_ROLES, isPlantClosed, isPump, tankColour 
 import { Clock } from '../clock';
 import { Hub, type FeedPreview, type Snapshot } from '../hub';
 import { Language } from '../language';
+import { AlertLines } from './alert-lines';
 import { PumpControl } from './pump-control';
 import { probeTile, type Tile } from './tiles';
 
@@ -14,7 +15,7 @@ type RoomView = Snapshot['rooms'][number];
 /** One tent: its own probes, the tanks, each pot with its feed, switches and manual pump runs. */
 @Component({
   selector: 'gr-room-card',
-  imports: [NgTemplateOutlet, RouterLink, PumpControl],
+  imports: [AlertLines, NgTemplateOutlet, RouterLink, PumpControl],
   templateUrl: './room-card.html',
   styleUrl: './room-card.scss',
 })

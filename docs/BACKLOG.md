@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `912508d`. Closing sweep #219: PRs #191–#218 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 62 h agent + 11.25 h owner across 56 open steps of 18 features and 14 other records. Generated from the task files.
+**Remaining effort:** 63 h agent + 11.25 h owner across 57 open steps of 18 features and 15 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -162,21 +162,21 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔺 P1 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-043-T01 — Failing test first, then tell an agent that lost its tent to switch everything off and run nothing (Planned).
+💻 **→** Next: B-043-T01 — Failing test first, then tell an agent that lost its tent to switch everything off and run nothing (Implemented; verification pending).
 
 | | |
 |---|---|
 | **Issue** | When a tent is given to another agent or to none, AgentLink.buildConfig (apps/hub/src/agents.ts) returns null for the agent that had it and publishConfig sends nothing. That agent keeps its old config, on disk too, and goes on running it: an output that was on stays on, its schedules keep switching the tent's lights, fans and loops, also after a restart. Its scheduled pump runs continue too (agent.ts, runTick), so a pump wired to both Pis could run twice, once for each agent: the run cap and one-pump-at-a-time hold per agent, not across two. Commands, Stop all included, go to the tent's current agent, so the hub has no way to switch the old agent's outputs off while it has no tent. The agent's own limits still hold (run caps, one pump at a time, watchdog), but lights, fans and loops have no run cap. The dashboard still calls its config current. Because it never switches off, the late off B-042 stores may never come. Deleting an agent revokes its token, so it cannot be reached either (code read, not run). |
 | **Reproduce** | Seen 2026-12-22 on mock drivers (real hub, mock agent pi-1, branch of #210): switch the fan of grow-1 on, PUT /api/rooms/grow-1 with agentId pi-2. 1.5 s later pi-1 still has its 16 actuators and the fan on, and its view says configCurrent true with no room; POST /api/rooms/grow-1/stop answers 503 "agent pi-2 is offline" and pi-1's fan stays on; after a restart of pi-1 the fan is on again from its cached config. Not checked on a real Pi. |
-| **Check** | A failing test committed first (real hub, mock agent): an online agent that loses its tent switches everything off and runs no schedule, also after a restart; one that was offline does so when it reconnects; giving a tent back restores its config. What a deleted agent does is decided and stated in DESIGN (its token is revoked, so it must be told before that). The dashboard does not call the config of an agent without a tent current. No safety-layer limit is loosened; a protocol change bumps PROTOCOL_VERSION. npm test and CI pass |
+| **Check** | Failing tests committed first (real hub, mock agent), then: an agent that loses its tent is told "no tent", switches everything off, runs no schedule, forgets its saved config and confirms, at once or when it reconnects; an old agent that is offline or does not confirm raises a warning in every app language until it confirms or the owner dismisses it; a refused key switches the agent off after 10 minutes, a good answer resets them, and no other failure counts as a refusal; the hub alerts on a refused key; Stop all reaches every connected agent that could still drive the tent and names those it could not reach; the tent's new agent starts nothing while the old one is connected and has not confirmed. Old agent with new hub and new agent with old hub stay as safe as today. No safety-layer limit is loosened. npm test and CI pass |
 
 **Steps**
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-043-t01"></a>B-043-T01 — Failing test first, then tell an agent that lost its tent to switch everything off and run nothing | — | 0 h | 3 h | Planned | hardware | [PR #210](https://github.com/voidbrain/Grover/pull/210) opened |
+| 🟡 Medium | <a id="b-043-t01"></a>B-043-T01 — Failing test first, then tell an agent that lost its tent to switch everything off and run nothing | — | 0 h | 3 h | Implemented; verification pending | hardware | [PR #211](https://github.com/voidbrain/Grover/pull/211) recorded |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | |
 
 <details>
@@ -186,7 +186,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-043-T01: [PR #210](https://github.com/voidbrain/Grover/pull/210) opened. — |
+| PR / evidence | Steps: B-043-T01: [PR #211](https://github.com/voidbrain/Grover/pull/211) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
@@ -274,6 +274,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-28 |
 | Verification | Pending |
 | Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### <a id="b-045"></a>[🐞 B-045](#top)
+
+**A database error while an agent reports stops the hub**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-045-T01 — Failing test first, then keep the hub up when a write fails in the agent message handler (Planned).
+
+| | |
+|---|---|
+| **Issue** | The hub writes an agent's status and events to SQLite inside the broker's publish handler (AgentLink.handle), and nothing catches an error there: it becomes an unhandled rejection, which ends the hub process. A full or missing disk, or a locked database, then takes down Stop all, the alerts and the app together. The tents are not affected: agents run on without the hub. On main before B-043 too; found on 2026-12-22 while finding out why a test file of #211 failed without a failing test. |
+| **Reproduce** | Real hub, one agent on mock drivers: rename the agents table and let the agent publish its status. The process gets an unhandled rejection 'no such table: agents' from Store.recordAgentStatus (reproduced 2026-12-22). |
+| **Check** | A failing test committed first: with the database failing, a status, an event and an ack from an agent do not end the hub; Stop all still reaches a connected agent; the error is logged; an event that was not stored is not confirmed as stored; once the database answers again the hub stores the next status. npm test and CI pass |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-045-t01"></a>B-045-T01 — Failing test first, then keep the hub up when a write fails in the agent message handler | — | 0 h | 1 h | Planned | maintenance | [PR #211](https://github.com/voidbrain/Grover/pull/211) opened |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-045.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-045-T01: [PR #211](https://github.com/voidbrain/Grover/pull/211) opened. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
 
 </details>
 

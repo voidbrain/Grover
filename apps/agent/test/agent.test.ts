@@ -224,6 +224,67 @@ test('the config of these tests does switch the fan on when the agent is not sto
   assert.equal(drivers.states.get('fan'), false);
 });
 
+test('a switch-on that never answers does not keep new settings, a tent set to off or Stop all from working (B-043)', async () => {
+  let t = Date.parse('2026-06-01T10:01:30Z');
+  let answer = () => {};
+  const drivers = new (class extends MockDrivers {
+    override async actuator(a: Actuator): Promise<ActuatorDriver> {
+      const driver = await super.actuator(a);
+      const set = async (on: boolean) => {
+        if (on && a.id === 'fan') await new Promise<void>((r) => (answer = r));
+        await driver.set(on);
+      };
+      return { ...driver, set };
+    }
+  })();
+  const settings = {
+    probes: [],
+    actuators: [pump('fan', 'fan'), pump('light', 'light'), pump('dose', 'pump_micro')],
+    schedules: [
+      {
+        id: 'l',
+        target: { type: 'actuator' as const, actuatorId: 'light' },
+        rule: { kind: 'window' as const, from: '10:05', to: '11:00' },
+        enabled: true,
+      },
+      {
+        id: 'p',
+        target: { type: 'actuator' as const, actuatorId: 'dose' },
+        rule: { kind: 'every' as const, everyMinutes: 5, durationMs: 50 },
+        enabled: true,
+      },
+    ],
+  };
+  const agent = await agentWith({ mode: 'normal', ...settings }, drivers, () => t);
+  const send = (mode: 'normal' | 'off', issuedAt: number) => {
+    const actuators = settings.actuators.map((a) => (a.id === 'fan' ? { ...a, name: 'renamed' } : a));
+    const ids = { protocol: PROTOCOL_VERSION, agentId: 'pi-1', roomId: 'r', timezone: 'UTC', issuedAt };
+    return agent['onMessage'](
+      topics.config('pi-1'),
+      JSON.stringify(AgentConfig.parse({ ...ids, ...settings, actuators, mode })),
+    );
+  };
+  const started: string[] = [];
+  void agent.execute({ id: 'on', kind: 'switch', actuatorId: 'fan', on: true, source: 'manual' });
+  await new Promise((r) => setTimeout(r, 10));
+  void send('normal', 2);
+  void send('off', 3);
+  await until(() => agent.state.config?.mode === 'off');
+  t = Date.parse('2026-06-01T10:05:00Z');
+  await agent.tick();
+  for (const id of ['light', 'dose']) if (drivers.states.get(id)) started.push(id);
+  assert.deepEqual(started, [], 'nothing starts in a tent that is off');
+  assert.deepEqual(agent.state.active, ['fan'], 'it may still come on: reported on');
+  const stopped = agent.execute({ id: 'stop', kind: 'stop_all', source: 'manual' });
+  assert.ok(await Promise.race([stopped, new Promise((r) => setTimeout(r, 3_000).unref())]), 'Stop all answers');
+  answer();
+  await new Promise((r) => setTimeout(r, 20));
+  await agent.tick();
+  assert.equal(drivers.states.get('fan'), false, 'the late answer ends in off');
+  assert.deepEqual(agent.state.active, []);
+  await agent.stop();
+});
+
 test('a config that arrives after stop() began is ignored: no output is opened or switched on (B-034)', async () => {
   const drivers = new NotedDrivers();
   const agent = await agentWith(fanOnly, drivers, Date.now);

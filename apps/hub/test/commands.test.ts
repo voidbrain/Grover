@@ -20,6 +20,8 @@ test('a probe read is stored as soon as the agent answers, and once', async () =
   // A fake agent that answers and never sends the reading event.
   const agents = {
     isOnline: () => true,
+    heldBy: () => null,
+    mayStillDrive: () => [],
     command: async () => ({ id: 'c', ok: true, error: null, value: 1.23, at, calibratedAt: null }),
   };
   const commands = new Commands(store, agents as never, bus);
@@ -47,6 +49,8 @@ test('a read made with an outdated calibration is reported as such, not shown as
   });
   const agents = {
     isOnline: () => true,
+    heldBy: () => null,
+    mayStillDrive: () => [],
     command: async () => ({ id: 'c', ok: true, error: null, value: 2.1, at: Date.now(), calibratedAt: null }),
   };
   const result = await new Commands(store, agents as never, new Bus()).readProbe('ph');

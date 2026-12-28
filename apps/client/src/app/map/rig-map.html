@@ -11,17 +11,18 @@
         · {{ lang.t('map.phase', { phase: ph.phase.name, day: ph.day }) }}
       }
     </span>
-    <button type="button" class="danger" [disabled]="!online() || hub.busy().has('room:' + r.id)" (click)="stopAll()">
+    <button
+      type="button"
+      class="danger"
+      [disabled]="!hub.connected() || hub.busy().has('room:' + r.id)"
+      (click)="stopAll()"
+    >
       {{ lang.t('room.stopAll') }}
     </button>
   </header>
 
   @if (tentAlerts().length) {
-    <ul class="alerts" [attr.aria-label]="lang.t('room.alerts')">
-      @for (a of tentAlerts(); track a.key) {
-        <li [attr.data-level]="a.level">{{ lang.hub(a.message, a.text) }}</li>
-      }
-    </ul>
+    <gr-alert-lines [alerts]="tentAlerts()" />
   }
 
   <section class="stage" aria-labelledby="tent-h">

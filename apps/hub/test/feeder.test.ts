@@ -20,6 +20,8 @@ function rig(answer: () => Promise<CommandAck>) {
   const sent: string[] = [];
   const agents = {
     isOnline: () => true,
+    heldBy: () => null,
+    mayStillDrive: () => [],
     command: async (_agent: string, body: { kind: string }) => {
       sent.push(body.kind);
       return answer();

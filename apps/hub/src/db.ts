@@ -192,6 +192,33 @@ export const MIGRATIONS: readonly string[] = [
       FROM actuators WHERE room_id = OLD.id;
   END;
   `,
+  // 17: agents that lost a tent and have not yet confirmed that everything is off (B-043); one that never connected
+  // drives nothing. A row goes when the agent confirms or gets the tent back; dismissing the warning only marks it, so
+  // the agent is still told when it returns. Deleted agents are remembered: only they, and a wrong key, are refused in
+  // plain terms; an id the hub never heard of may mean that the hub lost its list.
+  `
+  CREATE TABLE released_tents (
+    agent_id TEXT NOT NULL, room_id TEXT NOT NULL, room_name TEXT NOT NULL, since INTEGER NOT NULL,
+    dismissed INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE TABLE deleted_agents (id TEXT PRIMARY KEY, at INTEGER NOT NULL);
+  CREATE TRIGGER agents_deleted AFTER DELETE ON agents BEGIN
+    INSERT OR REPLACE INTO deleted_agents VALUES (OLD.id, CAST(unixepoch('subsec') * 1000 AS INTEGER));
+  END;
+  CREATE TRIGGER agents_registered AFTER INSERT ON agents BEGIN
+    DELETE FROM deleted_agents WHERE id = NEW.id;
+  END;
+  CREATE TRIGGER rooms_agent_released AFTER UPDATE OF agent_id ON rooms WHEN OLD.agent_id IS NOT NEW.agent_id BEGIN
+    DELETE FROM released_tents WHERE room_id = OLD.id AND agent_id IN (OLD.agent_id, NEW.agent_id);
+    INSERT INTO released_tents (agent_id, room_id, room_name, since) SELECT id, OLD.id, OLD.name, CAST(unixepoch('subsec') * 1000 AS INTEGER)
+      FROM agents WHERE id = OLD.agent_id AND last_seen IS NOT NULL;
+  END;
+  CREATE TRIGGER rooms_deleted_released BEFORE DELETE ON rooms WHEN OLD.agent_id IS NOT NULL BEGIN
+    DELETE FROM released_tents WHERE room_id = OLD.id AND agent_id = OLD.agent_id;
+    INSERT INTO released_tents (agent_id, room_id, room_name, since) SELECT id, OLD.id, OLD.name, CAST(unixepoch('subsec') * 1000 AS INTEGER)
+      FROM agents WHERE id = OLD.agent_id AND last_seen IS NOT NULL;
+  END;
+  `,
 ];
 
 export function openDb(path: string): DatabaseSync {
