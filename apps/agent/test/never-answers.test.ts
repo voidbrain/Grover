@@ -31,17 +31,19 @@ const never = () => new Promise<never>(() => {});
 const within = <T>(p: Promise<T>, ms: number): Promise<T | 'nothing'> =>
   Promise.race([p, new Promise<'nothing'>((r) => setTimeout(() => r('nothing'), ms).unref())]);
 
-/** Outputs that never answer what `hangs` lists, as "on fan"; `calls` has every call. */
+/** Outputs that never answer what `hangs` lists, as "on fan" or "open fan"; `calls` has every call. */
 class Hanging extends MockDrivers {
   readonly hangs = new Set<string>();
   /** Calls that throw, listed the same way. */
   readonly fails = new Set<string>();
   /** What the switch-on of an output listed as "late" waits for. */
   late: Promise<void> = Promise.resolve();
+  closed = false;
   readonly calls: string[] = [];
   /** Calls that took effect, in that order. */
   readonly landed: string[] = [];
   override async actuator(a: Actuator) {
+    if (this.hangs.has(`open ${a.id}`)) await never();
     const driver = await super.actuator(a);
     return {
       set: async (on: boolean) => {
@@ -54,6 +56,9 @@ class Hanging extends MockDrivers {
         this.landed.push(call);
       },
     };
+  }
+  override async close() {
+    this.closed = true;
   }
 }
 
@@ -219,4 +224,65 @@ test('a pump that fails to switch on after Stop all dropped its run is no fault'
     r.faults().filter((f) => f.includes('did not switch on')),
     [],
   );
+});
+
+test('an output that never opens is a fault; the other settings are applied', async (t) => {
+  const r = await rig(t, config([output('fan')]));
+  r.drivers.hangs.add('open fan');
+  const next = config([output('fan'), output('light', 'light')], [window('light', '10:00', '11:00')], { issuedAt: 2 });
+  assert.notEqual(await within(r.apply(next), 8_000), 'nothing');
+  assert.equal(r.drivers.states.get('light'), true);
+  assert.ok(r.faults().some((f) => f.includes('fan')));
+});
+
+test('stop() closes the drivers although the hub connection no longer answers', async (t) => {
+  const r = await rig(t, config([output('fan')]));
+  r.agent['client']!.end(true);
+  r.agent['client'] = { connected: true, publish: () => {}, endAsync: async () => {} } as never;
+  assert.notEqual(await within(r.agent.stop(), 4_500), 'nothing', 'stop() settles');
+  assert.equal(r.drivers.closed, true);
+});
+
+// The list a restart goes by (B-043). Each case fails without one of the calls that save it.
+test('what may still be on is saved before "no tent" and before new settings take the names away', async (t) => {
+  const r = await rig(t, config([output('fan')]));
+  await r.switchTo('fan', true);
+  r.drivers.hangs.add('off fan');
+  void r.apply(config([output('light', 'light')], [], { issuedAt: 2 }));
+  await new Promise((done) => setTimeout(done, 50));
+  assert.deepEqual(r.stillOn(), ['fan'], 'while the new settings are applied');
+
+  const s = await rig(t, config([output('fan')]));
+  await s.switchTo('fan', true);
+  s.drivers.hangs.add('off fan');
+  void s.agent['forget'](null);
+  assert.deepEqual(s.stillOn(), ['fan'], 'as soon as "no tent" came');
+});
+
+test('only what would not switch off stays on the list, after new settings and after a tick', async (t) => {
+  const r = await rig(t, config([output('fan'), output('loop')]));
+  await r.switchTo('fan', true);
+  r.drivers.hangs.add('off fan');
+  await r.apply(config([output('light', 'light')], [], { issuedAt: 2 }));
+  assert.deepEqual(r.stillOn(), ['fan']);
+
+  const s = await rig(t, config([output('fan')]));
+  await s.switchTo('fan', true);
+  s.drivers.hangs.add('off fan');
+  await s.switchTo('fan', false);
+  await s.agent.tick();
+  assert.deepEqual(s.stillOn(), ['fan'], 'saved by the tick');
+});
+
+test('the list is gone once everything is off: after new settings, after "no tent" and after a restart', async (t) => {
+  const r = await rig(t, config([output('fan')]));
+  await r.switchTo('fan', true);
+  await r.apply(config([output('light', 'light')], [], { issuedAt: 2 }));
+  assert.deepEqual(r.stillOn(), []);
+  await r.agent['forget'](null);
+  assert.deepEqual(r.stillOn(), []);
+
+  const s = await rig(t, config([output('light', 'light')]), [output('fan')]);
+  assert.equal(s.drivers.states.get('fan'), false, 'switched off at the start');
+  assert.deepEqual(s.stillOn(), []);
 });

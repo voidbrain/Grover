@@ -223,3 +223,37 @@ test('MCP23017: a pump whose switch-on stalls while the chip is closed does not 
     [0, 0, 0],
   );
 });
+
+test('MCP23017: one write that never answers does not hold the chip; nothing on it counts as off meanwhile (B-050)', async () => {
+  const b = bus();
+  let stall = false;
+  let answer = () => {};
+  const stalling = {
+    ...b,
+    writeByte: async (addr: number, reg: number, value: number) => {
+      if (stall) {
+        stall = false;
+        await new Promise<void>((r) => (answer = r));
+      }
+      return b.writeByte(addr, reg, value);
+    },
+  };
+  const chip = new Mcp23017(stalling as never, 0x20);
+  await chip.init();
+  await chip.claim(0, false); // a pump
+  await chip.claim(1, false); // a fan
+  await chip.write(1, true, false);
+  stall = true;
+  await assert.rejects(chip.write(0, true, false), /did not answer/);
+  await assert.rejects(chip.write(1, false, false), /did not answer/, 'the old write may still land');
+  assert.equal(driven(b, 1), 0, 'but the fan was switched off');
+  const writes = b.log.length;
+  await assert.rejects(chip.write(1, true, false), /did not answer/);
+  assert.equal(b.log.length, writes, 'and nothing is switched on');
+  answer(); // the old write lands: pump and fan on
+  await new Promise((r) => setTimeout(r, 20));
+  assert.deepEqual([driven(b, 0), driven(b, 1)], [0, 0], 'the chip is put right at once');
+  await chip.write(1, true, false);
+  assert.deepEqual([driven(b, 0), driven(b, 1)], [0, 1]);
+  await chip.close();
+});
