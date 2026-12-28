@@ -153,6 +153,26 @@ describe('RoomCard', () => {
     expect(http.expectOne('/api/actuators/light/switch').request.body).toEqual({ on: false, durationMinutes: 120 });
   });
 
+  it('B-040: a switch the agent refuses still takes away the timer the hub ended for it', async () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const http = TestBed.inject(HttpTestingController);
+    const hub = TestBed.inject(Hub);
+    for (const r of http.match('/api/snapshot')) r.flush(snapshot); // the one at the start
+    await new Promise((resolve) => setTimeout(resolve));
+    const now = Date.now();
+    const timer = { id: 1, actuatorId: 'light', roomId: 'grow-1', on: true, setAt: now, dueAt: now + 60_000 };
+    hub.snapshot.set({ ...snapshot, timers: [timer] } as never);
+    const done = hub.switch('light', false);
+    http
+      .expectOne('/api/actuators/light/switch')
+      .flush({ commandId: 'c', ok: false, error: 'i2c error', value: null, stuck: ['light'] });
+    await new Promise((resolve) => setTimeout(resolve));
+    http.expectOne('/api/snapshot').flush({ ...snapshot, timers: [] });
+    await done;
+    expect(hub.snapshot()?.timers).toEqual([]);
+    expect(hub.lastError()).toContain('i2c error');
+  });
+
   it('F-104-T02: speaks Italian by default: pump run, timer badge and agent line', async () => {
     localStorage.removeItem('grover.lang');
     await TestBed.configureTestingModule({
