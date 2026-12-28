@@ -4,7 +4,7 @@
   "parent": "F-020",
   "title": "Primitives, part 1: buttons",
   "goal": "Every button of the client is the bricks button; the global button rules are gone",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Primary, ghost, danger and small buttons use the bricks button on every screen",
     "The global button rules in styles.scss are removed; no local override of a bricks component",
@@ -14,7 +14,8 @@
     "2026-12-28: bricks:F-077-T01 met (externalMet): published in @voidbrain/bricks 0.36.0; the client is on 0.41.0 with F-020-T10. Nothing in Bricks holds this step any more",
     "2026-12-28: split, since all controls in 15 templates were more than one job does (two queue jobs stopped at it). Inputs and selects are F-020-T11, the switch, the badges and the last global rules F-020-T12. No part of any of them is built: the PRs named here only wrote records or moved the package",
     "2026-12-28, implemented (job branch coding/job-f-020-t03-a4d9484b): every button of the client is a bricks bx-button (ghost, danger, primary, size sm) in the room card, rig map, alert lines, pump control, timed switch, setup page and all setup editors, calendar, plants and room pages, probe calibration and the app shell. The global button rule is cut down to the switch (.toggle) and the IT/EN language buttons, which are controls with state and belong to F-020-T12; no bricks component is overridden. Checked here: format, lint, typecheck, check:fast. Not run here, left to CI: ng test and ng build (the sandbox cannot read the Angular workspace config), and the owner's look at the buttons (bx-button's ghost is borderless, where Grover's was outlined). The specs click the native button inside bx-button, so they should hold, unverified",
-    "2026-12-28, Reviewed and repaired: places, accent and red outline as before, tested in e2e/buttons.spec.ts; client and browser tests run. Left: CI and the owner's look"
+    "2026-12-28, Reviewed and repaired: places, accent and red outline as before, tested in e2e/buttons.spec.ts; client and browser tests run. Left: CI and the owner's look",
+    "2026-12-28, closed on main b4779aa1 (CI run 52338418694 green) by a reader who did not build it. Every button is a bricks button except the switches and the language buttons, which are F-020-T12 with the last global rules. As many controls can be disabled as before; places, accent and outline are held by e2e/buttons.spec.ts, green in CI. The owner's look is F-020-T08"
   ],
   "dependsOn": [
     "F-020-T02",
@@ -53,10 +54,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1.25 h",
+    "estimate": "0 remaining",
     "basis": "Split on 2026-12-28 from 3 h for all controls. Not a measurement. 2026-12-28: built; CI and the owner's look remain.",
     "reviewed": "2026-12-28",
-    "agentHours": 0.25,
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 1.25,
     "estimateAgentHours": 1.25
@@ -93,6 +94,10 @@
     {
       "pr": 247,
       "note": "implemented"
+    },
+    {
+      "pr": 248,
+      "note": "closed, records only"
     }
   ]
 }

@@ -1,9 +1,9 @@
 # <a id="top"></a>Grover backlog
 
-Current work ledger, reviewed 28 December 2026 against main `74ef0a5`. PRs #219–#237 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
+Current work ledger, reviewed 28 December 2026 against main `b4779aa`. PR #247 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 50.25 h agent + 11.25 h owner across 60 open steps of 18 features and 13 other records. Generated from the task files.
+**Remaining effort:** 46.5 h agent + 11.25 h owner across 54 open steps of 18 features and 9 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -187,47 +187,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-043-T01: [PR #211](https://github.com/voidbrain/Grover/pull/211) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-045"></a>[🐞 B-045](#top)
-
-**A database error while an agent reports stops the hub**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-045-T01 — Failing test first, then keep the hub up when a write fails in the agent message handler (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | The hub writes an agent's status and events to SQLite inside the broker's publish handler (AgentLink.handle), and nothing catches an error there: it becomes an unhandled rejection, which ends the hub process. A full or missing disk, or a locked database, then takes down Stop all, the alerts and the app together. The tents are not affected: agents run on without the hub. On main before B-043 too; found on 2026-12-22 while finding out why a test file of #211 failed without a failing test. |
-| **Reproduce** | Real hub, one agent on mock drivers: rename the agents table and let the agent publish its status. The process gets an unhandled rejection 'no such table: agents' from Store.recordAgentStatus (reproduced 2026-12-22). |
-| **Check** | A failing test committed first: with the database failing, a status, an event and an ack from an agent do not end the hub; Stop all still reaches a connected agent; the error is logged; an event that was not stored is not confirmed as stored; once the database answers again the hub stores the next status. npm test and CI pass |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-045-t01"></a>B-045-T01 — Failing test first, then keep the hub up when a write fails in the agent message handler | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #211](https://github.com/voidbrain/Grover/pull/211) opened; [PR #243](https://github.com/voidbrain/Grover/pull/243) opened by NERV from coding/b-045-t01-c90a38ff; [PR #247](https://github.com/voidbrain/Grover/pull/247) implemented |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-045.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-045-T01: [PR #211](https://github.com/voidbrain/Grover/pull/211) opened; [PR #243](https://github.com/voidbrain/Grover/pull/243) opened by NERV from coding/b-045-t01-c90a38ff; [PR #247](https://github.com/voidbrain/Grover/pull/247) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
@@ -716,47 +675,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="b-044"></a>[🐞 B-044](#top)
-
-**Dropped events of an agent can flood the fault list**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-044-T01 — Failing test first, then bound the faults logged for dropped events (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Each reading, actuation or feed event the hub drops because its id is not, or no longer, in a room of the agent becomes a fault of its own (AgentLink.handle; faults are unique by agent, time and subject). An agent that lost its tent keeps reading its probes (B-043), so every reading adds a fault, and a misbehaving agent can add as many as it likes. GET /api/faults returns the newest 200, so real faults drop out of view, and faults are kept for good. Found by the review of #210 and reproduced by its second review. |
-| **Reproduce** | Register an agent, take its tent away and publish 300 readings of its old probe with different times on its events topic: 300 faults, 200 listed, and an earlier real fault is no longer in GET /api/faults (reproduced 2026-12-22 in the second review of #210) |
-| **Check** | A failing test committed first: repeated dropped events of one agent about one subject add a bounded number of faults, the first one is still logged with its reason, and an earlier real fault stays in GET /api/faults; the agent's own reported faults are not limited; B-036's and B-042's tests pass unchanged; npm test and CI pass |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-044-t01"></a>B-044-T01 — Failing test first, then bound the faults logged for dropped events | — | 0 h | 1 h | Implemented; verification pending | maintenance | [PR #210](https://github.com/voidbrain/Grover/pull/210) opened; [PR #242](https://github.com/voidbrain/Grover/pull/242) opened by NERV from coding/b-044-t01-42e24681; [PR #247](https://github.com/voidbrain/Grover/pull/247) implemented |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-044.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-044-T01: [PR #210](https://github.com/voidbrain/Grover/pull/210) opened; [PR #242](https://github.com/voidbrain/Grover/pull/242) opened by NERV from coding/b-044-t01-42e24681; [PR #247](https://github.com/voidbrain/Grover/pull/247) implemented. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
 ### <a id="b-046"></a>[🐞 B-046](#top)
 
 **The tests leave their temporary folders on the Mac**
@@ -870,88 +788,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-055-T01: [PR #236](https://github.com/voidbrain/Grover/pull/236) implemented. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-28 |
-| Verification | Pending |
-| Reviewed | 2026-12-28 |
-
-</details>
-
----
-
-### <a id="b-057"></a>[🐞 B-057](#top)
-
-**The test of Stop all after a reconnect timed out twice under load**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-057-T01 — Show why the test of Stop all after a reconnect times out, then repair the test or the agent (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | apps/hub/test/reconnect.test.ts, "Stop all is sent at QoS 1 and delivered on reconnect", timed out after 5 s in one full local run on 2026-12-21 and in one on 2026-12-28, each time under load; alone it passed. The second run logged "mqtt: read ECONNRESET" just before. Likely cause, not proven: the broker drops the first reconnect, the agent tries again after 5 s (reconnectPeriod), and the test waits 5 s for the answer. Moved here from B-041, whose own fault is fixed. |
-| **Reproduce** | Not reproduced on 2026-12-28 at 74ef0a5f: the full suite (444 tests) and one hub run with ten e2e runs beside it passed. |
-| **Check** | The cause is shown (the first reconnect dropped in a test, or a run that logs it); the test then waits for what it means, or the agent is repaired if a Stop all can really be lost or late; Stop all stays QoS 1 (B-039); npm test and CI pass |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-057-t01"></a>B-057-T01 — Show why the test of Stop all after a reconnect times out, then repair the test or the agent | — | 0 h | 1 h | Implemented; verification pending | hardware | [PR #238](https://github.com/voidbrain/Grover/pull/238) recorded; [PR #247](https://github.com/voidbrain/Grover/pull/247) implemented |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-057.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-057-T01: [PR #238](https://github.com/voidbrain/Grover/pull/238) recorded; [PR #247](https://github.com/voidbrain/Grover/pull/247) implemented. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-28 |
-| Verification | Pending |
-| Reviewed | 2026-12-28 |
-
-</details>
-
----
-
-### <a id="b-058"></a>[🐞 B-058](#top)
-
-**The probe page's client tests can meet the English another test file left behind**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-058-T01 — Force the leftover language, then clear it for every client test file (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | apps/client/src/app/probe-page.spec.ts expects Italian, the default, but does not clear the saved language (localStorage, grover.lang) first. Other test files set English, and several do not take it back. When one of them runs before it in the same worker, the probe page comes up in English and six tests fail. The page itself is right. |
-| **Reproduce** | Seen once, 2026-12-28, in a full local run of npm run test:client on main 74ef0a5f: 6 of 116 failed, all in probe-page.spec.ts ('2 readings' instead of '2 letture'). Together with rig-map.spec.ts, and three times with language.spec.ts, it passed; CI was green. The cause is read from the code and the texts, not forced. |
-| **Check** | A run that forces it first: English saved before probe-page.spec.ts fails the six tests; then no client test file depends on the language another one left, for instance by one shared clean-up in the test set-up; no page is changed; the client tests and CI pass |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-058-t01"></a>B-058-T01 — Force the leftover language, then clear it for every client test file | — | 0 h | 0.5 h | Implemented; verification pending | maintenance | [PR #239](https://github.com/voidbrain/Grover/pull/239) recorded; [PR #244](https://github.com/voidbrain/Grover/pull/244) opened by NERV from coding/b-058-t01-56a623d1; [PR #247](https://github.com/voidbrain/Grover/pull/247) implemented |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-058.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-058-T01: [PR #239](https://github.com/voidbrain/Grover/pull/239) recorded; [PR #244](https://github.com/voidbrain/Grover/pull/244) opened by NERV from coding/b-058-t01-56a623d1; [PR #247](https://github.com/voidbrain/Grover/pull/247) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |
@@ -1201,7 +1037,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-118-T01 — Reconcile Harness 14.14.0 to 14.16.0 (Planned).
 
@@ -1216,8 +1052,15 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-118-t01"></a>F-118-T01 — Reconcile Harness 14.14.0 to 14.16.0 | — | 0 h | 2 h | Planned | maintenance | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded |
-| 🟢 Small | <a id="f-118-t02"></a>F-118-T02 — Write the architecture review that is due | — | 0 h | 1 h | Implemented; verification pending | maintenance | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #245](https://github.com/voidbrain/Grover/pull/245) opened by NERV from coding/f-118-t02-df1ee4c4; [PR #247](https://github.com/voidbrain/Grover/pull/247) implemented |
-| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 3 h | 0 of 2 completed | | |
+| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 2 h | 1 of 2 completed | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-118-t02"></a>F-118-T02 — Write the architecture review that is due | — | 0 h | Completed | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #245](https://github.com/voidbrain/Grover/pull/245) opened by NERV from coding/f-118-t02-df1ee4c4; [PR #247](https://github.com/voidbrain/Grover/pull/247) implemented; [PR #248](https://github.com/voidbrain/Grover/pull/248) closed, records only |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -1226,7 +1069,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-118-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded · F-118-T02: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #245](https://github.com/voidbrain/Grover/pull/245) opened by NERV from coding/f-118-t02-df1ee4c4; [PR #247](https://github.com/voidbrain/Grover/pull/247) implemented. — |
+| PR / evidence | Steps: F-118-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded · F-118-T02: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #245](https://github.com/voidbrain/Grover/pull/245) opened by NERV from coding/f-118-t02-df1ee4c4; [PR #247](https://github.com/voidbrain/Grover/pull/247) implemented; [PR #248](https://github.com/voidbrain/Grover/pull/248) closed, records only. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |
@@ -1243,9 +1086,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟣 Very large | 13.25 h agent + 0.5 h owner | `bricks:F-003-T02`, `bricks:F-003-T04`, `bricks:F-003-T06`, `bricks:F-003-T05` | — | 🤖 | ⏳ 🧑‍🔧 | — |
+| 🔴 Open | 🔹 P3 | 🟣 Very large | 13 h agent + 0.5 h owner | `bricks:F-003-T02`, `bricks:F-003-T04`, `bricks:F-003-T06`, `bricks:F-003-T05` | — | 🤖 | ⏳ 🧑‍🔧 | — |
 
-💻 **→** Next: F-020-T03 — Primitives, part 1: buttons (Implemented; verification pending).
+💻 **→** Next: F-020-T10 — Move the client from bricks 0.33.0 to 0.41.0 (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1257,23 +1100,23 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-020-t03"></a>F-020-T03 — Primitives, part 1: buttons | 1.25 h | 0 h | 0.25 h | Implemented; verification pending | — | [F-020-T11](#f-020-t11) | bricks-adoption | 🤖 | [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16; [PR #176](https://github.com/voidbrain/Grover/pull/176) queue 2026-12-15: skipped, bricks gap recorded; [PR #183](https://github.com/voidbrain/Grover/pull/183) skipped, waits on bricks:F-077-T01; [PR #235](https://github.com/voidbrain/Grover/pull/235) bricks:F-077-T01 met; [PR #237](https://github.com/voidbrain/Grover/pull/237) recorded; [PR #241](https://github.com/voidbrain/Grover/pull/241) opened by NERV from coding/f-020-t03-a4d9484b; [PR #247](https://github.com/voidbrain/Grover/pull/247) implemented |
 | 🟢 Small | <a id="f-020-t10"></a>F-020-T10 — Move the client from bricks 0.33.0 to 0.41.0 | 1 h | 0 h | 0.25 h | Implemented; verification pending | — | — | bricks-adoption | 🤖 | [PR #235](https://github.com/voidbrain/Grover/pull/235) implemented |
-| 🟡 Medium | <a id="f-020-t11"></a>F-020-T11 — Primitives, part 2: inputs and selects | 1.25 h | 0 h | 1.25 h | Planned | [F-020-T03](#f-020-t03) | [F-020-T12](#f-020-t12) | bricks-adoption | ⏳ 🤖 | — |
+| 🟡 Medium | <a id="f-020-t11"></a>F-020-T11 — Primitives, part 2: inputs and selects | 1.25 h | 0 h | 1.25 h | Planned | — | [F-020-T12](#f-020-t12) | bricks-adoption | 🤖 | — |
 | 🟢 Small | <a id="f-020-t12"></a>F-020-T12 — Primitives, part 3: switch and badges | 0.5 h | 0 h | 0.5 h | Planned | [F-020-T11](#f-020-t11) | [F-020-T04](#f-020-t04) | bricks-adoption | ⏳ 🤖 | — |
 | 🟡 Medium | <a id="f-020-t04"></a>F-020-T04 — Setup pages: form field, data table, card and confirm dialog | 3 h | 0 h | 3 h | Planned | [F-020-T12](#f-020-t12), `bricks:F-003-T02`, `bricks:F-003-T04`, `bricks:F-003-T06` | [F-020-T05](#f-020-t05) | bricks-adoption | ⏳ 🤖 | — |
 | 🟡 Medium | <a id="f-020-t05"></a>F-020-T05 — Dashboard and room card: card, status rows, empty state, dialog | 3 h | 0 h | 3 h | Planned | [F-020-T04](#f-020-t04), `bricks:F-003-T04`, `bricks:F-003-T05` | [F-020-T06](#f-020-t06) | bricks-adoption | ⏳ 🤖 | — |
 | 🟡 Medium | <a id="f-020-t06"></a>F-020-T06 — Plant page, probe page and rig map on bricks | 2 h | 0 h | 2 h | Planned | [F-020-T05](#f-020-t05) | [F-020-T07](#f-020-t07) | bricks-adoption | ⏳ 🤖 | — |
 | 🟡 Medium | <a id="f-020-t07"></a>F-020-T07 — Contribute segmented control and stat tile to bricks, then use them | 3 h | 0 h | 3 h | Planned | [F-020-T06](#f-020-t06) | [F-020-T08](#f-020-t08) | bricks-adoption | ⏳ 🤖 | — |
 | 🟢 Small | <a id="f-020-t08"></a>F-020-T08 — Owner: look at the client on bricks, phone and desktop | 0 h | 0 h | 0 h agent + 0.5 h owner | Planned | [F-020-T07](#f-020-t07) | — | bricks-adoption | ⏳ 🧑‍🔧 | — |
-| 🟣 Very large | **Total** | 18 h (11 of 12 steps) | 0 h (0 of 12 steps recorded) | 13.25 h agent + 0.5 h owner | 3 of 12 completed | | | | | |
+| 🟣 Very large | **Total** | 18 h (11 of 12 steps) | 0 h (0 of 12 steps recorded) | 13 h agent + 0.5 h owner | 4 of 12 completed | | | | | |
 
-<details><summary>Done steps (3)</summary>
+<details><summary>Done steps (4)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-020-t01"></a>F-020-T01 — Check the bricks mapping against its first release | 1 h | 0 h | Completed | [PR #41](https://github.com/voidbrain/Grover/pull/41) mapping check |
 | — | <a id="f-020-t02"></a>F-020-T02 — Pin @voidbrain/bricks and adopt its tokens with a Grover theme | 2 h | 0 h | Completed | [PR #42](https://github.com/voidbrain/Grover/pull/42) tokens and Grover theme |
+| — | <a id="f-020-t03"></a>F-020-T03 — Primitives, part 1: buttons | 1.25 h | 0 h | Completed | [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16; [PR #176](https://github.com/voidbrain/Grover/pull/176) queue 2026-12-15: skipped, bricks gap recorded; [PR #183](https://github.com/voidbrain/Grover/pull/183) skipped, waits on bricks:F-077-T01; [PR #235](https://github.com/voidbrain/Grover/pull/235) bricks:F-077-T01 met; [PR #237](https://github.com/voidbrain/Grover/pull/237) recorded; [PR #241](https://github.com/voidbrain/Grover/pull/241) opened by NERV from coding/f-020-t03-a4d9484b; [PR #247](https://github.com/voidbrain/Grover/pull/247) implemented; [PR #248](https://github.com/voidbrain/Grover/pull/248) closed, records only |
 | — | <a id="f-020-t09"></a>F-020-T09 — Move the client from bricks 0.5.0 to the current release | — | 0 h | Completed | [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16; [PR #142](https://github.com/voidbrain/Grover/pull/142) bricks 0.33.0 |
 
 </details>
@@ -1285,7 +1128,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-020-T01: [PR #41](https://github.com/voidbrain/Grover/pull/41) mapping check · F-020-T02: [PR #42](https://github.com/voidbrain/Grover/pull/42) tokens and Grover theme · F-020-T03: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16; [PR #176](https://github.com/voidbrain/Grover/pull/176) queue 2026-12-15: skipped, bricks gap recorded; [PR #183](https://github.com/voidbrain/Grover/pull/183) skipped, waits on bricks:F-077-T01; [PR #235](https://github.com/voidbrain/Grover/pull/235) bricks:F-077-T01 met; [PR #237](https://github.com/voidbrain/Grover/pull/237) recorded; [PR #241](https://github.com/voidbrain/Grover/pull/241) opened by NERV from coding/f-020-t03-a4d9484b; [PR #247](https://github.com/voidbrain/Grover/pull/247) implemented · F-020-T09: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16; [PR #142](https://github.com/voidbrain/Grover/pull/142) bricks 0.33.0 · F-020-T10: [PR #235](https://github.com/voidbrain/Grover/pull/235) implemented. — |
+| PR / evidence | Steps: F-020-T01: [PR #41](https://github.com/voidbrain/Grover/pull/41) mapping check · F-020-T02: [PR #42](https://github.com/voidbrain/Grover/pull/42) tokens and Grover theme · F-020-T03: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16; [PR #176](https://github.com/voidbrain/Grover/pull/176) queue 2026-12-15: skipped, bricks gap recorded; [PR #183](https://github.com/voidbrain/Grover/pull/183) skipped, waits on bricks:F-077-T01; [PR #235](https://github.com/voidbrain/Grover/pull/235) bricks:F-077-T01 met; [PR #237](https://github.com/voidbrain/Grover/pull/237) recorded; [PR #241](https://github.com/voidbrain/Grover/pull/241) opened by NERV from coding/f-020-t03-a4d9484b; [PR #247](https://github.com/voidbrain/Grover/pull/247) implemented; [PR #248](https://github.com/voidbrain/Grover/pull/248) closed, records only · F-020-T09: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16; [PR #142](https://github.com/voidbrain/Grover/pull/142) bricks 0.33.0 · F-020-T10: [PR #235](https://github.com/voidbrain/Grover/pull/235) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-25 |
@@ -1448,7 +1291,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ## Other changes
 
-**Reconciliation, 2026-12-28 (main `74ef0a5`).** PRs #219–#237 merged on green CI; B-041, B-047 to B-053, F-015 and F-115 closed.
+**Reconciliation, 2026-12-28 (main `b4779aa`).** PR #247 merged on green CI; B-044, B-045, B-057 and B-058 closed.
 
 Earlier entries: [reconciliation log](archive/reconciliation-2026.md).
 
