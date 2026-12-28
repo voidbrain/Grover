@@ -1,5 +1,6 @@
 import { actuatorPins, isPump, type Actuation, type ActuationSource, type Actuator } from '@grover/contracts';
 import type { ActuatorDriver } from './drivers/types.ts';
+import { withTimeout } from './timeout.ts';
 
 interface Slot {
   actuator: Actuator;
@@ -17,10 +18,14 @@ interface Slot {
   busy: 'waiting' | 'running' | null;
   /** Settles once every command given to this output so far has been carried out (B-049). */
   turn: Promise<unknown>;
+  /** Driver calls that have not answered yet, also past their time limit (B-050). */
+  pending: { on: Promise<void> | null; off: Promise<void> | null };
   source: ActuationSource;
   commandId: string | null;
 }
 
+/** How long a driver gets to switch an output before that counts as failed (B-050). */
+const WRITE_TIMEOUT_MS = 2000;
 /** How long new settings wait for a switch-on under way before it counts as one that may be on. */
 const SWITCH_ON_WAIT_MS = 2000;
 
@@ -40,6 +45,7 @@ const newSlot = (actuator: Actuator, driver: ActuatorDriver): Slot => ({
   unconfirmed: false,
   busy: null,
   turn: Promise.resolve(),
+  pending: { on: null, off: null },
   source: 'safety',
   commandId: null,
 });
@@ -99,7 +105,7 @@ export class Actuators {
     for (const { actuator, driver } of entries) {
       const slot = newSlot(actuator, driver);
       this.slots.set(actuator.id, slot);
-      await driver.set(false).catch(() => {
+      await this.write(slot, false).catch(() => {
         // Not known to be off. Where a leftover holds its output, the leftover already says so.
         if (![...this.leftovers].some((l) => this.sharers(l).includes(slot))) this.mayBeOn(slot);
       });
@@ -146,19 +152,33 @@ export class Actuators {
   }
 
   /**
+   * One driver call, with a time limit: an output that never answers must not hold up the others (B-050). One that has
+   * not answered is not sent again on top of itself: the older one could still land after the newer.
+   */
+  private write(slot: Slot, on: boolean): Promise<void> {
+    const key = on ? 'on' : 'off';
+    if (slot.pending[key]) return Promise.reject(new Error(`${slot.actuator.id} has not answered yet`));
+    const call = slot.driver.set(on);
+    slot.pending[key] = call;
+    const answered = () => void (slot.pending[key] = null);
+    call.then(answered, answered);
+    return withTimeout(call, WRITE_TIMEOUT_MS, `${slot.actuator.id} did not answer`);
+  }
+
+  /**
    * Switches the relay off. A leftover's outputs that the current settings use end at the off level of those settings
    * (an active-low relay may have changed); its old driver writes only while an output is its alone.
    */
   private async writeOff(slot: Slot): Promise<void> {
-    if (!this.leftovers.has(slot)) return slot.driver.set(false);
+    if (!this.leftovers.has(slot)) return this.write(slot, false);
     const sharers = this.sharers(slot);
     const taken = sharers.flatMap((s) => outputs(s.actuator));
     const own = !outputs(slot.actuator).every((o) => taken.includes(o));
     // The sharers last, also when the old driver fails half-way: it may have left one of their pins on.
     try {
-      if (own) await slot.driver.set(false);
+      if (own) await this.write(slot, false);
     } finally {
-      for (const s of sharers) await s.driver.set(false);
+      for (const s of sharers) await this.write(s, false);
     }
   }
 
@@ -373,20 +393,21 @@ export class Actuators {
     if (slot.on && !slot.stuck) return true;
     this.refuseHeld(slot);
     try {
-      await slot.driver.set(true);
+      await this.write(slot, true);
     } catch (err) {
       // The write may have reached the relay although it reported an error (B-007, approved by the owner on
       // 2026-11-24): switch it off again; if that fails too, treat it like a failed switch-off (reported on, stuck:
       // no other pump runs, the watchdog retries off).
-      await slot.driver.set(false).catch(() => {
-        if (slot.on) return; // already reported on: it stays as it was
-        this.mayBeOn(slot);
-      });
+      const isOff = await this.write(slot, false).then(
+        () => !slot.pending.on, // one that has not answered may still come on
+        () => false,
+      );
+      if (!isOff && !slot.on) this.mayBeOn(slot); // already reported on: it stays as it was
       throw err;
     }
     if (epoch !== this.epoch || this.slots.get(slot.actuator.id) !== slot) {
       // A stop came in while the relay was switching on: it must not stay on.
-      await slot.driver.set(false).catch(() => this.markStuck(slot));
+      await this.write(slot, false).catch(() => this.markStuck(slot));
       return false;
     }
     const at = this.now();
@@ -420,7 +441,8 @@ export class Actuators {
       return;
     }
     // Its switch-on has not answered yet and may still take effect: not known to be off.
-    if (slot.stuck && [...this.switchingOn.values()].includes(slot)) return this.settle(slot, false);
+    if (slot.stuck && (slot.pending.on || [...this.switchingOn.values()].includes(slot)))
+      return this.settle(slot, false);
     slot.stuck = false;
     const leftover = this.leftovers.delete(slot);
     const at = this.now();

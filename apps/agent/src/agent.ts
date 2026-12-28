@@ -26,6 +26,7 @@ import { FeedRunner } from './feed.ts';
 import type { AgentEnv } from './config.ts';
 import type { ActuatorDriver, DriverFactory, ProbeDriver } from './drivers/types.ts';
 import { Outbox } from './outbox.ts';
+import { withTimeout } from './timeout.ts';
 
 const READ_TIMEOUT_MS = 5000;
 /** How long the hub must keep refusing this agent's key before it switches everything off (owner, B-043). */
@@ -732,20 +733,4 @@ export class Agent {
 /** True when only the mode (or schedules) changed, so drivers need not be rebuilt. */
 function sameHardware(a: AgentConfig, b: AgentConfig): boolean {
   return JSON.stringify([a.probes, a.actuators]) === JSON.stringify([b.probes, b.actuators]);
-}
-
-function withTimeout<T>(p: Promise<T>, ms: number, message: string): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const t = setTimeout(() => reject(new Error(message)), ms);
-    p.then(
-      (v) => {
-        clearTimeout(t);
-        resolve(v);
-      },
-      (e) => {
-        clearTimeout(t);
-        reject(e);
-      },
-    );
-  });
 }

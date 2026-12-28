@@ -39,6 +39,8 @@ class Hanging extends MockDrivers {
   /** What the switch-on of an output listed as "late" waits for. */
   late: Promise<void> = Promise.resolve();
   readonly calls: string[] = [];
+  /** Calls that took effect, in that order. */
+  readonly landed: string[] = [];
   override async actuator(a: Actuator) {
     const driver = await super.actuator(a);
     return {
@@ -49,6 +51,7 @@ class Hanging extends MockDrivers {
         if (on && this.hangs.has(`late ${a.id}`)) await this.late;
         if (this.fails.has(call)) throw new Error('i2c error');
         await driver.set(on);
+        this.landed.push(call);
       },
     };
   }
@@ -171,7 +174,7 @@ test('a switch-on that answers after its switch-off was refused ends off, and th
   assert.deepEqual(stop.stuck, ['fan'], 'Stop all names it too');
   answer();
   await new Promise((done) => setTimeout(done, 20));
-  assert.equal(r.drivers.states.get('fan'), true, 'the late switch-on landed');
+  assert.ok(r.drivers.landed.includes('on fan'), 'the late switch-on landed');
   await r.agent.tick();
   assert.equal(r.drivers.states.get('fan'), false);
   assert.deepEqual(r.agent.state.active, []);
