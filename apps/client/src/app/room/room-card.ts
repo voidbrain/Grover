@@ -9,13 +9,14 @@ import { Language } from '../language';
 import { AlertLines } from './alert-lines';
 import { PumpControl } from './pump-control';
 import { probeTile, type Tile } from './tiles';
+import { TimedSwitch } from './timed-switch';
 
 type RoomView = Snapshot['rooms'][number];
 
 /** One tent: its own probes, the tanks, each pot with its feed, switches and manual pump runs. */
 @Component({
   selector: 'gr-room-card',
-  imports: [AlertLines, NgTemplateOutlet, RouterLink, PumpControl],
+  imports: [AlertLines, NgTemplateOutlet, RouterLink, PumpControl, TimedSwitch],
   templateUrl: './room-card.html',
   styleUrl: './room-card.scss',
 })
