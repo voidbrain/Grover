@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Actuator } from '@grover/contracts';
 import { Actuators } from '../src/actuators.ts';
-import { Mcp23017, l298n } from '../src/drivers/hardware.ts';
+import { HardwareDrivers, Mcp23017, l298n } from '../src/drivers/hardware.ts';
+import { MockDrivers } from '../src/drivers/mock.ts';
 
 /** A fake I²C bus that records register writes per chip. */
 function bus() {
@@ -255,5 +256,58 @@ test('MCP23017: one write that never answers does not hold the chip; nothing on 
   assert.deepEqual([driven(b, 0), driven(b, 1)], [0, 0], 'the chip is put right at once');
   await chip.write(1, true, false);
   assert.deepEqual([driven(b, 0), driven(b, 1)], [0, 1]);
+  await chip.close();
+});
+
+/** A bus whose next write to `stall.reg` lands only after `stall.answer()`; other writes overtake it. */
+function stallingBus() {
+  const b = bus();
+  const stall = { reg: -1, answer: () => {} };
+  const writeByte = async (addr: number, reg: number, value: number) => {
+    if (reg === stall.reg) {
+      stall.reg = -1;
+      await new Promise<void>((r) => (stall.answer = r));
+    }
+    return b.writeByte(addr, reg, value);
+  };
+  return { b, stall, bus: { ...b, writeByte } };
+}
+
+test('a chip whose start is slow once stays one chip: stopping switches off what was opened meanwhile (review of B-050)', async () => {
+  const { b, stall, bus: slow } = stallingBus();
+  const drivers = new HardwareDrivers(new MockDrivers());
+  drivers['i2c'] = { openPromisified: async () => slow } as never;
+  const open = (pin: number) =>
+    drivers.actuator({
+      id: `p${pin}`,
+      binding: { driver: 'mcp23017', i2cBus: 1, i2cAddress: 0x20, pin, activeLow: true },
+    } as Actuator);
+  stall.reg = 0x01;
+  const light = open(8).catch((err: Error) => err.message);
+  const pump = await open(1);
+  await open(2);
+  assert.deepEqual([driven(b, 1), driven(b, 2)], [1, 1], 'pump and fan are off');
+  stall.answer();
+  assert.match(String(await light), /did not answer/);
+  await new Promise((r) => setTimeout(r, 20));
+  await pump.set(true);
+  assert.equal(driven(b, 1), 0);
+  await drivers.close();
+  assert.deepEqual([driven(b, 1), driven(b, 2)], [1, 1], 'both are off after the stop');
+});
+
+test('MCP23017: a pin set up while an older set-up write is unanswered still works once that one lands (review of B-050)', async () => {
+  const { b, stall, bus: slow } = stallingBus();
+  const chip = new Mcp23017(slow as never, 0x20);
+  await chip.init();
+  stall.reg = 0x00;
+  const first = chip.claim(0, false).catch((err: Error) => err.message);
+  await chip.claim(1, false);
+  stall.answer(); // makes pin 1 an input again
+  assert.match(String(await first), /did not answer/);
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(driven(b, 1), 0, 'driven, and off');
+  await chip.write(1, true, false);
+  assert.equal(driven(b, 1), 1);
   await chip.close();
 });
