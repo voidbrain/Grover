@@ -149,11 +149,18 @@ export class Agent {
   private async doStop(): Promise<void> {
     if (this.ticker) clearInterval(this.ticker);
     this.feeds.cancel('the agent is stopping');
-    // A tick still running could switch something on after the switch-off below.
-    await this.ticks;
-    await this.actuators.allOff('safety');
-    // Let a cancelled feed report its abort before the outbox closes (bounded: never block a shutdown).
-    await Promise.race([this.feeds.idle(), new Promise((r) => setTimeout(r, 2000))]);
+    const off = this.actuators.shutDown();
+    // Let what is under way end before the drivers and the outbox close: a config being applied, a tick, a switch-on
+    // (it goes off again), a cancelled feed's report. Bounded: an output that never answers must not block a shutdown.
+    const ended = (async () => {
+      await off;
+      await this.applying.catch(() => {});
+      await this.ticks;
+      await Promise.all([this.actuators.settled(), this.feeds.idle()]);
+    })();
+    const atMost = (p: Promise<unknown>, ms: number) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]);
+    await atMost(ended, 2000);
+    await atMost(this.actuators.allOff('safety'), 1000);
     if (this.client?.connected) {
       await new Promise<void>((r) =>
         this.client!.publish(
@@ -267,7 +274,8 @@ export class Agent {
           : 'ran past its cap: forced off by the watchdog',
       );
     const config = this.config;
-    if (!config || config.mode === 'off') return;
+    // Once stop() began nothing is switched on again (the watchdog above still runs).
+    if (!config || config.mode === 'off' || this.stopping) return;
     const { day, minuteOfDay } = localTime(new Date(this.now()), config.timezone);
     const minuteKey = `${day} ${minuteOfDay}`;
     // An open timer holds its actuator in its timed state (F-032), also after a restart; none of its schedules acts
@@ -425,6 +433,7 @@ export class Agent {
       return;
     }
     if (topic === topics.config(this.env.agentId)) {
+      if (this.stopping) return; // Switched off for good: a config now could switch a window on again.
       const parsed = AgentConfig.safeParse(data);
       if (!parsed.success) return this.fault('config', parsed.error.message);
       if (parsed.data.agentId !== this.env.agentId) return this.fault('config', `config is for ${parsed.data.agentId}`);
@@ -442,6 +451,9 @@ export class Agent {
     // command that closed it, and the window catch-up of that config must not undo the command. Stop all does not
     // wait: it acts at once, and again once that config is applied.
     if (cmd.kind !== 'stop_all') await this.applying.catch(() => {});
+    // Once stop() began only Stop all is honoured: anything else could switch an actuator on after the switch-off.
+    if (this.stopping && cmd.kind !== 'stop_all')
+      return { id: cmd.id, ok: false, error: 'agent is stopping', value: null, at: this.now(), calibratedAt: null };
     const ack = (
       ok: boolean,
       error: string | null,

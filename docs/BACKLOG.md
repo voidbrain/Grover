@@ -507,9 +507,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-034-T01 — Failing test first, then refuse commands and configs once stop() has begun and switch off again before exit (Planned).
+💻 **→** Next: B-034-T01 — Failing test first, then refuse commands and configs once stop() has begun and switch off again before exit (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -521,7 +521,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-034-t01"></a>B-034-T01 — Failing test first, then refuse commands and configs once stop() has begun and switch off again before exit | — | 0 h | 1.5 h | Planned | hardware | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit |
+| 🟡 Medium | <a id="b-034-t01"></a>B-034-T01 — Failing test first, then refuse commands and configs once stop() has begun and switch off again before exit | — | 0 h | 1.5 h | Implemented; verification pending | hardware | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #195](https://github.com/voidbrain/Grover/pull/195) opened by NERV |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>
@@ -531,7 +531,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-034-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit. — |
+| PR / evidence | Steps: B-034-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #195](https://github.com/voidbrain/Grover/pull/195) opened by NERV. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-20 |
