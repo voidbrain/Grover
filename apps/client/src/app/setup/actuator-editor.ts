@@ -2,6 +2,7 @@ import { Component, computed, inject, input, linkedSignal, output } from '@angul
 import { FormField, form, max, min, pattern, required, submit } from '@angular/forms/signals';
 import { Actuator, type Pot } from '@grover/contracts';
 import { isPump } from '@grover/contracts/kinds';
+import { BxButton } from '@voidbrain/bricks/components';
 import { Language } from '../language';
 import { FieldError } from './field-error';
 import { actuatorDraft, issueLines, slugify, toActuator, uniqueId } from './drafts';
@@ -11,7 +12,7 @@ import { SetupApi } from './setup-api';
 
 @Component({
   selector: 'gr-actuator-editor',
-  imports: [FormField, FieldError],
+  imports: [BxButton, FormField, FieldError],
   template: `
     <form class="editor" (submit)="save($event)" novalidate>
       <h3>{{ isNew() ? lang.t('ae.new') : lang.t('ae.edit', { name: actuator()!.name }) }}</h3>
@@ -116,11 +117,11 @@ import { SetupApi } from './setup-api';
         </ul>
       }
       <div class="form-actions">
-        <button type="submit" [disabled]="busy()">{{ lang.t('setup.save') }}</button>
-        <button type="button" class="ghost" (click)="done.emit()">{{ lang.t('setup.cancel') }}</button>
+        <bx-button type="submit" [disabled]="busy()">{{ lang.t('setup.save') }}</bx-button>
+        <bx-button variant="ghost" (pressed)="done.emit()">{{ lang.t('setup.cancel') }}</bx-button>
         <span class="spacer"></span>
         @if (!isNew()) {
-          <button type="button" class="danger" [disabled]="busy()" (click)="remove()">{{ lang.t('setup.delete') }}</button>
+          <bx-button variant="danger" [disabled]="busy()" (pressed)="remove()">{{ lang.t('setup.delete') }}</bx-button>
         }
       </div>
     </form>

@@ -36,14 +36,9 @@
           </label>
         }
       </fieldset>
-      <button
-        type="button"
-        class="danger"
-        [disabled]="!hub.connected() || busy('room:' + r.id)"
-        (click)="hub.stop(r.id)"
-      >
+      <bx-button variant="danger" [disabled]="!hub.connected() || busy('room:' + r.id)" (pressed)="hub.stop(r.id)">
         {{ lang.t('room.stopAll') }}
-      </button>
+      </bx-button>
     </div>
   </header>
 
@@ -116,49 +111,49 @@
               </p>
               <div class="pot-actions">
                 @if (pl.canBloom) {
-                  <button
-                    type="button"
-                    class="ghost small"
+                  <bx-button
+                    variant="ghost"
+                    size="sm"
                     [disabled]="!hub.connected() || busy('plant:' + pl.id)"
-                    (click)="bloom(pl.id, pl.name)"
+                    (pressed)="bloom(pl.id, pl.name)"
                   >
                     {{ lang.t('room.bloom') }}
-                  </button>
+                  </bx-button>
                 }
                 @if (pl.canFlush) {
-                  <button
-                    type="button"
-                    class="ghost small"
+                  <bx-button
+                    variant="ghost"
+                    size="sm"
                     [disabled]="!hub.connected() || busy('plant:' + pl.id)"
-                    (click)="flush(pl.id, pl.name)"
+                    (pressed)="flush(pl.id, pl.name)"
                   >
                     {{ lang.t('room.flush') }}
-                  </button>
+                  </bx-button>
                 }
-                <button
-                  type="button"
-                  class="ghost small"
+                <bx-button
+                  variant="ghost"
+                  size="sm"
                   [disabled]="!hub.connected() || busy('plant:' + pl.id)"
-                  (click)="cuttings(pl.id, pl.name)"
+                  (pressed)="cuttings(pl.id, pl.name)"
                 >
                   {{ lang.t('room.cuttings') }}
-                </button>
-                <button
-                  type="button"
-                  class="ghost small"
+                </bx-button>
+                <bx-button
+                  variant="ghost"
+                  size="sm"
                   [disabled]="!hub.connected() || busy('plant:' + pl.id)"
-                  (click)="harvest(pl.id, pl.name)"
+                  (pressed)="harvest(pl.id, pl.name)"
                 >
                   {{ lang.t('room.harvest') }}
-                </button>
-                <button
-                  type="button"
-                  class="ghost small"
+                </bx-button>
+                <bx-button
+                  variant="ghost"
+                  size="sm"
                   [disabled]="!hub.connected() || busy('plant:' + pl.id)"
-                  (click)="endPlant(pl.id, pl.name)"
+                  (pressed)="endPlant(pl.id, pl.name)"
                 >
                   {{ lang.t('room.end') }}
-                </button>
+                </bx-button>
               </div>
             } @empty {
               @if (nursery().length) {
@@ -171,14 +166,13 @@
                       <option [value]="n.id">{{ n.name }}</option>
                     }
                   </select>
-                  <button
-                    type="button"
-                    class="small"
+                  <bx-button
+                    size="sm"
                     [disabled]="!hub.connected() || busy('pot:' + p.pot.id)"
-                    (click)="place(p.pot)"
+                    (pressed)="place(p.pot)"
                   >
                     {{ lang.t('room.place') }}
-                  </button>
+                  </bx-button>
                 </div>
               } @else {
                 <p class="muted">{{ lang.t('room.emptyNoPlant') }}</p>
@@ -224,22 +218,21 @@
             }
             <div class="pot-actions">
               @if (p.canFeed) {
-                <button
-                  type="button"
-                  class="ghost small"
+                <bx-button
+                  variant="ghost"
+                  size="sm"
                   [disabled]="!hub.connected()"
-                  (click)="previews()[p.pot.id] ? closePreview(p.pot) : preview(p.pot)"
+                  (pressed)="previews()[p.pot.id] ? closePreview(p.pot) : preview(p.pot)"
                 >
                   {{ lang.t(previews()[p.pot.id] ? 'room.hidePreview' : 'room.preview') }}
-                </button>
-                <button
-                  type="button"
-                  class="small"
+                </bx-button>
+                <bx-button
+                  size="sm"
                   [disabled]="!canAct() || feedRunning() || busy('feed:' + p.pot.id)"
-                  (click)="feed(p.pot)"
+                  (pressed)="feed(p.pot)"
                 >
                   {{ lang.t('room.feedNow') }}
-                </button>
+                </bx-button>
               } @else {
                 <span class="muted">{{ lang.t('room.noFeedPump') }}</span>
               }
@@ -261,15 +254,15 @@
               @if (timerFor(a.id); as t) {
                 <span class="timer-badge" [attr.data-testid]="'timer-' + a.id">
                   {{ timerRemaining(t.dueAt) }}
-                  <button
-                    type="button"
-                    class="ghost small"
+                  <bx-button
+                    variant="ghost"
+                    size="sm"
                     [disabled]="busy('timer:' + a.id)"
-                    [attr.aria-label]="lang.t('room.cancelTimer', { name: a.name })"
-                    (click)="hub.cancelTimer(a.id)"
+                    [ariaLabel]="lang.t('room.cancelTimer', { name: a.name })"
+                    (pressed)="hub.cancelTimer(a.id)"
                   >
                     {{ lang.t('room.cancel') }}
-                  </button>
+                  </bx-button>
                 </span>
               }
             </span>
@@ -337,14 +330,14 @@
         }
       </span>
     </a>
-    <button
-      type="button"
-      class="ghost small"
+    <bx-button
+      variant="ghost"
+      size="sm"
       [disabled]="!online() || room().mode === 'off' || busy('probe:' + t.probe.id)"
-      (click)="hub.read(t.probe.id)"
-      [attr.aria-label]="lang.t('tile.readNow', { title: t.title })"
+      (pressed)="hub.read(t.probe.id)"
+      [ariaLabel]="lang.t('tile.readNow', { title: t.title })"
     >
       {{ lang.t('tile.read') }}
-    </button>
+    </bx-button>
   </li>
 </ng-template>

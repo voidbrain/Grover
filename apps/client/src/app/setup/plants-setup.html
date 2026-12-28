@@ -9,7 +9,7 @@
   <section aria-labelledby="plants-title">
     <div class="section-head">
       <h2 id="plants-title">{{ lang.t('ps.plants') }}</h2>
-      <button type="button" class="ghost" (click)="edit('plant', null)">{{ lang.t('ps.addPlant') }}</button>
+      <bx-button variant="ghost" (pressed)="edit('plant', null)">{{ lang.t('ps.addPlant') }}</bx-button>
     </div>
     <p class="muted">{{ lang.t('ps.intro') }}</p>
     @if (isEditing('plant', null)) {
@@ -80,22 +80,22 @@
                     </td>
                     <td class="actions">
                       @if (row.where === 'tent') {
-                        <button
-                          type="button"
-                          class="ghost small"
+                        <bx-button
+                          variant="ghost"
+                          size="sm"
                           [disabled]="busy('plant:' + row.plant.id)"
-                          (click)="cuttings(row.plant.id, row.plant.name)"
+                          (pressed)="cuttings(row.plant.id, row.plant.name)"
                         >
                           {{ lang.t('ps.cuttings') }}
-                        </button>
-                        <button
-                          type="button"
-                          class="ghost small"
+                        </bx-button>
+                        <bx-button
+                          variant="ghost"
+                          size="sm"
                           [disabled]="busy('plant:' + row.plant.id)"
-                          (click)="harvest(row.plant.id, row.plant.name)"
+                          (pressed)="harvest(row.plant.id, row.plant.name)"
                         >
                           {{ lang.t('ps.harvest') }}
-                        </button>
+                        </bx-button>
                       }
                       @if (row.where === 'elsewhere' && freePots().length) {
                         <label
@@ -112,28 +112,28 @@
                             <option [value]="pot.id">{{ pot.name }}</option>
                           }
                         </select>
-                        <button type="button" class="ghost small" (click)="place(row.plant.id)">
+                        <bx-button variant="ghost" size="sm" (pressed)="place(row.plant.id)">
                           {{ lang.t('ps.place') }}
-                        </button>
+                        </bx-button>
                       }
                       @if (row.where === 'tent' || row.where === 'elsewhere') {
-                        <button
-                          type="button"
-                          class="ghost small"
+                        <bx-button
+                          variant="ghost"
+                          size="sm"
                           [disabled]="busy('plant:' + row.plant.id)"
-                          (click)="endPlant(row.plant.id, row.plant.name)"
+                          (pressed)="endPlant(row.plant.id, row.plant.name)"
                         >
                           {{ lang.t('ps.end') }}
-                        </button>
+                        </bx-button>
                       }
-                      <button
-                        type="button"
-                        class="ghost small"
-                        (click)="edit('plant', row.plant.id)"
-                        [attr.aria-label]="lang.t('ps.editName', { name: row.plant.name })"
+                      <bx-button
+                        variant="ghost"
+                        size="sm"
+                        (pressed)="edit('plant', row.plant.id)"
+                        [ariaLabel]="lang.t('ps.editName', { name: row.plant.name })"
                       >
                         {{ lang.t('ps.edit') }}
-                      </button>
+                      </bx-button>
                     </td>
                   </tr>
                   @if (isEditing('plant', row.plant.id)) {
@@ -170,7 +170,7 @@
   <section aria-labelledby="strains-title">
     <div class="section-head">
       <h2 id="strains-title">{{ lang.t('ps.strains') }}</h2>
-      <button type="button" class="ghost" (click)="edit('strain', null)">{{ lang.t('ps.addStrain') }}</button>
+      <bx-button variant="ghost" (pressed)="edit('strain', null)">{{ lang.t('ps.addStrain') }}</bx-button>
     </div>
     @if (isEditing('strain', null)) {
       <gr-strain-editor [strains]="strains()" [breeders]="breeders()" (done)="editing.set(null)" />
@@ -208,14 +208,14 @@
                   {{ row.strain.floweringDays !== null ? lang.t('ps.days', { n: row.strain.floweringDays }) : '—' }}
                 </td>
                 <td class="actions">
-                  <button
-                    type="button"
-                    class="ghost small"
-                    (click)="edit('strain', row.strain.id)"
-                    [attr.aria-label]="lang.t('ps.editName', { name: row.strain.name })"
+                  <bx-button
+                    variant="ghost"
+                    size="sm"
+                    (pressed)="edit('strain', row.strain.id)"
+                    [ariaLabel]="lang.t('ps.editName', { name: row.strain.name })"
                   >
                     {{ lang.t('ps.edit') }}
-                  </button>
+                  </bx-button>
                 </td>
               </tr>
               @if (isEditing('strain', row.strain.id)) {
@@ -242,7 +242,7 @@
   <section aria-labelledby="breeders-title">
     <div class="section-head">
       <h2 id="breeders-title">{{ lang.t('ps.breeders') }}</h2>
-      <button type="button" class="ghost" (click)="edit('breeder', null)">{{ lang.t('ps.addBreeder') }}</button>
+      <bx-button variant="ghost" (pressed)="edit('breeder', null)">{{ lang.t('ps.addBreeder') }}</bx-button>
     </div>
     @if (isEditing('breeder', null)) {
       <gr-breeder-editor [takenIds]="breederIds()" (done)="editing.set(null)" />
@@ -271,14 +271,14 @@
                   }
                 </td>
                 <td class="actions">
-                  <button
-                    type="button"
-                    class="ghost small"
-                    (click)="edit('breeder', b.id)"
-                    [attr.aria-label]="lang.t('ps.editName', { name: b.name })"
+                  <bx-button
+                    variant="ghost"
+                    size="sm"
+                    (pressed)="edit('breeder', b.id)"
+                    [ariaLabel]="lang.t('ps.editName', { name: b.name })"
                   >
                     {{ lang.t('ps.edit') }}
-                  </button>
+                  </bx-button>
                 </td>
               </tr>
               @if (isEditing('breeder', b.id)) {

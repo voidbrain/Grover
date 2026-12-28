@@ -11,14 +11,9 @@
         · {{ lang.t('map.phase', { phase: ph.phase.name, day: ph.day }) }}
       }
     </span>
-    <button
-      type="button"
-      class="danger"
-      [disabled]="!hub.connected() || hub.busy().has('room:' + r.id)"
-      (click)="stopAll()"
-    >
+    <bx-button variant="danger" [disabled]="!hub.connected() || hub.busy().has('room:' + r.id)" (pressed)="stopAll()">
       {{ lang.t('room.stopAll') }}
-    </button>
+    </bx-button>
   </header>
 
   @if (tentAlerts().length) {
@@ -150,14 +145,13 @@
             }
           </div>
           @if (p.feedPump) {
-            <button
-              type="button"
-              class="small"
+            <bx-button
+              size="sm"
               [disabled]="!canAct() || !!feed() || hub.busy().has('feed:' + p.pot.id)"
-              (click)="feedNow(p.pot.id, p.pot.name)"
+              (pressed)="feedNow(p.pot.id, p.pot.name)"
             >
               {{ p.feeding ? lang.t('map.feedingBtn') : lang.t('room.feedNow') }}
-            </button>
+            </bx-button>
           }
         </div>
       } @empty {
@@ -213,8 +207,8 @@
         <span class="health">{{ lang.health(t.health) }}</span>
       }
     </span>
-    <button type="button" class="ghost small" [disabled]="!canRead() || reading(t)" (click)="read(t)">
+    <bx-button variant="ghost" size="sm" [disabled]="!canRead() || reading(t)" (pressed)="read(t)">
       <span class="sr-only">{{ t.title }}: </span>{{ lang.t('tile.read') }}
-    </button>
+    </bx-button>
   </div>
 </ng-template>

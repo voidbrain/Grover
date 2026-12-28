@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { FormField, form, max, min, pattern, required, submit } from '@angular/forms/signals';
 import { Breeder, Plant, Strain, type Pot } from '@grover/contracts';
+import { BxButton } from '@voidbrain/bricks/components';
 import { Language } from '../language';
 import { NUMBER_TEXT, issueLines, slugify, uniqueId } from './drafts';
 import { EditorRun } from './editor-run';
@@ -10,7 +11,7 @@ import { SetupApi } from './setup-api';
 
 @Component({
   selector: 'gr-breeder-editor',
-  imports: [FormField, FieldError],
+  imports: [BxButton, FormField, FieldError],
   template: `
     <form class="editor" (submit)="save($event)" novalidate>
       <h3>{{ isNew() ? lang.t('be.new') : lang.t('be.edit', { name: breeder()!.name }) }}</h3>
@@ -37,11 +38,11 @@ import { SetupApi } from './setup-api';
         </ul>
       }
       <div class="form-actions">
-        <button type="submit" [disabled]="run.busy()">{{ lang.t('ed.save') }}</button>
-        <button type="button" class="ghost" (click)="done.emit()">{{ lang.t('ed.cancel') }}</button>
+        <bx-button type="submit" [disabled]="run.busy()">{{ lang.t('ed.save') }}</bx-button>
+        <bx-button variant="ghost" (pressed)="done.emit()">{{ lang.t('ed.cancel') }}</bx-button>
         <span class="spacer"></span>
         @if (!isNew()) {
-          <button type="button" class="danger" [disabled]="run.busy()" (click)="remove()">{{ lang.t('be.delete') }}</button>
+          <bx-button variant="danger" [disabled]="run.busy()" (pressed)="remove()">{{ lang.t('be.delete') }}</bx-button>
         }
       </div>
     </form>
@@ -82,7 +83,7 @@ export class BreederEditor {
 
 @Component({
   selector: 'gr-strain-editor',
-  imports: [FormField, FieldError],
+  imports: [BxButton, FormField, FieldError],
   template: `
     <form class="editor" (submit)="save($event)" novalidate>
       <h3>{{ isNew() ? lang.t('st.new') : lang.t('st.edit', { name: strain()!.name }) }}</h3>
@@ -147,11 +148,11 @@ export class BreederEditor {
         </ul>
       }
       <div class="form-actions">
-        <button type="submit" [disabled]="run.busy()">{{ lang.t('ed.save') }}</button>
-        <button type="button" class="ghost" (click)="done.emit()">{{ lang.t('ed.cancel') }}</button>
+        <bx-button type="submit" [disabled]="run.busy()">{{ lang.t('ed.save') }}</bx-button>
+        <bx-button variant="ghost" (pressed)="done.emit()">{{ lang.t('ed.cancel') }}</bx-button>
         <span class="spacer"></span>
         @if (!isNew()) {
-          <button type="button" class="danger" [disabled]="run.busy()" (click)="remove()">{{ lang.t('st.delete') }}</button>
+          <bx-button variant="danger" [disabled]="run.busy()" (pressed)="remove()">{{ lang.t('st.delete') }}</bx-button>
         }
       </div>
     </form>
@@ -237,7 +238,7 @@ export class StrainEditor {
 
 @Component({
   selector: 'gr-plant-editor',
-  imports: [FormField, FieldError],
+  imports: [BxButton, FormField, FieldError],
   template: `
     <form class="editor" (submit)="save($event)" novalidate>
       <h3>{{ isNew() ? lang.t('pl.new') : lang.t('pl.edit', { name: plant()!.name }) }}</h3>
@@ -325,11 +326,11 @@ export class StrainEditor {
         </ul>
       }
       <div class="form-actions">
-        <button type="submit" [disabled]="run.busy()">{{ lang.t('ed.save') }}</button>
-        <button type="button" class="ghost" (click)="done.emit()">{{ lang.t('ed.cancel') }}</button>
+        <bx-button type="submit" [disabled]="run.busy()">{{ lang.t('ed.save') }}</bx-button>
+        <bx-button variant="ghost" (pressed)="done.emit()">{{ lang.t('ed.cancel') }}</bx-button>
         <span class="spacer"></span>
         @if (!isNew()) {
-          <button type="button" class="danger" [disabled]="run.busy()" (click)="remove()">{{ lang.t('pl.delete') }}</button>
+          <bx-button variant="danger" [disabled]="run.busy()" (pressed)="remove()">{{ lang.t('pl.delete') }}</bx-button>
         }
       </div>
     </form>

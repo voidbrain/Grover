@@ -4,7 +4,7 @@
   "parent": "F-020",
   "title": "Primitives, part 1: buttons",
   "goal": "Every button of the client is the bricks button; the global button rules are gone",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Primary, ghost, danger and small buttons use the bricks button on every screen",
     "The global button rules in styles.scss are removed; no local override of a bricks component",
@@ -12,7 +12,8 @@
     "2026-12-13: bricks:F-003-T01 and bricks:F-008-T03 met (externalMet): both closed and published in @voidbrain/bricks (0.32.0 current); the client moves to that release in F-020-T09 first (2026-12-13 gap review proposal 6, coordinator:F-039-T03, accepted by the owner in chat (\"accept all\"))",
     "2026-12-15 (queue GR, branch queue/gr-1215-2): skipped, not started. Needs bricks:F-077-T01 (bx-input and bx-select hold numbers and null, bx-input takes inputMode), implemented on Bricks branch queue/bn-1215, PR bricks#419 open, not in a published @voidbrain/bricks release (0.34.0 current: value is still model<string>). Added to dependsOn; record it in externalMet once a release carries it, then move the client to that release first.",
     "2026-12-28: bricks:F-077-T01 met (externalMet): published in @voidbrain/bricks 0.36.0; the client is on 0.41.0 with F-020-T10. Nothing in Bricks holds this step any more",
-    "2026-12-28: split, since all controls in 15 templates were more than one job does (two queue jobs stopped at it). Inputs and selects are F-020-T11, the switch, the badges and the last global rules F-020-T12. No part of any of them is built: the PRs named here only wrote records or moved the package"
+    "2026-12-28: split, since all controls in 15 templates were more than one job does (two queue jobs stopped at it). Inputs and selects are F-020-T11, the switch, the badges and the last global rules F-020-T12. No part of any of them is built: the PRs named here only wrote records or moved the package",
+    "2026-12-28, implemented (job branch coding/job-f-020-t03-a4d9484b): every button of the client is a bricks bx-button (ghost, danger, primary, size sm) in the room card, rig map, alert lines, pump control, timed switch, setup page and all setup editors, calendar, plants and room pages, probe calibration and the app shell. The global button rule is cut down to the switch (.toggle) and the IT/EN language buttons, which are controls with state and belong to F-020-T12; no bricks component is overridden. Checked here: format, lint, typecheck, check:fast. Not run here, left to CI: ng test and ng build (the sandbox cannot read the Angular workspace config), and the owner's look at the buttons (bx-button's ghost is borderless, where Grover's was outlined). The specs click the native button inside bx-button, so they should hold, unverified"
   ],
   "dependsOn": [
     "F-020-T02",
@@ -52,9 +53,9 @@
   "effort": {
     "size": "small",
     "estimate": "1.25 h",
-    "basis": "Split on 2026-12-28 from 3 h for all controls. Not a measurement.",
+    "basis": "Split on 2026-12-28 from 3 h for all controls. Not a measurement. 2026-12-28: built; CI and the owner's look remain.",
     "reviewed": "2026-12-28",
-    "agentHours": 1.25,
+    "agentHours": 0.25,
     "ownerHours": 0,
     "baselineAgentHours": 1.25,
     "estimateAgentHours": 1.25
@@ -83,6 +84,10 @@
     {
       "pr": 237,
       "note": "recorded"
+    },
+    {
+      "pr": 241,
+      "note": "opened by NERV from coding/f-020-t03-a4d9484b"
     }
   ]
 }
