@@ -332,6 +332,37 @@ test('a pump that is running or waiting cannot be queued again; after it ends it
   assert.equal(await acts.run('a', 30, 'manual').done, true, 'free again');
 });
 
+test('a pump switched off while its run waits behind another pump does not start; the other runs keep their turn (B-049)', async () => {
+  const { acts, pins, load, events } = rig();
+  await load([pump('a', 60), pump('b', 60), pump('c', 60)]);
+  const a = acts.run('a', 60, 'manual');
+  const b = acts.run('b', 60, 'manual');
+  const c = acts.run('c', 60, 'manual');
+  await new Promise((r) => setTimeout(r, 10));
+  await acts.switch('b', false, 'manual');
+  assert.deepEqual(await Promise.all([a.done, b.done, c.done]), [true, false, true]);
+  assert.ok(!events.some((e) => e.actuatorId === 'b'), 'no event for b at all');
+  assert.equal(pins.get('b'), false);
+});
+
+test('a pump switched off while it waits can be queued again, and only the new run starts (B-049)', async () => {
+  const { acts, load, events } = rig();
+  await load([pump('a', 60), pump('b', 60), pump('c', 60)]);
+  void acts.run('a', 60, 'manual');
+  const dropped = acts.run('b', 60, 'manual', 'old');
+  void acts.run('c', 60, 'manual');
+  await acts.switch('b', false, 'manual');
+  const again = acts.run('b', 20, 'manual', 'new');
+  assert.equal(await dropped.done, false);
+  assert.throws(() => acts.run('b', 20, 'manual'), /already waiting/, 'the new run still waits behind c');
+  assert.equal(await again.done, true);
+  assert.deepEqual(
+    events.filter((e) => e.actuatorId === 'b' && e.state === 'on').map((e) => e.commandId),
+    ['new'],
+  );
+  assert.equal(await acts.run('b', 20, 'manual').done, true, 'free again');
+});
+
 // B-007 (approved by the owner on 2026-11-24): a switch-on that fails may have reached the relay.
 test('a failed switch-on is switched off again; if that fails too, the pump counts as stuck until off works', async () => {
   const r = rig();
