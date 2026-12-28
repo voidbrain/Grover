@@ -154,3 +154,11 @@ Left: B-035-T01 to the derived-closing PR #202, whose CI failed on the B-041 tim
 ## 2026-12-23 — main `912508d`
 
 Closing sweep #219, records only: PRs #191–#194, #199, #201, #203, #206, #208–#210, #212–#215 and #218 merged on green CI. Closed B-035, B-042 and F-116. Replaces the derived-closing PR #202.
+
+## 2026-12-28 — main `74ef0a5`
+
+Records only: PRs #195, #211, #219 to #232 and #234 to #237 merged on green CI. Closed B-041, B-047 to B-053, F-015 and F-115, each checked on this main. The session that closed them built B-041 and B-047 to B-053 in whole or in part (#211, #228, #229, #230); their steps were closed before by reviewers who did not build them (#232; B-049-T01 in #229), who saw the tests fail without the fixes. It built neither F-015 nor F-115. Everything was seen on mock drivers or a fake pinctrl; nothing ran on a real tent.
+
+Opened from what the closed records left: B-056 (a probe whose port never closes keeps every later setting from being applied; run on mock drivers) and B-057 (the test of Stop all after a reconnect).
+
+Not reviewed here: B-034-T01, B-040-T01, B-043-T01, B-054-T01, B-055-T01 and F-020-T10 (merged, still implemented), F-008-T07, F-026-T04, F-029-T05 and F-030-T02 (as on 2026-12-22). #216 (hono), #217 (domutils) and #233 (derived closing) are open.
