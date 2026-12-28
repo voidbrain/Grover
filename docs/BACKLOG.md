@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `912508d`. Closing sweep #219: PRs #191–#218 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 57 h agent + 11.25 h owner across 58 open steps of 18 features and 15 other records. Generated from the task files.
+**Remaining effort:** 56 h agent + 11.25 h owner across 58 open steps of 18 features and 16 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -328,7 +328,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-049-T01 — Failing test first, then let a switch-off win over a switch-on still under way (Implemented; verification pending).
+💻 **→** Next: B-049-T02 — Failing test first, then let a switch-off drop a pump run still waiting in the queue (Planned).
 
 | | |
 |---|---|
@@ -338,11 +338,18 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-049-t01"></a>B-049-T01 — Failing test first, then let a switch-off win over a switch-on still under way | 1 h | 0 h | 0 h | Implemented; verification pending | — | [B-049-T02](#b-049-t02) | hardware | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #227](https://github.com/voidbrain/Grover/pull/227) opened by NERV from coding/b-049-t01-92367308; [PR #228](https://github.com/voidbrain/Grover/pull/228) recorded |
-| 🟢 Small | <a id="b-049-t02"></a>B-049-T02 — Failing test first, then let a switch-off drop a pump run still waiting in the queue | — | 0 h | 0.5 h | Planned | [B-049-T01](#b-049-t01) | — | hardware | — |
-| 🟢 Small | **Total** | 1 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0.5 h | 0 of 2 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-049-t02"></a>B-049-T02 — Failing test first, then let a switch-off drop a pump run still waiting in the queue | — | 0 h | 0.5 h | Planned | hardware | — |
+| 🟢 Small | **Total** | 1 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0.5 h | 1 of 2 completed | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-049-t01"></a>B-049-T01 — Failing test first, then let a switch-off win over a switch-on still under way | 1 h | 0 h | Completed | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #227](https://github.com/voidbrain/Grover/pull/227) opened by NERV from coding/b-049-t01-92367308; [PR #228](https://github.com/voidbrain/Grover/pull/228) recorded |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -352,6 +359,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-049-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #227](https://github.com/voidbrain/Grover/pull/227) opened by NERV from coding/b-049-t01-92367308; [PR #228](https://github.com/voidbrain/Grover/pull/228) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### <a id="b-050"></a>[🐞 B-050](#top)
+
+**One output that never answers stops every schedule and the watchdog, without a word**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-050-T01 — Failing tests first, then keep the tick going when one output does not answer (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Agent.runTick waits for each driver write without a time limit, and the ticker starts no new tick while one runs (apps/agent/src/agent.ts). A write that never returns stops all later ticks: windows no longer switch other outputs off, a stuck relay is no longer retried, the pump cap check is gone (each pump's own timer still works), and no fault or alert is raised. A stop waits for the same tick; main.ts leaves after 5 s with outputs still on (PR #195 switches the others off first). Probes have a time limit; outputs do not. Whether a write on the Pi can hang that long is not known: gpio runs pinctrl without a time limit, I2C relies on the kernel's. Found by the audit of 2026-12-28 on mock drivers at df9d86be. |
+| **Reproduce** | Mock drivers: a fan whose set(true) never returns, its window opening at 10:01, and a light whose window ends at 10:02. After 10:02 the light is still on, no fault is logged and no tick starts. |
+| **Check** | Failing tests committed first: with one output that never answers, the schedules of the others and the watchdog go on, a fault and an alert name it, it is never reported as off, and a stop switches the others off; no safety-layer limit is loosened; npm test and CI pass |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-050-t01"></a>B-050-T01 — Failing tests first, then keep the tick going when one output does not answer | — | 0 h | 0 h | Implemented; verification pending | hardware | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #228](https://github.com/voidbrain/Grover/pull/228) first part; [PR #229](https://github.com/voidbrain/Grover/pull/229) implemented |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-050.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-050-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #228](https://github.com/voidbrain/Grover/pull/228) first part; [PR #229](https://github.com/voidbrain/Grover/pull/229) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |
@@ -579,47 +627,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-20 |
 | Verification | Pending |
 | Reviewed | 2026-12-20 |
-
-</details>
-
----
-
-### <a id="b-050"></a>[🐞 B-050](#top)
-
-**One output that never answers stops every schedule and the watchdog, without a word**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-050-T01 — Failing tests first, then keep the tick going when one output does not answer (Planned).
-
-| | |
-|---|---|
-| **Issue** | Agent.runTick waits for each driver write without a time limit, and the ticker starts no new tick while one runs (apps/agent/src/agent.ts). A write that never returns stops all later ticks: windows no longer switch other outputs off, a stuck relay is no longer retried, the pump cap check is gone (each pump's own timer still works), and no fault or alert is raised. A stop waits for the same tick; main.ts leaves after 5 s with outputs still on (PR #195 switches the others off first). Probes have a time limit; outputs do not. Whether a write on the Pi can hang that long is not known: gpio runs pinctrl without a time limit, I2C relies on the kernel's. Found by the audit of 2026-12-28 on mock drivers at df9d86be. |
-| **Reproduce** | Mock drivers: a fan whose set(true) never returns, its window opening at 10:01, and a light whose window ends at 10:02. After 10:02 the light is still on, no fault is logged and no tick starts. |
-| **Check** | Failing tests committed first: with one output that never answers, the schedules of the others and the watchdog go on, a fault and an alert name it, it is never reported as off, and a stop switches the others off; no safety-layer limit is loosened; npm test and CI pass |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-050-t01"></a>B-050-T01 — Failing tests first, then keep the tick going when one output does not answer | — | 0 h | 2 h | Planned | hardware | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #228](https://github.com/voidbrain/Grover/pull/228) first part |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-050.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-050-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #228](https://github.com/voidbrain/Grover/pull/228) first part. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-28 |
-| Verification | Pending |
-| Reviewed | 2026-12-28 |
 
 </details>
 
@@ -1084,6 +1091,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-053-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #228](https://github.com/voidbrain/Grover/pull/228) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### <a id="b-054"></a>[🐞 B-054](#top)
+
+**The alert for an output that may still be on is never cleared once its output and agent are both deleted**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-054-T01 — Failing test first, then let the alert end once its output and agent are both gone (Planned).
+
+| | |
+|---|---|
+| **Issue** | The alert stuck:<actuatorId> is cleared when a status of an agent that has or had the output no longer lists it (onStuck in apps/hub/src/alerts.ts, B-047). When the output and its agent are both deleted from the setup, no such status can come any more and nobody can dismiss the alert, so it stays in the app and in what NERV reads. Found by reading in the review of #228 on 2026-12-28, not reproduced. |
+| **Reproduce** | Mock drivers: let an output fail to switch off until its alert is shown, delete the output, then delete its agent. The alert is still listed and no later event removes it. |
+| **Check** | A failing test committed first: after the output and its agent are both deleted the alert can be ended, and never silently while the output may still be on: the owner is told what to check in the tent, as with the warning about an agent that will not come back; while either of the two exists nothing changes; npm test and CI pass |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-054-t01"></a>B-054-T01 — Failing test first, then let the alert end once its output and agent are both gone | — | 0 h | 1 h | Planned | hardware | [PR #229](https://github.com/voidbrain/Grover/pull/229) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-054.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-054-T01: [PR #229](https://github.com/voidbrain/Grover/pull/229) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |

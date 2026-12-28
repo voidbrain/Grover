@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import mqtt, { type MqttClient } from 'mqtt';
 import {
@@ -29,6 +29,7 @@ import { Outbox } from './outbox.ts';
 import { withTimeout } from './timeout.ts';
 
 const READ_TIMEOUT_MS = 5000;
+const OPEN_TIMEOUT_MS = 5000;
 /** How long the hub must keep refusing this agent's key before it switches everything off (owner, B-043). */
 export const REFUSED_OFF_MS = 10 * 60_000;
 
@@ -83,6 +84,8 @@ export class Agent {
   private attempts = 0;
   /** Bumped when the agent forgets its config: one that was still waiting to be applied is dropped. */
   private generation = 0;
+  /** stop() has settled and closed the outbox. */
+  private ended = false;
   /** Settings received and not applied yet: until then `hash` is not what the agent ends up with (B-041). */
   private waiting = 0;
   private applying: Promise<void> = Promise.resolve();
@@ -166,8 +169,11 @@ export class Agent {
     const text = JSON.stringify(outputs);
     if (text === this.remembered) return;
     try {
-      if (outputs.length) writeFileSync(this.stillOnPath, text);
-      else rmSync(this.stillOnPath, { force: true });
+      // By way of a second file: a crash in the middle must not leave half a list.
+      if (outputs.length) {
+        writeFileSync(`${this.stillOnPath}.new`, text);
+        renameSync(`${this.stillOnPath}.new`, this.stillOnPath);
+      } else rmSync(this.stillOnPath, { force: true });
       this.remembered = text;
     } catch (err) {
       this.fault('actuators', `what may still be on could not be saved: ${(err as Error).message}`);
@@ -241,8 +247,13 @@ export class Agent {
     const atMost = (p: Promise<unknown>, ms: number) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]);
     await atMost(ended, 2000);
     await atMost(this.actuators.allOff('safety'), 1000);
+    // Before the hub is told: a connection that no longer answers must not keep the drivers from closing.
+    await atMost(
+      this.drivers.close().catch((err) => console.error(err)),
+      500,
+    );
     if (this.client?.connected) {
-      await new Promise<void>((r) =>
+      const told = new Promise<void>((r) =>
         this.client!.publish(
           topics.status(this.env.agentId),
           this.statusPayload('offline'),
@@ -250,10 +261,11 @@ export class Agent {
           () => r(),
         ),
       );
+      await atMost(told, 500);
     }
     // Force: with the hub unreachable a graceful end would wait for a connection that never comes.
     await this.client?.endAsync(true);
-    await this.drivers.close();
+    this.ended = true;
     this.outbox.close();
   }
 
@@ -334,6 +346,11 @@ export class Agent {
     return this.applying;
   }
 
+  /** One that never opens must not keep the other settings from being applied (B-050). */
+  private open<T>(driver: Promise<T>): Promise<T> {
+    return withTimeout(driver, OPEN_TIMEOUT_MS, 'did not answer while it was opened');
+  }
+
   private async doApply(config: AgentConfig, persist: boolean): Promise<void> {
     const hash = configHash(config);
     const previous = this.hash !== null ? this.config : null;
@@ -352,7 +369,7 @@ export class Agent {
       this.probes.clear();
       for (const probe of config.probes.filter((p) => p.enabled)) {
         try {
-          this.probes.set(probe.id, { probe, driver: await this.drivers.probe(probe) });
+          this.probes.set(probe.id, { probe, driver: await this.open(this.drivers.probe(probe)) });
         } catch (err) {
           this.fault(`probe ${probe.id}`, (err as Error).message);
         }
@@ -360,7 +377,7 @@ export class Agent {
       const entries = [];
       for (const actuator of config.actuators) {
         try {
-          entries.push({ actuator, driver: await this.drivers.actuator(actuator) });
+          entries.push({ actuator, driver: await this.open(this.drivers.actuator(actuator)) });
         } catch (err) {
           this.fault(`actuator ${actuator.id}`, (err as Error).message);
         }
@@ -680,6 +697,7 @@ export class Agent {
   }
 
   private publishEvent(body: Parameters<Outbox['push']>[0]): void {
+    if (this.ended) return; // a call that ran out of time after stop(): the log has its fault
     this.outbox.push(body);
     if (body.type === 'actuation' || (body.type === 'feed' && body.state !== 'step')) this.publishStatus();
     void this.flush();

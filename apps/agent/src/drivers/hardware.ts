@@ -3,9 +3,12 @@ import { readFile } from 'node:fs/promises';
 import { promisify } from 'node:util';
 import type { Actuator, ActuatorBinding, Probe, ProbeBinding } from '@grover/contracts';
 import type { MockDrivers } from './mock.ts';
+import { withTimeout } from '../timeout.ts';
 import type { ActuatorDriver, DriverFactory, ProbeDriver } from './types.ts';
 
 const run = promisify(execFile);
+/** A write to the I2C bus that takes longer has failed (B-050). */
+const BUS_TIMEOUT_MS = 1000;
 /** `pinctrl` is stopped after this time, so that retries do not pile up processes (B-050). */
 const PINCTRL_TIMEOUT_MS = 1500;
 
@@ -87,10 +90,13 @@ export class HardwareDrivers implements DriverFactory {
     const key = `${i2cBus}:${address}`;
     let chip = this.expanders.get(key);
     if (!chip) {
-      chip = new Mcp23017(await this.bus(i2cBus), address);
-      await chip.init();
-      this.expanders.set(key, chip);
+      const bus = await this.bus(i2cBus);
+      // One object per chip, also when its start fails or is slow: close() must know every pin that was claimed.
+      chip = this.expanders.get(key);
+      if (chip) await bus.close();
+      else this.expanders.set(key, (chip = new Mcp23017(bus, address)));
     }
+    await chip.init();
     return chip;
   }
 
@@ -155,6 +161,8 @@ export class Mcp23017 {
   private olat = 0;
   private writing: Promise<void> = Promise.resolve();
   private closing = false;
+  /** Writes of an output latch past their time limit that may still land (B-050). */
+  private unanswered = 0;
   private iodir = 0xffff;
   /** Bit set: that pin is active-low (off = high). */
   private activeLowMask = 0;
@@ -165,9 +173,9 @@ export class Mcp23017 {
     this.address = address;
   }
   async init(): Promise<void> {
-    // Inputs everywhere: nothing is driven until claimed.
-    await this.bus.writeByte(this.address, 0x00, 0xff); // IODIRA
-    await this.bus.writeByte(this.address, 0x01, 0xff); // IODIRB
+    // Every pin not claimed is an input: nothing is driven until claimed.
+    await this.inTurn(() => this.send(0x00)); // IODIRA
+    await this.inTurn(() => this.send(0x01)); // IODIRB
   }
   /** Makes `pin` an output at its off level. */
   async claim(pin: number, activeLow: boolean): Promise<void> {
@@ -175,24 +183,28 @@ export class Mcp23017 {
     else this.activeLowMask &= ~(1 << pin);
     await this.write(pin, false, activeLow);
     this.iodir &= ~(1 << pin);
-    await this.bus.writeByte(this.address, pin < 8 ? 0x00 : 0x01, pin < 8 ? this.iodir & 0xff : this.iodir >> 8);
+    await this.inTurn(() => this.send(pin < 8 ? 0x00 : 0x01));
   }
   /**
    * One write at a time: each sends the whole bank, so two at once would each undo the other's pin and could switch a
    * pump back on (B-043).
    */
   write(pin: number, on: boolean, activeLow: boolean): Promise<void> {
-    const done = this.writing.then(() => this.writePin(pin, on, activeLow));
+    return this.inTurn(() => this.writePin(pin, on, activeLow));
+  }
+  private inTurn(job: () => Promise<void>): Promise<void> {
+    const done = this.writing.then(job);
     this.writing = done.catch(() => {});
     return done;
   }
   private async writePin(pin: number, on: boolean, activeLow: boolean): Promise<void> {
     // A pump's switch-on is several writes: none of them may follow the "all off" of close().
     if (this.closing) throw new Error('the chip is being closed');
+    if (on && this.unanswered) throw new Error('the I2C bus did not answer an earlier write');
     const high = on !== activeLow;
     const next = high ? this.olat | (1 << pin) : this.olat & ~(1 << pin);
     try {
-      await this.bus.writeByte(this.address, pin < 8 ? 0x14 : 0x15, pin < 8 ? next & 0xff : next >> 8);
+      await this.send(pin < 8 ? 0x14 : 0x15, next);
       this.olat = next;
     } catch (err) {
       // The chip's latch is unknown now: remember this pin at its off level, so the next write of the bank drives it
@@ -201,13 +213,48 @@ export class Mcp23017 {
       this.olat = off;
       throw err;
     }
+    if (this.unanswered) throw new Error('the I2C bus did not answer an earlier write, which may still land');
+  }
+  /**
+   * Sends one register (IODIRA/B or OLATA/B), with a time limit: a write that never answers must not hold every later
+   * one, the "off" of another pump included. Once it does answer it may have undone what was written since, so the
+   * register is sent again as it should be by then.
+   */
+  private async send(reg: 0x00 | 0x01 | 0x14 | 0x15, latch = this.olat): Promise<void> {
+    const isLatch = reg >= 0x14;
+    const both = isLatch ? latch : this.iodir;
+    const sent = this.bus.writeByte(this.address, reg, reg & 1 ? both >> 8 : both & 0xff);
+    let answered = false;
+    const mark = () => void (answered = true);
+    sent.then(mark, mark);
+    try {
+      await withTimeout(sent, BUS_TIMEOUT_MS, 'the I2C bus did not answer');
+    } catch (err) {
+      if (!answered) {
+        // A late direction only makes a pin an input for a moment, which drives nothing: it holds nothing back.
+        if (isLatch) this.unanswered++;
+        const repair = () =>
+          void this.inTurn(async () => {
+            try {
+              if (!this.closing) await this.send(reg);
+            } finally {
+              if (isLatch) this.unanswered--;
+            }
+          }).catch(() => {});
+        sent.then(repair, repair);
+      }
+      throw err;
+    }
   }
   async close(): Promise<void> {
     this.closing = true;
     // Every claimed pin to its off level: high for active-low relays, low for the others.
     this.olat = this.activeLowMask;
-    await this.bus.writeByte(this.address, 0x14, this.olat & 0xff).catch(() => {});
-    await this.bus.writeByte(this.address, 0x15, this.olat >> 8).catch(() => {});
+    // Both at once: one that never answers must not keep the other from being sent.
+    await Promise.all([
+      this.bus.writeByte(this.address, 0x14, this.olat & 0xff).catch(() => {}),
+      this.bus.writeByte(this.address, 0x15, this.olat >> 8).catch(() => {}),
+    ]);
     await this.bus.close();
   }
 }
