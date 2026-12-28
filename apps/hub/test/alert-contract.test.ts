@@ -261,6 +261,100 @@ test('grover_alerts over MCP answers the contract fixture NERV tests against (do
   }
 });
 
+test('an agent that had the output before does not clear the alert of the deleted agent that reported it (B-054)', () => {
+  const { store, alerts, bus } = rig();
+  const status = (agentId: string, roomId: string | null, stuck: string[]) =>
+    bus.emit({ type: 'agent', agent: { ...agentView(true, null, Date.now(), stuck), agentId, roomId } });
+  for (const id of ['pi-1', 'pi-2']) store.issueAgentToken(id);
+  store.putRoom({ ...store.getRoom('grow-1'), agentId: 'pi-2' });
+  status('pi-2', 'grow-1', ['fan']);
+  store.deleteEntity('actuators', 'fan');
+  store.deleteAgent('pi-2');
+  alerts.findLeftOver();
+  status('pi-1', null, []);
+  assert.equal(alerts.forClient()[0]?.text?.code, 'alert.stuckGone');
+  assert.equal(alerts.dismissStuck('fan'), true);
+  assert.deepEqual(alerts.list(), []);
+});
+
+/** `fan` failed to switch off on pi-1, as an alert from before B-054 has it: without the agent. */
+function stuckRig() {
+  const { store, alerts, bus } = rig();
+  store.issueAgentToken('pi-1');
+  alerts.raise({
+    key: 'stuck:fan',
+    roomId: 'grow-1',
+    potId: null,
+    level: 'bad',
+    message: 'Fan failed to switch off and may still be on.',
+    text: { code: 'alert.stuckOn', params: { actuator: 'Fan' } },
+  });
+  const status = (agentId: string, stuck: string[], roomId: string | null = null) =>
+    bus.emit({ type: 'agent', agent: { ...agentView(true, null, Date.now(), stuck), agentId, roomId } });
+  const code = () => alerts.forClient().find((a) => a.key === 'stuck:fan')?.text?.code;
+  return { store, alerts, bus, status, code };
+}
+
+test('an alert from before the update still waits for its agent once only the output is deleted (review of B-054)', () => {
+  const { store, alerts, status, code } = stuckRig();
+  store.deleteEntity('actuators', 'fan');
+  alerts.findLeftOver();
+  assert.equal(code(), 'alert.stuckOn');
+  assert.equal(alerts.dismissStuck('fan'), false, 'its agent can still tell');
+  status('pi-1', []);
+  assert.deepEqual(alerts.list(), []);
+});
+
+test('an output and agent deleted before the update: the start finds the alert and the owner can end it (review of B-054)', () => {
+  const { store, bus, alerts } = stuckRig();
+  store.deleteEntity('actuators', 'fan');
+  store.deleteAgent('pi-1');
+  const since = alerts.list()[0]!.since;
+  const next = new Alerts(store, bus);
+  next.watch({ view: (id: string) => ({ ...agentView(false), agentId: id }), setAgentWatcher: () => {} } as never);
+  assert.equal(next.forClient()[0]?.text?.code, 'alert.stuckGone');
+  assert.equal(next.list()[0]!.since, since, 'the same episode');
+  assert.equal(next.dismissStuck('fan'), true);
+});
+
+test('neither a new agent nor a new output under the old id ends the alert by itself (review of B-054)', () => {
+  const { store, alerts, status, code } = stuckRig();
+  const fan = store.getActuator('fan');
+  const room = store.getRoom('grow-1');
+  status('pi-1', ['fan'], 'grow-1');
+  store.deleteEntity('actuators', 'fan');
+  store.deleteAgent('pi-1');
+  alerts.findLeftOver();
+  assert.equal(code(), 'alert.stuckGone');
+
+  store.issueAgentToken('pi-1'); // a new card in the same Pi knows nothing of the old output
+  status('pi-1', []);
+  assert.equal(code(), 'alert.stuckGone');
+
+  store.putRoom({ ...room, agentId: 'pi-1' });
+  store.putActuator(fan);
+  status('pi-1', [], 'grow-1');
+  assert.equal(code(), 'alert.stuckGone');
+
+  // The output fails again under its new agent: that agent answers for it from now on.
+  status('pi-1', ['fan'], 'grow-1');
+  assert.equal(code(), 'alert.stuckOn');
+  assert.equal(alerts.dismissStuck('fan'), false);
+  status('pi-1', [], 'grow-1');
+  assert.deepEqual(alerts.list(), []);
+});
+
+test('an output another agent still lists as stuck cannot be dismissed (review of B-054)', () => {
+  const { store, alerts, code } = stuckRig();
+  store.issueAgentToken('pi-2');
+  store.recordAgentStatus('pi-2', agentView(true, null, Date.now(), ['fan']).status!);
+  store.deleteEntity('actuators', 'fan');
+  store.deleteAgent('pi-1');
+  alerts.findLeftOver();
+  assert.equal(code(), 'alert.stuckOn');
+  assert.equal(alerts.dismissStuck('fan'), false);
+});
+
 test('an output that would not switch off is named after it was removed, and by an agent without a tent (B-047, B-048)', () => {
   const { store, alerts, bus } = rig();
   const status = (roomId: string | null, stuck: string[]) =>

@@ -90,6 +90,7 @@ Protocol version 7 (2 added feeds, 3 the `dark` rule, 4 probe calibration: the h
 | `PUT`, `DELETE /api/<rooms, pots, probes, actuators, schedules, calendars, breeders, strains, plants>/<id>` | the entity (`domain.ts`, `plants.ts`) | the saved entity, or 204; configs are republished |
 | `POST /api/agents/<id>/token`, `DELETE /api/agents/<id>` | | `{ agentId, token }` (shown once), or 204; the agent's connection is dropped. A connected agent is first told that it has no tent, and has up to `GROVER_COMMAND_TIMEOUT_MS` to confirm |
 | `DELETE /api/agents/<id>/warning` | | 204: dismisses the warning that this agent may still be running a tent it lost, and lets the tent's new agent start; 404 when there is none |
+| `DELETE /api/actuators/<id>/warning` | | 204: dismisses the alert that this output may still be on, once it and the agent that reported it are both deleted; 404 when there is none, or when a status can still clear it (B-054) |
 | `GET /api/push/key` | | `PushKey`: `{ publicKey }`, the hub's VAPID key for `applicationServerKey`, `null` while push is off (F-008-T07) |
 | `POST /api/push/subscriptions` | `PushSubscribeRequest` (`endpoint`, `keys`, `lang`, `words`) | 204; again for the same endpoint replaces its language and words; 400 for an endpoint off the known push services, 409 while push is off |
 | `GET /api/live` (WebSocket) | | `LiveEvent` messages |
@@ -200,7 +201,7 @@ B-043, decided by the owner on 2026-12-22. An agent runs its tent alone when the
 - A reading below a probe's `alertBelow` or above its `alertAbove` (a low supply tank says "refill it"). Once raised, a threshold alert holds until the reading moves back past the threshold by at least the probe kind's hysteresis margin ([`ALERT_HYSTERESIS`](../packages/contracts/src/domain.ts), [`alertMargin`](../packages/contracts/src/domain.ts): clamped to half the band when both thresholds are set), so a reading sitting at the threshold does not flap; while held inside the margin, its message states the current reading, the threshold and the clear point.
 - A feed that stopped partway, or an automatic feed that was refused (a refused manual feed answers with its reason instead).
 - An agent offline, one that lost its tent and may still be running, one the hub refuses or does not know, or one that runs a tent the hub has no record of.
-- An output that failed to switch off, until the agent reports it off (B-047).
+- An output that failed to switch off, until the agent reports it off (B-047). Once the output and that agent are both deleted from the setup, nothing can report it any more: the alert then says to check it in the tent, and only the owner ends it: a new agent or a new output under the old id does not (B-054).
 
 ### Alert contract
 
@@ -228,7 +229,7 @@ What NERV reads from `grover_alerts` and classifies by (nerv:F-122, [grover-aler
 | `feed:<potId>` | a feed stopped partway; everything was switched off | `bad` |
 | `agent:<agentId>` | an agent lost its tent and has not confirmed that everything is off; the hub refuses its key, does not know it or knows no agents; it runs a tent the hub has no record of; or a registered agent in a tent went offline. One alert, the first of these that holds (B-043) | `bad` |
 | `timer:<actuatorId>` | a timed switch is due but the agent did not answer its revert; retried every minute, cleared when the revert lands or the timer closes (F-028) | `warn` |
-| `stuck:<actuatorId>` | an output failed to switch off and may still be on; the agent retries every second, cleared when its status no longer lists it, kept while the agent is offline (B-047) | `bad` |
+| `stuck:<actuatorId>` | an output failed to switch off and may still be on; the agent retries every second, cleared when its status no longer lists it, kept while the agent is offline (B-047), or dismissed by the owner once the output and that agent are both deleted (B-054) | `bad` |
 
 **Levels.** `warn`: something needs attention but nothing is running unsafely (a value left its range, or an automatic feed did not start). `bad`: something stopped, or will not stop, that the owner must look at (an output that failed to switch off, a feed stopped partway with everything switched off, an agent offline so the tent runs on its own schedules). `level` is Grover's severity, not NERV's night class: NERV decides serious or minor from the key shape and the probe kind (nerv:F-122), reading the kind from `context.probeKind` and from `grover_overview` only as its fallback. A new key shape or a changed level changes that classification, hence the rule above.
 

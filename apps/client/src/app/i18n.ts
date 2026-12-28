@@ -703,6 +703,8 @@ export const messages = {
       '{actuator} doveva spegnersi alle {due}, ma l’agente non ha risposto: nuovo tentativo ogni minuto.',
     'hub.alert.stuckOn':
       '{actuator}: spegnimento non riuscito, può essere ancora in funzione. L’agente riprova ogni secondo; controllare sul posto.',
+    'hub.alert.stuckGone':
+      '{actuator}: spegnimento non riuscito, può essere ancora in funzione. Non è più nella configurazione, e nemmeno il suo agente: l’hub non può sapere quando è spento. Controllare sul posto, spegnerlo lì e poi chiudere questo avviso.',
     'hub.alert.feedRefused': '{pot} ha bisogno di un’alimentazione, ma è stata rifiutata: {reason}.',
     'hub.alert.feedAgentRefused': '{pot} ha bisogno di un’alimentazione, ma l’agente l’ha rifiutata: {reason}.',
     'hub.alert.feedStopped':
@@ -1423,6 +1425,8 @@ export const messages = {
       '{actuator} should have switched off at {due}, but the agent did not answer: retrying every minute.',
     'hub.alert.stuckOn':
       '{actuator} failed to switch off and may still be on. The agent tries again every second; check it in the tent.',
+    'hub.alert.stuckGone':
+      '{actuator} failed to switch off and may still be on. It and its agent are no longer in the setup, so the hub cannot tell when it is off: check it in the tent and switch it off there, then dismiss this.',
     'hub.alert.feedRefused': '{pot} needs a feed but it was refused: {reason}.',
     'hub.alert.feedAgentRefused': '{pot} needs a feed but the agent refused it: {reason}.',
     'hub.alert.feedStopped': '{pot}: feed stopped, {reason}. Everything was switched off; check the mixing tank.',

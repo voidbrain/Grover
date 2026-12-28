@@ -302,6 +302,7 @@ export async function createHttp(hub: Hub): Promise<FastifyInstance> {
     });
     app.delete<{ Params: { id: string } }>(`/api/${entity}/:id`, async (req, reply: FastifyReply) => {
       if (!store.deleteEntity(entity, req.params.id)) throw new NotFound(`${entity} ${req.params.id}`);
+      alerts.findLeftOver();
       agents.publishAllConfigs();
       return reply.code(204).send();
     });
@@ -315,6 +316,7 @@ export async function createHttp(hub: Hub): Promise<FastifyInstance> {
   app.delete<{ Params: { id: string } }>('/api/agents/:id', async (req, reply: FastifyReply) => {
     await agents.letGo(req.params.id);
     if (!store.deleteAgent(req.params.id)) throw new NotFound(`agent ${req.params.id}`);
+    alerts.findLeftOver();
     agents.disconnect(req.params.id);
     agents.publishAllConfigs();
     return reply.code(204).send();
@@ -322,6 +324,11 @@ export async function createHttp(hub: Hub): Promise<FastifyInstance> {
   /** Dismisses the warning that an agent that lost its tent may still be running; its successor may then start. */
   app.delete<{ Params: { id: string } }>('/api/agents/:id/warning', async (req, reply: FastifyReply) => {
     if (!agents.dismissReleased(req.params.id)) throw new NotFound(`warning about agent ${req.params.id}`);
+    return reply.code(204).send();
+  });
+  /** Dismisses the alert of an output that may still be on, once it and its agent are both deleted (B-054). */
+  app.delete<{ Params: { id: string } }>('/api/actuators/:id/warning', async (req, reply: FastifyReply) => {
+    if (!alerts.dismissStuck(req.params.id)) throw new NotFound(`warning to dismiss about actuator ${req.params.id}`);
     return reply.code(204).send();
   });
 

@@ -79,11 +79,11 @@ export class Dashboard {
   protected readonly hub = inject(Hub);
   protected readonly i18n = inject(Language);
   protected readonly sourceKey = sourceKey;
-  /** Alerts about agents whose tent is gone, or that never had one: no room card shows them. */
+  /** Alerts about agents and outputs whose tent is gone, or agents that never had one: no room card shows them. */
   protected readonly adrift = computed(() => {
     const snap = this.hub.snapshot();
     const rooms = new Set(snap?.rooms.map((r) => r.id));
-    return (snap?.alerts ?? []).filter((a) => a.key.startsWith('agent:') && !rooms.has(a.roomId));
+    return (snap?.alerts ?? []).filter((a) => /^(agent|stuck):/.test(a.key) && !rooms.has(a.roomId));
   });
   private readonly names = computed(() => new Map((this.hub.snapshot()?.actuators ?? []).map((a) => [a.id, a.name])));
   protected name(id: string): string {
