@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-047",
+  "kind": "bug",
+  "title": "An output that fails to switch off is answered as switched off, and nobody is alerted",
+  "priority": "P1",
+  "opened": "2026-12-28",
+  "reviewed": "2026-12-28"
+}

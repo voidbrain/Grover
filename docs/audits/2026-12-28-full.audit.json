@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "kind": "full",
+  "reviewed": "2026-12-28T02:36:47.879Z",
+  "baseline": "df9d86be8ee7deb0f5bb83e9289b63291311d016",
+  "report": "docs/audits/2026-12-28-full.md",
+  "areas": {
+    "code": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-28-full.md: lint, format, type check and build green in CI run 51988251227 on the baseline; check:conventions: 42 files, no unused exports; the product code changed since the last audit (5 files: agent.ts, actuators.ts, agents.ts, db.ts, store.ts, and one comment in mqtt.ts) read change by change; the whole agent except its mock drivers read line by line; findings 1 to 7",
+      "limits": "Read in the hub: agents, commands, timers, feeder, lights, alerts, retention, plant-cycle, hub, main. Not read: http, mcp, push, nerv-watch, the backup files, legacy, seed, plant-report, most of store, contracts' api, dosing, calibration and domain, and all client code except the live event handler in hub.ts. Duplicated code not looked for again"
+    },
+    "logic": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-28-full.md: Every way an output can stay on was followed: switch-off that fails, switch-off during a switch-on, a write that never returns, settings change, output removed, end of a pump run, feed abort, timed switch, Stop all, stop and start of the agent. Seven probes on mock drivers (below) confirm findings 1 to 5 and 7; the feed planner's limits (pot capacity, twice the phase dose, 0.5 mL pH down per litre) read and found kept",
+      "limits": "Mock drivers only: how often a write on the Pi fails or hangs is not known. Finding 6 read, not run. Clock changes on a Pi without a clock chip, a killed process and power loss were not tried"
+    },
+    "tests": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-28-full.md: CI run 51988251227: backend 302, tools 15, agent on arm64 56, browser 41, client 21 files, all passed, none skipped; coverage 96.75 % of lines, 91.12 % of branches. No test has a switch-off that fails through a command, Stop all or a settings change, nor an output that never answers through a tick: that is why findings 1 to 5 stood",
+      "limits": "The suites were not run here on the baseline; CI is the evidence. No device or visual check. Main was red twice since the last audit: 50868541206 (coverage margin) and 51040944745 (`one feed per tent at a time, and none outside normal mode` failed once, cause not found)"
+    },
+    "documentation": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-28-full.md: DESIGN's Safety, MQTT, Timed switch and Feeds sections compared with the code: Safety's retry on every tick is not true after a settings change (finding 2), and `Config change, stop_all … turn everything off` holds only when the output answers (finding 1). B-038's two routes are in the API table",
+      "limits": "The API table was not compared route by route again: http.ts is unchanged since 6299a47, where the last audit did it and found only what B-038 fixed. README, the hardware guide, the style guide and the translations not read again"
+    },
+    "harness": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-28-full.md: Stamp 14.14.0; 77 copied files byte for byte the template's; check:rules, rule-load (warnings), tooling, maintenance, integrations, overlap, backlog, work, threat-map, dependencies and queue exit 0; finding 8",
+      "limits": "Two listed files (check-conventions.mjs, axe-routes.mjs) are not under the template's core folder and were not compared. Adapted pages and forks not compared with the template's text"
+    },
+    "security": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-28-full.md: Code scanning and secret scanning: none open; dependency updates wait in #216 and #217; every action pinned by commit; each workflow states its rights, contents: write only in the job that publishes the backlog views; a search for keys, tokens and private addresses in the tree is clean; B-036's check of the ids in an agent's events read",
+      "limits": "A review of design and settings, not a penetration test. Authentication, MCP and push not read again (unchanged since 6299a47). The live hub, the tailnet and NERV not looked at"
+    },
+    "delivery": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-28-full.md: Main protected: pull requests, the check job required, for administrators too, no force-push. The 14 merged PRs #209 to #225 have only green checks; daily maintenance runs green from 2026-12-21 to 2026-12-27; build passes in CI, first load 426 kB",
+      "limits": "Nothing was deployed or looked at on the Pi or on the computer that runs the hub; which version runs there was not checked"
+    },
+    "backlog": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-28-full.md: All 26 active records and 47 open steps listed and read by title, status and PR; the earlier findings settled below; seven bugs and one feature opened, searched against the open steps by the record tool",
+      "limits": "The four implemented steps were not verified again; estimates not reviewed; owner steps at the rig not asked about. The backlog header is seven merged PRs behind main (#219 to #225): left for a closing sweep"
+    }
+  },
+  "findings": [
+    {
+      "id": "grover-2026-12-28-1",
+      "text": "A failed switch-off is answered as switched off, and nobody is alerted (B-047)",
+      "evidence": "apps/agent/src/actuators.ts"
+    },
+    {
+      "id": "grover-2026-12-28-2",
+      "text": "A settings change forgets an output that would not switch off (B-048)",
+      "evidence": "apps/agent/src/actuators.ts"
+    },
+    {
+      "id": "grover-2026-12-28-3",
+      "text": "Switching off an output while it is still switching on does nothing (B-049)",
+      "evidence": "apps/agent/src/actuators.ts"
+    },
+    {
+      "id": "grover-2026-12-28-4",
+      "text": "One output that never answers stops every schedule and the watchdog (B-050)",
+      "evidence": "apps/agent/src/agent.ts"
+    },
+    {
+      "id": "grover-2026-12-28-5",
+      "text": "A pump that fails to switch on is not reported (B-051)",
+      "evidence": "apps/agent/src/actuators.ts"
+    },
+    {
+      "id": "grover-2026-12-28-6",
+      "text": "The agent can leave with outputs on when stopped or failing while it starts (B-052)",
+      "evidence": "apps/agent/src/main.ts"
+    },
+    {
+      "id": "grover-2026-12-28-7",
+      "text": "The end of a timed run switches off a fan switched on by hand meanwhile (B-053)",
+      "evidence": "apps/agent/src/agent.ts"
+    },
+    {
+      "id": "grover-2026-12-28-8",
+      "text": "Harness two releases behind and the architecture review due (F-118)",
+      "evidence": ".harness.json"
+    },
+    {
+      "id": "grover-2026-12-28-9",
+      "text": "A feed test failed once on main (report only)",
+      "evidence": "apps/hub/test"
+    }
+  ]
+}
