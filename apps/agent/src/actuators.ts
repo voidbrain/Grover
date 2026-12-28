@@ -36,6 +36,7 @@ export class Actuators {
   /** Bumped by every stop; a run queued or switching on under an older epoch never (stays) on. */
   private epoch = 0;
   private readonly switchingOn = new Set<Promise<boolean>>();
+  private closed = false;
   private readonly emit: (a: Actuation) => void;
   private readonly now: () => number;
   private readonly fault: (message: string) => void;
@@ -155,6 +156,12 @@ export class Actuators {
       if ((slot.on || slot.timer) && !except(slot.actuator)) await this.turnOff(slot, source, null);
   }
 
+  /** The agent stops: everything off, and nothing is ever switched on again, whoever asks. */
+  shutDown(): Promise<void> {
+    this.closed = true;
+    return this.allOff('safety');
+  }
+
   /**
    * Settles when every switch-on that is under way now has ended. After `allOff` each of them ends switched off (or
    * stuck). It waits as long as the driver does: bound it where that matters.
@@ -211,6 +218,7 @@ export class Actuators {
     commandId: string | null,
     epoch: number,
   ): Promise<boolean> {
+    if (this.closed) return false;
     // A stuck slot only may be on: switching it on is a real write (a schedule or a hand asks for it).
     if (slot.on && !slot.stuck) return true;
     try {
