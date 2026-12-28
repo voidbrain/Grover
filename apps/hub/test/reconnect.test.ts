@@ -132,3 +132,51 @@ test('Stop all is sent at QoS 1 and delivered on reconnect; an ordinary command 
     events.off('publish', onPublish);
   }
 });
+
+// B-057: while the broker handed a returning agent what had waited for it, the hub published its config, so that message
+// was handed over twice; when the agent confirmed the first copy before the second was written, the broker found "no such
+// packet" and dropped the agent for another 5 s. A second copy is held back here until the first one is confirmed.
+test('an agent that comes back is not dropped again while it gets its config and a waiting Stop all (B-057)', async () => {
+  type Sent = { brokerCounter: number };
+  const { broker } = hub.agents as unknown as {
+    broker: {
+      persistence: { outgoingUpdate: (client: unknown, packet: Sent) => Promise<void> };
+      on(e: string, f: (...a: never[]) => void): void;
+      off(e: string, f: (...a: never[]) => void): void;
+    };
+  };
+  await until(() => agent.state.connected, 'the agent to be connected', 16_000);
+  const { stream } = (agent as unknown as { client: { stream: Duplex } }).client;
+  stream.pause();
+  await assert.rejects(hub.agents.command('pi-1', { kind: 'stop_all', source: 'manual' }), CommandTimeout);
+
+  const confirmed = new Set<number>();
+  const handed = new Set<number>();
+  const errors: string[] = [];
+  const onAck = (packet?: Sent): void => void (packet && confirmed.add(packet.brokerCounter));
+  const onError = (_client: unknown, err: Error): void => void errors.push(err.message);
+  const { persistence } = broker;
+  const update = persistence.outgoingUpdate;
+  persistence.outgoingUpdate = async (client, packet) => {
+    const id = packet.brokerCounter;
+    if (handed.has(id)) await until(() => confirmed.has(id), 'the first copy to be confirmed', 2000);
+    handed.add(id);
+    return update.call(persistence, client, packet);
+  };
+  broker.on('ack', onAck);
+  broker.on('clientError', onError);
+  try {
+    stream.destroy();
+    await until(() => !agent.state.connected, 'the agent to see the drop', 2000);
+    await until(() => agent.state.connected, 'the agent to reconnect', 16_000);
+    await until(() => confirmed.size >= 2, 'the Stop all and the config to be confirmed', 2000);
+    await new Promise((r) => setTimeout(r, 300));
+    assert.deepEqual(errors, []);
+    assert.ok(agent.state.connected);
+    assert.ok(hub.agents.view('pi-1').configCurrent, 'it runs the current config');
+  } finally {
+    persistence.outgoingUpdate = update;
+    broker.off('ack', onAck);
+    broker.off('clientError', onError);
+  }
+});

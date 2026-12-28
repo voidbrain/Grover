@@ -97,3 +97,46 @@ test('repeated dropped events about one subject add a bounded number of faults; 
     'five own faults',
   );
 });
+
+// With B-045 an event whose fault cannot be written is not confirmed and comes again. Those tries, and a copy of a drop
+// already logged, are no logged faults: they must not use up the number, or the drop would never be told.
+test('a dropped event the database refuses, or one sent twice, does not count as logged (B-044)', async () => {
+  const at = Date.now() - 300_000;
+  const drop = (seq: number, probeId: string, ms = 0) => ({
+    type: 'reading',
+    seq,
+    reading: { probeId, value: 1, at: at + ms },
+    calibratedAt: null,
+  });
+  const logged = (probeId: string) =>
+    hub.store.faults(at - 1000).filter((f) => f.subject === `probe ${probeId}`).length;
+
+  hub.store.db.exec(
+    `CREATE TRIGGER broken_faults BEFORE INSERT ON faults BEGIN SELECT RAISE(ABORT, 'database or disk is full'); END`,
+  );
+  const realError = console.error;
+  console.error = () => {};
+  try {
+    for (let i = 0; i < 4; i++) {
+      await Promise.race([
+        publishAs('pi-2', [drop(400, 'gone-probe')]).catch(() => {}),
+        new Promise((r) => setTimeout(r, 500)),
+      ]);
+    }
+  } finally {
+    console.error = realError;
+    hub.store.db.exec('DROP TRIGGER broken_faults');
+  }
+  assert.equal(logged('gone-probe'), 0);
+  await publishAs('pi-2', [drop(400, 'gone-probe')]);
+  await until(() => logged('gone-probe') === 1, 'the drop logged once the database answers');
+
+  await publishAs('pi-2', [
+    ...Array.from({ length: 5 }, (_, i) => drop(500 + i, 'twice-probe')),
+    drop(510, 'twice-probe', 1),
+    drop(511, 'twice-probe', 2),
+    drop(512, 'twice-probe', 3),
+  ]);
+  await until(() => logged('twice-probe') >= 3, 'three different drops logged');
+  assert.equal(logged('twice-probe'), 3);
+});
