@@ -30,6 +30,7 @@ import { withTimeout } from './timeout.ts';
 
 const READ_TIMEOUT_MS = 5000;
 const OPEN_TIMEOUT_MS = 5000;
+const CLOSE_TIMEOUT_MS = 2000;
 /** How long the hub must keep refusing this agent's key before it switches everything off (owner, B-043). */
 export const REFUSED_OFF_MS = 10 * 60_000;
 
@@ -89,6 +90,8 @@ export class Agent {
   /** Settings received and not applied yet: until then `hash` is not what the agent ends up with (B-041). */
   private waiting = 0;
   private applying: Promise<void> = Promise.resolve();
+  /** The probes being closed and opened. Only a reading waits for it: nothing that switches an output does (B-056). */
+  private probing: Promise<void> = Promise.resolve();
   /** Ticks run one at a time (F-032): a tick on an old config must not resume after a newer one ran. */
   private ticks: Promise<void> = Promise.resolve();
   private ticking = 0;
@@ -337,8 +340,7 @@ export class Agent {
         // Nor is "off" true while an output is still switching on: one that never answers is never confirmed.
         await this.actuators.offForGood();
         this.rememberOn(this.actuators.stuck());
-        for (const p of this.probes.values()) await p.driver.close?.().catch(() => {});
-        this.probes.clear();
+        this.useProbes([]);
         this.darkOverride.clear();
         this.hash = hash;
         this.publishStatus();
@@ -349,6 +351,31 @@ export class Agent {
   /** One that never opens must not keep the other settings from being applied (B-050). */
   private open<T>(driver: Promise<T>): Promise<T> {
     return withTimeout(driver, OPEN_TIMEOUT_MS, 'did not answer while it was opened');
+  }
+
+  /** Closes the probes in use and opens these, after any change of probes still under way. Every wait has a limit. */
+  private useProbes(probes: Probe[]): void {
+    this.probing = this.probing.then(async () => {
+      const old = [...this.probes.values()];
+      this.probes.clear();
+      await Promise.all(
+        old.map(async ({ probe, driver }) => {
+          const closed = driver.close?.().catch(() => {});
+          if (closed)
+            await withTimeout(closed, CLOSE_TIMEOUT_MS, 'did not answer while its port was closed').catch(
+              (err: Error) => this.fault(`probe ${probe.id}`, err.message),
+            );
+        }),
+      );
+      for (const probe of probes) {
+        if (this.stopping) return;
+        try {
+          this.probes.set(probe.id, { probe, driver: await this.open(this.drivers.probe(probe)) });
+        } catch (err) {
+          this.fault(`probe ${probe.id}`, (err as Error).message);
+        }
+      }
+    });
   }
 
   private async doApply(config: AgentConfig, persist: boolean): Promise<void> {
@@ -365,15 +392,7 @@ export class Agent {
     if (persist) writeFileSync(this.configPath, JSON.stringify(config));
 
     if (!modeOnly) {
-      for (const p of this.probes.values()) await p.driver.close?.().catch(() => {});
-      this.probes.clear();
-      for (const probe of config.probes.filter((p) => p.enabled)) {
-        try {
-          this.probes.set(probe.id, { probe, driver: await this.open(this.drivers.probe(probe)) });
-        } catch (err) {
-          this.fault(`probe ${probe.id}`, (err as Error).message);
-        }
-      }
+      this.useProbes(config.probes.filter((p) => p.enabled));
       const entries = [];
       for (const actuator of config.actuators) {
         try {
@@ -568,6 +587,7 @@ export class Agent {
     probeId: string,
     raw = false,
   ): Promise<{ value: number; at: number; calibratedAt: number | null }> {
+    await this.probing;
     const entry = this.probes.get(probeId);
     if (!entry) throw new Error(`unknown or disabled probe ${probeId}`);
     try {
