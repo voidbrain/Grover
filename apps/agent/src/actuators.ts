@@ -138,12 +138,24 @@ export class Actuators {
   /** Switch kinds only (light, fan, water loop). */
   async switch(id: string, on: boolean, source: ActuationSource, commandId: string | null = null): Promise<void> {
     const slot = this.require(id);
+    // Whoever switches it now takes over: the end of an earlier timed run no longer applies (B-053).
+    this.cancelTimer(slot);
     if (on && !slot.actuator.enabled) throw new Error(`${id} is disabled`);
     if (on && isPump(slot.actuator.kind)) throw new Error(`${id} is a pump: use a bounded run`);
     if (on) {
       if (!(await this.turnOn(slot, source, commandId, this.epoch)))
         throw new Error(`${id}: stopped while switching on`);
     } else await this.turnOff(slot, source, commandId);
+  }
+
+  /**
+   * Switch kinds only: on now, off after `durationMs` unless something else switches it (or a stop) first, which
+   * drops that end.
+   */
+  async switchFor(id: string, durationMs: number, source: ActuationSource): Promise<void> {
+    await this.switch(id, true, source);
+    const slot = this.require(id);
+    slot.timer = setTimeout(() => void this.turnOff(slot, source, null).catch(() => {}), durationMs);
   }
 
   /**
@@ -255,11 +267,15 @@ export class Actuators {
     return true;
   }
 
-  private async turnOff(slot: Slot, source: ActuationSource, commandId: string | null): Promise<void> {
+  private cancelTimer(slot: Slot): void {
     if (slot.timer) {
       clearTimeout(slot.timer);
       slot.timer = null;
     }
+  }
+
+  private async turnOff(slot: Slot, source: ActuationSource, commandId: string | null): Promise<void> {
+    this.cancelTimer(slot);
     if (!slot.on) return this.settle(slot, false);
     try {
       await slot.driver.set(false);
