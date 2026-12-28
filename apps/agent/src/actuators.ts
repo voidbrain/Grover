@@ -439,10 +439,12 @@ export class Actuators {
     } catch {
       // The relay may still be on: keep it reported on; the watchdog retries on the next tick. Whoever waits on
       // this run is told it did not run cleanly, and no other pump runs meanwhile (one pump at a time).
-      slot.stuck = true;
+      // Unless another switch-off worked meanwhile (B-050).
+      if (slot.on) slot.stuck = true;
       this.settle(slot, false);
       return;
     }
+    if (!slot.on) return this.settle(slot, false); // another switch-off was first, and recorded it
     // Its switch-on has not answered yet and may still take effect: not known to be off.
     if (slot.stuck && (slot.pending.on || [...this.switchingOn.values()].includes(slot)))
       return this.settle(slot, false);
