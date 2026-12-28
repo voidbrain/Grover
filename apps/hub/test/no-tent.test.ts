@@ -694,6 +694,23 @@ test('an output that will not switch off is remembered over a restart of the age
   assert.equal(drivers.states.get('fan'), false);
 });
 
+test('Stop all names the output that an agent without the tent could not switch off; its alert clears once it is off (B-047)', async () => {
+  const drivers = new BrokenOff();
+  await running('pi-1', { drivers });
+  drivers.broken = true;
+  await giveTentTo(null);
+  const alert = () => hub.alerts.list().find((a) => a.key === 'stuck:fan');
+  await until(() => !!alert(), 'the alert');
+  assert.equal(alert()!.roomId, 'grow-1');
+  const res = await api('POST', '/api/rooms/grow-1/stop');
+  assert.equal(res.status, 200, 'the agent was reached');
+  assert.equal(res.json.ok, false);
+  assert.ok(res.json.stuck.includes('fan'));
+  drivers.broken = false;
+  await until(() => !alert(), 'the alert cleared');
+  assert.equal(drivers.states.get('fan'), false);
+});
+
 test('an agent refused for long that restarts still tries to switch off what would not go off', async () => {
   const drivers = new BrokenOff();
   const { agent, token } = await running('pi-1', { drivers });

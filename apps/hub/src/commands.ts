@@ -6,6 +6,7 @@ import {
   TIMER_PROTOCOL,
   usableTemp,
   type ActuationSource,
+  type CommandAck,
   type CommandResult,
   type HubText,
   type HubTextCode,
@@ -26,6 +27,15 @@ export class Refused extends Error {
 
 const refused = (message: string, code: HubTextCode, params: HubText['params'] = {}): Refused =>
   new Refused(message, { code, params });
+
+/** The answer to a switch or Stop all, with the actuators it failed to switch off, if any (B-047). */
+const offResult = (ack: CommandAck): CommandResult => ({
+  commandId: ack.id,
+  ok: ack.ok,
+  error: ack.error,
+  value: ack.value,
+  ...(!ack.ok && ack.stuck?.length ? { stuck: ack.stuck } : {}),
+});
 
 /** The longest timed switch (F-028, owner 2026-12-05: "24 h, longer with confirmation"). */
 export const MAX_TIMER_MINUTES = 1440;
@@ -231,8 +241,10 @@ export class Commands {
       if (timerId !== null) this.closeTimer(timerId, a.roomId, `not switched: ${(err as Error).message}`);
       throw err;
     }
-    if (timerId !== null && !ack.ok) this.closeTimer(timerId, a.roomId, `not switched: ${ack.error}`);
-    return { commandId: ack.id, ok: ack.ok, error: ack.error, value: ack.value };
+    const result = offResult(ack);
+    // A timed switch-off that failed is still retried by the agent, so its timer must still bring it back (B-047).
+    if (timerId !== null && !ack.ok && !result.stuck) this.closeTimer(timerId, a.roomId, `not switched: ${ack.error}`);
+    return result;
   }
 
   /** Cancels any open timer on an actuator without changing its current state (F-028-T03). */
@@ -274,20 +286,19 @@ export class Commands {
     const others = this.agents.mayStillDrive(roomId);
     const stop = (agentId: string) => this.agents.command(agentId, { kind: 'stop_all', source });
     if (!others.length) {
-      const ack = await stop(own ?? this.agentFor(roomId));
-      return { commandId: ack.id, ok: ack.ok, error: ack.error, value: ack.value };
+      return offResult(await stop(own ?? this.agentFor(roomId)));
     }
     const targets = own ? [own, ...others] : others;
     const acks = await Promise.all(targets.map((id) => stop(id).catch(() => null)));
-    const missed = targets.filter((_, i) => !acks[i]?.ok).join(', ');
+    const missed = targets.filter((_, i) => !acks[i]?.ok && !acks[i]?.stuck?.length).join(', ');
     if (missed)
       throw refused(
         `Stop all did not reach ${missed}: it may still be running, power it down. Any other agent of this tent has stopped.`,
         'refuse.stopNotReached',
         { missed },
       );
-    const ack = acks[0]!;
-    return { commandId: ack.id, ok: ack.ok, error: ack.error, value: ack.value };
+    // Reached, but an output of one of them would not switch off: that answer counts.
+    return offResult(acks.find((ack) => !ack!.ok) ?? acks[0]!);
   }
 
   /** Changes the mode and pushes it to the agent. The agent applies it even if it misses this moment (retained config). */

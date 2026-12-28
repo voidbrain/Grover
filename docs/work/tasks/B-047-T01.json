@@ -4,7 +4,7 @@
   "parent": "B-047",
   "title": "Failing tests first, then report a failed switch-off as failed and raise an alert until it is off",
   "goal": "Failing tests first, then report a failed switch-off as failed and raise an alert until it is off",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Failing tests committed first: a switch-off or Stop all that leaves an output on is answered as failed and names it; the timed switch stays open and is retried; the watchdog's fault says what really happened and is not repeated every second; an alert names the output until it is off, for the client, NERV and Web Push; no safety-layer limit is loosened; npm test and CI pass"
   ],
@@ -27,12 +27,16 @@
     "estimate": "2 h agent",
     "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
     "reviewed": "2026-12-28",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 226,
+      "note": "recorded"
+    },
+    {
+      "pr": 228,
       "note": "recorded"
     }
   ],

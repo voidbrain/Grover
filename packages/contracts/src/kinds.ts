@@ -302,6 +302,7 @@ export const HUB_TEXT_CODES = [
   'alert.probeAboveHeld',
   'alert.timerLateOn',
   'alert.timerLateOff',
+  'alert.stuckOn',
   'alert.feedRefused',
   'alert.feedAgentRefused',
   'alert.feedStopped',

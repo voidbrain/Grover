@@ -18,7 +18,8 @@ import type { Store } from './store.ts';
  *
  * Sources: probe thresholds (`alertBelow` / `alertAbove`, e.g. a supply tank running low; clears only past the
  * probe kind's hysteresis margin so a reading at the threshold does not flap), feeds that were refused or aborted
- * (raised by the Feeder), and agents that go offline, may still run a tent they lost, or have their key refused.
+ * (raised by the Feeder), agents that go offline, may still run a tent they lost, or have their key refused, and
+ * outputs an agent's status says failed to switch off.
  */
 export class Alerts {
   private readonly store: Store;
@@ -32,7 +33,11 @@ export class Alerts {
     this.now = now;
     this.off = bus.on((ev) => {
       if (ev.type === 'reading') this.onReading(ev.reading);
-      else if (ev.type === 'agent') this.onAgent(ev.agent);
+      else if (ev.type === 'agent') {
+        this.onAgent(ev.agent);
+        // Only a running agent knows: one that is away says nothing about its outputs, so their alerts stay.
+        if (ev.agent.online && ev.agent.status?.state === 'online') this.onStuck(ev.agent, ev.agent.status.stuck ?? []);
+      }
     });
   }
 
@@ -134,6 +139,37 @@ export class Alerts {
   clear(key: string): void {
     const alert = this.store.clearAlert(key);
     if (alert) this.bus.emit({ type: 'alert', alert, cleared: true });
+  }
+
+  /**
+   * One alert per output that failed to switch off, until the agent no longer lists it (B-047). Also one that was
+   * removed from the setup or is in a tent the agent lost; another agent that has the output now cannot clear it.
+   */
+  private onStuck({ agentId, roomId }: AgentView, stuck: string[]): void {
+    const others = this.store.listAgents().flatMap((a) => (a.id === agentId ? [] : (a.status?.stuck ?? [])));
+    for (const { key } of this.store.alerts()) {
+      const id = key.startsWith('stuck:') ? key.slice(6) : null;
+      if (id === null || stuck.includes(id) || others.includes(id)) continue;
+      const had =
+        this.store.agentOwns(agentId, 'actuators', id) || this.store.ownershipEnded(agentId, 'actuators', id) !== null;
+      if (had) this.clear(key);
+    }
+    for (const id of stuck) {
+      let output = { name: id, roomId: roomId ?? 'none' };
+      try {
+        output = this.store.getActuator(id);
+      } catch {
+        // Removed from the setup: its id names it.
+      }
+      this.raise({
+        key: `stuck:${id}`,
+        roomId: output.roomId,
+        potId: null,
+        level: 'bad',
+        message: `${output.name} failed to switch off and may still be on. The agent tries again every second; check it in the tent.`,
+        text: { code: 'alert.stuckOn', params: { actuator: output.name } },
+      });
+    }
   }
 
   private onReading(r: Reading): void {
