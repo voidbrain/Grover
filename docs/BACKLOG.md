@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `912508d`. Closing sweep #219: PRs #191–#218 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 55.5 h agent + 11.25 h owner across 58 open steps of 18 features and 16 other records. Generated from the task files.
+**Remaining effort:** 53.75 h agent + 11.25 h owner across 58 open steps of 18 features and 16 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -937,6 +937,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="b-040"></a>[🐞 B-040](#top)
+
+**The dashboard cannot set a timed switch, though the owner chose dashboard and NERV**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-040-T01 — Failing spec first, then the room card offers a timed switch (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Owner answer 4 of F-028-T05 (2026-12-05, "both"): a timed switch is possible from the dashboard and by asking NERV. F-028-T03 (#111, closed 2026-12-16) built the MCP argument, the REST field and, in the client, only the badge with the time left and its Cancel button: the room card and the rig map switch an actuator on or off with no duration (`hub.switch(a.id, …)` without `durationMinutes`, apps/client/src/app/room/room-card.html and map/rig-map.ts), although `HubService.switch` takes one. Found 2026-12-21 while documenting the timed switch for B-038-T01. |
+| **Reproduce** | In the client, open a room card: a switch has no way to choose a duration; grep `durationMinutes` in apps/client/src/app: only hub.ts and the spec name it. |
+| **Check** | A failing client spec committed first: the room card offers a timed switch (a duration, bounded 1 to 1440 minutes, for a light, fan or other switch, never a pump) that calls hub.switch with durationMinutes; DESIGN's Timed switch section says so; test:client, npm test and CI pass; the owner's look on a phone stays an owner check |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-040-t01"></a>B-040-T01 — Failing spec first, then the room card offers a timed switch | — | 0 h | 0.25 h | Implemented; verification pending | app | [PR #206](https://github.com/voidbrain/Grover/pull/206) opened; [PR #231](https://github.com/voidbrain/Grover/pull/231) implemented |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-040.md) · [Notes](work/notes/B-040/)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-040-T01: [PR #206](https://github.com/voidbrain/Grover/pull/206) opened; [PR #231](https://github.com/voidbrain/Grover/pull/231) implemented. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-21 |
+
+</details>
+
+---
+
 ### <a id="b-041"></a>[🐞 B-041](#top)
 
 **The e2e test "MCP: a run started over MCP is logged with source mcp" timed out once in CI**
@@ -1376,47 +1417,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-040"></a>[🐞 B-040](#top)
-
-**The dashboard cannot set a timed switch, though the owner chose dashboard and NERV**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-040-T01 — Failing spec first, then the room card offers a timed switch (Planned).
-
-| | |
-|---|---|
-| **Issue** | Owner answer 4 of F-028-T05 (2026-12-05, "both"): a timed switch is possible from the dashboard and by asking NERV. F-028-T03 (#111, closed 2026-12-16) built the MCP argument, the REST field and, in the client, only the badge with the time left and its Cancel button: the room card and the rig map switch an actuator on or off with no duration (`hub.switch(a.id, …)` without `durationMinutes`, apps/client/src/app/room/room-card.html and map/rig-map.ts), although `HubService.switch` takes one. Found 2026-12-21 while documenting the timed switch for B-038-T01. |
-| **Reproduce** | In the client, open a room card: a switch has no way to choose a duration; grep `durationMinutes` in apps/client/src/app: only hub.ts and the spec name it. |
-| **Check** | A failing client spec committed first: the room card offers a timed switch (a duration, bounded 1 to 1440 minutes, for a light, fan or other switch, never a pump) that calls hub.switch with durationMinutes; DESIGN's Timed switch section says so; test:client, npm test and CI pass; the owner's look on a phone stays an owner check |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-040-t01"></a>B-040-T01 — Failing spec first, then the room card offers a timed switch | — | 0 h | 2 h | Planned | app | [PR #206](https://github.com/voidbrain/Grover/pull/206) opened |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-040.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-040-T01: [PR #206](https://github.com/voidbrain/Grover/pull/206) opened. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-21 |
-| Verification | Pending |
-| Reviewed | 2026-12-21 |
 
 </details>
 

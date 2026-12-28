@@ -294,8 +294,9 @@ export class Hub {
     if (!result?.ok) this.endPending(actuatorId);
     return result;
   }
-  switch(actuatorId: string, on: boolean, durationMinutes?: number) {
-    return this.act(`act:${actuatorId}`, () =>
+  /** Switches; with `durationMinutes` the hub switches it back after that time. */
+  async switch(actuatorId: string, on: boolean, durationMinutes?: number) {
+    const result = await this.act(`act:${actuatorId}`, () =>
       firstValueFrom(
         this.http.post<CommandResult>(
           `/api/actuators/${actuatorId}/switch`,
@@ -303,6 +304,21 @@ export class Hub {
         ),
       ),
     );
+    // Also when it failed: the hub ends the timer that was open before it asks the agent.
+    await this.refreshTimers();
+    return result;
+  }
+  /**
+   * A switch opens, replaces or cancels a timer, which no live event reports. Only the timers are taken: the agent's
+   * status in the snapshot may be older than the switch just made.
+   */
+  private async refreshTimers(): Promise<void> {
+    try {
+      const { timers } = await firstValueFrom(this.http.get<Snapshot>('/api/snapshot'));
+      this.snapshot.update((s) => s && { ...s, timers });
+    } catch {
+      /* The switch was made; the next refresh shows its timer. */
+    }
   }
   cancelTimer(actuatorId: string) {
     return this.act(`timer:${actuatorId}`, async () => {

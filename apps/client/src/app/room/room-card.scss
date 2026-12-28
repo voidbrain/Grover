@@ -127,6 +127,7 @@ h3 {
   gap: var(--bx-space-2);
   li {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: var(--bx-space-2);
