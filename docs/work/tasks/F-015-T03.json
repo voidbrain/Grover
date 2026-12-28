@@ -47,6 +47,10 @@
     {
       "pr": 222,
       "note": "agent check"
+    },
+    {
+      "pr": 238,
+      "note": "record closed"
     }
   ]
 }

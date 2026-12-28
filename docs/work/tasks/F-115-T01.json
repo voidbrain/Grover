@@ -47,6 +47,10 @@
     {
       "pr": 221,
       "note": "derived closing 2026-12-23"
+    },
+    {
+      "pr": 238,
+      "note": "record closed"
     }
   ],
   "areas": [
