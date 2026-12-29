@@ -1,6 +1,4 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import mqtt from 'mqtt';
@@ -11,6 +9,7 @@ import { loadConfig } from '../src/config.ts';
 import { startHub, type RunningHub } from '../src/hub.ts';
 import { seedDemo } from '../src/seed.ts';
 import { LATE_EVENT_MS } from '../src/store.ts';
+import { tempDir } from '../../../tools/test/temp-dir.ts';
 
 // B-042: an actuator can be deleted or moved while it is on. The agent's "off" then reaches the hub when the actuator
 // is no longer in its room: the hub stores it when it closes an "on" it stored from that agent, and logs any other late
@@ -18,7 +17,7 @@ import { LATE_EVENT_MS } from '../src/store.ts';
 
 let hub: RunningHub;
 let fan1: Actuator;
-const dir = mkdtempSync(join(tmpdir(), 'grover-event-late-'));
+const dir = tempDir('grover-event-late-');
 
 async function until(check: () => boolean, what: string, ms = 5000): Promise<void> {
   const end = Date.now() + ms;

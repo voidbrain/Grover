@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { AgentConfig, noTentConfig, PROTOCOL_VERSION, topics, type Actuator, type Probe } from '@grover/contracts';
 import { Agent } from '../src/agent.ts';
 import { MockDrivers } from '../src/drivers/mock.ts';
 import { Outbox } from '../src/outbox.ts';
+import { tempDir } from '../../../tools/test/temp-dir.ts';
 
 // Agent paths no other test ran: a timed run of a switch, a scheduled probe read that fails, a probe read command
 // that fails. Each agent has a cached config and no hub (MQTT to a closed port).
@@ -42,7 +42,7 @@ async function agentWith(
   drivers: MockDrivers,
   now: () => number,
 ): Promise<{ agent: Agent; dir: string }> {
-  const dir = mkdtempSync(join(tmpdir(), 'grover-agent-'));
+  const dir = tempDir('grover-agent-');
   const full = AgentConfig.parse({
     protocol: PROTOCOL_VERSION,
     agentId: 'pi-1',

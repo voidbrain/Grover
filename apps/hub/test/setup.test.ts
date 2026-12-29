@@ -1,9 +1,7 @@
 import { DEFAULT_TANK_COLOURS } from '@grover/contracts';
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { mkdtempSync } from 'node:fs';
 import { request } from 'node:http';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import mqtt from 'mqtt';
@@ -12,6 +10,7 @@ import { Store } from '../src/store.ts';
 import { loadConfig } from '../src/config.ts';
 import { startHub, type RunningHub } from '../src/hub.ts';
 import { seedDemo } from '../src/seed.ts';
+import { tempDir } from '../../../tools/test/temp-dir.ts';
 
 let hub: RunningHub;
 let base: string;
@@ -146,7 +145,7 @@ test('migration 2 leaves auto-feed off, whatever auto-dose was', () => {
   db.exec(MIGRATIONS[0]!);
   db.prepare("INSERT INTO rooms (id, name, mode, auto_dose) VALUES ('r', 'R', 'normal', 1)").run();
   db.close();
-  const path = join(mkdtempSync(join(tmpdir(), 'grover-mig-')), 'hub.sqlite');
+  const path = join(tempDir('grover-mig-'), 'hub.sqlite');
   const old = new DatabaseSync(path);
   old.exec('CREATE TABLE schema_version (version INTEGER NOT NULL); INSERT INTO schema_version VALUES (1);');
   old.exec(MIGRATIONS[0]!);
@@ -158,7 +157,7 @@ test('migration 2 leaves auto-feed off, whatever auto-dose was', () => {
 });
 
 test('pumps saved without a run cap get one on upgrade, so the hub can still read them', () => {
-  const path = join(mkdtempSync(join(tmpdir(), 'grover-mig3-')), 'hub.sqlite');
+  const path = join(tempDir('grover-mig3-'), 'hub.sqlite');
   const db = new DatabaseSync(path);
   db.exec('CREATE TABLE schema_version (version INTEGER NOT NULL); INSERT INTO schema_version VALUES (2);');
   db.exec(MIGRATIONS[0]!);
@@ -241,7 +240,7 @@ test('references to unknown records are refused as such (400), and a strain cann
 });
 
 test('migration 5 clears calendar start dates it cannot read', () => {
-  const path = join(mkdtempSync(join(tmpdir(), 'grover-mig5-')), 'hub.sqlite');
+  const path = join(tempDir('grover-mig5-'), 'hub.sqlite');
   const db = new DatabaseSync(path);
   db.exec('CREATE TABLE schema_version (version INTEGER NOT NULL); INSERT INTO schema_version VALUES (4);');
   for (const m of MIGRATIONS.slice(0, 4)) db.exec(m);
@@ -257,7 +256,7 @@ test('migration 5 clears calendar start dates it cannot read', () => {
 });
 
 test('migration 16 keeps the setup and its actuations, and records ownership from then on (B-042)', () => {
-  const path = join(mkdtempSync(join(tmpdir(), 'grover-mig16-')), 'hub.sqlite');
+  const path = join(tempDir('grover-mig16-'), 'hub.sqlite');
   const db = new DatabaseSync(path);
   db.exec('CREATE TABLE schema_version (version INTEGER NOT NULL); INSERT INTO schema_version VALUES (15);');
   for (const m of MIGRATIONS.slice(0, 15)) db.exec(m);
