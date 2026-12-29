@@ -3,10 +3,21 @@
   "open": 0,
   "note": "Survey of 2026-12-29 (F-116-T04): twelve rules were open. Ten now have a check with a test that shows the refusal (apps/hub/test/rules-kept.test.ts, reconnect.test.ts). One was outdated and is reworded (0aa35706 is now 7d2639eb: the client does import zod schemas). One is the owner's to decide, as the rule says (48801822: any change to actuators.ts waits for the owner). Node (bfaa6fd5): engines and .nvmrc are held together by a test; `engine-strict` in .npmrc is still to be set by the owner, since a job may not edit .npmrc.",
   "rules": {
+    "13072203": {
+      "rule": "Code: `packages/contracts/src` (`kinds.ts` zod-free, `domain.ts`, `mqtt.ts`, `ap",
+      "by": "text",
+      "why": "It says where the code is"
+    },
     "48801822": {
       "rule": "Safety layer: the agent-side limits in `apps/agent/src/actuators.ts` (pump cap, ",
       "by": "judgement",
       "who": "the owner, who approves a change to actuators.ts"
+    },
+    "67220303": {
+      "rule": "The feed planner (`feeding.ts`) is pure and owns every dosing decision; the agen",
+      "by": "check",
+      "check": "packages/contracts/test/contracts.test.ts",
+      "proof": "packages/contracts/test/contracts.test.ts"
     },
     "7d2639eb": {
       "rule": "`packages/contracts` owns every shape that crosses a boundary (domain, MQTT prot",
@@ -122,6 +133,212 @@
       "by": "check",
       "check": "apps/hub/test/rules-kept.test.ts",
       "proof": "apps/hub/test/rules-kept.test.ts"
+    },
+    "fe492bc6": {
+      "rule": "Imports nothing from the apps. Relative imports carry the `.ts` extension (Node ",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "686a3849": {
+      "rule": "Anything the browser needs at runtime goes in `kinds.ts` (no zod); the client im",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "9f0a46ff": {
+      "rule": "A schema change is a protocol change: check that an agent running the previous c",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "96362a4c": {
+      "rule": "Lesson: one sample where a dose moved EC the wrong way dragged the fitted coeffi",
+      "by": "check",
+      "check": "packages/contracts/test/contracts.test.ts",
+      "proof": "packages/contracts/test/contracts.test.ts"
+    },
+    "4dc8fb18": {
+      "rule": "Plants (`plants.ts`): schemas only; the display helpers (`generationLabel`, `gen",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "33bbc4b3": {
+      "rule": "Code: `apps/hub/src`; tests in `apps/hub/test`.",
+      "by": "text",
+      "why": "It says where the code is"
+    },
+    "e850e5f2": {
+      "rule": "`Store` is the only SQL. Validate with the contracts schema on write and on read",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "79c64227": {
+      "rule": "Deletes keep the model whole: a deleted probe or actuator takes its schedules wi",
+      "by": "check",
+      "check": "apps/hub/test/setup.test.ts",
+      "proof": "apps/hub/test/setup.test.ts"
+    },
+    "95dc08fc": {
+      "rule": "`Commands` runs single actions; the `Feeder` plans whole feeds and sends them as",
+      "by": "check",
+      "check": "apps/hub/test/commands.test.ts",
+      "proof": "apps/hub/test/commands.test.ts"
+    },
+    "0913e12c": {
+      "rule": "Any setup write republishes agent configs (`publishAllConfigs`).",
+      "by": "check",
+      "check": "apps/hub/test/setup.test.ts",
+      "proof": "apps/hub/test/setup.test.ts"
+    },
+    "b8d04106": {
+      "rule": "The HTTP server binds loopback by default; never change the default to a public ",
+      "by": "check",
+      "check": "apps/hub/test/api-auth.test.ts",
+      "proof": "apps/hub/test/api-auth.test.ts"
+    },
+    "39d2beca": {
+      "rule": "The light following the calendar is applied in `AgentLink.buildConfig` through `",
+      "by": "check",
+      "check": "apps/hub/test/lights.test.ts",
+      "proof": "apps/hub/test/lights.test.ts"
+    },
+    "c28a2767": {
+      "rule": "An uncalibrated analog pH/EC probe (`Store.needsCalibration`) is never used to p",
+      "by": "check",
+      "check": "apps/hub/test/feeder.test.ts",
+      "proof": "apps/hub/test/feeder.test.ts"
+    },
+    "91af4a21": {
+      "rule": "A pot holds one growing plant (`Store.putPlant` refuses a second); the plant cyc",
+      "by": "check",
+      "check": "apps/hub/test/plant-cycle.test.ts",
+      "proof": "apps/hub/test/plant-cycle.test.ts"
+    },
+    "db422ecc": {
+      "rule": "The legacy importer (`legacy.ts`) only adds missing ids and never overwrites: ke",
+      "by": "check",
+      "check": "apps/hub/test/legacy.test.ts",
+      "proof": "apps/hub/test/legacy.test.ts"
+    },
+    "4fd6d3ea": {
+      "rule": "Feeds: the Feeder reserves the tent before anything is awaited and only releases",
+      "by": "check",
+      "check": "apps/hub/test/feeder.test.ts",
+      "proof": "apps/hub/test/feeder.test.ts"
+    },
+    "7e7d97a9": {
+      "rule": "Alerts: raised once per key, kept while the condition lasts. A refused manual fe",
+      "by": "check",
+      "check": "apps/hub/test/alerts.test.ts",
+      "proof": "apps/hub/test/alerts.test.ts"
+    },
+    "6f97eaa6": {
+      "rule": "Lesson: per-agent sequence numbers were first used to drop replays, which would ",
+      "by": "text",
+      "why": "It tells what happened; the test it led to stays"
+    },
+    "eeb4d768": {
+      "rule": "Code: `apps/agent/src`; tests in `apps/agent/test` and the hub e2e test.",
+      "by": "text",
+      "why": "It says where the code is"
+    },
+    "e8a5e607": {
+      "rule": "`Actuators` owns safety (see DESIGN, \"Safety\"); the agent ack for `run` means \"q",
+      "by": "check",
+      "check": "apps/agent/test/actuators.test.ts",
+      "proof": "apps/agent/test/actuators.test.ts"
+    },
+    "9a6b55a3": {
+      "rule": "Drivers must start outputs off and must not throw from `set(false)` past a best ",
+      "by": "check",
+      "check": "apps/agent/test/hardware.test.ts",
+      "proof": "apps/agent/test/hardware.test.ts"
+    },
+    "ebb8d6a4": {
+      "rule": "State lives in `GROVER_AGENT_STATE`: `config.json` (last config) and `outbox.sql",
+      "by": "text",
+      "why": "It says where the code is"
+    },
+    "2f7fcc6c": {
+      "rule": "Calibration is applied in `Agent.takeReading` (compensation from `lastValues` of",
+      "by": "check",
+      "check": "apps/agent/test/agent.test.ts",
+      "proof": "apps/agent/test/agent.test.ts"
+    },
+    "82ffdd2e": {
+      "rule": "`FeedRunner` owns feed sequencing: checks before anything runs, a tank re-check ",
+      "by": "check",
+      "check": "apps/agent/test/feed.test.ts",
+      "proof": "apps/agent/test/feed.test.ts"
+    },
+    "3383a4b8": {
+      "rule": "`drivers/mock.ts` simulates the rig (tank volumes, mixing, transfer, plants drin",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "e5533957": {
+      "rule": "Lesson: a pump run by hand (or a feed that filled the pot early) leaves liquid i",
+      "by": "text",
+      "why": "It tells what happened; the test it led to stays"
+    },
+    "18d3e43b": {
+      "rule": "Lesson: a pump run stopped early (stop, reload, failure) never resolved its queu",
+      "by": "check",
+      "check": "apps/agent/test/actuators.test.ts",
+      "proof": "apps/agent/test/actuators.test.ts"
+    },
+    "ebc0159b": {
+      "rule": "Lesson (review, 2026-11-24): the first fix for that let queued runs start after ",
+      "by": "check",
+      "check": "apps/agent/test/actuators.test.ts",
+      "proof": "apps/agent/test/actuators.test.ts"
+    },
+    "9a3cc748": {
+      "rule": "Lesson (review): a feed re-check reading can take seconds; check for a cancel ri",
+      "by": "check",
+      "check": "apps/agent/test/feed.test.ts",
+      "proof": "apps/agent/test/feed.test.ts"
+    },
+    "0ce2976b": {
+      "rule": "Lesson (review): an MCP23017 writes OLAT = 0 by default, which switches active-l",
+      "by": "check",
+      "check": "apps/agent/test/hardware.test.ts",
+      "proof": "apps/agent/test/hardware.test.ts"
+    },
+    "3b403085": {
+      "rule": "Code: `apps/client/src/app`; rules in [Angular rules](angular.md); look in [the ",
+      "by": "text",
+      "why": "It says where the code is"
+    },
+    "2a0d9a84": {
+      "rule": "`Hub` (service) holds the snapshot and applies live events; components derive wi",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "8536bc8b": {
+      "rule": "Every action button is disabled when the hub socket is down, the agent is offlin",
+      "by": "check",
+      "check": "apps/client/src/app/room/room-card.spec.ts",
+      "proof": "apps/client/src/app/room/room-card.spec.ts"
+    },
+    "a88ae92c": {
+      "rule": "Setup forms (`setup/`) edit flat drafts (`drafts.ts`), convert to entities and c",
+      "by": "check",
+      "check": "apps/client/src/app/setup/drafts.spec.ts",
+      "proof": "apps/client/src/app/setup/drafts.spec.ts"
+    },
+    "7740cf1e": {
+      "rule": "Signal Forms own `min`, `max` and `required` on a `[formField]` input: put them ",
+      "by": "text",
+      "why": "The Angular compiler refuses it (NG8022)"
+    },
+    "c73f428d": {
+      "rule": "In unit tests a select bound with `[formField]` updates on the `input` event (br",
+      "by": "text",
+      "why": "It explains how a test sees a browser event"
+    },
+    "238e036d": {
+      "rule": "Lesson: importing `isPump` from the main contracts entry pulled zod into the das",
+      "by": "text",
+      "why": "It tells what happened; the test it led to stays"
     }
   },
   "without": {
