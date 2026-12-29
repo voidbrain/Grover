@@ -154,7 +154,7 @@ test('every MCP tool is in docs/DESIGN.md and in the e2e test', () => {
   const names = toolsIn(read('apps/hub/src/mcp.ts'));
   assert.ok(names.length > 5);
   const design = read('docs/DESIGN.md');
-  const e2e = read('apps/hub/test/e2e.test.ts');
+  const e2e = read('apps/hub/test/e2e.test.ts') + read('apps/hub/test/mcp-tools.test.ts');
   assert.deepEqual(
     names.filter((n) => !design.includes(n)),
     [],
@@ -163,7 +163,7 @@ test('every MCP tool is in docs/DESIGN.md and in the e2e test', () => {
   assert.deepEqual(
     names.filter((n) => !e2e.includes(n)),
     [],
-    'a tool with no case in apps/hub/test/e2e.test.ts',
+    'a tool with no case in apps/hub/test/e2e.test.ts or mcp-tools.test.ts',
   );
 });
 
@@ -178,7 +178,7 @@ test('package.json engines and .nvmrc name the same Node', () => {
   );
 });
 
-// "Never commit … Tailscale names or IPs": no tailnet host name and no address of 100.64.0.0/10 in a tracked file.
+// "Never commit … Tailscale names or IPs": no tailnet host name and no address of its range (100.64/10) in a tracked file.
 // `tailnet` is the neutral placeholder the tests and the config use for a tailnet name
 const tailnetHost = /\b(?!tailnet\.)[a-z0-9-]+\.ts\.net\b/i;
 const tailnetIp = /\b100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}\b/;
@@ -187,7 +187,7 @@ test('no tracked file holds a Tailscale name or address', () => {
   // the samples are built, so this file does not hold what it looks for
   assert.equal(leaks(`serve https://box.tail1234.${'ts'}.net`), 1, 'a tailnet name is not seen');
   assert.equal(leaks(`ssh ${['100', '101', '102', '103'].join('.')}`), 1, 'a tailnet address is not seen');
-  assert.equal(leaks('100.63.1.1 and 100.128.0.1'), 0, 'an address outside 100.64.0.0/10 is flagged');
+  assert.equal(leaks('100.63.1.1 and 100.128.0.1'), 0, 'an address outside the range is flagged');
   const listed = spawnSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   const files = listed.stdout.split('\0').filter((f) => /\.(?:ts|mjs|js|json|md|html|scss|css|ya?ml|txt|sh)$/.test(f));
   assert.ok(files.length > 100, 'git lists no files');

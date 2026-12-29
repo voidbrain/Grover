@@ -1,13 +1,10 @@
 import assert from 'node:assert/strict';
-import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import mqtt from 'mqtt';
-import { Agent } from '../../agent/src/agent.ts';
-import { MockDrivers } from '../../agent/src/drivers/mock.ts';
-import { loadConfig } from '../src/config.ts';
-import { startHub, type RunningHub } from '../src/hub.ts';
-import { seedDemo } from '../src/seed.ts';
-import { speedUpRig } from './fast-rig.ts';
+import type { Agent } from '../../agent/src/agent.ts';
+import type { MockDrivers } from '../../agent/src/drivers/mock.ts';
+import type { RunningHub } from '../src/hub.ts';
+import { startRig, until } from './rig.ts';
 import { tempDir } from '../../../tools/test/temp-dir.ts';
 
 let hub: RunningHub;
@@ -19,15 +16,6 @@ let base: string;
 let token: string;
 let auth: Record<string, string>;
 const dir = tempDir('grover-e2e-');
-
-async function until(check: () => boolean | Promise<boolean>, what: string, ms = 5000): Promise<void> {
-  const end = Date.now() + ms;
-  while (Date.now() < end) {
-    if (await check()) return;
-    await new Promise((r) => setTimeout(r, 20));
-  }
-  assert.fail(`timed out waiting for ${what}`);
-}
 
 async function api(method: string, path: string, body?: unknown): Promise<{ status: number; json: any }> {
   const res = await fetch(base + path, {
@@ -41,45 +29,7 @@ async function api(method: string, path: string, body?: unknown): Promise<{ stat
 }
 
 before(async () => {
-  hub = await startHub(
-    loadConfig({
-      dbPath: ':memory:',
-      httpPort: 0,
-      mqttPort: 0,
-      clientDir: join(dir, 'no-client'),
-      timezone: 'UTC',
-      commandTimeoutMs: 3000,
-    }),
-  );
-  seedDemo(hub.store, 'pi-1');
-  speedUpRig(hub.store);
-  token = hub.store.issueAgentToken('pi-1');
-  base = `http://127.0.0.1:${hub.httpPort}`;
-  auth = { authorization: `Bearer ${hub.store.issueApiToken('test', 'full')}` };
-  drivers = new MockDrivers();
-  const make = drivers.actuator.bind(drivers);
-  drivers.actuator = async (a) => {
-    const driver = await make(a);
-    return {
-      set: async (on) => {
-        if (!on && failsOff.has(a.id)) throw new Error('i2c error');
-        await driver.set(on);
-      },
-    };
-  };
-  agent = new Agent(
-    {
-      agentId: 'pi-1',
-      token,
-      hubUrl: `mqtt://127.0.0.1:${hub.mqttPort}`,
-      stateDir: join(dir, 'agent'),
-      drivers: 'mock',
-      version: 'test',
-    },
-    drivers,
-  );
-  await agent.start();
-  await until(() => hub.agents.view('pi-1').configCurrent, 'agent online with current config');
+  ({ hub, agent, drivers, token, base, auth } = await startRig(dir, failsOff));
 });
 
 after(async () => {
@@ -728,34 +678,4 @@ test('F-032: a timer reaches the agent in its config; a later switch and Stop al
   assert.equal(hub.store.openTimers({ actuatorId: 'fan' }).length, 0);
   hub.store.putSchedule(fanDay);
   void hub.agents.publishConfig('pi-1');
-});
-
-// F-116-T04: every MCP tool has a case here (rules-kept.test.ts reads mcp.ts for the tool names and looks for each in this file).
-test('the MCP tools for plants, readings, feeds and probes answer over the join', async () => {
-  for (const id of ['mother-e2e', 'harvest-e2e', 'moved-e2e'])
-    hub.store.putPlant({ id, name: id, generation: 0, startedOn: '2026-10-01' });
-  let n = 100;
-  const call = async (name: string, args: Record<string, unknown>) => {
-    const res = (await (
-      await fetch(`${base}/mcp`, {
-        method: 'POST',
-        headers: { ...auth, 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
-        body: JSON.stringify({ jsonrpc: '2.0', id: n++, method: 'tools/call', params: { name, arguments: args } }),
-      })
-    ).json()) as any;
-    assert.equal(res.error, undefined, `${name} was refused: ${JSON.stringify(res.error)}`);
-    assert.notEqual(res.result.isError, true, `${name} failed: ${res.result.content?.[0]?.text}`);
-    return JSON.parse(res.result.content[0].text as string);
-  };
-
-  assert.ok(
-    Array.isArray(await call('grover_take_cuttings', { plantId: 'mother-e2e', count: 2 }).then((r) => [r].flat())),
-  );
-  assert.ok(await call('grover_harvest', { plantId: 'harvest-e2e', yieldGrams: 12 }));
-  assert.ok(await call('grover_place_plant', { potId: 'pot-4', plantId: 'moved-e2e' }));
-  assert.equal(typeof (await call('grover_read_probe', { probeId: 'ec' })), 'object');
-  assert.ok(Array.isArray(await call('grover_readings', { probeId: 'ec', hours: 1 })));
-  assert.ok((await call('grover_history', { hours: 1 })).actuations);
-  assert.ok(await call('grover_feed_preview', { potId: 'pot-4' }));
-  assert.ok(Array.isArray(await call('grover_feeds', { days: 1 })));
 });
