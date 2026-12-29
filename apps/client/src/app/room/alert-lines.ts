@@ -1,6 +1,6 @@
 import { Component, inject, input } from '@angular/core';
 import type { Alert } from '@grover/contracts';
-import { BxButton } from '@voidbrain/bricks/components';
+import { BxAlert, BxButton } from '@voidbrain/bricks/components';
 import { Hub } from '../hub';
 import { Language } from '../language';
 
@@ -10,18 +10,20 @@ import { Language } from '../language';
  */
 @Component({
   selector: 'gr-alert-lines',
-  imports: [BxButton],
+  imports: [BxAlert, BxButton],
   template: `
     <ul class="alerts" [attr.aria-label]="lang.t('room.alerts')">
       @for (a of alerts(); track a.key) {
-        <li [attr.data-level]="a.level">
-          <span>{{ lang.hub(a.message, a.text) }}</span>
+        <li>
+          <bx-alert [tone]="a.level === 'bad' ? 'danger' : 'warn'">
+          {{ lang.hub(a.message, a.text) }}
           @if (
             a.text?.code === 'alert.agentMayRun' ||
             a.text?.code === 'alert.agentHolds' ||
             a.text?.code === 'alert.stuckGone'
           ) {
             <bx-button
+              bx-alert-actions
               variant="ghost"
               size="sm"
               [disabled]="!hub.connected() || hub.busy().has(a.key)"
@@ -30,6 +32,7 @@ import { Language } from '../language';
               {{ lang.t('shell.dismiss') }}
             </bx-button>
           }
+          </bx-alert>
         </li>
       }
     </ul>
@@ -41,21 +44,6 @@ import { Language } from '../language';
       padding: 0;
       display: grid;
       gap: var(--bx-space-2);
-    }
-    li {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: var(--bx-space-3);
-      padding: var(--bx-space-2) var(--bx-space-3);
-      border-radius: var(--bx-radius);
-      border-left: 4px solid var(--bx-warn);
-      background: color-mix(in srgb, var(--bx-warn) 10%, var(--bx-surface-raised));
-      font-size: 0.875rem;
-      &[data-level='bad'] {
-        border-left-color: var(--bx-danger);
-        background: color-mix(in srgb, var(--bx-danger) 10%, var(--bx-surface-raised));
-      }
     }
   `,
 })
