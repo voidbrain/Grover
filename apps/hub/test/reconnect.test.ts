@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
+import { createServer, type AddressInfo } from 'node:net';
 import type { Duplex } from 'node:stream';
 import { after, before, test } from 'node:test';
 import { Agent } from '../../agent/src/agent.ts';
@@ -177,5 +178,53 @@ test('an agent that comes back is not dropped again while it gets its config and
     persistence.outgoingUpdate = update;
     broker.off('ack', onAck);
     broker.off('clientError', onError);
+  }
+});
+
+// AGENTS.md, "Known pitfalls": aedes keeps retained messages in memory, so a restarted hub has none to hand over. The
+// agent gets its config again only because the hub publishes it when the agent connects.
+test('a restarted hub hands its reconnecting agent the config again', async () => {
+  const free = await new Promise<number>((resolve) => {
+    const probe = createServer().listen(0, '127.0.0.1', () => {
+      const { port } = probe.address() as AddressInfo;
+      probe.close(() => resolve(port));
+    });
+  });
+  const config = loadConfig({
+    dbPath: join(dir, 'restart.db'),
+    httpPort: 0,
+    mqttPort: free,
+    clientDir: join(dir, 'no-client'),
+    timezone: 'UTC',
+    commandTimeoutMs: 300,
+  });
+  const first = await startHub(config);
+  seedDemo(first.store, 'pi-2');
+  const restarting = new Agent(
+    {
+      agentId: 'pi-2',
+      token: first.store.issueAgentToken('pi-2'),
+      hubUrl: `mqtt://127.0.0.1:${free}`,
+      stateDir: join(dir, 'agent-restart'),
+      drivers: 'mock',
+      version: 'test',
+    },
+    new MockDrivers(),
+  );
+  let second: RunningHub | undefined;
+  try {
+    await restarting.start();
+    await until(() => first.agents.view('pi-2').configCurrent, 'the agent to run its config', 5000);
+    await first.close();
+    await until(() => !restarting.state.connected, 'the agent to see the hub go', 5000);
+
+    // A new hub: its broker holds no retained message. "Current" means that this hub published the config the agent runs.
+    second = await startHub(config);
+    assert.equal(second.agents.view('pi-2').configCurrent, false);
+    await until(() => restarting.state.connected, 'the agent to reconnect', 16_000);
+    await until(() => second!.agents.view('pi-2').configCurrent, 'the new hub to hand over the config', 5000);
+  } finally {
+    await restarting.stop();
+    await (second ?? first).close().catch(() => {});
   }
 });

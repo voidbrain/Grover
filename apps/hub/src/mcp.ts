@@ -21,7 +21,10 @@ import { MAX_TIMER_MINUTES } from './commands.ts';
  */
 const compact = (_key: string, value: unknown) =>
   value === null || value === '' || (Array.isArray(value) && value.length === 0) ? undefined : value;
-const text = (data: unknown) => ({ content: [{ type: 'text' as const, text: JSON.stringify(data, compact) }] });
+// An answer that is empty as a whole stays: `[]`, not nothing (F-116-T04: grover_feeds failed when there was no feed).
+const text = (data: unknown) => ({
+  content: [{ type: 'text' as const, text: JSON.stringify(data, compact) ?? JSON.stringify(data ?? null) }],
+});
 
 /** The parents of a strain, up the tree, as names and ids (the full strains are listed once, by grover_strains). */
 type Ancestor = { id: string; name: string; parents: Ancestor[] };
