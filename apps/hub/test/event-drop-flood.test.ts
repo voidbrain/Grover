@@ -1,6 +1,4 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import mqtt from 'mqtt';
@@ -8,15 +6,14 @@ import { topics } from '@grover/contracts';
 import { loadConfig } from '../src/config.ts';
 import { startHub, type RunningHub } from '../src/hub.ts';
 import { seedDemo } from '../src/seed.ts';
+import { tempDir } from '../../../tools/test/temp-dir.ts';
 
 // B-044: every event the hub drops (its id is not of the agent's rooms) became a fault of its own, so an agent that
 // kept reading a probe it no longer has, or a misbehaving one, pushed real faults out of GET /api/faults. Dropped
 // events of one agent about one subject now add a bounded number of faults; the agent's own faults are not limited.
 
 let hub: RunningHub;
-const dirs: string[] = [];
-const dir = mkdtempSync(join(tmpdir(), 'grover-event-drop-flood-'));
-dirs.push(dir);
+const dir = tempDir('grover-event-drop-flood-');
 
 async function until(check: () => boolean, what: string, ms = 5000): Promise<void> {
   const end = Date.now() + ms;
@@ -53,7 +50,6 @@ before(async () => {
 
 after(async () => {
   await hub.close();
-  for (const d of dirs) rmSync(d, { recursive: true, force: true });
 });
 
 test('repeated dropped events about one subject add a bounded number of faults; real and own faults stay (B-044)', async () => {

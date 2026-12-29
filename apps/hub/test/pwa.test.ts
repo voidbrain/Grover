@@ -1,30 +1,25 @@
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { loadConfig } from '../src/config.ts';
 import { startHub, type RunningHub } from '../src/hub.ts';
+import { tempDir } from '../../../tools/test/temp-dir.ts';
 
 // F-019: the installable app. The client's public files, as the hub serves them from the built client.
 const pub = join(import.meta.dirname, '../../client/public');
 let hub: RunningHub;
 let base: string;
-const dirs: string[] = [];
 
 before(async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'grover-client-'));
-  dirs.push(dir);
+  const dir = tempDir('grover-client-');
   cpSync(pub, dir, { recursive: true });
   writeFileSync(join(dir, 'index.html'), '<!doctype html><title>Grover</title>');
   hub = await startHub(loadConfig({ dbPath: ':memory:', httpPort: 0, mqttPort: 0, clientDir: dir, timezone: 'UTC' }));
   base = `http://127.0.0.1:${hub.httpPort}`;
 });
-after(async () => {
-  await hub.close();
-  for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
-});
+after(() => hub.close());
 
 test('the hub serves the manifest, the service worker and the icons, with their types', async () => {
   const manifest = await fetch(`${base}/manifest.webmanifest`);

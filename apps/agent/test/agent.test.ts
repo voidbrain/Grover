@@ -1,19 +1,14 @@
 import type { z } from 'zod';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { after, test } from 'node:test';
+import { test } from 'node:test';
 import { AgentConfig, PROTOCOL_VERSION, topics, type Actuator } from '@grover/contracts';
 import { Agent } from '../src/agent.ts';
 import { MockDrivers } from '../src/drivers/mock.ts';
 import type { ActuatorDriver } from '../src/drivers/types.ts';
 import { Outbox } from '../src/outbox.ts';
-
-const dirs: string[] = [];
-after(() => {
-  for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
-});
+import { tempDir } from '../../../tools/test/temp-dir.ts';
 
 const mock = { driver: 'mock' as const };
 const pump = (id: string, kind: Actuator['kind'], potId: string | null = null): Actuator => ({
@@ -43,8 +38,7 @@ async function agentWith(
   drivers: MockDrivers,
   now: () => number,
 ) {
-  const dir = mkdtempSync(join(tmpdir(), 'grover-agent-'));
-  dirs.push(dir);
+  const dir = tempDir('grover-agent-');
   mkdirSync(dir, { recursive: true });
   const full = AgentConfig.parse({
     protocol: PROTOCOL_VERSION,
@@ -802,8 +796,7 @@ test('a light window is not lost while its switch was stuck after a failed switc
 
 // B-006: a cached config.json saved by the previous agent version must not leave the agent idle until the hub answers.
 async function agentWithCachedJson(cached: unknown, drivers: MockDrivers, now: () => number) {
-  const dir = mkdtempSync(join(tmpdir(), 'grover-agent-'));
-  dirs.push(dir);
+  const dir = tempDir('grover-agent-');
   writeFileSync(join(dir, 'config.json'), JSON.stringify(cached));
   const agent = new Agent(
     { agentId: 'pi-1', token: 't', hubUrl: 'mqtt://127.0.0.1:9', stateDir: dir, drivers: 'mock', version: 't' },

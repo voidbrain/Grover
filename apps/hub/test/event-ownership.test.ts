@@ -1,6 +1,4 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import mqtt from 'mqtt';
@@ -8,15 +6,14 @@ import { topics } from '@grover/contracts';
 import { loadConfig } from '../src/config.ts';
 import { startHub, type RunningHub } from '../src/hub.ts';
 import { seedDemo } from '../src/seed.ts';
+import { tempDir } from '../../../tools/test/temp-dir.ts';
 
 // B-036 (threat map ASI07): the broker keeps each agent on its own topics, and the hub also checks the ids inside an
 // event: an agent may report only on probes, actuators and feeds of its own rooms. No agent program runs here, so
 // nothing else writes readings, actuations or feeds while the test publishes raw events over MQTT.
 
 let hub: RunningHub;
-const dirs: string[] = [];
-const dir = mkdtempSync(join(tmpdir(), 'grover-event-ownership-'));
-dirs.push(dir);
+const dir = tempDir('grover-event-ownership-');
 
 async function until(check: () => boolean, what: string, ms = 5000): Promise<void> {
   const end = Date.now() + ms;
@@ -53,7 +50,6 @@ before(async () => {
 
 after(async () => {
   await hub.close();
-  for (const d of dirs) rmSync(d, { recursive: true, force: true });
 });
 
 test("an agent's events about another agent's probes, actuators and feeds, or unknown ids, are dropped as faults (B-036, threat map ASI07)", async () => {

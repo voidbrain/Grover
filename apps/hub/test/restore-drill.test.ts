@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { after, test } from 'node:test';
+import { test } from 'node:test';
 import { Alerts } from '../src/alerts.ts';
 import { BackupSchedule } from '../src/backup-schedule.ts';
 import { restoreDb } from '../src/backup.ts';
@@ -12,19 +11,12 @@ import { Bus } from '../src/events.ts';
 import { startHub } from '../src/hub.ts';
 import { seedDemo } from '../src/seed.ts';
 import { Store } from '../src/store.ts';
+import { tempDir } from '../../../tools/test/temp-dir.ts';
 
 // F-026-T02: the restore drill. The newest scheduled copy restores into a fresh data folder and a hub starts on it.
 
 const DAY = 24 * 60 * 60_000;
-const dirs: string[] = [];
-after(() => {
-  for (const d of dirs) rmSync(d, { recursive: true, force: true });
-});
-const dir = () => {
-  const folder = mkdtempSync(join(tmpdir(), 'grover-restore-'));
-  dirs.push(folder);
-  return folder;
-};
+const dir = () => tempDir('grover-restore-');
 
 test('the newest scheduled copy restores into a fresh folder and a hub starts with the same rooms and readings', async () => {
   const folder = dir();

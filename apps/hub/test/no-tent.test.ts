@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
-import { copyFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, rmSync } from 'node:fs';
 import { createServer, type Server } from 'node:net';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { after, afterEach, beforeEach, test } from 'node:test';
+import { afterEach, beforeEach, test } from 'node:test';
 import mqtt, { type MqttClient } from 'mqtt';
 import { AgentConfig, REFUSED_CODE, configHash, noTentConfig, topics, type Actuator } from '@grover/contracts';
 import { Agent } from '../../agent/src/agent.ts';
@@ -12,6 +11,7 @@ import type { ActuatorDriver } from '../../agent/src/drivers/types.ts';
 import { loadConfig } from '../src/config.ts';
 import { startHub, type RunningHub } from '../src/hub.ts';
 import { seedDemo } from '../src/seed.ts';
+import { tempDir } from '../../../tools/test/temp-dir.ts';
 
 // B-043 (owner, 2026-12-22): an agent that loses its tent, or whose key the hub refuses for 10 minutes, switches
 // everything off and forgets its settings; the hub says which agent may still be running, and holds the next one back.
@@ -19,7 +19,6 @@ import { seedDemo } from '../src/seed.ts';
 const MINUTE = 60_000;
 let hub: RunningHub;
 let dir: string;
-const dirs: string[] = [];
 let auth: Record<string, string>;
 const open: { stop(): Promise<unknown> }[] = [];
 
@@ -36,8 +35,7 @@ const newHub = (mqttPort = 0) =>
   );
 
 beforeEach(async () => {
-  dir = mkdtempSync(join(tmpdir(), 'grover-no-tent-'));
-  dirs.push(dir);
+  dir = tempDir('grover-no-tent-');
   hub = await newHub();
   seedDemo(hub.store, 'pi-1');
   // The fan is wanted on all day: an agent that still runs its schedules switches it on.
@@ -54,10 +52,6 @@ beforeEach(async () => {
 afterEach(async () => {
   for (const o of open.splice(0)) await o.stop();
   await hub.close();
-});
-
-after(() => {
-  for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
 });
 
 async function until(check: () => boolean, what: string, ms = 12_000): Promise<void> {

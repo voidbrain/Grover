@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
-/** The files that make a temporary folder and have nothing that removes one. */
+/** The files that make a temporary folder and have nothing that removes one: tempDir (tools/test/temp-dir.ts) does both. */
 const leaving = (files) =>
   Object.entries(files)
     .filter(([, text]) => /\bmkdtemp(Sync)?\(/.test(text) && !/\brm(Sync)?\(/.test(text))
