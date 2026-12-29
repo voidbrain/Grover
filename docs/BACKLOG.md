@@ -681,9 +681,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-046-T01 — The test run removes the temporary folders it makes (Planned).
+💻 **→** Next: B-046-T01 — The test run removes the temporary folders it makes (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -695,7 +695,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-046-t01"></a>B-046-T01 — The test run removes the temporary folders it makes | — | 0 h | 0.5 h | Planned | maintenance | [PR #223](https://github.com/voidbrain/Grover/pull/223) recorded |
+| 🟢 Small | <a id="b-046-t01"></a>B-046-T01 — The test run removes the temporary folders it makes | — | 0 h | 0.5 h | Implemented; verification pending | maintenance | [PR #223](https://github.com/voidbrain/Grover/pull/223) recorded; [PR #246](https://github.com/voidbrain/Grover/pull/246) opened by NERV from coding/b-046-t01-69f525a6 |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
 
 <details>
@@ -705,7 +705,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-046-T01: [PR #223](https://github.com/voidbrain/Grover/pull/223) recorded. — |
+| PR / evidence | Steps: B-046-T01: [PR #223](https://github.com/voidbrain/Grover/pull/223) recorded; [PR #246](https://github.com/voidbrain/Grover/pull/246) opened by NERV from coding/b-046-t01-69f525a6. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-23 |
