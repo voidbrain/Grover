@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
 import { AgentConfig, PROTOCOL_VERSION, topics, type Actuator, type Probe, type Schedule } from '@grover/contracts';
 import { Agent } from '../src/agent.ts';
 import { MockDrivers } from '../src/drivers/mock.ts';
 import { Outbox } from '../src/outbox.ts';
+import { tempDir } from '../../../tools/test/temp-dir.ts';
 
 // B-050: an output whose driver never answers must not hold up anything else, and never passes for off.
 const output = (id: string, kind: Actuator['kind'] = 'fan'): Actuator => ({
@@ -113,7 +113,7 @@ const config = (actuators: Actuator[], schedules: Schedule[] = [], more: Partial
 
 async function rig(t: TestContext, first: AgentConfig, leftOn: Actuator[] = []) {
   const clock = { now: Date.parse('2026-06-01T10:00:30Z') };
-  const dir = mkdtempSync(join(tmpdir(), 'grover-never-'));
+  const dir = tempDir('grover-never-');
   writeFileSync(join(dir, 'config.json'), JSON.stringify(first));
   if (leftOn.length) writeFileSync(join(dir, 'still-on.json'), JSON.stringify(leftOn));
   const drivers = new Hanging();

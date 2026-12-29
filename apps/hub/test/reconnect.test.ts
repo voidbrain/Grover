@@ -1,6 +1,4 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer, type AddressInfo } from 'node:net';
 import type { Duplex } from 'node:stream';
@@ -11,10 +9,11 @@ import { loadConfig } from '../src/config.ts';
 import { startHub, type RunningHub } from '../src/hub.ts';
 import { seedDemo } from '../src/seed.ts';
 import { CommandTimeout } from '../src/agents.ts';
+import { tempDir } from '../../../tools/test/temp-dir.ts';
 
 let hub: RunningHub;
 let agent: Agent;
-const dir = mkdtempSync(join(tmpdir(), 'grover-reconnect-'));
+const dir = tempDir('grover-reconnect-');
 
 async function until(check: () => boolean, what: string, ms: number): Promise<void> {
   const end = Date.now() + ms;
