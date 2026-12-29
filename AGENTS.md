@@ -2,18 +2,15 @@
 
 ## Project conventions (Grover)
 
-The project is **Grover**: a local-first controller for a home hydroponic grow (probes, lights, supply tanks, a mixing tank, per-pot feeds). The repository is `https://github.com/voidbrain/Grover`, default branch `main`, one npm workspace with three parts that share `packages/contracts`: the **hub** (`apps/hub`, Node 24 native TypeScript, SQLite, embedded MQTT broker, HTTP API, MCP), one **agent** per Raspberry Pi (`apps/agent`, drivers and safety) and the **client** (`apps/client`, Angular 22, Angular project `client`). Nothing is hosted: the hub runs on the Pi and is reached over Tailscale (`tailscale serve`), and it serves the built client from `apps/client/dist/client/browser`. [NERV](https://github.com/voidbrain/nerv) may drive Grover through the hub's MCP tools. How it all works: [docs/DESIGN.md](docs/DESIGN.md).
+The project is **Grover**: a local-first controller for a home hydroponic grow (probes, lights, supply tanks, a mixing tank, per-pot feeds). Nothing is hosted: the hub runs on the Pi and is reached over Tailscale (`tailscale serve`), and it serves the built client from `apps/client/dist/client/browser`.
 
 ### Architecture
 
-- `packages/contracts` owns every shape that crosses a boundary (domain, MQTT protocol, HTTP bodies) as zod schemas plus pure logic (schedules, the feed planner, dosing model). Hub, agent and client import it; it imports nothing of theirs. Where the browser needs only types or constants it takes them from `@grover/contracts/kinds` (zod-free); the client's forms parse with the schemas themselves, so zod is in its client bundle.
-- `packages/`, `apps/hub`, `apps/agent` and `tools/` are framework-free: no `@angular/*` (enforced by `npm run lint`, `no-restricted-imports`). Keep logic in contracts or the hub; components stay thin.
-- Every input is validated with the contracts schema at the edge: HTTP bodies, MQTT payloads, SQLite JSON columns.
+Before changing code, read [architecture](docs/agents/areas/architecture.md) (binding).
+
 - Hardware moves only through `Commands` (single actions) or the `Feeder` (whole feeds) on the hub, and `Actuators` / `FeedRunner` on the agent. The agent re-checks every limit itself: never rely on the hub alone for safety.
 - The agent must keep working without the hub: its config is cached in its state folder, events go through the durable outbox, schedules run locally. Feeds are planned by the hub only; the agent runs a plan and aborts it with everything off on any failed check.
-- Hub inserts of readings, actuations and faults are idempotent (unique keys), so the agent may replay its outbox at any time.
 - MQTT topics are per agent and authorised per client: an agent can publish only its own status/events/acks and subscribe only its own config/commands. A breaking protocol change bumps `PROTOCOL_VERSION`.
-- Database changes are new entries appended to `MIGRATIONS` in `apps/hub/src/db.ts`; never edit a shipped migration.
 
 ### Style guide
 
@@ -21,11 +18,10 @@ The project is **Grover**: a local-first controller for a home hydroponic grow (
 
 ### Adding things
 
+First read [adding things](docs/agents/areas/adding-things.md).
+
 - **A probe or actuator kind**: `packages/contracts/src/kinds.ts` (id, units/limits), the `PROBE_KINDS` entry, mock behaviour in `apps/agent/src/drivers/mock.ts`, any feed role in `packages/contracts/src/feeding.ts` (and `TANK_PUMP` for a supply tank), a test in `packages/contracts/test` or the e2e test.
 - **A hardware driver**: a binding variant in `ProbeBinding`/`ActuatorBinding` (`domain.ts`), its case in `apps/agent/src/drivers/hardware.ts`, a note in docs/DESIGN.md ("Hardware"). Drivers are only checked on the device: record the device check in the backlog.
-- **An API route or MCP tool**: through `Commands` or the `Feeder`, never straight to `AgentLink`; a body schema in `packages/contracts/src/api.ts`; a case in `apps/hub/test/e2e.test.ts`; the MCP tool table in docs/DESIGN.md.
-- **A stored entity or column**: a new migration in `db.ts`, the `Store` methods, the contracts schema.
-- **A UI component or view**: first search the solution's shared UI library, 🧱 Bricks, and this project's own parts (the style guide's Components and UI families). Reuse or extend what exists, in the library first; a project-local copy needs its reason recorded: in the work's record, and in the UI families table.
 
 ### Checks before you finish
 
@@ -45,17 +41,10 @@ Before you open, update or merge a PR, read [pull requests](docs/agents/pull-req
 
 ```bash
 npm run check:freshness   # first, at session start: backlog behind main, merged branches, audit age
-npm run lint              # ESLint: backend, tools and the Angular client
-npm test                  # node --test: contracts, hub (incl. hub+agent end-to-end over real MQTT), agent
-npm run test:client       # Angular unit tests (Vitest)
-npm run build             # Angular client build (what the hub serves)
-npm run typecheck         # tsc for backend and client
 npm run check:backlog     # active record layout and lifecycle cues
-npm run check:conventions # stack conventions (docs/agents/angular.md) and unused exports; the client through `conventions.sourceDirs` <!-- project -->
-npm run format:check      # Prettier; `npm run format` fixes it
 npm run check:tooling     # a formatter check and a linter exist and run in CI (required for every stack)
-npm run check:fast        # pre-push bundle: format, lint, typecheck, backlog, rules <!-- project -->
 npm run code:map -- <path> # exports with line ranges: read those lines, not the whole file
+# the other commands: docs/agents/areas/architecture.md, "Commands"
 ```
 
 - Format and lint in CI too (`check:tooling`; a project with no source code records `tooling.exempt` with its reason).
@@ -65,7 +54,6 @@ npm run code:map -- <path> # exports with line ranges: read those lines, not the
 - Change what the task needs: no reformatting, refactoring or "improvements" of code the task does not touch; record an unrelated problem instead of fixing it.
 - Write the least code the agreed outcome needs: no unrequested features, options or configuration, no abstraction with one use, no handling for cases that cannot occur.
 - A refactor keeps behaviour: the same tests, unchanged, pass before and after. New input validation comes with tests for the invalid input.
-- Node: use Node 24 (`.nvmrc`). Homebrew's `node` on the owner's Mac may be broken; use nvm's. <!-- project -->
 
 ### Changing a harness file
 
@@ -80,9 +68,11 @@ Each procedure is binding when its trigger applies: read it before the task; a s
 
 | Before you | Read |
 |---|---|
+| change code or add an API route, an MCP tool, a stored entity or a view | [architecture](docs/agents/areas/architecture.md), [adding things](docs/agents/areas/adding-things.md) |
 | start a session | [session start](docs/agents/session-start.md) |
 | open, update or merge a PR | [pull requests](docs/agents/pull-requests.md) |
 | change Angular code (`apps/client/`) | [Angular rules](docs/agents/angular.md) |
+| share code between pages, or fix a `check:conventions` finding | [convention checks](docs/agents/angular-checks.md) |
 | update or close a backlog record | [backlog rules](docs/BACKLOG-RULES.md) (it names the one file a change needs) |
 | write or change documentation | [documentation](docs/backlog/documentation.md) |
 | change something an output is derived from (generated pages and data, recordings, translations, guides, a value used in two places) | [change impact](docs/agents/change-impact.md); do each row `check:freshness` lists, or record why not |
@@ -106,8 +96,6 @@ Each procedure is binding when its trigger applies: read it before the task; a s
 
 ### Known pitfalls
 
-- Node type stripping refuses `.ts` files under `node_modules`. Workspace packages work because npm links them and Node resolves the real path; do not install `@grover/contracts` as a copied package.
-- `aedes` keeps retained messages in memory: after a hub restart the agent gets its config again only because the hub republishes on connect (`AgentLink` `client` event). Keep that.
 - A pump run on the agent resolves its queue slot only when the pump goes off; every path that stops a pump must go through `Actuators.turn` (see `actuators.test.ts`, "stop releases the queue").
 
 ## Area notes
