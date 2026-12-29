@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "open": 12,
+  "rules": {
+    "48801822": {
+      "rule": "Safety layer: the agent-side limits in `apps/agent/src/actuators.ts` (pump cap, ",
+      "by": "open",
+      "step": "F-116-T04",
+      "note": "the lander asks the owner when actuators.ts or its test changes: a path list that needs his yes, as NERV has for its push rules"
+    },
+    "0aa35706": {
+      "rule": "`packages/contracts` owns every shape that crosses a boundary (domain, MQTT prot",
+      "by": "open",
+      "step": "F-116-T04",
+      "note": "outdated: eight client files import zod schemas as values (setup/plant-editors.ts:3 uses Breeder.safeParse, room-setup.ts:5, pot-editor.ts:3): the text is contradicted by the code"
+    },
+    "4624a685": {
+      "rule": "`packages/`, `apps/hub`, `apps/agent` and `tools/` are framework-free: no `@angu",
+      "by": "open",
+      "step": "F-116-T04",
+      "note": "checked by npm run lint, no-restricted-imports (ci.yml check); its proof is not named"
+    },
+    "b17426b3": {
+      "rule": "Every input is validated with the contracts schema at the edge: HTTP bodies, MQT",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "a072896d": {
+      "rule": "Hardware moves only through `Commands` (single actions) or the `Feeder` (whole f",
+      "by": "open",
+      "step": "F-116-T04",
+      "note": "Harness check:conventions: a \"boundaries\" setting (folder, forbidden imports or calls, allowed files); only commands.ts and feeder.ts may call agents.command; the agent’s drivers only from actuators.ts"
+    },
+    "4d09c21d": {
+      "rule": "The agent must keep working without the hub: its config is cached in its state f",
+      "by": "check",
+      "check": "apps/agent/test/agent.test.ts",
+      "proof": "apps/agent/test/agent.test.ts"
+    },
+    "6ec92b82": {
+      "rule": "Hub inserts of readings, actuations and faults are idempotent (unique keys), so ",
+      "by": "check",
+      "check": "apps/hub/test/e2e.test.ts",
+      "proof": "apps/hub/test/e2e.test.ts"
+    },
+    "c9e33884": {
+      "rule": "MQTT topics are per agent and authorised per client: an agent can publish only i",
+      "by": "open",
+      "step": "F-116-T04",
+      "note": "a snapshot of the mqtt.ts schemas per PROTOCOL_VERSION compared with origin/main"
+    },
+    "2efa78f4": {
+      "rule": "Database changes are new entries appended to `MIGRATIONS` in `apps/hub/src/db.ts",
+      "by": "open",
+      "step": "F-116-T04",
+      "note": "the same frozen-list check: MIGRATIONS entries on origin/main must stay byte-identical"
+    },
+    "ceed9623": {
+      "rule": "**A probe or actuator kind**: `packages/contracts/src/kinds.ts` (id, units/limit",
+      "by": "open",
+      "step": "F-116-T04",
+      "note": "a test that walks PROBE_KINDS and actuator kinds through the mock driver"
+    },
+    "b542dc05": {
+      "rule": "**A hardware driver**: a binding variant in `ProbeBinding`/`ActuatorBinding` (`d",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "000d7d0c": {
+      "rule": "**An API route or MCP tool**: through `Commands` or the `Feeder`, never straight",
+      "by": "open",
+      "step": "F-116-T04",
+      "note": "Harness check:conventions: a \"boundaries\" setting (folder, forbidden imports or calls, allowed files); plus a walk over tools/list: each tool stands in docs/DESIGN.md and e2e.test.ts"
+    },
+    "d5f9a7f8": {
+      "rule": "**A stored entity or column**: a new migration in `db.ts`, the `Store` methods, ",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "667a1f1c": {
+      "rule": "**A UI component or view**: first search the solution's shared UI library, 🧱 Br",
+      "by": "check",
+      "check": "check:conventions",
+      "proof": "harness",
+      "like": "31e3ebe1"
+    },
+    "3ec66d49": {
+      "rule": "Hardware: never run a pump, switch an actuator or change a room mode on a real r",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "bfaa6fd5": {
+      "rule": "Node: use Node 24 (`.nvmrc`). Homebrew's `node` on the owner's Mac may be broken",
+      "by": "open",
+      "step": "F-116-T04",
+      "note": "engines with engine-strict in .npmrc"
+    },
+    "2a7440e2": {
+      "rule": "A change that touches how two parts meet gets a test across both, not one per si",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "860115dc": {
+      "rule": "Node type stripping refuses `.ts` files under `node_modules`. Workspace packages",
+      "by": "text",
+      "why": "a fact; the tests fail at once with a copied package"
+    },
+    "479b48a1": {
+      "rule": "`aedes` keeps retained messages in memory: after a hub restart the agent gets it",
+      "by": "open",
+      "step": "F-116-T04",
+      "note": "a hub restart test in reconnect.test.ts: the agent gets its config again"
+    },
+    "39547cd9": {
+      "rule": "A pump run on the agent resolves its queue slot only when the pump goes off; eve",
+      "by": "open",
+      "step": "F-116-T04",
+      "note": "a test or lint that only Actuators.turn calls the driver's off"
+    },
+    "e2b49455": {
+      "rule": "Never commit secrets, agent tokens, Tailscale names or IPs, or personal data. Te",
+      "by": "open",
+      "step": "F-116-T04",
+      "note": "Harness: ship NERV tools/check-device-details.mjs to every project and extend it (coordinates, Wi-Fi names, tailnet names, photo files); Grover first: tailnet names and 100.64.0.0/10"
+    }
+  },
+  "without": {
+    "4a631bfd": "Said here in this project's own words: rule 2a7440e2, answered below",
+    "ef991f41": "Said here in this project's own words, with agent tokens and Tailscale names added"
+  }
+}
