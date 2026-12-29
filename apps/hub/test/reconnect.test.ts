@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Duplex } from 'node:stream';
@@ -13,7 +13,9 @@ import { CommandTimeout } from '../src/agents.ts';
 
 let hub: RunningHub;
 let agent: Agent;
+const dirs: string[] = [];
 const dir = mkdtempSync(join(tmpdir(), 'grover-reconnect-'));
+dirs.push(dir);
 
 async function until(check: () => boolean, what: string, ms: number): Promise<void> {
   const end = Date.now() + ms;
@@ -55,6 +57,7 @@ before(async () => {
 after(async () => {
   await agent.stop();
   await hub.close();
+  for (const d of dirs) rmSync(d, { recursive: true, force: true });
 });
 
 // B-039: the agent is subscribed at QoS 1 with a persistent session. A command the hub gave up on (its timeout told the

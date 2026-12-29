@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, afterEach, before, mock, test } from 'node:test';
@@ -15,7 +15,9 @@ import { seedDemo } from '../src/seed.ts';
 
 let hub: RunningHub;
 let token: string;
+const dirs: string[] = [];
 const dir = mkdtempSync(join(tmpdir(), 'grover-db-failure-'));
+dirs.push(dir);
 const clients: MqttClient[] = [];
 const logged: string[] = [];
 const realError = console.error;
@@ -122,6 +124,7 @@ after(async () => {
   console.error = realError;
   for (const c of clients) if (c.connected) await c.endAsync(true);
   await hub.close();
+  for (const d of dirs) rmSync(d, { recursive: true, force: true });
 });
 
 test(

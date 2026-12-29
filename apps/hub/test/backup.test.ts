@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import { promisify } from 'node:util';
 import { backupDb } from '../src/backup.ts';
 import { openDb } from '../src/db.ts';
@@ -13,7 +13,15 @@ import { seedDemo } from '../src/seed.ts';
 import { Store } from '../src/store.ts';
 
 const run = promisify(execFile);
-const dir = () => mkdtempSync(join(tmpdir(), 'grover-backup-'));
+const dirs: string[] = [];
+after(() => {
+  for (const d of dirs) rmSync(d, { recursive: true, force: true });
+});
+const dir = () => {
+  const folder = mkdtempSync(join(tmpdir(), 'grover-backup-'));
+  dirs.push(folder);
+  return folder;
+};
 
 test('a backup of a running hub restores with its rooms and readings', async () => {
   const folder = dir();

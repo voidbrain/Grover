@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -18,7 +18,9 @@ import { LATE_EVENT_MS } from '../src/store.ts';
 
 let hub: RunningHub;
 let fan1: Actuator;
+const dirs: string[] = [];
 const dir = mkdtempSync(join(tmpdir(), 'grover-event-late-'));
+dirs.push(dir);
 
 async function until(check: () => boolean, what: string, ms = 5000): Promise<void> {
   const end = Date.now() + ms;
@@ -84,6 +86,7 @@ before(async () => {
 
 after(async () => {
   await hub.close();
+  for (const d of dirs) rmSync(d, { recursive: true, force: true });
 });
 
 test('an actuator deleted while on: the off its agent then reports is stored, with no fault (B-042)', async () => {

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -19,7 +19,9 @@ const failsOff = new Set<string>();
 let base: string;
 let token: string;
 let auth: Record<string, string>;
+const dirs: string[] = [];
 const dir = mkdtempSync(join(tmpdir(), 'grover-e2e-'));
+dirs.push(dir);
 
 async function until(check: () => boolean | Promise<boolean>, what: string, ms = 5000): Promise<void> {
   const end = Date.now() + ms;
@@ -86,6 +88,7 @@ before(async () => {
 after(async () => {
   await agent.stop();
   await hub.close();
+  for (const d of dirs) rmSync(d, { recursive: true, force: true });
 });
 
 test('the agent gets its config and reports a matching hash', async () => {

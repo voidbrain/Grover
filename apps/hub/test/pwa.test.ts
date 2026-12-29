@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -11,15 +11,20 @@ import { startHub, type RunningHub } from '../src/hub.ts';
 const pub = join(import.meta.dirname, '../../client/public');
 let hub: RunningHub;
 let base: string;
+const dirs: string[] = [];
 
 before(async () => {
   const dir = mkdtempSync(join(tmpdir(), 'grover-client-'));
+  dirs.push(dir);
   cpSync(pub, dir, { recursive: true });
   writeFileSync(join(dir, 'index.html'), '<!doctype html><title>Grover</title>');
   hub = await startHub(loadConfig({ dbPath: ':memory:', httpPort: 0, mqttPort: 0, clientDir: dir, timezone: 'UTC' }));
   base = `http://127.0.0.1:${hub.httpPort}`;
 });
-after(() => hub.close());
+after(async () => {
+  await hub.close();
+  for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
+});
 
 test('the hub serves the manifest, the service worker and the icons, with their types', async () => {
   const manifest = await fetch(`${base}/manifest.webmanifest`);

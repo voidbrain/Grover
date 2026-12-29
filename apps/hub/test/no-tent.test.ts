@@ -3,7 +3,7 @@ import { copyFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { createServer, type Server } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, test } from 'node:test';
+import { after, afterEach, beforeEach, test } from 'node:test';
 import mqtt, { type MqttClient } from 'mqtt';
 import { AgentConfig, REFUSED_CODE, configHash, noTentConfig, topics, type Actuator } from '@grover/contracts';
 import { Agent } from '../../agent/src/agent.ts';
@@ -19,6 +19,7 @@ import { seedDemo } from '../src/seed.ts';
 const MINUTE = 60_000;
 let hub: RunningHub;
 let dir: string;
+const dirs: string[] = [];
 let auth: Record<string, string>;
 const open: { stop(): Promise<unknown> }[] = [];
 
@@ -36,6 +37,7 @@ const newHub = (mqttPort = 0) =>
 
 beforeEach(async () => {
   dir = mkdtempSync(join(tmpdir(), 'grover-no-tent-'));
+  dirs.push(dir);
   hub = await newHub();
   seedDemo(hub.store, 'pi-1');
   // The fan is wanted on all day: an agent that still runs its schedules switches it on.
@@ -52,6 +54,10 @@ beforeEach(async () => {
 afterEach(async () => {
   for (const o of open.splice(0)) await o.stop();
   await hub.close();
+});
+
+after(() => {
+  for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
 });
 
 async function until(check: () => boolean, what: string, ms = 12_000): Promise<void> {

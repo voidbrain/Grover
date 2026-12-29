@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -14,7 +14,9 @@ import { seedDemo } from '../src/seed.ts';
 // events of one agent about one subject now add a bounded number of faults; the agent's own faults are not limited.
 
 let hub: RunningHub;
+const dirs: string[] = [];
 const dir = mkdtempSync(join(tmpdir(), 'grover-event-drop-flood-'));
+dirs.push(dir);
 
 async function until(check: () => boolean, what: string, ms = 5000): Promise<void> {
   const end = Date.now() + ms;
@@ -51,6 +53,7 @@ before(async () => {
 
 after(async () => {
   await hub.close();
+  for (const d of dirs) rmSync(d, { recursive: true, force: true });
 });
 
 test('repeated dropped events about one subject add a bounded number of faults; real and own faults stay (B-044)', async () => {

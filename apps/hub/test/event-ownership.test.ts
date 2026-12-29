@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -14,7 +14,9 @@ import { seedDemo } from '../src/seed.ts';
 // nothing else writes readings, actuations or feeds while the test publishes raw events over MQTT.
 
 let hub: RunningHub;
+const dirs: string[] = [];
 const dir = mkdtempSync(join(tmpdir(), 'grover-event-ownership-'));
+dirs.push(dir);
 
 async function until(check: () => boolean, what: string, ms = 5000): Promise<void> {
   const end = Date.now() + ms;
@@ -51,6 +53,7 @@ before(async () => {
 
 after(async () => {
   await hub.close();
+  for (const d of dirs) rmSync(d, { recursive: true, force: true });
 });
 
 test("an agent's events about another agent's probes, actuators and feeds, or unknown ids, are dropped as faults (B-036, threat map ASI07)", async () => {

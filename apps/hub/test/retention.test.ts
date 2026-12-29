@@ -1,13 +1,18 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import { openDb } from '../src/db.ts';
 import { loadConfig } from '../src/config.ts';
 import { startHub } from '../src/hub.ts';
 import { READINGS_FULL_DAYS } from '../src/retention.ts';
 import { Store } from '../src/store.ts';
+
+const dirs: string[] = [];
+after(() => {
+  for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
+});
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -58,7 +63,9 @@ test('an old hour with one reading keeps it, whatever minute it was taken', () =
 });
 
 test('the hub downsamples readings when it starts', async () => {
-  const dbPath = join(mkdtempSync(join(tmpdir(), 'grover-retention-')), 'hub.sqlite');
+  const dir = mkdtempSync(join(tmpdir(), 'grover-retention-'));
+  dirs.push(dir);
+  const dbPath = join(dir, 'hub.sqlite');
   const old = Date.now() - (READINGS_FULL_DAYS + 2) * DAY;
   const hourStart = old - (old % HOUR);
   const seeded = new Store(openDb(dbPath));

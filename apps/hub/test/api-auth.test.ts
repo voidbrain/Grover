@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -15,6 +15,7 @@ let hub: RunningHub;
 let base: string;
 let full: string;
 let read: string;
+const dirs: string[] = [];
 
 const mcp = async (token: string | null, method: string, params: unknown) => {
   const res = await fetch(`${base}/mcp`, {
@@ -36,7 +37,10 @@ before(async () => {
   full = hub.store.issueApiToken('dashboard', 'full');
   read = hub.store.issueApiToken('nerv', 'read');
 });
-after(async () => hub.close());
+after(async () => {
+  await hub.close();
+  for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
+});
 
 test('the API and /mcp refuse a call with no token or an unknown one, and say which', async () => {
   const none = await fetch(`${base}/api/snapshot`);
@@ -158,6 +162,7 @@ test('pairing through the tailnet name marks the cookie Secure', async () => {
 
 test('`npm run hub -- token <name>` prints the token once with the dashboard link, and stores only its hash', () => {
   const dir = mkdtempSync(join(tmpdir(), 'grover-token-'));
+  dirs.push(dir);
   const db = join(dir, 'hub.sqlite');
   const out = execFileSync(process.execPath, ['apps/hub/src/main.ts', 'token', 'nerv', '--read-only'], {
     env: { ...process.env, GROVER_DB: db, GROVER_ALLOWED_HOSTS: 'grover.example.test' },
