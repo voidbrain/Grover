@@ -40,7 +40,7 @@ import { Language } from '../language';
       } @else {
         <p class="hint">{{ lang.t('pc.none') }}</p>
       }
-      <div class="row">
+      <div class="row bx-cluster bx-gap-3">
         <bx-button variant="ghost" size="sm" [disabled]="reading() || !online()" (pressed)="readNow()">{{
           lang.t('pc.readNow')
         }}</bx-button>
@@ -60,7 +60,7 @@ import { Language } from '../language';
         }
       </div>
       @if (last()) {
-        <div class="row">
+        <div class="row bx-cluster bx-gap-3">
           <label class="field">
             {{ lang.t('pc.reference') }}
             <input type="text" inputmode="decimal" [value]="reference()" (input)="reference.set($any($event.target).value)" />
@@ -68,7 +68,7 @@ import { Language } from '../language';
           <bx-button variant="primary" size="sm" [disabled]="!canAdd()" (pressed)="addPoint()">{{ lang.t('pc.addPoint') }}</bx-button>
         </div>
       }
-      <div class="row">
+      <div class="row bx-cluster bx-gap-3">
         @if (kind() === 'ph') {
           <label class="field">
             {{ lang.t('pc.compensation') }}
@@ -127,9 +127,6 @@ import { Language } from '../language';
       }
     }
     .row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--bx-space-3);
       align-items: end;
     }
   `,
