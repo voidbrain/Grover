@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "parent": "F-116",
+  "dependsOn": [],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md; CI"
+  ],
+  "escalation": [
+    "An outdated rule is the owner's to remove"
+  ],
+  "category": "code",
+  "areas": [
+    "maintenance"
+  ],
+  "id": "F-116-T05",
+  "title": "Each test file removes the temporary folders it makes, and a check refuses one that does not",
+  "goal": "Each test file removes the temporary folders it makes, and a check refuses one that does not",
+  "status": "implemented",
+  "acceptance": [
+    "Owner 2026-12-29: \"do we occupy space in parts steps cannot delete? why we continue consuming space if we have auto clean?\" 8,744 test folders stood on the Mac that day",
+    "The whole suite already cleaned up (tools/test-tmp.mjs); a file run alone did not. 18 files repaired by Antigravity; ten of them run alone by Claude: 119 tests pass, 1,387 folders before and after",
+    "tools/test/temp-folders.test.mjs, seen failing first with 15 files, refuses a test file that makes a folder and removes none"
+  ],
+  "resources": [
+    "apps/**",
+    "tools/test/**"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-29 at agent speed from the survey. Not a measurement.",
+    "reviewed": "2026-12-29",
+    "agentHours": 1
+  },
+  "prs": []
+}
