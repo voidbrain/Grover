@@ -344,5 +344,31 @@
   "without": {
     "4a631bfd": "Said here in this project's own words: rule 2a7440e2, answered below",
     "ef991f41": "Said here in this project's own words, with agent tokens and Tailscale names added"
+  },
+  "procedures": {
+    "cc67d68d": {
+      "by": "text",
+      "why": "says where the rules stand"
+    },
+    "4dcc90e3": {
+      "by": "text",
+      "why": "says where the rules stand"
+    },
+    "5be54f3d": {
+      "by": "text",
+      "why": "describes the project, asks nothing"
+    },
+    "fef87844": {
+      "by": "text",
+      "why": "says where the rules stand"
+    },
+    "23c2ce89": {
+      "by": "judgement",
+      "who": "the pull request reviewer"
+    },
+    "b01191f4": {
+      "by": "text",
+      "why": "describes the project, asks nothing"
+    }
   }
 }
