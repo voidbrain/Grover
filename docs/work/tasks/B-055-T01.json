@@ -4,9 +4,10 @@
   "parent": "B-055",
   "title": "Failing test first, then the amber of Bricks' grover theme",
   "goal": "Failing test first, then the amber of Bricks' grover theme",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "The light amber is the shade of Bricks' grover theme, `#a36100`, in the theme and the style guide; a client spec, committed failing first, holds every text colour of the theme at 4.5:1 or more on every surface, light and dark"
+    "The light amber is the shade of Bricks' grover theme, `#a36100`, in the theme and the style guide; a client spec, committed failing first, holds every text colour of the theme at 4.5:1 or more on every surface, light and dark",
+    "2026-12-29, closed (derived closing, F-034-T02): #236 merged 2026-12-28, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -29,13 +30,17 @@
     "estimate": "0.25 h agent",
     "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
     "reviewed": "2026-12-28",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 236,
       "note": "implemented"
+    },
+    {
+      "pr": 253,
+      "note": "derived closing 2026-12-29"
     }
   ],
   "areas": [
