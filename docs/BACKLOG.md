@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `b4779aa`. PR #247 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 46.5 h agent + 11.25 h owner across 54 open steps of 18 features and 9 other records. Generated from the task files.
+**Remaining effort:** 44.25 h agent + 11.25 h owner across 51 open steps of 18 features and 6 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -197,6 +197,54 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="b-034"></a>[🐞 B-034](#top)
+
+**The agent still runs commands and configs after stop() switched everything off**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
+
+💻 **→** Next: all steps closed; verify and close the record.
+
+| | |
+|---|---|
+| **Issue** | Agent.doStop (apps/agent/src/agent.ts:145-166) clears the ticker, waits for ticks and calls allOff('safety'), then waits up to 2 s for feeds and publishes offline before endAsync; onMessage/execute (416-492) never check this.stopping and doStop never waits on this.applying, so a run or switch-on command, or a config whose catch-up tick switches a window on, arriving in that window turns an actuator on after the switch-off. GPIO drivers have no close (drivers/hardware.ts), so the level stays after exit and a pump run is no longer bounded by its timer. Found by the 2026-12-20 full audit (code read; no hardware run). |
+| **Reproduce** | In apps/agent/test: start an agent on mock drivers in normal mode, call agent.stop() and, before it resolves, deliver a run command through execute(): the command is acked ok and the pump is on when stop() settles |
+| **Check** | A failing test committed first: a command or config delivered after stop() began is refused or ignored, and every actuator is off when stop() settles; the fix keeps every safety-layer limit (AGENTS.md); npm test and CI pass |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-034-t01"></a>B-034-T01 — Failing test first, then refuse commands and configs once stop() has begun and switch off again before exit | — | 0 h | Completed | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #195](https://github.com/voidbrain/Grover/pull/195) opened by NERV; [PR #253](https://github.com/voidbrain/Grover/pull/253) derived closing 2026-12-29 |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-034.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-034-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #195](https://github.com/voidbrain/Grover/pull/195) opened by NERV; [PR #253](https://github.com/voidbrain/Grover/pull/253) derived closing 2026-12-29. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-20 |
+| Verification | Pending |
+| Reviewed | 2026-12-20 |
+
+</details>
+
+---
+
 ### <a id="b-056"></a>[🐞 B-056](#top)
 
 **A probe whose port never closes keeps every later setting from being applied**
@@ -283,47 +331,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-14 |
 | Verification | Pending |
 | Reviewed | 2026-12-14 |
-
-</details>
-
----
-
-### <a id="b-034"></a>[🐞 B-034](#top)
-
-**The agent still runs commands and configs after stop() switched everything off**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-034-T01 — Failing test first, then refuse commands and configs once stop() has begun and switch off again before exit (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Agent.doStop (apps/agent/src/agent.ts:145-166) clears the ticker, waits for ticks and calls allOff('safety'), then waits up to 2 s for feeds and publishes offline before endAsync; onMessage/execute (416-492) never check this.stopping and doStop never waits on this.applying, so a run or switch-on command, or a config whose catch-up tick switches a window on, arriving in that window turns an actuator on after the switch-off. GPIO drivers have no close (drivers/hardware.ts), so the level stays after exit and a pump run is no longer bounded by its timer. Found by the 2026-12-20 full audit (code read; no hardware run). |
-| **Reproduce** | In apps/agent/test: start an agent on mock drivers in normal mode, call agent.stop() and, before it resolves, deliver a run command through execute(): the command is acked ok and the pump is on when stop() settles |
-| **Check** | A failing test committed first: a command or config delivered after stop() began is refused or ignored, and every actuator is off when stop() settles; the fix keeps every safety-layer limit (AGENTS.md); npm test and CI pass |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-034-t01"></a>B-034-T01 — Failing test first, then refuse commands and configs once stop() has begun and switch off again before exit | — | 0 h | 1.5 h | Implemented; verification pending | hardware | [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #195](https://github.com/voidbrain/Grover/pull/195) opened by NERV |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-034.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-034-T01: [PR #194](https://github.com/voidbrain/Grover/pull/194) recorded by the 2026-12-20 full audit; [PR #195](https://github.com/voidbrain/Grover/pull/195) opened by NERV. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-20 |
-| Verification | Pending |
-| Reviewed | 2026-12-20 |
 
 </details>
 
@@ -681,9 +688,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: B-046-T01 — The test run removes the temporary folders it makes (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -693,10 +700,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-046-t01"></a>B-046-T01 — The test run removes the temporary folders it makes | — | 0 h | 0.5 h | Implemented; verification pending | maintenance | [PR #223](https://github.com/voidbrain/Grover/pull/223) recorded; [PR #246](https://github.com/voidbrain/Grover/pull/246) opened by NERV from coding/b-046-t01-69f525a6 |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-046-t01"></a>B-046-T01 — The test run removes the temporary folders it makes | — | 0 h | Completed | [PR #223](https://github.com/voidbrain/Grover/pull/223) recorded; [PR #246](https://github.com/voidbrain/Grover/pull/246) opened by NERV from coding/b-046-t01-69f525a6; [PR #253](https://github.com/voidbrain/Grover/pull/253) derived closing 2026-12-29 |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -705,7 +719,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-046-T01: [PR #223](https://github.com/voidbrain/Grover/pull/223) recorded; [PR #246](https://github.com/voidbrain/Grover/pull/246) opened by NERV from coding/b-046-t01-69f525a6. — |
+| PR / evidence | Steps: B-046-T01: [PR #223](https://github.com/voidbrain/Grover/pull/223) recorded; [PR #246](https://github.com/voidbrain/Grover/pull/246) opened by NERV from coding/b-046-t01-69f525a6; [PR #253](https://github.com/voidbrain/Grover/pull/253) derived closing 2026-12-29. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-23 |
@@ -763,9 +777,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: B-055-T01 — Failing test first, then the amber of Bricks' grover theme (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -775,10 +789,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-055-t01"></a>B-055-T01 — Failing test first, then the amber of Bricks' grover theme | — | 0 h | 0.25 h | Implemented; verification pending | bricks-adoption | [PR #236](https://github.com/voidbrain/Grover/pull/236) implemented |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-055-t01"></a>B-055-T01 — Failing test first, then the amber of Bricks' grover theme | — | 0 h | Completed | [PR #236](https://github.com/voidbrain/Grover/pull/236) implemented; [PR #253](https://github.com/voidbrain/Grover/pull/253) derived closing 2026-12-29 |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -787,7 +808,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-055-T01: [PR #236](https://github.com/voidbrain/Grover/pull/236) implemented. — |
+| PR / evidence | Steps: B-055-T01: [PR #236](https://github.com/voidbrain/Grover/pull/236) implemented; [PR #253](https://github.com/voidbrain/Grover/pull/253) derived closing 2026-12-29. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |
