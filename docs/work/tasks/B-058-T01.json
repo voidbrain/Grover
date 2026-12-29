@@ -4,9 +4,11 @@
   "parent": "B-058",
   "title": "Force the leftover language, then clear it for every client test file",
   "goal": "Force the leftover language, then clear it for every client test file",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "A run that forces it first: English saved before probe-page.spec.ts fails the six tests; then no client test file depends on the language another one left, for instance by one shared clean-up in the test set-up; no page is changed; the client tests and CI pass"
+    "A run that forces it first: English saved before probe-page.spec.ts fails the six tests; then no client test file depends on the language another one left, for instance by one shared clean-up in the test set-up; no page is changed; the client tests and CI pass",
+    "2026-12-28, Run without and with the clean-up: six tests fail, then all 117 pass. Left: CI",
+    "2026-12-28, closed on main b4779aa1 (CI run 52338418694 green) by a reader who did not build it. Without the clean-up the same six tests fail, with it all 117 client tests pass"
   ],
   "dependsOn": [],
   "resources": [
@@ -24,16 +26,28 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
     "reviewed": "2026-12-28",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 239,
       "note": "recorded"
+    },
+    {
+      "pr": 244,
+      "note": "opened by NERV from coding/b-058-t01-56a623d1"
+    },
+    {
+      "pr": 247,
+      "note": "implemented"
+    },
+    {
+      "pr": 248,
+      "note": "closed, records only"
     }
   ],
   "areas": [

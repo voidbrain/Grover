@@ -48,6 +48,11 @@ const NO_RECORD_MS = 10 * 60_000;
 const REFUSAL_OVER_MS = 2 * 60_000;
 /** Unknown agents watched at once, so made-up names cannot fill the alerts. */
 const MAX_REFUSED = 10;
+/** Dropped events of one agent about one subject are logged as faults at most `MAX_DROP_FAULTS` times in this long (B-044). */
+const DROP_FAULT_MS = 60 * 60_000;
+const MAX_DROP_FAULTS = 3;
+/** Subjects of one agent whose dropped events are logged within `DROP_FAULT_MS`. */
+const MAX_DROP_SUBJECTS = 20;
 
 /**
  * The hub side of the MQTT protocol: an embedded broker, agent authentication and
@@ -101,7 +106,18 @@ export class AgentLink {
           !!t &&
           t.agentId === client.id &&
           (t.kind === 'status' || t.kind === 'events' || t.kind === 'acks');
-        done(ok ? null : new Error(`not allowed: ${packet.topic}`));
+        if (!ok) return done(new Error(`not allowed: ${packet.topic}`));
+        if (t.kind !== 'events') return done(null);
+        // An event is stored before the broker confirms it (QoS 1): when the write fails the agent is dropped without
+        // a confirmation and sends it again from its outbox (B-045).
+        let failed: Error | null = null;
+        try {
+          this.handle(client.id, packet.topic, packet.payload.toString());
+        } catch (err) {
+          console.error('hub: an event of', client.id, 'was not stored:', err);
+          failed = err instanceof Error ? err : new Error(String(err));
+        }
+        done(failed);
       },
       authorizeSubscribe: (client, sub, done) => {
         const t = parseTopic(sub.topic);
@@ -110,24 +126,31 @@ export class AgentLink {
       },
     });
     this.broker.on('client', (client) => {
+      // Each step on its own: a failed write must not keep the agent from getting its config.
       this.online.add(client.id);
-      this.forgetRefusals(client.id);
-      this.store.touchAgent(client.id);
-      this.holdIdle(client.id);
-      this.startWait(client.id);
-      void this.publishConfig(client.id);
-      this.emitAgent(client.id);
+      this.guarded('forget refusals', () => this.forgetRefusals(client.id));
+      this.guarded('touch agent', () => this.store.touchAgent(client.id));
+      this.guarded('hold idle', () => this.holdIdle(client.id));
+      this.guarded('start wait', () => this.startWait(client.id));
+      this.guarded('emit agent', () => this.emitAgent(client.id));
+    });
+    // Only once the broker has handed over what waited for the agent: a config published before that is handed over
+    // twice, and the agent's answer to the first copy can make the broker drop it (B-057).
+    this.broker.on('clientReady', (client) => {
+      this.guarded('publish config', () => void this.publishConfig(client.id));
     });
     this.broker.on('clientDisconnect', (client) => {
       this.online.delete(client.id);
       this.heard.delete(client.id);
-      this.endWait(client.id);
-      this.endHolds(client.id);
-      this.emitAgent(client.id);
+      this.guarded('end wait', () => this.endWait(client.id));
+      this.guarded('end holds', () => this.endHolds(client.id));
+      this.guarded('emit agent', () => this.emitAgent(client.id));
     });
+    // Events are handled before they are confirmed (authorizePublish); the status and the acks, and an agent's last
+    // will, here.
     this.broker.on('publish', (packet, client) => {
-      if (!client) return;
-      this.handle(client.id, packet.topic, packet.payload.toString());
+      if (!client || parseTopic(packet.topic)?.kind === 'events') return;
+      this.guarded('handle a message', () => this.handle(client.id, packet.topic, packet.payload.toString()));
     });
 
     this.server = createServer(this.broker.handle as never);
@@ -231,7 +254,7 @@ export class AgentLink {
     this.holds.push({ roomId: r.roomId, agentId: r.agentId, unsure });
     const timer = setTimeout(() => {
       this.confirmTimers.delete(timer);
-      this.onAgent(this.view(r.agentId));
+      this.guarded('confirm wait', () => this.onAgent(this.view(r.agentId)));
     }, CONFIRM_MS);
     this.confirmTimers.add(timer);
   }
@@ -326,7 +349,7 @@ export class AgentLink {
   private startWait(agentId: string): void {
     this.endWait(agentId);
     if (this.store.roomForAgent(agentId) || this.store.lostTent(agentId)) return;
-    const timer = setTimeout(() => this.tellNoTent(agentId), NO_RECORD_MS);
+    const timer = setTimeout(() => this.guarded('tell no tent', () => this.tellNoTent(agentId)), NO_RECORD_MS);
     this.waits.set(agentId, { until: Date.now() + NO_RECORD_MS, shown: false, timer });
   }
 
@@ -366,10 +389,12 @@ export class AgentLink {
     const since = before?.since ?? Date.now();
     const shown = !!before?.why || known || Date.now() - since >= KEEPS_ASKING_MS;
     const over = setInterval(() => {
-      // An older agent asks once and runs on: while the hub knows no agent at all, its alert stays.
-      if (this.store.refusalOf(agentId) === 'noAgents') return;
-      this.forgetRefusals(agentId);
-      this.onAgent(this.view(agentId));
+      this.guarded('end refusals', () => {
+        // An older agent asks once and runs on: while the hub knows no agent at all, its alert stays.
+        if (this.store.refusalOf(agentId) === 'noAgents') return;
+        this.forgetRefusals(agentId);
+        this.onAgent(this.view(agentId));
+      });
     }, REFUSAL_OVER_MS);
     over.unref();
     this.refusals.set(agentId, { since, why: shown ? why : null, over });
@@ -497,6 +522,28 @@ export class AgentLink {
     return ack;
   }
 
+  /** Per agent, when a dropped event was last logged as a fault, by subject (B-044). */
+  private readonly droppedLogged = new Map<string, Map<string, { since: number; count: number }>>();
+
+  /**
+   * Logs a dropped event as a fault: at most `MAX_DROP_FAULTS` per agent and subject per `DROP_FAULT_MS`, and for at
+   * most `MAX_DROP_SUBJECTS` subjects of one agent in that time, so a misbehaving agent cannot fill the fault list. The
+   * first ones are kept, with their reasons. Only a fault that was stored counts: a write that fails throws, and the
+   * event comes again (B-045); a copy of one already stored changes nothing.
+   */
+  private logDrop(agentId: string, at: number, subject: string, message: string): void {
+    const now = Date.now();
+    const logged = this.droppedLogged.get(agentId) ?? new Map<string, { since: number; count: number }>();
+    this.droppedLogged.set(agentId, logged);
+    for (const [s, e] of logged) if (now - e.since >= DROP_FAULT_MS) logged.delete(s);
+    const entry = logged.get(subject);
+    if (entry ? entry.count >= MAX_DROP_FAULTS : logged.size >= MAX_DROP_SUBJECTS) return;
+    if (!this.store.addFault(agentId, at, subject, message)) return;
+    if (entry) entry.count += 1;
+    else logged.set(subject, { since: now, count: 1 });
+    this.bus.emit({ type: 'fault', agentId, subject, message, at });
+  }
+
   private handle(agentId: string, topic: string, payload: string): void {
     const t = parseTopic(topic);
     if (!t) return;
@@ -567,8 +614,7 @@ export class AgentLink {
           endedAt === null
             ? `${ev.type} event dropped: not in a room of this agent`
             : `late ${ev.type} event dropped: not in a room of this agent since ${new Date(endedAt).toISOString()}`;
-        if (this.store.addFault(agentId, about.at, about.subject, message))
-          this.bus.emit({ type: 'fault', agentId, subject: about.subject, message, at: about.at });
+        this.logDrop(agentId, about.at, about.subject, message);
         return;
       }
       // Inserts are idempotent, so a replay after an outage is stored and announced once.
@@ -606,6 +652,18 @@ export class AgentLink {
       status.configHash === this.configHashes.get(agentId) &&
       status.active.every((id) => this.store.agentOwns(agentId, 'actuators', id))
     );
+  }
+
+  /**
+   * Runs what the hub does on its own (a message, a connection, a timer): a failed database call is logged and the
+   * hub carries on, since nothing there has a caller to tell (B-045).
+   */
+  private guarded(what: string, fn: () => void): void {
+    try {
+      fn();
+    } catch (err) {
+      console.error(`hub: ${what} failed:`, err);
+    }
   }
 
   private emitAgent(agentId: string): void {

@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, model, signal } from '@angular/core';
 import type { Calibration, Probe, ProbeKind } from '@grover/contracts';
 import { applyCalibration, calibrationProblem, usableTemp } from '@grover/contracts/kinds';
+import { BxButton } from '@voidbrain/bricks/components';
 import { Hub } from '../hub';
 import { Language } from '../language';
 
@@ -11,6 +12,7 @@ import { Language } from '../language';
  */
 @Component({
   selector: 'gr-probe-calibration',
+  imports: [BxButton],
   template: `
     <fieldset class="cal">
       <legend>{{ lang.t('pc.legend') }}</legend>
@@ -24,9 +26,14 @@ import { Language } from '../language';
                 <span class="hint">{{ lang.t('pc.atTemp', { temp: lang.num(p.tempC) }) }}</span>
               }
               <span class="hint">{{ p.takenOn }}</span>
-              <button type="button" class="ghost small" (click)="removePoint($index)" [attr.aria-label]="lang.t('pc.removePoint', { n: $index + 1 })">
+              <bx-button
+                variant="ghost"
+                size="sm"
+                (pressed)="removePoint($index)"
+                [ariaLabel]="lang.t('pc.removePoint', { n: $index + 1 })"
+              >
                 {{ lang.t('pc.remove') }}
-              </button>
+              </bx-button>
             </li>
           }
         </ul>
@@ -34,7 +41,9 @@ import { Language } from '../language';
         <p class="hint">{{ lang.t('pc.none') }}</p>
       }
       <div class="row">
-        <button type="button" class="ghost small" [disabled]="reading() || !online()" (click)="readNow()">{{ lang.t('pc.readNow') }}</button>
+        <bx-button variant="ghost" size="sm" [disabled]="reading() || !online()" (pressed)="readNow()">{{
+          lang.t('pc.readNow')
+        }}</bx-button>
         @if (!online()) {
           <span class="hint">{{ lang.t('pc.offline') }}</span>
         }
@@ -56,7 +65,7 @@ import { Language } from '../language';
             {{ lang.t('pc.reference') }}
             <input type="text" inputmode="decimal" [value]="reference()" (input)="reference.set($any($event.target).value)" />
           </label>
-          <button type="button" class="small" [disabled]="!canAdd()" (click)="addPoint()">{{ lang.t('pc.addPoint') }}</button>
+          <bx-button variant="primary" size="sm" [disabled]="!canAdd()" (pressed)="addPoint()">{{ lang.t('pc.addPoint') }}</bx-button>
         </div>
       }
       <div class="row">

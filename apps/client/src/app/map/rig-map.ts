@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { BxButton } from '@voidbrain/bricks/components';
 import type { Actuator, Alert, Probe } from '@grover/contracts';
 import { TANK_PUMP, TANK_ROLES, isPlantClosed, isPump, tankColour } from '@grover/contracts/kinds';
 import { Clock } from '../clock';
@@ -17,7 +18,7 @@ import { probeTile, type Tile } from '../room/tiles';
  */
 @Component({
   selector: 'gr-rig-map',
-  imports: [AlertLines, NgTemplateOutlet, RouterLink, PumpControl],
+  imports: [AlertLines, BxButton, NgTemplateOutlet, RouterLink, PumpControl],
   templateUrl: './rig-map.html',
   styleUrl: './rig-map.scss',
 })

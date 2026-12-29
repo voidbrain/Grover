@@ -31,33 +31,33 @@
       <section class="phase" [attr.aria-label]="lang.t('cs.phase', { n: i + 1 })">
         <div class="phase-head">
           <h2>{{ i + 1 }}. {{ phase.name || lang.t('cs.newPhase') }}</h2>
-          <button
-            type="button"
-            class="ghost small"
+          <bx-button
+            variant="ghost"
+            size="sm"
             [disabled]="first"
-            (click)="movePhase(i, -1)"
-            [attr.aria-label]="lang.t('cs.up', { n: i + 1 })"
+            (pressed)="movePhase(i, -1)"
+            [ariaLabel]="lang.t('cs.up', { n: i + 1 })"
           >
             ↑
-          </button>
-          <button
-            type="button"
-            class="ghost small"
+          </bx-button>
+          <bx-button
+            variant="ghost"
+            size="sm"
             [disabled]="last"
-            (click)="movePhase(i, 1)"
-            [attr.aria-label]="lang.t('cs.down', { n: i + 1 })"
+            (pressed)="movePhase(i, 1)"
+            [ariaLabel]="lang.t('cs.down', { n: i + 1 })"
           >
             ↓
-          </button>
-          <button
-            type="button"
-            class="danger small"
+          </bx-button>
+          <bx-button
+            variant="danger"
+            size="sm"
             [disabled]="model().phases.length === 1"
-            (click)="removePhase(i)"
-            [attr.aria-label]="lang.t('cs.removePhase', { n: i + 1 })"
+            (pressed)="removePhase(i)"
+            [ariaLabel]="lang.t('cs.removePhase', { n: i + 1 })"
           >
             {{ lang.t('setup.remove') }}
-          </button>
+          </bx-button>
         </div>
         <div class="form-grid">
           <label class="field">
@@ -124,7 +124,7 @@
     }
 
     <div class="form-actions">
-      <button type="button" class="ghost" (click)="addPhase()">{{ lang.t('cs.addPhase') }}</button>
+      <bx-button variant="ghost" (pressed)="addPhase()">{{ lang.t('cs.addPhase') }}</bx-button>
     </div>
 
     @if (run.errors().length) {
@@ -135,13 +135,18 @@
       </ul>
     }
     <div class="form-actions">
-      <button type="submit" [disabled]="run.busy()">{{ lang.t(isNew() ? 'cs.create' : 'cs.save') }}</button>
+      <bx-button
+        variant="primary"
+        type="submit"
+        [disabled]="run.busy()"
+        >{{ lang.t(isNew() ? 'cs.create' : 'cs.save') }}</bx-button
+      >
       <a routerLink="/setup" class="cancel">{{ lang.t('setup.cancel') }}</a>
       <span class="spacer"></span>
       @if (!isNew()) {
-        <button type="button" class="danger" [disabled]="run.busy() || usedBy().length > 0" (click)="remove()">
+        <bx-button variant="danger" [disabled]="run.busy() || usedBy().length > 0" (pressed)="remove()">
           {{ lang.t('cs.deleteCal') }}
-        </button>
+        </bx-button>
       }
     </div>
     @if (!isNew() && usedBy().length) {

@@ -11,7 +11,7 @@
     margin: 0;
     font-size: 1.5rem;
   }
-  .danger {
+  bx-button {
     margin-left: auto;
   }
 }
@@ -138,7 +138,8 @@
   .value {
     font-size: 1.125rem;
   }
-  button {
+  button,
+  bx-button {
     justify-self: start;
   }
 }
