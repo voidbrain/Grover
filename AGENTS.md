@@ -6,7 +6,7 @@ The project is **Grover**: a local-first controller for a home hydroponic grow (
 
 ### Architecture
 
-- `packages/contracts` owns every shape that crosses a boundary (domain, MQTT protocol, HTTP bodies) as zod schemas plus pure logic (schedules, the feed planner, dosing model). Hub, agent and client import it; it imports nothing of theirs. The browser imports only types and `@grover/contracts/kinds` (zod-free), so zod stays out of the client bundle.
+- `packages/contracts` owns every shape that crosses a boundary (domain, MQTT protocol, HTTP bodies) as zod schemas plus pure logic (schedules, the feed planner, dosing model). Hub, agent and client import it; it imports nothing of theirs. Where the browser needs only types or constants it takes them from `@grover/contracts/kinds` (zod-free); the client's forms parse with the schemas themselves, so zod is in its client bundle.
 - `packages/`, `apps/hub`, `apps/agent` and `tools/` are framework-free: no `@angular/*` (enforced by `npm run lint`, `no-restricted-imports`). Keep logic in contracts or the hub; components stay thin.
 - Every input is validated with the contracts schema at the edge: HTTP bodies, MQTT payloads, SQLite JSON columns.
 - Hardware moves only through `Commands` (single actions) or the `Feeder` (whole feeds) on the hub, and `Actuators` / `FeedRunner` on the agent. The agent re-checks every limit itself: never rely on the hub alone for safety.
