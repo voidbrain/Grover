@@ -1,6 +1,4 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, afterEach, before, mock, test } from 'node:test';
 import mqtt, { type MqttClient } from 'mqtt';
@@ -8,6 +6,7 @@ import { AgentCommand, topics } from '@grover/contracts';
 import { loadConfig } from '../src/config.ts';
 import { startHub, type RunningHub } from '../src/hub.ts';
 import { seedDemo } from '../src/seed.ts';
+import { tempDir } from '../../../tools/test/temp-dir.ts';
 
 // B-045: a write that fails (a full disk, a locked database) while the hub handles what an agent sent must not end
 // the hub: it logs the error, goes on, keeps Stop all working, and does not tell the agent that an event was stored
@@ -15,7 +14,7 @@ import { seedDemo } from '../src/seed.ts';
 
 let hub: RunningHub;
 let token: string;
-const dir = mkdtempSync(join(tmpdir(), 'grover-db-failure-'));
+const dir = tempDir('grover-db-failure-');
 const clients: MqttClient[] = [];
 const logged: string[] = [];
 const realError = console.error;

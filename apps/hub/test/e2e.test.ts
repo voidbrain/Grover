@@ -1,6 +1,4 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import mqtt from 'mqtt';
@@ -10,6 +8,7 @@ import { loadConfig } from '../src/config.ts';
 import { startHub, type RunningHub } from '../src/hub.ts';
 import { seedDemo } from '../src/seed.ts';
 import { speedUpRig } from './fast-rig.ts';
+import { tempDir } from '../../../tools/test/temp-dir.ts';
 
 let hub: RunningHub;
 let agent: Agent;
@@ -19,7 +18,7 @@ const failsOff = new Set<string>();
 let base: string;
 let token: string;
 let auth: Record<string, string>;
-const dir = mkdtempSync(join(tmpdir(), 'grover-e2e-'));
+const dir = tempDir('grover-e2e-');
 
 async function until(check: () => boolean | Promise<boolean>, what: string, ms = 5000): Promise<void> {
   const end = Date.now() + ms;

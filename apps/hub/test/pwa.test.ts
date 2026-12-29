@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { loadConfig } from '../src/config.ts';
 import { startHub, type RunningHub } from '../src/hub.ts';
+import { tempDir } from '../../../tools/test/temp-dir.ts';
 
 // F-019: the installable app. The client's public files, as the hub serves them from the built client.
 const pub = join(import.meta.dirname, '../../client/public');
@@ -13,7 +13,7 @@ let hub: RunningHub;
 let base: string;
 
 before(async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'grover-client-'));
+  const dir = tempDir('grover-client-');
   cpSync(pub, dir, { recursive: true });
   writeFileSync(join(dir, 'index.html'), '<!doctype html><title>Grover</title>');
   hub = await startHub(loadConfig({ dbPath: ':memory:', httpPort: 0, mqttPort: 0, clientDir: dir, timezone: 'UTC' }));

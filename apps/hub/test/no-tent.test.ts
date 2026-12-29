@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
-import { copyFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, rmSync } from 'node:fs';
 import { createServer, type Server } from 'node:net';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, test } from 'node:test';
 import mqtt, { type MqttClient } from 'mqtt';
@@ -12,6 +11,7 @@ import type { ActuatorDriver } from '../../agent/src/drivers/types.ts';
 import { loadConfig } from '../src/config.ts';
 import { startHub, type RunningHub } from '../src/hub.ts';
 import { seedDemo } from '../src/seed.ts';
+import { tempDir } from '../../../tools/test/temp-dir.ts';
 
 // B-043 (owner, 2026-12-22): an agent that loses its tent, or whose key the hub refuses for 10 minutes, switches
 // everything off and forgets its settings; the hub says which agent may still be running, and holds the next one back.
@@ -35,7 +35,7 @@ const newHub = (mqttPort = 0) =>
   );
 
 beforeEach(async () => {
-  dir = mkdtempSync(join(tmpdir(), 'grover-no-tent-'));
+  dir = tempDir('grover-no-tent-');
   hub = await newHub();
   seedDemo(hub.store, 'pi-1');
   // The fan is wanted on all day: an agent that still runs its schedules switches it on.

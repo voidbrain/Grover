@@ -1,9 +1,9 @@
 // B-032: with `audit.dependencies: "enforce"` (this project's setting), a high or critical advisory in a production
 // dependency fails the audit, so CI fails. `npm` is replaced by a stub that prints a canned `npm audit --json` answer.
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,8 +11,14 @@ import { fileURLToPath } from 'node:url';
 const tool = fileURLToPath(new URL('../dependency-audit.mjs', import.meta.url));
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
+const dirs = [];
+after(() => {
+  for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
+});
+
 function audit(setting, vulnerabilities) {
   const dir = mkdtempSync(join(tmpdir(), 'grover-audit-'));
+  dirs.push(dir);
   writeFileSync(join(dir, '.harness.json'), JSON.stringify({ audit: { dependencies: setting } }));
   const answer = JSON.stringify({
     metadata: { vulnerabilities: { critical: 0, high: 0, moderate: 0, low: 0, ...vulnerabilities } },
