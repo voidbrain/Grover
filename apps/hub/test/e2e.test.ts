@@ -1,13 +1,10 @@
 import assert from 'node:assert/strict';
-import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import mqtt from 'mqtt';
-import { Agent } from '../../agent/src/agent.ts';
-import { MockDrivers } from '../../agent/src/drivers/mock.ts';
-import { loadConfig } from '../src/config.ts';
-import { startHub, type RunningHub } from '../src/hub.ts';
-import { seedDemo } from '../src/seed.ts';
-import { speedUpRig } from './fast-rig.ts';
+import type { Agent } from '../../agent/src/agent.ts';
+import type { MockDrivers } from '../../agent/src/drivers/mock.ts';
+import type { RunningHub } from '../src/hub.ts';
+import { startRig, until } from './rig.ts';
 import { tempDir } from '../../../tools/test/temp-dir.ts';
 
 let hub: RunningHub;
@@ -19,15 +16,6 @@ let base: string;
 let token: string;
 let auth: Record<string, string>;
 const dir = tempDir('grover-e2e-');
-
-async function until(check: () => boolean | Promise<boolean>, what: string, ms = 5000): Promise<void> {
-  const end = Date.now() + ms;
-  while (Date.now() < end) {
-    if (await check()) return;
-    await new Promise((r) => setTimeout(r, 20));
-  }
-  assert.fail(`timed out waiting for ${what}`);
-}
 
 async function api(method: string, path: string, body?: unknown): Promise<{ status: number; json: any }> {
   const res = await fetch(base + path, {
@@ -41,45 +29,7 @@ async function api(method: string, path: string, body?: unknown): Promise<{ stat
 }
 
 before(async () => {
-  hub = await startHub(
-    loadConfig({
-      dbPath: ':memory:',
-      httpPort: 0,
-      mqttPort: 0,
-      clientDir: join(dir, 'no-client'),
-      timezone: 'UTC',
-      commandTimeoutMs: 3000,
-    }),
-  );
-  seedDemo(hub.store, 'pi-1');
-  speedUpRig(hub.store);
-  token = hub.store.issueAgentToken('pi-1');
-  base = `http://127.0.0.1:${hub.httpPort}`;
-  auth = { authorization: `Bearer ${hub.store.issueApiToken('test', 'full')}` };
-  drivers = new MockDrivers();
-  const make = drivers.actuator.bind(drivers);
-  drivers.actuator = async (a) => {
-    const driver = await make(a);
-    return {
-      set: async (on) => {
-        if (!on && failsOff.has(a.id)) throw new Error('i2c error');
-        await driver.set(on);
-      },
-    };
-  };
-  agent = new Agent(
-    {
-      agentId: 'pi-1',
-      token,
-      hubUrl: `mqtt://127.0.0.1:${hub.mqttPort}`,
-      stateDir: join(dir, 'agent'),
-      drivers: 'mock',
-      version: 'test',
-    },
-    drivers,
-  );
-  await agent.start();
-  await until(() => hub.agents.view('pi-1').configCurrent, 'agent online with current config');
+  ({ hub, agent, drivers, token, base, auth } = await startRig(dir, failsOff));
 });
 
 after(async () => {

@@ -3,7 +3,7 @@
     "path": "../project-harness",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "15.0.0",
+  "version": "18.0.1",
   "stacks": [
     "core",
     "angular"
@@ -92,7 +92,15 @@
     "tools/check-private.mjs": "core/tools/check-private.mjs",
     "tools/rules-enforced.json": "core/tools/rules-enforced.json",
     "tools/harness-files.json": "core/tools/harness-files.json",
-    "tools/convention-imports.mjs": "angular/tools/convention-imports.mjs"
+    "tools/convention-imports.mjs": "angular/tools/convention-imports.mjs",
+    "tools/check-unused.mjs": "core/tools/check-unused.mjs",
+    "tools/left-processes.mjs": "core/tools/left-processes.mjs",
+    "tools/literal-colours.mjs": "angular/tools/literal-colours.mjs",
+    "tools/tighter.mjs": "core/tools/tighter.mjs",
+    "tools/check-switches.mjs": "core/tools/check-switches.mjs",
+    "tools/shell-words.mjs": "core/tools/shell-words.mjs",
+    "tools/procedures.mjs": "core/tools/procedures.mjs",
+    "tools/heavy.mjs": "core/tools/heavy.mjs"
   },
   "forked": {},
   "freshness": {
@@ -255,7 +263,8 @@
     ".prettierignore": "core/prettierignore.txt",
     ".gitattributes": "core/gitattributes.txt",
     "docs/backlog/step-fields.md": "core/docs/backlog/step-fields.md",
-    "docs/backlog/records-json.md": "core/docs/backlog/records-json.md"
+    "docs/backlog/records-json.md": "core/docs/backlog/records-json.md",
+    "docs/agents/angular-checks.md": "angular/docs/agents/angular-checks.md"
   },
   "ciStatus": {
     "workflow": "CI",
@@ -330,6 +339,9 @@
       "always": 3500,
       "procedure": 2000,
       "trigger": 5000
+    },
+    "tests": {
+      "apps/client/": "test:client"
     }
   },
   "behaviour": {
@@ -359,7 +371,8 @@
       "since": "2026-12-13"
     },
     "repository": "voidbrain/Grover",
-    "categoryRequired": true
+    "categoryRequired": true,
+    "derivedRepositories": []
   },
   "workUsage": {
     "enabled": true,
@@ -377,9 +390,16 @@
     ],
     "uiRoles": "node_modules/@voidbrain/bricks/ui-roles.json",
     "uiReconciled": {
-      "version": "15.0.0",
-      "total": 684
-    }
+      "version": "18.0.1",
+      "total": 676,
+      "previous": 678
+    },
+    "tokenFiles": [
+      "apps/client/src/grover-theme.css"
+    ],
+    "literalColours": [
+      "apps/client/src/index.html"
+    ]
   },
   "codeMap": {
     "folders": [
@@ -419,5 +439,24 @@
   "sourceSize": {
     "maxLines": 600,
     "exclude": []
+  },
+  "overlap": {
+    "index": "~/.coordinator-index/index.sqlite"
+  },
+  "private": {
+    "allow": [
+      {
+        "file": "apps/hub/src/config.ts",
+        "kind": "tailnet name",
+        "count": 1,
+        "reason": "An invented tailnet name, no real network"
+      },
+      {
+        "file": "apps/hub/test/push.test.ts",
+        "kind": "tailnet name",
+        "count": 4,
+        "reason": "An invented tailnet name, no real network"
+      }
+    ]
   }
 }

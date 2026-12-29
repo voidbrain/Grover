@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-29T15:10:43.176Z",
+  "inputs": {
+    "docs/agents/parallel-work.md": "745382baf07a6cdfe4f2f4fea4e22bb18ff2c4cd1bc344b6208a04f1fbf2910c"
+  },
+  "measurements": {
+    "samples": 4,
+    "latestAt": "2026-12-22T19:52:58.186Z",
+    "operations": {
+      "adoption": {
+        "samples": 1,
+        "durationMs": {
+          "observed": 1,
+          "missing": 0,
+          "median": 419000
+        },
+        "conflicts": {
+          "observed": 1,
+          "missing": 0,
+          "median": 1
+        },
+        "unnecessaryPrompts": {
+          "observed": 1,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 1,
+          "missing": 0,
+          "median": 0
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 179000
+        },
+        "conflicts": {
+          "observed": 2,
+          "missing": 1,
+          "median": 1.5
+        },
+        "unnecessaryPrompts": {
+          "observed": 1,
+          "missing": 2,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 3,
+          "median": null
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": ".harness.json",
+      "evidence": "Harness 16.0.0 (project-harness F-173): dead code, literal colours and private data are refused here and in CI; each allowance has its count and its reason"
+    }
+  ]
+}

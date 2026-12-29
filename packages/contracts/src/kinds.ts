@@ -34,10 +34,6 @@ export type ActuatorKindId = (typeof ACTUATOR_KIND_IDS)[number];
 export const SWITCH_KINDS: readonly ActuatorKindId[] = ['light', 'fan', 'water_loop'];
 export const isPump = (kind: ActuatorKindId): boolean => !SWITCH_KINDS.includes(kind);
 
-/** Nutrient pumps, in the order a dose mixes them. */
-export const NUTRIENT_PUMPS = ['pump_grow', 'pump_micro', 'pump_bloom', 'pump_ripen'] as const;
-export type NutrientPump = (typeof NUTRIENT_PUMPS)[number];
-
 export const OPERATING_MODES = ['normal', 'silent', 'off'] as const;
 
 /**
