@@ -375,7 +375,11 @@
     "sourceDirs": [
       "apps/client/src"
     ],
-    "uiRoles": "node_modules/@voidbrain/bricks/ui-roles.json"
+    "uiRoles": "node_modules/@voidbrain/bricks/ui-roles.json",
+    "uiReconciled": {
+      "version": "15.0.0",
+      "total": 684
+    }
   },
   "codeMap": {
     "folders": [
