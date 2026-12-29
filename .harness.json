@@ -3,7 +3,7 @@
     "path": "../project-harness",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "15.0.0",
+  "version": "16.0.1",
   "stacks": [
     "core",
     "angular"
@@ -92,7 +92,10 @@
     "tools/check-private.mjs": "core/tools/check-private.mjs",
     "tools/rules-enforced.json": "core/tools/rules-enforced.json",
     "tools/harness-files.json": "core/tools/harness-files.json",
-    "tools/convention-imports.mjs": "angular/tools/convention-imports.mjs"
+    "tools/convention-imports.mjs": "angular/tools/convention-imports.mjs",
+    "tools/check-unused.mjs": "core/tools/check-unused.mjs",
+    "tools/left-processes.mjs": "core/tools/left-processes.mjs",
+    "tools/literal-colours.mjs": "angular/tools/literal-colours.mjs"
   },
   "forked": {},
   "freshness": {
@@ -377,9 +380,16 @@
     ],
     "uiRoles": "node_modules/@voidbrain/bricks/ui-roles.json",
     "uiReconciled": {
-      "version": "15.0.0",
-      "total": 684
-    }
+      "version": "16.0.1",
+      "total": 682,
+      "previous": 684
+    },
+    "tokenFiles": [
+      "apps/client/src/grover-theme.css"
+    ],
+    "literalColours": [
+      "apps/client/src/index.html"
+    ]
   },
   "codeMap": {
     "folders": [
@@ -419,5 +429,24 @@
   "sourceSize": {
     "maxLines": 600,
     "exclude": []
+  },
+  "overlap": {
+    "index": "~/.coordinator-index/index.sqlite"
+  },
+  "private": {
+    "allow": [
+      {
+        "file": "apps/hub/src/config.ts",
+        "kind": "tailnet name",
+        "count": 1,
+        "reason": "An invented tailnet name, no real network"
+      },
+      {
+        "file": "apps/hub/test/push.test.ts",
+        "kind": "tailnet name",
+        "count": 4,
+        "reason": "An invented tailnet name, no real network"
+      }
+    ]
   }
 }
