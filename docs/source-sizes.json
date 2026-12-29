@@ -1,0 +1,10 @@
+{
+  "apps/agent/src/agent.ts": 815,
+  "apps/agent/test/agent.test.ts": 1101,
+  "apps/agent/test/never-answers.test.ts": 613,
+  "apps/client/src/app/i18n.ts": 1493,
+  "apps/hub/src/agents.ts": 672,
+  "apps/hub/src/store.ts": 1235,
+  "apps/hub/test/e2e.test.ts": 732,
+  "apps/hub/test/no-tent.test.ts": 1084
+}

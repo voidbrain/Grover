@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "read": "2026-12-29, written from what two or more pages import (harness 15.0.0, F-173)",
+  "entities": [
+    {
+      "id": "app-hub",
+      "what": "What apps/client/src/app/hub.ts defines for the pages that share it",
+      "file": "apps/client/src/app/hub.ts",
+      "names": [
+        "Hub"
+      ]
+    },
+    {
+      "id": "app-i18n",
+      "what": "What apps/client/src/app/i18n.ts defines for the pages that share it",
+      "file": "apps/client/src/app/i18n.ts",
+      "names": [
+        "Lang",
+        "MessageKey"
+      ]
+    },
+    {
+      "id": "app-language",
+      "what": "What apps/client/src/app/language.ts defines for the pages that share it",
+      "file": "apps/client/src/app/language.ts",
+      "names": [
+        "Language"
+      ]
+    },
+    {
+      "id": "app-nerv-notice",
+      "what": "What apps/client/src/app/nerv-notice.ts defines for the pages that share it",
+      "file": "apps/client/src/app/nerv-notice.ts",
+      "names": [
+        "Notices"
+      ]
+    },
+    {
+      "id": "room-alert-lines",
+      "what": "What apps/client/src/app/room/alert-lines.ts defines for the pages that share it",
+      "file": "apps/client/src/app/room/alert-lines.ts",
+      "names": [
+        "AlertLines"
+      ]
+    },
+    {
+      "id": "app-clock",
+      "what": "What apps/client/src/app/clock.ts defines for the pages that share it",
+      "file": "apps/client/src/app/clock.ts",
+      "names": [
+        "Clock"
+      ]
+    },
+    {
+      "id": "room-pump-control",
+      "what": "What apps/client/src/app/room/pump-control.ts defines for the pages that share it",
+      "file": "apps/client/src/app/room/pump-control.ts",
+      "names": [
+        "PumpControl"
+      ]
+    },
+    {
+      "id": "room-tiles",
+      "what": "What apps/client/src/app/room/tiles.ts defines for the pages that share it",
+      "file": "apps/client/src/app/room/tiles.ts",
+      "names": [
+        "Tile"
+      ]
+    },
+    {
+      "id": "setup-field-error",
+      "what": "What apps/client/src/app/setup/field-error.ts defines for the pages that share it",
+      "file": "apps/client/src/app/setup/field-error.ts",
+      "names": [
+        "FieldError"
+      ]
+    },
+    {
+      "id": "setup-editor-run",
+      "what": "What apps/client/src/app/setup/editor-run.ts defines for the pages that share it",
+      "file": "apps/client/src/app/setup/editor-run.ts",
+      "names": [
+        "EditorRun"
+      ]
+    },
+    {
+      "id": "setup-setup-api",
+      "what": "What apps/client/src/app/setup/setup-api.ts defines for the pages that share it",
+      "file": "apps/client/src/app/setup/setup-api.ts",
+      "names": [
+        "SetupApi"
+      ]
+    }
+  ],
+  "allow": []
+}

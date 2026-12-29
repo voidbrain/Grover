@@ -1,0 +1,185 @@
+{
+  "version": 2,
+  "kinds": [
+    "combobox",
+    "dialog",
+    "disclosure",
+    "listbox",
+    "menu",
+    "switch",
+    "tablist",
+    "toolbar"
+  ],
+  "total": 684,
+  "files": {
+    "apps/client/src/app/app.ts": {
+      "button": 1,
+      "copy": 1,
+      "fieldset": 1,
+      "form": 1,
+      "header": 1,
+      "input": 1,
+      "legend": 1,
+      "look": 6,
+      "nav": 1
+    },
+    "apps/client/src/app/map/rig-map.html": {
+      "button": 3,
+      "header": 1,
+      "switch": 3
+    },
+    "apps/client/src/app/map/rig-map.scss": {
+      "copy": 1,
+      "look": 15
+    },
+    "apps/client/src/app/plant/plant-page.html": {
+      "fieldset": 1,
+      "header": 1,
+      "input": 1,
+      "legend": 1
+    },
+    "apps/client/src/app/plant/plant-page.scss": {
+      "copy": 2,
+      "look": 8
+    },
+    "apps/client/src/app/probe-page.ts": {
+      "copy": 1,
+      "fieldset": 1,
+      "input": 1,
+      "legend": 1
+    },
+    "apps/client/src/app/room/alert-lines.ts": {
+      "look": 2
+    },
+    "apps/client/src/app/room/pump-control.ts": {
+      "input": 1
+    },
+    "apps/client/src/app/room/room-card.html": {
+      "button": 1,
+      "fieldset": 1,
+      "header": 1,
+      "input": 1,
+      "legend": 1,
+      "option": 1,
+      "select": 1,
+      "switch": 1
+    },
+    "apps/client/src/app/room/room-card.scss": {
+      "copy": 1,
+      "look": 18
+    },
+    "apps/client/src/app/room/timed-switch.ts": {
+      "input": 1
+    },
+    "apps/client/src/app/setup/actuator-editor.ts": {
+      "copy": 34,
+      "form": 1,
+      "input": 11,
+      "option": 4,
+      "select": 3
+    },
+    "apps/client/src/app/setup/calendar-setup.html": {
+      "copy": 7,
+      "fieldset": 2,
+      "form": 1,
+      "input": 9,
+      "legend": 2
+    },
+    "apps/client/src/app/setup/calendar-setup.ts": {
+      "look": 3
+    },
+    "apps/client/src/app/setup/plant-editors.ts": {
+      "copy": 27,
+      "fieldset": 1,
+      "form": 3,
+      "input": 22,
+      "legend": 1,
+      "option": 14,
+      "select": 6
+    },
+    "apps/client/src/app/setup/plants-setup.html": {
+      "copy": 15,
+      "input": 1,
+      "option": 1,
+      "select": 1,
+      "table": 3,
+      "tbody": 3,
+      "td": 19,
+      "th": 16,
+      "thead": 3,
+      "tr": 9
+    },
+    "apps/client/src/app/setup/plants-setup.ts": {
+      "copy": 2
+    },
+    "apps/client/src/app/setup/pot-editor.ts": {
+      "copy": 14,
+      "form": 1,
+      "input": 4
+    },
+    "apps/client/src/app/setup/probe-calibration.ts": {
+      "copy": 2,
+      "fieldset": 1,
+      "input": 1,
+      "legend": 1,
+      "option": 4,
+      "select": 2
+    },
+    "apps/client/src/app/setup/probe-editor.ts": {
+      "copy": 31,
+      "form": 1,
+      "input": 8,
+      "option": 6,
+      "select": 4
+    },
+    "apps/client/src/app/setup/room-setup.html": {
+      "copy": 35,
+      "datalist": 1,
+      "fieldset": 1,
+      "form": 1,
+      "input": 10,
+      "legend": 1,
+      "option": 9,
+      "select": 4,
+      "table": 4,
+      "tbody": 4,
+      "td": 20,
+      "th": 16,
+      "thead": 4,
+      "tr": 12
+    },
+    "apps/client/src/app/setup/room-setup.ts": {
+      "look": 3
+    },
+    "apps/client/src/app/setup/schedule-editor.ts": {
+      "copy": 16,
+      "fieldset": 1,
+      "form": 1,
+      "input": 8,
+      "legend": 1,
+      "optgroup": 2,
+      "option": 7,
+      "select": 2
+    },
+    "apps/client/src/app/setup/setup-page.ts": {
+      "copy": 13,
+      "form": 1,
+      "input": 1,
+      "look": 4,
+      "table": 2,
+      "tbody": 2,
+      "td": 9,
+      "th": 9,
+      "thead": 2,
+      "tr": 4
+    },
+    "apps/client/src/grover-theme.css": {
+      "tokens": 54
+    },
+    "apps/client/src/styles.scss": {
+      "look": 21,
+      "rule for a plain element": 6,
+      "tokens": 3
+    }
+  }
+}
