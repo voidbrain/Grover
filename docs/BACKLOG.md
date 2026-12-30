@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `b4779aa`. PR #247 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 36.75 h agent + 11.75 h owner across 43 open steps of 17 features and 2 other records. Generated from the task files.
+**Remaining effort:** 35 h agent + 11.75 h owner across 43 open steps of 17 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -658,9 +658,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-118-T01 — Reconcile Harness 14.14.0 to 14.16.0 (Planned).
+💻 **→** Next: F-118-T01 — Reconcile Harness 14.14.0 to 14.16.0 (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -672,8 +672,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-118-t01"></a>F-118-T01 — Reconcile Harness 14.14.0 to 14.16.0 | — | 0 h | 2 h | Planned | maintenance | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #255](https://github.com/voidbrain/Grover/pull/255) built |
-| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 2 h | 1 of 2 completed | | |
+| 🟢 Small | <a id="f-118-t01"></a>F-118-T01 — Reconcile Harness 14.14.0 to 14.16.0 | — | 0 h | 0.25 h | Implemented; verification pending | maintenance | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #255](https://github.com/voidbrain/Grover/pull/255) built; [PR #256](https://github.com/voidbrain/Grover/pull/256) opened by NERV from coding/f-118-t01-9d0ece39 |
+| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0.25 h | 1 of 2 completed | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -690,7 +690,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-118-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #255](https://github.com/voidbrain/Grover/pull/255) built · F-118-T02: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #245](https://github.com/voidbrain/Grover/pull/245) opened by NERV from coding/f-118-t02-df1ee4c4; [PR #247](https://github.com/voidbrain/Grover/pull/247) implemented; [PR #248](https://github.com/voidbrain/Grover/pull/248) closed, records only. — |
+| PR / evidence | Steps: F-118-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #255](https://github.com/voidbrain/Grover/pull/255) built; [PR #256](https://github.com/voidbrain/Grover/pull/256) opened by NERV from coding/f-118-t01-9d0ece39 · F-118-T02: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #245](https://github.com/voidbrain/Grover/pull/245) opened by NERV from coding/f-118-t02-df1ee4c4; [PR #247](https://github.com/voidbrain/Grover/pull/247) implemented; [PR #248](https://github.com/voidbrain/Grover/pull/248) closed, records only. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |
