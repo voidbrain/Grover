@@ -10,16 +10,13 @@
     "tablist",
     "toolbar"
   ],
-  "total": 682,
+  "total": 676,
   "files": {
     "apps/client/src/app/app.ts": {
-      "button": 1,
-      "fieldset": 1,
       "form": 1,
       "header": 1,
       "input": 1,
-      "legend": 1,
-      "look": 6,
+      "look": 5,
       "nav": 1
     },
     "apps/client/src/app/map/rig-map.html": {
@@ -46,9 +43,6 @@
       "fieldset": 1,
       "input": 1,
       "legend": 1
-    },
-    "apps/client/src/app/room/alert-lines.ts": {
-      "look": 2
     },
     "apps/client/src/app/room/pump-control.ts": {
       "input": 1

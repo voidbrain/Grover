@@ -4,10 +4,11 @@
   "parent": "B-056",
   "title": "Failing test first, then switch off before the outputs of new settings are opened",
   "goal": "A tent set to off is off at once, also when its new outputs do not answer",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Failing tests committed first, with outputs that never open or never answer: \"off\" (also when it comes while other settings are still being applied, or while a tick waits for an output) and Stop all switch off every output that answers at once, and nothing goes on again after \"off\"; silent does the same for all but the lights; no cap, watchdog or stuck-output rule is loosened; npm test and CI pass",
-    "2026-12-28, implemented in #239: failing tests first in apps/agent/test/never-answers.test.ts. off and silent act when they are received and hold from then on, for schedules, timers and commands; new outputs are opened together and get their first switch-off together. Also repaired: a tick that waited for an output switched the next one on after off had been applied, and it stayed on. No cap, watchdog or stuck-output rule changed. Mock drivers only, no real rig. Left: a review by someone who did not build it"
+    "2026-12-28, implemented in #239: failing tests first in apps/agent/test/never-answers.test.ts. off and silent act when they are received and hold from then on, for schedules, timers and commands; new outputs are opened together and get their first switch-off together. Also repaired: a tick that waited for an output switched the next one on after off had been applied, and it stayed on. No cap, watchdog or stuck-output rule changed. Mock drivers only, no real rig. Left: a review by someone who did not build it",
+    "2026-12-30, read on main by a reader who did not build it, closed: apps/agent/test/never-answers.test.ts:546-601, run by this reader on 2026-12-30 at 514a0273, mock drivers: green. The review that was left: this reader, who did not build it, read the diff of #239; \"off\" and \"silent\" count from the moment they are received, and every switch asks for the mode again"
   ],
   "dependsOn": [],
   "resources": [
@@ -29,9 +30,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-28",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement. No actual: the job's own time was not recorded when it was built. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
     "agentHours": 0
   },
   "category": "code",
@@ -39,6 +40,10 @@
     {
       "pr": 239,
       "note": "implemented"
+    },
+    {
+      "pr": 260,
+      "note": "read on main"
     }
   ],
   "areas": [

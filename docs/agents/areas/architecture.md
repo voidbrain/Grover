@@ -32,3 +32,8 @@ npm run check:fast        # pre-push bundle: format, lint, typecheck, backlog, r
 - Node type stripping refuses `.ts` files under `node_modules`. Workspace packages work because npm links them and Node resolves the real path; do not install `@grover/contracts` as a copied package.
 - `aedes` keeps retained messages in memory: after a hub restart the agent gets its config again only because the hub republishes on connect (`AgentLink` `client` event). Keep that.
 - Node: use Node 24 (`.nvmrc`). Homebrew's `node` on the owner's Mac may be broken; use nvm's. <!-- project -->
+
+## The hub, the agent and MQTT
+
+- The agent must keep working without the hub: its config is cached in its state folder, events go through the durable outbox, schedules run locally. Feeds are planned by the hub only; the agent runs a plan and aborts it with everything off on any failed check.
+- MQTT topics are per agent and authorised per client: an agent can publish only its own status/events/acks and subscribe only its own config/commands. A breaking protocol change bumps `PROTOCOL_VERSION`.
