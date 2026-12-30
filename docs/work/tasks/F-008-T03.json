@@ -8,7 +8,8 @@
   "acceptance": [
     "A low supply tank on the deployed hub reaches the owner through NERV",
     "Waits on nerv:F-122-T02 (NERV delivers Grover alerts)",
-    "Needs only the hub on Calvary (F-005-T01); no agent"
+    "Needs only the hub on Calvary (F-005-T01); no agent",
+    "2026-12-30, one observation, not three: nerv:F-122-T03 asks for the same alert and coordinator:F-006-T02 closes into this step. Do it once with nerv:F-122-T03 and record it in both"
   ],
   "dependsOn": [
     "F-008-T02",
@@ -32,7 +33,7 @@
     "size": "small",
     "estimate": "0.25 h owner",
     "basis": "Estimated 2026-11-24: 15 minutes once nerv:F-122-T02 is done (NERV PR #730); its page is written then.",
-    "reviewed": "2026-11-24",
+    "reviewed": "2026-12-30",
     "agentHours": 0,
     "ownerHours": 0.25,
     "baselineAgentHours": 0,

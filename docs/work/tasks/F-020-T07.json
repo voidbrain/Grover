@@ -2,16 +2,18 @@
   "version": 1,
   "id": "F-020-T07",
   "parent": "F-020",
-  "title": "Contribute segmented control and stat tile to bricks, then use them",
-  "goal": "The two generic pieces bricks lacks are added to bricks by PRs in voidbrain/bricks, released, and the client switches to them",
+  "title": "The segmented control and the stat tiles come from Bricks",
+  "goal": "The client uses bx-segmented and bx-stat; its own two pieces are gone",
   "status": "planned",
   "acceptance": [
-    "bricks PR 'segmented control' (radio group in a fieldset with a hidden legend; used for mode and chart range) and bricks PR 'stat tile' (label, value, unit, tone) are merged in voidbrain/bricks under that repo's own rules and named here with their numbers",
+    "bx-segmented (bricks:F-094-T04) and bx-stat (label, value, detail, tone) are in Bricks already: nothing is contributed from here any more. bx-segmented is newer than 0.41.0, so the client pins the release that has it (bricks:F-094-T09 names it)",
     "The client pins the release that has them and replaces .segmented and the probe and tank tiles",
-    "Any piece F-020-T01 found missing beyond these two is listed for the owner, not added silently"
+    "Any piece F-020-T01 found missing beyond these two is listed for the owner, not added silently",
+    "2026-12-30, reworded: the first half, two pull requests in Bricks, was overtaken by Bricks' own steps"
   ],
   "dependsOn": [
-    "F-020-T06"
+    "F-020-T06",
+    "bricks:F-094-T09"
   ],
   "resources": [
     "apps/client/src/**",
@@ -38,13 +40,13 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h",
-    "basis": "Estimated 2026-11-25: two small components with specs in bricks plus a swap here; bricks review and release waits included. Not a measurement.",
-    "reviewed": "2026-11-25",
-    "agentHours": 3,
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-11-25: two small components with specs in bricks plus a swap here; bricks review and release waits included. Not a measurement. Lowered 2026-12-30 from 3 h: only the swap here is left.",
+    "reviewed": "2026-12-30",
+    "agentHours": 2,
     "ownerHours": 0,
     "baselineAgentHours": 3,
-    "estimateAgentHours": 3
+    "estimateAgentHours": 2
   },
   "category": "code",
   "areas": [
