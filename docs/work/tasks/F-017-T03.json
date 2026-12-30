@@ -2,7 +2,7 @@
   "version": 1,
   "id": "F-017-T03",
   "parent": "F-017",
-  "title": "Owner picks the nutrient colours",
+  "title": "Owner: give each tank its product's colour in Grover, 5 minutes",
   "goal": "Each supply tank shows the colour of the owner's nutrient",
   "status": "ready",
   "acceptance": [

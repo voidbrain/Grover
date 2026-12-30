@@ -4,7 +4,7 @@
   "parent": "F-008",
   "title": "Notify the owner with Grover closed (Web Push)",
   "goal": "The notices of F-008-T05 reach the owner's phone when Grover's app is not open",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Follow-up of F-008-T05 (2026-12-14): its notices show as system notifications only while the client runs (an open tab or the installed app), and the permission is asked from the NERV banner. Issue: with the app closed, a night outage with a serious alert reaches nobody.",
     "Check: the client subscribes to Web Push from a Setup control (permission asked there, not only from the banner); the hub keeps the subscriptions and sends each nerv_notices row as a push (VAPID keys made on first start and kept in the data folder, never in Git); a test with a fake push service receives one push per notice; owner check: with the app closed on the phone, a stopped NERV gives one notification within 31 minutes",
@@ -15,7 +15,8 @@
     "2026-12-21, kept implemented (closing sweep): owner check on the phone: with the app closed, a stopped NERV gives one notification within 31 minutes",
     "2026-12-26, read on main: the step stays open. Left: With Grover closed on the phone, the owner checks that a stopped NERV gives one notification within 31 minutes.",
     "2026-12-30, read on main by a reader who did not build it: only the owner's word is missing. Question: with Grover closed on your phone, does a stopped NERV give one notification within 31 minutes? (yes/no)",
-    "2026-12-30: part of one sitting, https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-phone; its result is recorded here from that one answer. The steps themselves: docs/work/records/F-008.md"
+    "2026-12-30: part of one sitting, https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-phone; its result is recorded here from that one answer. The steps themselves: docs/work/records/F-008.md",
+    "2026-12-30, closed: joined into F-019-T03, which asks the owner once for everything on that page or device. Built and tested with a stand-in for the push service; only a real phone is left"
   ],
   "dependsOn": [
     "F-008-T05",
@@ -38,11 +39,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0 h agent, 0.25 h owner",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement. No actual: closed on records, no job was timed.",
     "reviewed": "2026-12-30",
     "agentHours": 0,
-    "ownerHours": 0.25,
+    "ownerHours": 0,
     "ownerKind": "procedure"
   },
   "category": "code",

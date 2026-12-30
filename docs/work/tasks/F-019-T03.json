@@ -2,13 +2,14 @@
   "version": 1,
   "id": "F-019-T03",
   "parent": "F-019",
-  "title": "Owner installs the app on the phone",
+  "title": "Owner: put Grover on the phone and try three things, 15 minutes and one wait of half an hour",
   "goal": "The app installs from Chrome and Safari over the tailnet address",
   "status": "ready",
   "acceptance": [
     "Installed from the HTTPS tailscale serve address on the phone; opens offline with the last snapshot",
     "Needs only the hub on Calvary (F-005-T01); no agent",
-    "2026-12-30: part of one sitting, https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-phone; its result is recorded here from that one answer. The steps themselves: docs/work/records/F-019.md"
+    "2026-12-30: part of one sitting, https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-phone; its result is recorded here from that one answer. The steps themselves: docs/work/records/F-019.md",
+    "2026-12-30, the one sitting with Grover on the phone; two others joined it. (1) Add it to the Home Screen and open it once in airplane mode. (2) Is the timed switch under a light or a fan fine as it is (B-040-T01)? (3) Turn on Setup, Notifications; with Grover closed and NERV stopped, does one notification come within 31 minutes (F-008-T07)?"
   ],
   "dependsOn": [
     "F-019-T02",
@@ -31,7 +32,7 @@
     "size": "small",
     "estimate": "0.25 h owner",
     "basis": "Estimated 2026-11-24: 15 minutes; its page is written with F-019-T02.",
-    "reviewed": "2026-11-24",
+    "reviewed": "2026-12-30",
     "agentHours": 0,
     "ownerHours": 0.25,
     "baselineAgentHours": 0,
@@ -47,6 +48,18 @@
     {
       "pr": 263,
       "note": "the owner's answers of 2026-12-30"
+    }
+  ],
+  "relates": [
+    {
+      "step": "B-040-T01",
+      "kind": "supersedes",
+      "why": "looked at in the same sitting"
+    },
+    {
+      "step": "F-008-T07",
+      "kind": "supersedes",
+      "why": "tried in the same sitting"
     }
   ]
 }
