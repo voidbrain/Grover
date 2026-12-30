@@ -52,5 +52,10 @@
   "category": "code",
   "areas": [
     "bricks-adoption"
+  ],
+  "externalMet": [
+    "bricks:F-003-T02",
+    "bricks:F-003-T04",
+    "bricks:F-003-T06"
   ]
 }
