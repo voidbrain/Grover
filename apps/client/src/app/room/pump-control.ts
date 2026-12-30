@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import type { Actuator } from '@grover/contracts';
-import { BxButton } from '@voidbrain/bricks/components';
+import { BxButton, BxInput } from '@voidbrain/bricks/components';
 import { Hub } from '../hub';
 import { Language } from '../language';
 
@@ -10,7 +10,7 @@ import { Language } from '../language';
  */
 @Component({
   selector: 'gr-pump-control',
-  imports: [BxButton],
+  imports: [BxButton, BxInput],
   template: `
     @if (showName()) {
       <span class="name">
@@ -25,13 +25,16 @@ import { Language } from '../language';
       <label class="sr-only" [for]="'amt-' + idPrefix() + pump().id">{{
         lang.t('pump.label', { name: pump().name, unit: lang.t(pump().mlPerSecond ? 'pump.ml' : 'pump.seconds') })
       }}</label>
-      <input
-        [id]="'amt-' + idPrefix() + pump().id"
+      <bx-input
+        class="amount"
+        [inputId]="'amt-' + idPrefix() + pump().id"
         type="number"
+        size="sm"
+        inputMode="decimal"
         min="0.1"
         step="0.5"
         [value]="amount()"
-        (change)="setAmount($any($event.target).value)"
+        (valueChange)="setAmount($event)"
       />
       <span class="unit">{{ pump().mlPerSecond ? 'mL' : 's' }}</span>
       <bx-button variant="primary" size="sm" [disabled]="!canRun()" (pressed)="run()">{{ lang.t('pump.run') }}</bx-button>
@@ -60,7 +63,7 @@ import { Language } from '../language';
       gap: var(--bx-space-1);
       margin-left: auto;
     }
-    input {
+    .amount {
       width: 4.5rem;
     }
     .unit {
@@ -91,9 +94,9 @@ export class PumpControl {
     () => this.allowed() && this.state() === 'off' && !this.hub.busy().has('act:' + this.pump().id),
   );
 
-  protected setAmount(value: string): void {
-    const n = Number(value);
-    if (Number.isFinite(n) && n > 0) this.chosen.set(n);
+  /** An emptied field gives null: the last amount stays. */
+  protected setAmount(value: number | null): void {
+    if (value !== null && value > 0) this.chosen.set(value);
   }
 
   protected run(): void {
