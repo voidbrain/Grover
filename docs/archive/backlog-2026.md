@@ -3244,7 +3244,7 @@ nerv chat "quali genetiche ho?"
 |:---:|---|---|---|
 | 🔵 | ◻️ P2 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #195 merged on green CI with the failing test first: after stop() began only Stop all is obeyed and every output is off at the end; an output that never answers is B-043's.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #195 merged on green CI with the failing test first: after stop() began only Stop all is obeyed and every output is off at the end; an output that never answers is B-043's. Test: apps/agent/test/agent.test.ts.
 
 | | |
 |---|---|
@@ -3255,7 +3255,7 @@ nerv chat "quali genetiche ho?"
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #195 merged on green CI with the failing test first: after stop() began only Stop all is obeyed and every output is off at the end; an output that never answers is B-043's. 2026-12-20: opened; first step B-034-T01. 2026-12-21: B-034-T01 implemented on branch queue/q3-b29 (job queue Q-03 batch 29): failing test 7b1c8397, fix 4a3a9d65. Once stop() began, execute() refuses everything but Stop all, onMessage ignores configs, runTick switches nothing on, and doStop waits for the config being applied before the final switch-off. PR #195. Not run on a real rig. 2026-12-28: after the review of #195 (main merged in). New tests in apps/agent/test/agent.test.ts: a config that arrives after stop() began, by onMessage, and one already being applied when stop() is called. Each of the three guards (onMessage, runTick, the wait for the config being applied) was taken out in turn, and a test failed each time. Two repairs, with failing tests first: stop() switches everything off at once, before it waits for the config being applied (a slow output being opened had delayed it), and again after it; and a switch-on that was under way when stop() began ends, and is off again, before the drivers close. That last wait shares the 2 s limit of the feed's, so an output that never answers does not block a shutdown; such an output is not known to be off. Mock drivers only, not run on a real rig. 2026-12-28, second review of #195 at dec3b035 (CHANGES), fixed with failing tests first: a tick already under way went on switching outputs on after stop() began; now the actuators refuse every switch-on once the agent stops, whoever asks. The waits for a config being applied and for a tick had no limit; all waits together now end after 2 s and the last switch-off after 1 s more, inside the 5 s main.ts allows. Six guards were taken out in turn and a test failed each time: the refusal once the agent stops, the 2 s limit, the wait for the config, the wait for switch-ons, and the checks in runTick and onMessage. No test fails for the 1 s limit, the last switch-off or the wait for ticks (corrected after the review at 885b1e55). Left as it is: outputs are switched off one after the other, so one whose switch-off never answers keeps the ones after it on; B-043 (#211) switches them off all at once.
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #195 merged on green CI with the failing test first: after stop() began only Stop all is obeyed and every output is off at the end; an output that never answers is B-043's. Test: apps/agent/test/agent.test.ts. 2026-12-20: opened; first step B-034-T01. 2026-12-21: B-034-T01 implemented on branch queue/q3-b29 (job queue Q-03 batch 29): failing test 7b1c8397, fix 4a3a9d65. Once stop() began, execute() refuses everything but Stop all, onMessage ignores configs, runTick switches nothing on, and doStop waits for the config being applied before the final switch-off. PR #195. Not run on a real rig. 2026-12-28: after the review of #195 (main merged in). New tests in apps/agent/test/agent.test.ts: a config that arrives after stop() began, by onMessage, and one already being applied when stop() is called. Each of the three guards (onMessage, runTick, the wait for the config being applied) was taken out in turn, and a test failed each time. Two repairs, with failing tests first: stop() switches everything off at once, before it waits for the config being applied (a slow output being opened had delayed it), and again after it; and a switch-on that was under way when stop() began ends, and is off again, before the drivers close. That last wait shares the 2 s limit of the feed's, so an output that never answers does not block a shutdown; such an output is not known to be off. Mock drivers only, not run on a real rig. 2026-12-28, second review of #195 at dec3b035 (CHANGES), fixed with failing tests first: a tick already under way went on switching outputs on after stop() began; now the actuators refuse every switch-on once the agent stops, whoever asks. The waits for a config being applied and for a tick had no limit; all waits together now end after 2 s and the last switch-off after 1 s more, inside the 5 s main.ts allows. Six guards were taken out in turn and a test failed each time: the refusal once the agent stops, the 2 s limit, the wait for the config, the wait for switch-ons, and the checks in runTick and onMessage. No test fails for the 1 s limit, the last switch-off or the wait for ticks (corrected after the review at 885b1e55). Left as it is: outputs are switched off one after the other, so one whose switch-off never answers keeps the ones after it on; B-043 (#211) switches them off all at once.
 
 **Estimates:** No remaining effort.
 
@@ -3280,7 +3280,7 @@ nerv chat "quali genetiche ho?"
 |:---:|---|---|---|
 | 🔵 | ◻️ P3 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #246 merged on green CI: each test process has one temporary folder and removes it, also when a test fails.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #246 merged on green CI: each test process has one temporary folder and removes it, also when a test fails. Test: tools/test/temp-folders.test.mjs.
 
 | | |
 |---|---|
@@ -3291,7 +3291,7 @@ nerv chat "quali genetiche ho?"
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #246 merged on green CI: each test process has one temporary folder and removes it, also when a test fails. 2026-12-23: opened; first step B-046-T01. 2026-12-28: B-046-T01 implemented on the job branch coding/job-b-046-t01-69f525a6: `npm test` and `npm run test:coverage` preload `tools/test-tmp.mjs`, which gives each test file's process one folder in the temporary folder (TMPDIR) and removes it when the process ends, also when a test fails. A full `npm test` run (460 tests) left no new `grover-` folder; the 600 older ones on this machine are not removed. About 0 h remain. The PR's CI is still to run.
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #246 merged on green CI: each test process has one temporary folder and removes it, also when a test fails. Test: tools/test/temp-folders.test.mjs. 2026-12-23: opened; first step B-046-T01. 2026-12-28: B-046-T01 implemented on the job branch coding/job-b-046-t01-69f525a6: `npm test` and `npm run test:coverage` preload `tools/test-tmp.mjs`, which gives each test file's process one folder in the temporary folder (TMPDIR) and removes it when the process ends, also when a test fails. A full `npm test` run (460 tests) left no new `grover-` folder; the 600 older ones on this machine are not removed. About 0 h remain. The PR's CI is still to run.
 
 **Estimates:** No remaining effort.
 
@@ -3316,7 +3316,7 @@ nerv chat "quali genetiche ho?"
 |:---:|---|---|---|
 | 🔵 | ◻️ P3 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #236 merged on green CI with the failing test first: the amber is #a36100, 4.53:1 on the page, and a spec holds every text colour at 4.5:1.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #236 merged on green CI with the failing test first: the amber is #a36100, 4.53:1 on the page, and a spec holds every text colour at 4.5:1. Test: apps/client/src/theme.spec.ts.
 
 | | |
 |---|---|
@@ -3327,7 +3327,7 @@ nerv chat "quali genetiche ho?"
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #236 merged on green CI with the failing test first: the amber is #a36100, 4.53:1 on the page, and a spec holds every text colour at 4.5:1. 2026-12-28: opened; first step B-055-T01. 2026-12-28: B-055-T01 implemented in [#236](https://github.com/voidbrain/Grover/pull/236), failing test first: `#a36100` has 4.53:1 on the page background and 4.69:1 on the sunken surface; every other text colour already passed.
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #236 merged on green CI with the failing test first: the amber is #a36100, 4.53:1 on the page, and a spec holds every text colour at 4.5:1. Test: apps/client/src/theme.spec.ts. 2026-12-28: opened; first step B-055-T01. 2026-12-28: B-055-T01 implemented in [#236](https://github.com/voidbrain/Grover/pull/236), failing test first: `#a36100` has 4.53:1 on the page background and 4.69:1 on the sunken surface; every other text colour already passed.
 
 **Estimates:** No remaining effort.
 
