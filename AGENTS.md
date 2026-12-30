@@ -2,7 +2,7 @@
 
 ## Project conventions (Grover)
 
-The project is **Grover**: a local-first controller for a home hydroponic grow (probes, lights, supply tanks, a mixing tank, per-pot feeds). Nothing is hosted: the hub runs on the Pi and is reached over Tailscale (`tailscale serve`), and it serves the built client from `apps/client/dist/client/browser`.
+**Grover** is a local-first controller for a home hydroponic grow (probes, lights, tanks, feeds). Nothing is hosted: the hub runs on the Pi, is reached over Tailscale (`tailscale serve`) and serves `apps/client/dist/client/browser`.
 
 ### Architecture
 
@@ -117,5 +117,6 @@ The reviewer subagents in `.claude/agents/` (mechanical, design) cover every are
 - This backlog owns only this repository's work: reject foreign next actions and closure conditions; a master never waits on what derives from it (BACKLOG-RULES, "One repository, one backlog").
 - Keep a confirmed bug, a candidate fix, an unimplemented feature and a completed check distinct: a merge is not verification, a unit test is not a visual, pointer or device check, a green CI run proves only the checks it ran. Archives and audits are dated evidence, not current status.
 - Before proposing a new record or step, search the backlogs of the repositories concerned (record and task sources, or the coordinator's live index) and cite the existing ID instead of opening a duplicate; updating a named record needs no search.
+- NERV first: a decision, rule, document or plan is written in NERV, or in the one project it is about; an assistant's own notes only link to it.
 - A plan or promise given to the user (steps, a table to build, a later fix) becomes backlog records in the same change, and the reply names them. Nothing promised lives only in the conversation.
 - When a request reads two ways that change the result, name both and ask before working; when the choice is cheap to undo, state the assumption in the record and the PR and go on. Never pick silently.
