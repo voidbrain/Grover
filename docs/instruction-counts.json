@@ -1,0 +1,49 @@
+{
+  "audit-baseline": {},
+  "axe-per-route": {
+    "e2e/axe.spec.ts": 1
+  },
+  "bounded-tests": {
+    "package.json": 2
+  },
+  "broad-claim": {
+    "docs/work/tasks/F-005-T03.json": 1
+  },
+  "doc-length": {},
+  "doc-shipped-only": {
+    "README.md": 2
+  },
+  "effect-reads-first": {},
+  "full-marker": {},
+  "impact-page": {},
+  "length-unit": {},
+  "mock-named": {},
+  "mock-owner-check": {},
+  "one-run-per-head": {},
+  "outside-skill-command": {},
+  "own-folder-path": {},
+  "page-after-code": {
+    "docs/work/tasks/B-031-T03.json": 1,
+    "docs/work/tasks/F-003-T02.json": 1,
+    "docs/work/tasks/F-003-T04.json": 1,
+    "docs/work/tasks/F-004-T02.json": 1,
+    "docs/work/tasks/F-018-T03.json": 1,
+    "docs/work/tasks/F-026-T06.json": 1,
+    "docs/work/tasks/F-032-T02.json": 1,
+    "docs/work/tasks/F-100-T01.json": 1,
+    "docs/work/tasks/F-100-T03.json": 1
+  },
+  "planner-step": {},
+  "printed-token": {},
+  "record-links": {},
+  "record-size": {},
+  "root-service": {
+    "apps/client/src/app/language.ts": 1,
+    "apps/client/src/app/nerv-notice.ts": 1,
+    "apps/client/src/app/page-title.ts": 1
+  },
+  "skill-source": {},
+  "step-area": {},
+  "template-forms": {},
+  "two-way-model": {}
+}

@@ -10,7 +10,7 @@
     "tablist",
     "toolbar"
   ],
-  "total": 676,
+  "total": 675,
   "files": {
     "apps/client/src/app/app.ts": {
       "form": 1,
@@ -43,9 +43,6 @@
       "fieldset": 1,
       "input": 1,
       "legend": 1
-    },
-    "apps/client/src/app/room/pump-control.ts": {
-      "input": 1
     },
     "apps/client/src/app/room/room-card.html": {
       "button": 1,
