@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `b4779aa`. PR #247 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 33.75 h agent + 11.5 h owner across 42 open steps of 16 features and 2 other records. Generated from the task files.
+**Remaining effort:** 33.75 h agent + 11 h owner across 40 open steps of 16 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -162,7 +162,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h owner | `nerv:F-122-T02`, `blocks:F-001-T06` | — | — | ⏳ 🧑‍🔧 | — |
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0.25 h owner | `nerv:F-122-T02` | — | — | ⏳ 🧑‍🔧 | — |
 
 💻 **→** Next: F-008-T03 — Owner sees a Grover alert delivered by NERV (waits on nerv:F-122-T02) (Planned).
 
@@ -176,11 +176,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-008-t07"></a>F-008-T07 — Notify the owner with Grover closed (Web Push) | — | 0 h | 0 h agent + 0.25 h owner | Implemented; verification pending | `blocks:F-001-T06` | — | alerts | [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-phone) | [PR #140](https://github.com/voidbrain/Grover/pull/140) record; [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #188](https://github.com/voidbrain/Grover/pull/188) recorded; [PR #199](https://github.com/voidbrain/Grover/pull/199) closing sweep 2026-12-21; [PR #225](https://github.com/voidbrain/Grover/pull/225) implemented; [PR #260](https://github.com/voidbrain/Grover/pull/260) read on main; [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30 |
 | 🟢 Small | <a id="f-008-t03"></a>F-008-T03 — Owner sees a Grover alert delivered by NERV (waits on nerv:F-122-T02) | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | `nerv:F-122-T02` | — | alerts | ⏳ 🧑‍🔧 | [PR #265](https://github.com/voidbrain/Grover/pull/265) read against newer work |
-| 🟢 Small | **Total** | 6.5 h (6 of 9 steps) | 0 h (0 of 9 steps recorded) | 0.5 h owner | 7 of 9 completed | | | | | |
+| 🟢 Small | **Total** | 6.5 h (6 of 9 steps) | 0 h (0 of 9 steps recorded) | 0.25 h owner | 8 of 9 completed | | | | | |
 
-<details><summary>Done steps (7)</summary>
+<details><summary>Done steps (8)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
@@ -189,6 +188,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | — | <a id="f-008-t04"></a>F-008-T04 — Write the alert contract for NERV | 1.5 h | 0 h | Completed | [PR #53](https://github.com/voidbrain/Grover/pull/53) feature |
 | — | <a id="f-008-t05"></a>F-008-T05 — Tell the owner when NERV stops reading alerts | 3 h | 0 h | Completed | [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature |
 | — | <a id="f-008-t06"></a>F-008-T06 — Probe alerts carry context.probeKind | 0.5 h | 0 h | Completed | [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature |
+| — | <a id="f-008-t07"></a>F-008-T07 — Notify the owner with Grover closed (Web Push) | — | 0 h | Completed | [PR #140](https://github.com/voidbrain/Grover/pull/140) record; [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #188](https://github.com/voidbrain/Grover/pull/188) recorded; [PR #199](https://github.com/voidbrain/Grover/pull/199) closing sweep 2026-12-21; [PR #225](https://github.com/voidbrain/Grover/pull/225) implemented; [PR #260](https://github.com/voidbrain/Grover/pull/260) read on main; [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30; [PR #266](https://github.com/voidbrain/Grover/pull/266) joined and closed |
 | — | <a id="f-008-t08"></a>F-008-T08 — Evaluate sharing NERV's Web Push code with Grover (blocks criterion) before the port | — | 0 h | Completed | [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #155](https://github.com/voidbrain/Grover/pull/155) implemented: decision note |
 | — | <a id="f-008-t09"></a>F-008-T09 — Owner chooses: Web Push as the first 🧊 Blocks package (A) or a copy in Grover (B) | 0 h | 0 h | Completed | [PR #155](https://github.com/voidbrain/Grover/pull/155) record; [PR #169](https://github.com/voidbrain/Grover/pull/169) closed |
 
@@ -201,7 +201,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-008-T01: [PR #17](https://github.com/voidbrain/Grover/pull/17) implementation · F-008-T02: [PR #35](https://github.com/voidbrain/Grover/pull/35) feature · F-008-T03: [PR #265](https://github.com/voidbrain/Grover/pull/265) read against newer work · F-008-T04: [PR #53](https://github.com/voidbrain/Grover/pull/53) feature · F-008-T05: [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature · F-008-T06: [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature · F-008-T07: [PR #140](https://github.com/voidbrain/Grover/pull/140) record; [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #188](https://github.com/voidbrain/Grover/pull/188) recorded; [PR #199](https://github.com/voidbrain/Grover/pull/199) closing sweep 2026-12-21; [PR #225](https://github.com/voidbrain/Grover/pull/225) implemented; [PR #260](https://github.com/voidbrain/Grover/pull/260) read on main; [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30 · F-008-T08: [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #155](https://github.com/voidbrain/Grover/pull/155) implemented: decision note · F-008-T09: [PR #155](https://github.com/voidbrain/Grover/pull/155) record; [PR #169](https://github.com/voidbrain/Grover/pull/169) closed. — |
+| PR / evidence | Steps: F-008-T01: [PR #17](https://github.com/voidbrain/Grover/pull/17) implementation · F-008-T02: [PR #35](https://github.com/voidbrain/Grover/pull/35) feature · F-008-T03: [PR #265](https://github.com/voidbrain/Grover/pull/265) read against newer work · F-008-T04: [PR #53](https://github.com/voidbrain/Grover/pull/53) feature · F-008-T05: [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature · F-008-T06: [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature · F-008-T07: [PR #140](https://github.com/voidbrain/Grover/pull/140) record; [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #188](https://github.com/voidbrain/Grover/pull/188) recorded; [PR #199](https://github.com/voidbrain/Grover/pull/199) closing sweep 2026-12-21; [PR #225](https://github.com/voidbrain/Grover/pull/225) implemented; [PR #260](https://github.com/voidbrain/Grover/pull/260) read on main; [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30; [PR #266](https://github.com/voidbrain/Grover/pull/266) joined and closed · F-008-T08: [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #155](https://github.com/voidbrain/Grover/pull/155) implemented: decision note · F-008-T09: [PR #155](https://github.com/voidbrain/Grover/pull/155) record; [PR #169](https://github.com/voidbrain/Grover/pull/169) closed. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-24 |
@@ -456,6 +456,54 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-14 |
 | Verification | Pending |
 | Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### <a id="b-040"></a>[🐞 B-040](#top)
+
+**The dashboard cannot set a timed switch, though the owner chose dashboard and NERV**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
+
+💻 **→** Next: all steps closed; verify and close the record.
+
+| | |
+|---|---|
+| **Issue** | Owner answer 4 of F-028-T05 (2026-12-05, "both"): a timed switch is possible from the dashboard and by asking NERV. F-028-T03 (#111, closed 2026-12-16) built the MCP argument, the REST field and, in the client, only the badge with the time left and its Cancel button: the room card and the rig map switch an actuator on or off with no duration (`hub.switch(a.id, …)` without `durationMinutes`, apps/client/src/app/room/room-card.html and map/rig-map.ts), although `HubService.switch` takes one. Found 2026-12-21 while documenting the timed switch for B-038-T01. |
+| **Reproduce** | In the client, open a room card: a switch has no way to choose a duration; grep `durationMinutes` in apps/client/src/app: only hub.ts and the spec name it. |
+| **Check** | A failing client spec committed first: the room card offers a timed switch (a duration, bounded 1 to 1440 minutes, for a light, fan or other switch, never a pump) that calls hub.switch with durationMinutes; DESIGN's Timed switch section says so; test:client, npm test and CI pass; the owner's look on a phone stays an owner check |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Who | PRs |
+|---|---|---|---|---|---|:---:|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-040-t01"></a>B-040-T01 — Failing spec first, then the room card offers a timed switch | — | 0 h | Completed | [PR #206](https://github.com/voidbrain/Grover/pull/206) opened; [PR #231](https://github.com/voidbrain/Grover/pull/231) implemented; [PR #260](https://github.com/voidbrain/Grover/pull/260) read on main; [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30; [PR #266](https://github.com/voidbrain/Grover/pull/266) joined and closed |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-040.md) · [Notes](work/notes/B-040/)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-040-T01: [PR #206](https://github.com/voidbrain/Grover/pull/206) opened; [PR #231](https://github.com/voidbrain/Grover/pull/231) implemented; [PR #260](https://github.com/voidbrain/Grover/pull/260) read on main; [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30; [PR #266](https://github.com/voidbrain/Grover/pull/266) joined and closed. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-21 |
 
 </details>
 
@@ -760,47 +808,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="b-040"></a>[🐞 B-040](#top)
-
-**The dashboard cannot set a timed switch, though the owner chose dashboard and NERV**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h owner | — | — | — | 🧑‍🔧 | — |
-
-🧑 **→** Next: [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-phone) B-040-T01 — Failing spec first, then the room card offers a timed switch (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner answer 4 of F-028-T05 (2026-12-05, "both"): a timed switch is possible from the dashboard and by asking NERV. F-028-T03 (#111, closed 2026-12-16) built the MCP argument, the REST field and, in the client, only the badge with the time left and its Cancel button: the room card and the rig map switch an actuator on or off with no duration (`hub.switch(a.id, …)` without `durationMinutes`, apps/client/src/app/room/room-card.html and map/rig-map.ts), although `HubService.switch` takes one. Found 2026-12-21 while documenting the timed switch for B-038-T01. |
-| **Reproduce** | In the client, open a room card: a switch has no way to choose a duration; grep `durationMinutes` in apps/client/src/app: only hub.ts and the spec name it. |
-| **Check** | A failing client spec committed first: the room card offers a timed switch (a duration, bounded 1 to 1440 minutes, for a light, fan or other switch, never a pump) that calls hub.switch with durationMinutes; DESIGN's Timed switch section says so; test:client, npm test and CI pass; the owner's look on a phone stays an owner check |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
-|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="b-040-t01"></a>B-040-T01 — Failing spec first, then the room card offers a timed switch | — | 0 h | 0 h agent + 0.25 h owner | Implemented; verification pending | app | [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-phone) | [PR #206](https://github.com/voidbrain/Grover/pull/206) opened; [PR #231](https://github.com/voidbrain/Grover/pull/231) implemented; [PR #260](https://github.com/voidbrain/Grover/pull/260) read on main; [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30 |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h owner | 0 of 1 completed | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-040.md) · [Notes](work/notes/B-040/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-040-T01: [PR #206](https://github.com/voidbrain/Grover/pull/206) opened; [PR #231](https://github.com/voidbrain/Grover/pull/231) implemented; [PR #260](https://github.com/voidbrain/Grover/pull/260) read on main; [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-21 |
-| Verification | Pending |
-| Reviewed | 2026-12-21 |
-
-</details>
-
----
-
 ### <a id="f-017"></a>[✨ F-017](#top)
 
 **Nutrient colours: each supply tank in its nutrient's real colour**
@@ -809,7 +816,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h agent + 0.25 h owner | — | — | ⏳ | 🧑‍🔧 | — |
 
-🧑 **→** Next: [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-browser) F-017-T03 — Owner picks the nutrient colours (Ready).
+🧑 **→** Next: [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-browser) F-017-T03 — Owner: give each tank its product's colour in Grover, 5 minutes (Ready).
 
 | | |
 |---|---|
@@ -821,7 +828,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-017-t03"></a>F-017-T03 — Owner picks the nutrient colours | 0 h | 0 h | 0 h agent + 0.25 h owner | Ready | — | [F-017-T04](#f-017-t04) | app | [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-browser) | [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30 |
+| 🟢 Small | <a id="f-017-t03"></a>F-017-T03 — Owner: give each tank its product's colour in Grover, 5 minutes | 0 h | 0 h | 0 h agent + 0.25 h owner | Ready | — | [F-017-T04](#f-017-t04) | app | [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-browser) | [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30; [PR #266](https://github.com/voidbrain/Grover/pull/266) what is left for the owner |
 | 🟢 Small | <a id="f-017-t04"></a>F-017-T04 — Record the colour choice; fix what it found | 0.25 h | 0 h | 0.25 h | Planned | [F-017-T03](#f-017-t03) | — | app | ⏳ 🤖 | — |
 | 🟢 Small | **Total** | 3.25 h | 0 h (0 of 4 steps recorded) | 0.25 h agent + 0.25 h owner | 2 of 4 completed | | | | | |
 
@@ -841,7 +848,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-017-T01: [PR #28](https://github.com/voidbrain/Grover/pull/28) implementation · F-017-T02: [PR #28](https://github.com/voidbrain/Grover/pull/28) implementation · F-017-T03: [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30. — |
+| PR / evidence | Steps: F-017-T01: [PR #28](https://github.com/voidbrain/Grover/pull/28) implementation · F-017-T02: [PR #28](https://github.com/voidbrain/Grover/pull/28) implementation · F-017-T03: [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30; [PR #266](https://github.com/voidbrain/Grover/pull/266) what is left for the owner. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-24 |
@@ -860,7 +867,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h owner | — | — | — | 🧑‍🔧 | — |
 
-🧑 **→** Next: [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-phone) F-019-T03 — Owner installs the app on the phone (Ready).
+🧑 **→** Next: [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-phone) F-019-T03 — Owner: put Grover on the phone and try three things, 15 minutes and one wait of half an hour (Ready).
 
 | | |
 |---|---|
@@ -872,7 +879,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
 |---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-019-t03"></a>F-019-T03 — Owner installs the app on the phone | 0 h | 0 h | 0 h agent + 0.25 h owner | Ready | app | [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-phone) | [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30 |
+| 🟢 Small | <a id="f-019-t03"></a>F-019-T03 — Owner: put Grover on the phone and try three things, 15 minutes and one wait of half an hour | 0 h | 0 h | 0 h agent + 0.25 h owner | Ready | app | [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-phone) | [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30; [PR #266](https://github.com/voidbrain/Grover/pull/266) what is left for the owner |
 | 🟢 Small | **Total** | 2.5 h | 0 h (0 of 3 steps recorded) | 0.25 h owner | 2 of 3 completed | | | |
 
 <details><summary>Done steps (2)</summary>
@@ -891,7 +898,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-019-T01: [PR #31](https://github.com/voidbrain/Grover/pull/31) implementation and review fixes · F-019-T02: [PR #31](https://github.com/voidbrain/Grover/pull/31) implementation and review fixes · F-019-T03: [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30. — |
+| PR / evidence | Steps: F-019-T01: [PR #31](https://github.com/voidbrain/Grover/pull/31) implementation and review fixes · F-019-T02: [PR #31](https://github.com/voidbrain/Grover/pull/31) implementation and review fixes · F-019-T03: [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30; [PR #266](https://github.com/voidbrain/Grover/pull/266) what is left for the owner. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-24 |
