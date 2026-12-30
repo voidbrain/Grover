@@ -41,5 +41,11 @@
   "category": "owner-check",
   "areas": [
     "app"
+  ],
+  "prs": [
+    {
+      "pr": 263,
+      "note": "the owner's answers of 2026-12-30"
+    }
   ]
 }
