@@ -7,7 +7,8 @@
   "status": "ready",
   "acceptance": [
     "Installed from the HTTPS tailscale serve address on the phone; opens offline with the last snapshot",
-    "Needs only the hub on Calvary (F-005-T01); no agent"
+    "Needs only the hub on Calvary (F-005-T01); no agent",
+    "2026-12-30: part of one sitting, https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-phone; its result is recorded here from that one answer. The steps themselves: docs/work/records/F-019.md"
   ],
   "dependsOn": [
     "F-019-T02",
@@ -41,5 +42,5 @@
   "areas": [
     "app"
   ],
-  "ownerLink": "docs/work/records/F-019.md"
+  "ownerLink": "https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-phone"
 }

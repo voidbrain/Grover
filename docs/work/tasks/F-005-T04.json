@@ -8,7 +8,8 @@
   "acceptance": [
     "Steps 1-4 of the page give their expected result, or the difference is reported",
     "Owner go-ahead for each run on the real rig (AGENTS.md, Hardware); the agent never switches hardware itself",
-    "Needs the second Pi bought and set up first (the page lists what Grover documents)"
+    "Needs the second Pi bought and set up first (the page lists what Grover documents)",
+    "2026-12-30, not the owner's turn yet: it needs the second small computer in the tent. Looked at again on 2027-03-31, or sooner when it is there"
   ],
   "dependsOn": [
     "F-005-T01"
@@ -44,5 +45,6 @@
   "category": "owner-check",
   "areas": [
     "hardware"
-  ]
+  ],
+  "notBefore": "2027-03-31"
 }

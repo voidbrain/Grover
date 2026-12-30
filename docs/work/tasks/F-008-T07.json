@@ -14,7 +14,8 @@
     "2026-12-16, review of #188 (fresh design review, FIX FIRST) fixed on the same branch, tests committed first: the client replaces a browser subscription made with another hub key (a restore without vapid.json); restore docs (README \"Restoring a copy\", DESIGN) say to copy vapid.json across, chosen over adding it to the backups; the send queue never rejects; 429, 5xx and network errors are retried twice; an endpoint with a port is refused; the service worker ignores a non-JSON push. Tests: push.test.ts, pwa.test.ts, nerv-notice.spec.ts.",
     "2026-12-21, kept implemented (closing sweep): owner check on the phone: with the app closed, a stopped NERV gives one notification within 31 minutes",
     "2026-12-26, read on main: the step stays open. Left: With Grover closed on the phone, the owner checks that a stopped NERV gives one notification within 31 minutes.",
-    "2026-12-30, read on main by a reader who did not build it: only the owner's word is missing. Question: with Grover closed on your phone, does a stopped NERV give one notification within 31 minutes? (yes/no)"
+    "2026-12-30, read on main by a reader who did not build it: only the owner's word is missing. Question: with Grover closed on your phone, does a stopped NERV give one notification within 31 minutes? (yes/no)",
+    "2026-12-30: part of one sitting, https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-phone; its result is recorded here from that one answer. The steps themselves: docs/work/records/F-008.md"
   ],
   "dependsOn": [
     "F-008-T05",
@@ -74,5 +75,5 @@
   "areas": [
     "alerts"
   ],
-  "ownerLink": "docs/work/records/F-008.md"
+  "ownerLink": "https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-phone"
 }
