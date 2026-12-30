@@ -43,5 +43,11 @@
   "category": "owner-check",
   "areas": [
     "alerts"
+  ],
+  "prs": [
+    {
+      "pr": 265,
+      "note": "read against newer work"
+    }
   ]
 }
