@@ -6,7 +6,8 @@
   "goal": "The pins of every pump are known",
   "status": "ready",
   "acceptance": [
-    "The table on the page is filled in for every pump"
+    "The table on the page is filled in for every pump",
+    "2026-12-30, not the owner's turn yet: it needs the second small computer in the tent. Looked at again on 2027-03-31, or sooner when it is there"
   ],
   "dependsOn": [],
   "resources": [
@@ -38,5 +39,12 @@
   "category": "owner-check",
   "areas": [
     "hardware"
+  ],
+  "notBefore": "2027-03-31",
+  "prs": [
+    {
+      "pr": 263,
+      "note": "the owner's answers of 2026-12-30"
+    }
   ]
 }

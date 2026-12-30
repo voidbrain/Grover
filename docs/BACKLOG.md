@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `b4779aa`. PR #247 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 35 h agent + 11.75 h owner across 43 open steps of 17 features and 2 other records. Generated from the task files.
+**Remaining effort:** 35.25 h agent + 11.5 h owner across 43 open steps of 17 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -16,9 +16,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟣 Blocked | ◻️ P2 | 🟢 Small | 0.5 h agent + 1 h owner | — | [F-003-T02](#f-003-t02), [F-018-T03](#f-018-t03), [F-032-T02](#f-032-t02), [F-100-T01](#f-100-t01), [F-117-T03](#f-117-t03) | ⏳ | 🧑‍🔧 | — |
+| 🟣 Blocked | ◻️ P2 | 🟢 Small | 0.5 h agent + 1 h owner | — | [F-003-T02](#f-003-t02), [F-018-T03](#f-018-t03), [F-032-T02](#f-032-t02), [F-100-T01](#f-100-t01), [F-117-T03](#f-117-t03) | ⏳ | ⏳ 🧑‍🔧 | — |
 
-🧑 **→** Next: [🧑‍🔧](acceptance/pi-deploy.md) F-005-T04 — Owner installs the agent on a small second Pi in the tent (later) (Planned).
+💻 **→** Next: F-005-T03 — Fix the README and service files from the first installs (hub on Calvary, agent on the tent Pi) (Planned).
 
 | | |
 |---|---|
@@ -28,18 +28,18 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who |
-|---|---|---|---|---|---|---|---|---|:---:|
-| 🟢 Small | <a id="f-005-t04"></a>F-005-T04 — Owner installs the agent on a small second Pi in the tent (later) | 0 h | 0 h | 0 h agent + 1 h owner | Planned | — | [F-003-T02](#f-003-t02), [F-005-T03](#f-005-t03), [F-018-T03](#f-018-t03), [F-032-T02](#f-032-t02), [F-100-T01](#f-100-t01), [F-117-T03](#f-117-t03) | hardware | [🧑‍🔧](acceptance/pi-deploy.md) |
-| 🟢 Small | <a id="f-005-t03"></a>F-005-T03 — Fix the README and service files from the first installs (hub on Calvary, agent on the tent Pi) | 0.5 h | 0 h | 0.5 h | Planned | [F-005-T04](#f-005-t04) | — | hardware | ⏳ 🤖 |
-| 🟢 Small | **Total** | 0.5 h (3 of 4 steps) | 0 h (0 of 4 steps recorded) | 0.5 h agent + 1 h owner | 2 of 4 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-005-t04"></a>F-005-T04 — Owner installs the agent on a small second Pi in the tent (later) | 0 h | 0 h | 0 h agent + 1 h owner | Planned | not before 2027-03-31 | [F-003-T02](#f-003-t02), [F-005-T03](#f-005-t03), [F-018-T03](#f-018-t03), [F-032-T02](#f-032-t02), [F-100-T01](#f-100-t01), [F-117-T03](#f-117-t03) | hardware | ⏳ 🧑‍🔧 | [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30 |
+| 🟢 Small | <a id="f-005-t03"></a>F-005-T03 — Fix the README and service files from the first installs (hub on Calvary, agent on the tent Pi) | 0.5 h | 0 h | 0.5 h | Planned | [F-005-T04](#f-005-t04) | — | hardware | ⏳ 🤖 | — |
+| 🟢 Small | **Total** | 0.5 h (3 of 4 steps) | 0 h (0 of 4 steps recorded) | 0.5 h agent + 1 h owner | 2 of 4 completed | | | | | |
 
 <details><summary>Done steps (2)</summary>
 
-| Effort | Step | Estimate | Actual | Status |
-|---|---|---|---|---|
-| — | <a id="f-005-t01"></a>F-005-T01 — Owner installs the Grover hub on Calvary (NERV-03) behind Tailscale | 0 h | 0 h | Completed |
-| — | <a id="f-005-t02"></a>F-005-T02 — Owner checks NERV lists the Grover tools (waits on nerv:F-123-T02) | — | 0 h | Completed |
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-005-t01"></a>F-005-T01 — Owner installs the Grover hub on Calvary (NERV-03) behind Tailscale | 0 h | 0 h | Completed | — |
+| — | <a id="f-005-t02"></a>F-005-T02 — Owner checks NERV lists the Grover tools (waits on nerv:F-123-T02) | — | 0 h | Completed | — |
 
 </details>
 
@@ -50,7 +50,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: F-005-T04: [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-24 |
@@ -67,9 +67,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟣 Blocked | ◻️ P1 | 🟡 Medium | 2.25 h agent + 4.5 h owner | [F-005-T04](#f-005-t04) | [F-004-T02](#f-004-t02) | ⏳ | ⏳ 🧑‍🔧 | 🤔 |
+| 🟣 Blocked | ◻️ P1 | 🟡 Medium | 2.25 h agent + 4.5 h owner | [F-005-T04](#f-005-t04) | [F-004-T02](#f-004-t02) | ⏳ | ⏳ 🧑‍🔧 | ⏳ 🤔 |
 
-🧑 **→** Next: [🤔](decisions/level-sensor.md) F-003-T01 — Owner chooses the water-level sensor (Ready).
+💻 **→** Next: F-003-T01 — Owner chooses the water-level sensor (Planned).
 
 | | |
 |---|---|
@@ -79,14 +79,14 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who |
-|---|---|---|---|---|---|---|---|---|:---:|
-| 🟢 Small | <a id="f-003-t01"></a>F-003-T01 — Owner chooses the water-level sensor | 0 h | 0 h | 0 h agent + 0.5 h owner | Ready | — | [F-003-T03](#f-003-t03) | hardware | [🤔](decisions/level-sensor.md) |
-| 🟢 Small | <a id="f-003-t02"></a>F-003-T02 — Owner runs bring-up steps 1–4 on the Pi (buses, bindings, reads, switches) | 0 h | 0 h | 0 h agent + 2 h owner | Planned | [F-005-T04](#f-005-t04) | [F-003-T04](#f-003-t04), [F-004-T02](#f-004-t02) | hardware | ⏳ 🧑‍🔧 |
-| 🟡 Medium | <a id="f-003-t03"></a>F-003-T03 — Driver for the chosen level sensor | 2 h | 0 h | 2 h | Planned | [F-003-T01](#f-003-t01) | [F-003-T04](#f-003-t04) | hardware | ⏳ 🤖 |
-| 🟢 Small | <a id="f-003-t04"></a>F-003-T04 — Owner runs bring-up steps 5–6 on the Pi (pump calibration, levels, a first feed, safety) | 0 h | 0 h | 0 h agent + 2 h owner | Planned | [F-003-T02](#f-003-t02), [F-003-T03](#f-003-t03) | [F-003-T05](#f-003-t05) | hardware | ⏳ 🧑‍🔧 |
-| 🟢 Small | <a id="f-003-t05"></a>F-003-T05 — Record the bring-up results; open B- records for driver faults | 0.25 h | 0 h | 0.25 h | Planned | [F-003-T04](#f-003-t04) | — | hardware | ⏳ 🤖 |
-| 🟡 Medium | **Total** | 2.25 h | 0 h (0 of 5 steps recorded) | 2.25 h agent + 4.5 h owner | 0 of 5 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-003-t01"></a>F-003-T01 — Owner chooses the water-level sensor | 0 h | 0 h | 0 h agent + 0.5 h owner | Planned | not before 2027-03-31 | [F-003-T03](#f-003-t03) | hardware | ⏳ 🤔 | [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30 |
+| 🟢 Small | <a id="f-003-t02"></a>F-003-T02 — Owner runs bring-up steps 1–4 on the Pi (buses, bindings, reads, switches) | 0 h | 0 h | 0 h agent + 2 h owner | Planned | [F-005-T04](#f-005-t04) | [F-003-T04](#f-003-t04), [F-004-T02](#f-004-t02) | hardware | ⏳ 🧑‍🔧 | — |
+| 🟡 Medium | <a id="f-003-t03"></a>F-003-T03 — Driver for the chosen level sensor | 2 h | 0 h | 2 h | Planned | [F-003-T01](#f-003-t01) | [F-003-T04](#f-003-t04) | hardware | ⏳ 🤖 | — |
+| 🟢 Small | <a id="f-003-t04"></a>F-003-T04 — Owner runs bring-up steps 5–6 on the Pi (pump calibration, levels, a first feed, safety) | 0 h | 0 h | 0 h agent + 2 h owner | Planned | [F-003-T02](#f-003-t02), [F-003-T03](#f-003-t03) | [F-003-T05](#f-003-t05) | hardware | ⏳ 🧑‍🔧 | — |
+| 🟢 Small | <a id="f-003-t05"></a>F-003-T05 — Record the bring-up results; open B- records for driver faults | 0.25 h | 0 h | 0.25 h | Planned | [F-003-T04](#f-003-t04) | — | hardware | ⏳ 🤖 | — |
+| 🟡 Medium | **Total** | 2.25 h | 0 h (0 of 5 steps recorded) | 2.25 h agent + 4.5 h owner | 0 of 5 completed | | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -95,7 +95,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: F-003-T01: [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-24 |
@@ -176,7 +176,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-008-t07"></a>F-008-T07 — Notify the owner with Grover closed (Web Push) | — | 0 h | 0 h agent + 0.25 h owner | Implemented; verification pending | `blocks:F-001-T06` | — | alerts | [🧑‍🔧](work/records/F-008.md) | [PR #140](https://github.com/voidbrain/Grover/pull/140) record; [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #188](https://github.com/voidbrain/Grover/pull/188) recorded; [PR #199](https://github.com/voidbrain/Grover/pull/199) closing sweep 2026-12-21; [PR #225](https://github.com/voidbrain/Grover/pull/225) implemented; [PR #260](https://github.com/voidbrain/Grover/pull/260) read on main |
+| 🟢 Small | <a id="f-008-t07"></a>F-008-T07 — Notify the owner with Grover closed (Web Push) | — | 0 h | 0 h agent + 0.25 h owner | Implemented; verification pending | `blocks:F-001-T06` | — | alerts | [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-phone) | [PR #140](https://github.com/voidbrain/Grover/pull/140) record; [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #188](https://github.com/voidbrain/Grover/pull/188) recorded; [PR #199](https://github.com/voidbrain/Grover/pull/199) closing sweep 2026-12-21; [PR #225](https://github.com/voidbrain/Grover/pull/225) implemented; [PR #260](https://github.com/voidbrain/Grover/pull/260) read on main; [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30 |
 | 🟢 Small | <a id="f-008-t03"></a>F-008-T03 — Owner sees a Grover alert delivered by NERV (waits on nerv:F-122-T02) | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | `nerv:F-122-T02` | — | alerts | ⏳ 🧑‍🔧 | — |
 | 🟢 Small | **Total** | 6.5 h (6 of 9 steps) | 0 h (0 of 9 steps recorded) | 0.5 h owner | 7 of 9 completed | | | | | |
 
@@ -201,7 +201,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-008-T01: [PR #17](https://github.com/voidbrain/Grover/pull/17) implementation · F-008-T02: [PR #35](https://github.com/voidbrain/Grover/pull/35) feature · F-008-T04: [PR #53](https://github.com/voidbrain/Grover/pull/53) feature · F-008-T05: [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature · F-008-T06: [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature · F-008-T07: [PR #140](https://github.com/voidbrain/Grover/pull/140) record; [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #188](https://github.com/voidbrain/Grover/pull/188) recorded; [PR #199](https://github.com/voidbrain/Grover/pull/199) closing sweep 2026-12-21; [PR #225](https://github.com/voidbrain/Grover/pull/225) implemented; [PR #260](https://github.com/voidbrain/Grover/pull/260) read on main · F-008-T08: [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #155](https://github.com/voidbrain/Grover/pull/155) implemented: decision note · F-008-T09: [PR #155](https://github.com/voidbrain/Grover/pull/155) record; [PR #169](https://github.com/voidbrain/Grover/pull/169) closed. — |
+| PR / evidence | Steps: F-008-T01: [PR #17](https://github.com/voidbrain/Grover/pull/17) implementation · F-008-T02: [PR #35](https://github.com/voidbrain/Grover/pull/35) feature · F-008-T04: [PR #53](https://github.com/voidbrain/Grover/pull/53) feature · F-008-T05: [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature · F-008-T06: [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature · F-008-T07: [PR #140](https://github.com/voidbrain/Grover/pull/140) record; [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #188](https://github.com/voidbrain/Grover/pull/188) recorded; [PR #199](https://github.com/voidbrain/Grover/pull/199) closing sweep 2026-12-21; [PR #225](https://github.com/voidbrain/Grover/pull/225) implemented; [PR #260](https://github.com/voidbrain/Grover/pull/260) read on main; [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30 · F-008-T08: [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #155](https://github.com/voidbrain/Grover/pull/155) implemented: decision note · F-008-T09: [PR #155](https://github.com/voidbrain/Grover/pull/155) record; [PR #169](https://github.com/voidbrain/Grover/pull/169) closed. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-24 |
@@ -363,9 +363,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟣 Blocked | ◻️ P2 | 🟢 Small | 0.25 h agent + 1.5 h owner | [F-005-T04](#f-005-t04) | — | ⏳ | 🧑‍🔧 | — |
+| 🟣 Blocked | ◻️ P2 | 🟢 Small | 0.25 h agent + 1.5 h owner | [F-005-T04](#f-005-t04) | — | ⏳ | ⏳ 🧑‍🔧 | — |
 
-🧑 **→** Next: [🧑‍🔧](acceptance/pump-wiring.md) F-018-T01 — Owner writes down the pump wiring (L298N inputs on MCP23017 pins) (Ready).
+💻 **→** Next: F-018-T01 — Owner writes down the pump wiring (L298N inputs on MCP23017 pins) (Planned).
 
 | | |
 |---|---|
@@ -377,7 +377,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-018-t01"></a>F-018-T01 — Owner writes down the pump wiring (L298N inputs on MCP23017 pins) | 0 h | 0 h | 0 h agent + 0.5 h owner | Ready | — | [F-018-T03](#f-018-t03) | hardware | [🧑‍🔧](acceptance/pump-wiring.md) | — |
+| 🟢 Small | <a id="f-018-t01"></a>F-018-T01 — Owner writes down the pump wiring (L298N inputs on MCP23017 pins) | 0 h | 0 h | 0 h agent + 0.5 h owner | Planned | not before 2027-03-31 | [F-018-T03](#f-018-t03) | hardware | ⏳ 🧑‍🔧 | [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30 |
 | 🟢 Small | <a id="f-018-t03"></a>F-018-T03 — Owner runs each pump forward and stops it on the Pi | 0 h | 0 h | 0 h agent + 1 h owner | Planned | [F-018-T01](#f-018-t01), [F-005-T04](#f-005-t04) | [F-018-T04](#f-018-t04) | hardware | ⏳ 🧑‍🔧 | — |
 | 🟢 Small | <a id="f-018-t04"></a>F-018-T04 — Record the pump device check; fix what it found | 0.25 h | 0 h | 0.25 h | Planned | [F-018-T03](#f-018-t03) | — | hardware | ⏳ 🤖 | — |
 | 🟢 Small | **Total** | 2.25 h | 0 h (0 of 4 steps recorded) | 0.25 h agent + 1.5 h owner | 1 of 4 completed | | | | | |
@@ -397,7 +397,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-018-T02: [PR #29](https://github.com/voidbrain/Grover/pull/29) implementation. — |
+| PR / evidence | Steps: F-018-T01: [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30 · F-018-T02: [PR #29](https://github.com/voidbrain/Grover/pull/29) implementation. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-24 |
@@ -505,6 +505,55 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-14 |
 | Verification | Pending |
 | Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### <a id="f-025"></a>[✨ F-025](#top)
+
+**Second-platform CI: an arm64 job for the Pi agent**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-025-T02 — agent-arm64 is a required check of main (Planned).
+
+| | |
+|---|---|
+| **Issue** | The Grover agent runs on a Raspberry Pi (arm64), while CI runs on Ubuntu x64 only, so a native-module or architecture difference reaches the Pi unseen. NERV runs Windows and macOS jobs; no other repository tests a second platform. Evidence: [NERV practices transfer report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md), inventory 11; class B item B2. Owner decision 2026-11-26 in chat: "NERV practices inventory accept all" (all 22 proposals of the [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); this record is proposal 20). |
+| **Reproduce** | Read `.github/workflows/ci.yml`: every job has `runs-on: ubuntu-latest`. |
+| **Check** | An `ubuntu-24.04-arm` job installs dependencies and runs the `apps/agent` tests on every PR, and a job failure fails CI (F-025-T01). |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-025-t02"></a>F-025-T02 — agent-arm64 is a required check of main | — | 0 h | 0.25 h | Planned | hardware | [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30 |
+| 🟢 Small | **Total** | 1 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0.25 h | 1 of 2 completed | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-025-t01"></a>F-025-T01 — arm64 CI job for apps/agent | 1 h | 0 h | Completed | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-025.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-025-T01: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan · F-025-T02: [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-26 |
+| Verification | Pending |
+| Reviewed | 2026-11-27 |
 
 </details>
 
@@ -768,7 +817,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h owner | — | — | — | 🧑‍🔧 | — |
 
-🧑 **→** Next: [🧑‍🔧](work/records/B-040.md) B-040-T01 — Failing spec first, then the room card offers a timed switch (Implemented; verification pending).
+🧑 **→** Next: [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-phone) B-040-T01 — Failing spec first, then the room card offers a timed switch (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -780,7 +829,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
 |---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="b-040-t01"></a>B-040-T01 — Failing spec first, then the room card offers a timed switch | — | 0 h | 0 h agent + 0.25 h owner | Implemented; verification pending | app | [🧑‍🔧](work/records/B-040.md) | [PR #206](https://github.com/voidbrain/Grover/pull/206) opened; [PR #231](https://github.com/voidbrain/Grover/pull/231) implemented; [PR #260](https://github.com/voidbrain/Grover/pull/260) read on main |
+| 🟢 Small | <a id="b-040-t01"></a>B-040-T01 — Failing spec first, then the room card offers a timed switch | — | 0 h | 0 h agent + 0.25 h owner | Implemented; verification pending | app | [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-phone) | [PR #206](https://github.com/voidbrain/Grover/pull/206) opened; [PR #231](https://github.com/voidbrain/Grover/pull/231) implemented; [PR #260](https://github.com/voidbrain/Grover/pull/260) read on main; [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30 |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h owner | 0 of 1 completed | | | |
 
 <details>
@@ -790,7 +839,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-040-T01: [PR #206](https://github.com/voidbrain/Grover/pull/206) opened; [PR #231](https://github.com/voidbrain/Grover/pull/231) implemented; [PR #260](https://github.com/voidbrain/Grover/pull/260) read on main. — |
+| PR / evidence | Steps: B-040-T01: [PR #206](https://github.com/voidbrain/Grover/pull/206) opened; [PR #231](https://github.com/voidbrain/Grover/pull/231) implemented; [PR #260](https://github.com/voidbrain/Grover/pull/260) read on main; [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-21 |
@@ -809,7 +858,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h agent + 0.25 h owner | — | — | ⏳ | 🧑‍🔧 | — |
 
-🧑 **→** Next: [🧑‍🔧](acceptance/dev-stack.md#nutrient-colours) F-017-T03 — Owner picks the nutrient colours (Ready).
+🧑 **→** Next: [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-browser) F-017-T03 — Owner picks the nutrient colours (Ready).
 
 | | |
 |---|---|
@@ -821,7 +870,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-017-t03"></a>F-017-T03 — Owner picks the nutrient colours | 0 h | 0 h | 0 h agent + 0.25 h owner | Ready | — | [F-017-T04](#f-017-t04) | app | [🧑‍🔧](acceptance/dev-stack.md#nutrient-colours) | — |
+| 🟢 Small | <a id="f-017-t03"></a>F-017-T03 — Owner picks the nutrient colours | 0 h | 0 h | 0 h agent + 0.25 h owner | Ready | — | [F-017-T04](#f-017-t04) | app | [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-browser) | [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30 |
 | 🟢 Small | <a id="f-017-t04"></a>F-017-T04 — Record the colour choice; fix what it found | 0.25 h | 0 h | 0.25 h | Planned | [F-017-T03](#f-017-t03) | — | app | ⏳ 🤖 | — |
 | 🟢 Small | **Total** | 3.25 h | 0 h (0 of 4 steps recorded) | 0.25 h agent + 0.25 h owner | 2 of 4 completed | | | | | |
 
@@ -841,7 +890,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-017-T01: [PR #28](https://github.com/voidbrain/Grover/pull/28) implementation · F-017-T02: [PR #28](https://github.com/voidbrain/Grover/pull/28) implementation. — |
+| PR / evidence | Steps: F-017-T01: [PR #28](https://github.com/voidbrain/Grover/pull/28) implementation · F-017-T02: [PR #28](https://github.com/voidbrain/Grover/pull/28) implementation · F-017-T03: [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-24 |
@@ -860,7 +909,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h owner | — | — | — | 🧑‍🔧 | — |
 
-🧑 **→** Next: [🧑‍🔧](work/records/F-019.md) F-019-T03 — Owner installs the app on the phone (Ready).
+🧑 **→** Next: [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-phone) F-019-T03 — Owner installs the app on the phone (Ready).
 
 | | |
 |---|---|
@@ -872,7 +921,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
 |---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-019-t03"></a>F-019-T03 — Owner installs the app on the phone | 0 h | 0 h | 0 h agent + 0.25 h owner | Ready | app | [🧑‍🔧](work/records/F-019.md) | — |
+| 🟢 Small | <a id="f-019-t03"></a>F-019-T03 — Owner installs the app on the phone | 0 h | 0 h | 0 h agent + 0.25 h owner | Ready | app | [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-phone) | [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30 |
 | 🟢 Small | **Total** | 2.5 h | 0 h (0 of 3 steps recorded) | 0.25 h owner | 2 of 3 completed | | | |
 
 <details><summary>Done steps (2)</summary>
@@ -891,61 +940,12 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-019-T01: [PR #31](https://github.com/voidbrain/Grover/pull/31) implementation and review fixes · F-019-T02: [PR #31](https://github.com/voidbrain/Grover/pull/31) implementation and review fixes. — |
+| PR / evidence | Steps: F-019-T01: [PR #31](https://github.com/voidbrain/Grover/pull/31) implementation and review fixes · F-019-T02: [PR #31](https://github.com/voidbrain/Grover/pull/31) implementation and review fixes · F-019-T03: [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-24 |
 | Verification | Pending |
 | Reviewed | 2026-11-24 |
-
-</details>
-
----
-
-### <a id="f-025"></a>[✨ F-025](#top)
-
-**Second-platform CI: an arm64 job for the Pi agent**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h owner | — | — | — | 🧑‍🔧 | — |
-
-🧑 **→** Next: [🧑‍🔧](https://github.com/voidbrain/Grover/settings/branches) F-025-T02 — Owner adds agent-arm64 to the required checks of main (Planned).
-
-| | |
-|---|---|
-| **Issue** | The Grover agent runs on a Raspberry Pi (arm64), while CI runs on Ubuntu x64 only, so a native-module or architecture difference reaches the Pi unseen. NERV runs Windows and macOS jobs; no other repository tests a second platform. Evidence: [NERV practices transfer report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md), inventory 11; class B item B2. Owner decision 2026-11-26 in chat: "NERV practices inventory accept all" (all 22 proposals of the [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); this record is proposal 20). |
-| **Reproduce** | Read `.github/workflows/ci.yml`: every job has `runs-on: ubuntu-latest`. |
-| **Check** | An `ubuntu-24.04-arm` job installs dependencies and runs the `apps/agent` tests on every PR, and a job failure fails CI (F-025-T01). |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
-|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-025-t02"></a>F-025-T02 — Owner adds agent-arm64 to the required checks of main | — | 0 h | 0 h agent + 0.25 h owner | Planned | hardware | [🧑‍🔧](https://github.com/voidbrain/Grover/settings/branches) | — |
-| 🟢 Small | **Total** | 1 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0.25 h owner | 1 of 2 completed | | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-025-t01"></a>F-025-T01 — arm64 CI job for apps/agent | 1 h | 0 h | Completed | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-025.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-025-T01: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-11-26 |
-| Verification | Pending |
-| Reviewed | 2026-11-27 |
 
 </details>
 
