@@ -4,9 +4,10 @@
   "parent": "B-054",
   "title": "Failing test first, then let the alert end once its output and agent are both gone",
   "goal": "Failing test first, then let the alert end once its output and agent are both gone",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "A failing test committed first: after the output and its agent are both deleted the alert can be ended, and never silently while the output may still be on: the owner is told what to check in the tent, as with the warning about an agent that will not come back; while either of the two exists nothing changes; npm test and CI pass"
+    "A failing test committed first: after the output and its agent are both deleted the alert can be ended, and never silently while the output may still be on: the owner is told what to check in the tent, as with the warning about an agent that will not come back; while either of the two exists nothing changes; npm test and CI pass",
+    "2026-12-30, read on main by a reader who did not build it, closed: apps/hub/test/alert-contract.test.ts:264-347 and apps/hub/test/no-tent.test.ts:714 and :743, run by this reader on 2026-12-30 at 514a0273, mock drivers: green; alert-lines.spec.ts:63, green in main run 52656171951 (514a0273)"
   ],
   "dependsOn": [],
   "resources": [
@@ -26,9 +27,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-28",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement. No actual: the job's own time was not recorded when it was built. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
     "agentHours": 0
   },
   "category": "code",
@@ -40,6 +41,10 @@
     {
       "pr": 234,
       "note": "recorded"
+    },
+    {
+      "pr": 260,
+      "note": "read on main"
     }
   ],
   "areas": [

@@ -4,10 +4,11 @@
   "parent": "B-043",
   "title": "Failing test first, then tell an agent that lost its tent to switch everything off and run nothing",
   "goal": "Failing test first, then tell an agent that lost its tent to switch everything off and run nothing",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Failing tests committed first (real hub, mock agent), then: an agent that loses its tent is told \"no tent\", switches everything off, runs no schedule, forgets its saved config and confirms, at once or when it reconnects; an old agent that is offline or does not confirm raises a warning in every app language until it confirms or the owner dismisses it; a refused key switches the agent off after 10 minutes, a good answer resets them, and no other failure counts as a refusal; the hub alerts on a refused key; Stop all reaches every connected agent that could still drive the tent and names those it could not reach; the tent's new agent starts nothing while the old one is connected and has not confirmed. Old agent with new hub and new agent with old hub stay as safe as today. No safety-layer limit is loosened. npm test and CI pass",
-    "2026-12-22, ready: the owner decided the behaviour in chat the same day (B-043, Notes); no owner question or device check open for the build; tested with the real hub and the mock agent, never real hardware; a safety review follows."
+    "2026-12-22, ready: the owner decided the behaviour in chat the same day (B-043, Notes); no owner question or device check open for the build; tested with the real hub and the mock agent, never real hardware; a safety review follows.",
+    "2026-12-30, read on main by a reader who did not build it, closed: apps/hub/test/no-tent.test.ts:146-624 and the agent tests (agent, actuators, hardware), run by this reader on 2026-12-30 at 514a0273, mock drivers: green; the security review approved #211 on 2026-12-28"
   ],
   "dependsOn": [],
   "resources": [
@@ -35,16 +36,20 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 3
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. No actual: the job's own time was not recorded when it was built. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 211,
       "note": "recorded"
+    },
+    {
+      "pr": 260,
+      "note": "read on main"
     }
   ],
   "areas": [
