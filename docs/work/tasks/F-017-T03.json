@@ -6,7 +6,8 @@
   "goal": "Each supply tank shows the colour of the owner's nutrient",
   "status": "ready",
   "acceptance": [
-    "The owner reports fine or what felt wrong"
+    "The owner reports fine or what felt wrong",
+    "2026-12-30: part of one sitting, https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-browser; its result is recorded here from that one answer. The steps themselves: docs/acceptance/dev-stack.md#nutrient-colours"
   ],
   "dependsOn": [
     "F-017-T02"
@@ -25,7 +26,7 @@
   "escalation": [
     "A material scope or effort increase goes to the owner"
   ],
-  "ownerLink": "docs/acceptance/dev-stack.md#nutrient-colours",
+  "ownerLink": "https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-browser",
   "effort": {
     "size": "small",
     "estimate": "0.25 h owner",
@@ -40,5 +41,11 @@
   "category": "owner-check",
   "areas": [
     "app"
+  ],
+  "prs": [
+    {
+      "pr": 263,
+      "note": "the owner's answers of 2026-12-30"
+    }
   ]
 }

@@ -2,11 +2,12 @@
   "version": 1,
   "id": "F-025-T02",
   "parent": "F-025",
-  "title": "Owner adds agent-arm64 to the required checks of main",
+  "title": "agent-arm64 is a required check of main",
   "goal": "An arm64 failure blocks a merge",
   "status": "planned",
   "acceptance": [
-    "On GitHub, voidbrain/Grover → Settings → Branches (or Rules) → the rule for main → Require status checks: add agent-arm64 beside check, save. Expected: the next PR's checks list agent-arm64 as Required. Reply ok, or what GitHub showed"
+    "On GitHub, voidbrain/Grover → Settings → Branches (or Rules) → the rule for main → Require status checks: add agent-arm64 beside check, save. Expected: the next PR's checks list agent-arm64 as Required. Reply ok, or what GitHub showed",
+    "2026-12-30, the owner said yes in chat: \"groups 1 and 2 ok\" (question 22 of https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md). The coordinator session sets it, no other agent; the step closes when GitHub lists `check` and `agent-arm64` as required on main. Undo: take `agent-arm64` off again"
   ],
   "dependsOn": [
     "F-025-T01"
@@ -27,16 +28,19 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h owner",
-    "basis": "One setting. Estimated 2026-12-05. Not a measurement.",
-    "reviewed": "2026-12-05",
-    "agentHours": 0,
-    "ownerHours": 0.25,
-    "ownerKind": "procedure"
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0.25
   },
-  "category": "owner-check",
-  "ownerLink": "https://github.com/voidbrain/Grover/settings/branches",
+  "category": "docs",
   "areas": [
     "hardware"
+  ],
+  "prs": [
+    {
+      "pr": 263,
+      "note": "the owner's answers of 2026-12-30"
+    }
   ]
 }

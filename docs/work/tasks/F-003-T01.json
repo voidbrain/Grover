@@ -6,7 +6,8 @@
   "goal": "A level sensor the agent can read replaces the HC-SR04",
   "status": "ready",
   "acceptance": [
-    "The owner names an option (or a mix) from the decision page and the part"
+    "The owner names an option (or a mix) from the decision page and the part",
+    "2026-12-30, not the owner's turn yet: it needs the second small computer in the tent. Looked at again on 2027-03-31, or sooner when it is there"
   ],
   "dependsOn": [],
   "resources": [
@@ -38,5 +39,12 @@
   "category": "owner-check",
   "areas": [
     "hardware"
+  ],
+  "notBefore": "2027-03-31",
+  "prs": [
+    {
+      "pr": 263,
+      "note": "the owner's answers of 2026-12-30"
+    }
   ]
 }
