@@ -52,5 +52,16 @@
   "category": "code",
   "areas": [
     "bricks-adoption"
+  ],
+  "externalMet": [
+    "bricks:F-003-T02",
+    "bricks:F-003-T04",
+    "bricks:F-003-T06"
+  ],
+  "prs": [
+    {
+      "pr": 262,
+      "note": "records its met prerequisites"
+    }
   ]
 }
