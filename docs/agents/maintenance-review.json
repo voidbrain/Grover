@@ -121,9 +121,9 @@
     },
     {
       "kind": "none",
-      "disposition": "backlog",
-      "target": "F-103",
-      "evidence": "conventions.uiRoles and docs/ui-baseline.json wait on Bricks' role map (Bricks:F-062-T01, Bricks#338; no ui-roles.json on npm on 2026-12-14); F-103-T02 holds the step."
+      "disposition": "implemented",
+      "target": "docs/archive/backlog-2026.md",
+      "evidence": "conventions.uiRoles and docs/ui-baseline.json wait on Bricks' role map (Bricks:F-062-T01, Bricks#338; no ui-roles.json on npm on 2026-12-14); F-103-T02 holds the step. F-103 closed 2026-12-30: the UI baseline, the role map and the reconcile record are on main and check:conventions holds them in CI; Harness 14.1.0 is long passed (18.0.1)."
     },
     {
       "kind": "none",
@@ -181,9 +181,9 @@
     },
     {
       "kind": "none",
-      "disposition": "backlog",
-      "target": "F-103",
-      "evidence": "2026-12-20: @voidbrain/bricks 0.38.0 (latest on npm) still ships no ui-roles.json; F-103-T02 holds the UI baseline step."
+      "disposition": "implemented",
+      "target": "docs/archive/backlog-2026.md",
+      "evidence": "2026-12-20: @voidbrain/bricks 0.38.0 (latest on npm) still ships no ui-roles.json; F-103-T02 holds the UI baseline step. F-103 closed 2026-12-30: the UI baseline, the role map and the reconcile record are on main and check:conventions holds them in CI; Harness 14.1.0 is long passed (18.0.1)."
     },
     {
       "kind": "tool",
