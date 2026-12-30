@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 2 | 12 |
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 3 | 16 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 4 | 7 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 18 | 8 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 6 | 8 |
@@ -3049,6 +3049,188 @@ nerv chat "quali genetiche ho?"
 | Opened | 2026-12-28 |
 | Verification | 2026-12-28, on main b4779aa1, by a reader who did not build it: without the clean-up six tests of probe-page.spec.ts fail, with it all 117 client tests pass |
 | Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+## Closed 2026-12-30
+
+### B-043
+
+**An agent that loses its tent gets no new config: its outputs keep running and Stop all cannot reach them**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: apps/hub/test/no-tent.test.ts. Review: security review of #211, approved 2026-12-28 at e209264c. B-043-T01: apps/hub/test/no-tent.test.ts:146-624 and the agent tests (agent, actuators, hardware), run by this reader on 2026-12-30 at 514a0273, mock drivers: green; the security review approved #211 on 2026-12-28.
+
+| | |
+|---|---|
+| **Issue** | When a tent is given to another agent or to none, AgentLink.buildConfig (apps/hub/src/agents.ts) returns null for the agent that had it and publishConfig sends nothing. That agent keeps its old config, on disk too, and goes on running it: an output that was on stays on, its schedules keep switching the tent's lights, fans and loops, also after a restart. Its scheduled pump runs continue too (agent.ts, runTick), so a pump wired to both Pis could run twice, once for each agent: the run cap and one-pump-at-a-time hold per agent, not across two. Commands, Stop all included, go to the tent's current agent, so the hub has no way to switch the old agent's outputs off while it has no tent. The agent's own limits still hold (run caps, one pump at a time, watchdog), but lights, fans and loops have no run cap. The dashboard still calls its config current. Because it never switches off, the late off B-042 stores may never come. Deleting an agent revokes its token, so it cannot be reached either (code read, not run). |
+| **Reproduce** | Seen 2026-12-22 on mock drivers (real hub, mock agent pi-1, branch of #210): switch the fan of grow-1 on, PUT /api/rooms/grow-1 with agentId pi-2. 1.5 s later pi-1 still has its 16 actuators and the fan on, and its view says configCurrent true with no room; POST /api/rooms/grow-1/stop answers 503 "agent pi-2 is offline" and pi-1's fan stays on; after a restart of pi-1 the fan is on again from its cached config. Not checked on a real Pi. |
+| **Check** | Failing tests committed first (real hub, mock agent), then: an agent that loses its tent is told "no tent", switches everything off, runs no schedule, forgets its saved config and confirms, at once or when it reconnects; an old agent that is offline or does not confirm raises a warning in every app language until it confirms or the owner dismisses it; a refused key switches the agent off after 10 minutes, a good answer resets them, and no other failure counts as a refusal; the hub alerts on a refused key; Stop all reaches every connected agent that could still drive the tent and names those it could not reach; the tent's new agent starts nothing while the old one is connected and has not confirmed. Old agent with new hub and new agent with old hub stay as safe as today. No safety-layer limit is loosened. npm test and CI pass |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: apps/hub/test/no-tent.test.ts. Review: security review of #211, approved 2026-12-28 at e209264c. B-043-T01: apps/hub/test/no-tent.test.ts:146-624 and the agent tests (agent, actuators, hardware), run by this reader on 2026-12-30 at 514a0273, mock drivers: green; the security review approved #211 on 2026-12-28. 2026-12-22: opened from the review of #210; first step B-043-T01. 2026-12-22: raised from P2 to P1 after the second review of #210: pumps and Stop all are core behaviour (docs/backlog/records.md, "Priority measures impact"). 2026-12-22, owner decision in chat (passed on by the coordinator session, the owner's "ok"): (1) an agent that loses its tent is told so in plain terms, switches every output off, stops all schedules, forgets its saved config and confirms; one that was offline gets this as soon as it reconnects. (2) If the old agent is offline when the tent moves or the agent is deleted, the app warns in every language that it may still be running and to power it down, until the agent confirms or the owner dismisses it. (3) An agent whose key is refused keeps trying for 10 minutes, then switches everything off; one good answer resets the 10 minutes; the hub alerts when it refuses a key it once knew or an unknown agent keeps asking, so a restored old backup is noticed. (4) A silent hub, an error, a timeout or a broken network is never a refusal, nor is a proxy's or a portal's page. (5) Stop all reaches every connected agent that could still drive the tent's outputs and says which ones it could not reach. (6) The new agent starts no pump while the old one is connected and has not confirmed it is off. 2026-12-22, how it was built (B-043-T01; DESIGN.md, "An agent that loses its tent or its key"): the new agent waits without a time limit while the old one is connected and has not confirmed; after 10 seconds the owner sees a warning and can let the new one start by dismissing it. It stayed small enough for this step. Known limits: an agent from before this change that is refused asks once and keeps running; an agent restart starts the 10 minutes again; a new key must be installed within 10 minutes or the agent switches off; after a hub restart in the middle of a handover, a new agent that reconnects before the old one starts at once; a deleted agent keeps asking, so its refused-key alert stays until it is powered down. 2026-12-22, owner decision in chat (passed on by the coordinator session): "keep running, with an alert". A hub that knows no agent at all has lost its list; that is a broken hub, not a refusal. Every agent keeps running its last settings for as long as it lasts, and the app shows that the hub knows no agents and why nothing was switched off. Accepted cost: if the owner deletes every agent, those that were not connected keep running until switched off by hand; Setup says so when the last one is deleted. How the hub tells the two apart: it remembers deletions, and refuses in clear terms only a replaced key or a remembered deletion, never while it knows no agent (DESIGN.md). 2026-12-22, safety review of #211 at 35e167a9 (CHANGES), fixed in the same step, tests first: undoing a handover could leave the tent off; a restored backup without the tent link switched off at once; silence counted towards the 10 minutes; one output that hangs kept the ones after it on. Found on the way: two writes at once to one MCP23017 could switch a pump back on; they now go one after the other. 2026-12-28, second safety review of #211 at 51e16a4d (CHANGES), fixed in the same step, tests first: (1) after a hub restart a new agent the hub had not heard from could start while the old one was connected and unconfirmed. It is now sent nothing until it has said what it runs, and then waits unless it runs the tent; what it said before the restart does not count. Found on the way: one still running another tent it lost was taken for one that runs this tent; it waits too. (2) "Everything off" was confirmed while an output was still switching on; the agent now waits for that one to be off, and never confirms when it does not answer. (3) DESIGN.md says in which order to rebuild an empty hub. (4) The new database calls in the connect and disconnect handlers and in timers are noted in B-045. Still open, by design: a new agent that reconnects before the old one starts. Real hub with agents on mock drivers or raw MQTT; no real hardware. 2026-12-28, third review of #211 at ff7484db (CHANGES), fixed in the same step, tests first: (1) an output that would not switch off was forgotten when the agent restarted, because its settings were already deleted, and everything was then confirmed as off. The agent now saves what may still be on (`still-on.json`) before the settings go, and a restart goes on switching it off; it brings nothing back on. (2) An agent given another tent confirmed the old one while one of its outputs was still switching on or would not switch off; now it confirms only when nothing of the old tent is on. This is also the memory B-048 asks for; it is built here, once. 2026-12-28, on top of that: the seven tests of the B-048 coding job and its handling of reused pins are taken over. Before, a stuck motor bridge that shares only some pins with the new settings had its other pins forgotten. From the review of #195: a bridge switch-on is several writes, and one that stalled while the chip was being closed could still switch the pump on afterwards, with no agent left. A chip refuses every write once close() began. Seen on a made-up bus, not on a real one. 2026-12-28, review of #211 at f5758c3a (CHANGES), fixed in the same step, tests first: (1) the new wait for an output still switching on had no limit, so one that never answered kept every later setting from being applied: a tent set to off went on with its schedules. The wait ends after 2 s now; such an output then counts as one that would not switch off: reported on, retried, never confirmed as off, until its switch-on answers and it is off. (2) A stuck bridge whose retry failed half-way could leave an output that now uses one of its pins on; that output's off is written last, also after a failure. Still open, as on main: a switch-on that never answers inside a tick holds the ticks and what waits for them (B-050).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-054
+
+**The alert for an output that may still be on is never cleared once its output and agent are both deleted**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: apps/hub/test/alert-contract.test.ts, apps/hub/test/no-tent.test.ts, apps/client/src/app/room/alert-lines.spec.ts. B-054-T01: apps/hub/test/alert-contract.test.ts:264-347 and apps/hub/test/no-tent.test.ts:714 and :743, run by this reader on 2026-12-30 at 514a0273, mock drivers: green; alert-lines.spec.ts:63, green in main run 52656171951 (514a0273).
+
+| | |
+|---|---|
+| **Issue** | The alert stuck:<actuatorId> is cleared when a status of an agent that has or had the output no longer lists it (onStuck in apps/hub/src/alerts.ts, B-047). When the output and its agent are both deleted from the setup, no such status can come any more and nobody can dismiss the alert, so it stays in the app and in what NERV reads. Found by reading in the review of #228 on 2026-12-28, not reproduced. |
+| **Reproduce** | Mock drivers: let an output fail to switch off until its alert is shown, delete the output, then delete its agent. The alert is still listed and no later event removes it. |
+| **Check** | A failing test committed first: after the output and its agent are both deleted the alert can be ended, and never silently while the output may still be on: the owner is told what to check in the tent, as with the warning about an agent that will not come back; while either of the two exists nothing changes; npm test and CI pass |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: apps/hub/test/alert-contract.test.ts, apps/hub/test/no-tent.test.ts, apps/client/src/app/room/alert-lines.spec.ts. B-054-T01: apps/hub/test/alert-contract.test.ts:264-347 and apps/hub/test/no-tent.test.ts:714 and :743, run by this reader on 2026-12-30 at 514a0273, mock drivers: green; alert-lines.spec.ts:63, green in main run 52656171951 (514a0273). 2026-12-28: review of B-054-T01. Repaired, failing tests first: whether nobody can report the output any more was worked out at each reading, so a new agent or a new output under the old id ended the alert by itself although it knows nothing of the old one; it is now decided at each deletion and at the start, and stored. An alert raised before the update does not name its agent: with only the output deleted it could be dismissed at once, and its agent could not clear it; now it waits for any agent that had the output. An alert whose output and agent were deleted before the update can be ended after it. The client specs ran here and pass (115). Left to check: the look of the line on a phone, and the producer table in the coordinator's `docs/SOLUTION.md`, which has no `stuck:` row. 2026-12-28: opened; first step B-054-T01. 2026-12-28: B-054-T01 implemented on branch coding/b-054-t01-f4bf8757, failing tests first (reproduced). The alert remembers the agent that reported it. Once the output and that agent are both deleted, the alert says that the hub cannot tell when the output is off and to check it in the tent (text code `alert.stuckGone`), and the owner can dismiss it (`DELETE /api/actuators/<id>/warning`, "Dismiss" on the alert line); while either exists the dismissal answers 404. Also fixed: an agent that had a deleted output earlier cleared the alert silently once the reporting agent was deleted. The dashboard now shows such an alert when its tent is gone too. The clear rule of `stuck:<actuatorId>` in the alert contract changes (nerv:F-122, coordinator:F-018); key, level and shape do not. The hub tests ran here; the client specs could not (the job's sandbox refuses Angular's config file in the home folder), CI runs them. Left to check: the client specs in CI, the look of the dismissible line on a phone, and the producer table in the coordinator's `docs/SOLUTION.md`.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### B-056
+
+**A probe whose port never closes keeps every later setting from being applied**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: apps/agent/test/never-answers.test.ts. B-056-T01: apps/agent/test/never-answers.test.ts:422-513, run by this reader on 2026-12-30 at 514a0273, mock drivers: green. The review that was left: this reader, who did not build it, read the diff of #239; outputs wait for no probe, closing has 2 s, and no cap, watchdog or stuck-output rule is loosened; B-056-T02: apps/agent/test/never-answers.test.ts:546-601, run by this reader on 2026-12-30 at 514a0273, mock drivers: green. The review that was left: this reader, who did not build it, read the diff of #239; "off" and "silent" count from the moment they are received, and every switch asks for the mode again.
+
+| | |
+|---|---|
+| **Issue** | New settings and "no tent" first close the old probes (apps/agent/src/agent.ts, `driver.close`), and that wait has no limit. A port that never closes holds everything after it: the new settings, a mode change to off and its switching off, with no fault or alert. B-050 gave every output call and every opening a limit and named this one as not covered. Whether a port on the Pi can hang that long is not known. |
+| **Reproduce** | Run 2026-12-28 on mock drivers at 74ef0a5f in a throwaway test: a mock probe whose close() never returns, a fan switched on by hand, then new settings with a light in its window. After 12 s the settings are not applied and no fault is logged. Settings with mode off after that: the fan is still on after 4 s. Stop all switches the fan off, but is not answered within 4 s. |
+| **Check** | A failing test committed first: with a probe that never closes, new settings are applied, a tent set to off switches its outputs off, Stop all is answered, and a fault names the probe; no safety-layer limit is loosened; npm test and CI pass |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: apps/agent/test/never-answers.test.ts. B-056-T01: apps/agent/test/never-answers.test.ts:422-513, run by this reader on 2026-12-30 at 514a0273, mock drivers: green. The review that was left: this reader, who did not build it, read the diff of #239; outputs wait for no probe, closing has 2 s, and no cap, watchdog or stuck-output rule is loosened; B-056-T02: apps/agent/test/never-answers.test.ts:546-601, run by this reader on 2026-12-30 at 514a0273, mock drivers: green. The review that was left: this reader, who did not build it, read the diff of #239; "off" and "silent" count from the moment they are received, and every switch asks for the mode again. 2026-12-28: opened; first step B-056-T01. 2026-12-28: also named by B-050 as not covered, read in the code and not run: a switch-on that a chip has not answered while the agent stops could land after the last off, if the bus does not keep the order. A real bus would have to show it. 2026-12-28: B-056-T01 implemented. Nothing that switches an output waits for a probe any more: not new settings, not off, not Stop all, not "no tent". Closing a probe has a limit of 2 s, opening one keeps its 5 s, and only a reading waits for them. No limit of the safety layer changed. 2026-12-28: found while building it, run on mock drivers: outputs that never open (5 s each, B-050) come before the switching off. With three of them in the settings that set the tent to off, a fan that was on stayed on for 15 s. Step B-056-T02. 2026-12-28: B-056-T02 implemented in the same PR (#239). "off" and "silent" act the moment they are received, also while earlier settings are still being applied, and nothing they forbid goes on after that. While building it a second fault was found and repaired: a tick that waited up to 2 s for an output went on with the old settings, so a light could go on after "off" and stay on. Several outputs that never open cost one time limit of 5 s, so Stop all is answered within the hub's 10 s; its switching off never waited.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### B-059
+
+**On a phone the page is wider than the screen**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: e2e/header.spec.ts, e2e/setup-width.spec.ts. B-059-T01: e2e/header.spec.ts and e2e/setup-width.spec.ts, green in main run 52656171951 (514a0273); B-059-T02: e2e/setup-width.spec.ts, green in main run 52656171951 (514a0273).
+
+| | |
+|---|---|
+| **Issue** | At 390 px the Italian header is 53 px wider than the screen: the connection's state is cut off. The setup pages of a room and of the plants scroll sideways in both languages, by 38 to 171 px, though nothing visible is outside. |
+| **Reproduce** | Open the dashboard in Italian, or /setup/rooms/<room> and /setup/plants in either language, at 390 px; compare the document's scrollWidth with its clientWidth |
+| **Check** | e2e/header.spec.ts and e2e/setup-width.spec.ts pass at 390 px in both languages; Stop all is fully visible; the header does not change at 1280 px |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: e2e/header.spec.ts, e2e/setup-width.spec.ts. B-059-T01: e2e/header.spec.ts and e2e/setup-width.spec.ts, green in main run 52656171951 (514a0273); B-059-T02: e2e/setup-width.spec.ts, green in main run 52656171951 (514a0273). 2026-12-28: opened; first step B-059-T01. 2026-12-28: both steps implemented in [#249](https://github.com/voidbrain/Grover/pull/249).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### F-030
+
+**Probe page readings chart with 🧱 bricks `bx-line-chart`**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. F-030-T02: the agent's look of 2026-12-06 at 24 h, 7 days and 30 days, light and dark, on the simulated stack. The owner gave this look to the agent on 2026-12-04 ("revaluate human steps, convert to agent where possible"), so his own yes is not needed; e2e/plant-charts.spec.ts, green in main run 52656171951 (514a0273).
+
+| | |
+|---|---|
+| **Issue** | Follow-up to [F-029](../work/records/F-029.md). While the plant page moved to 🧱 bricks `bx-line-chart`, the single-probe history page (`apps/client/src/app/probe-page.ts`) still drew an inline hand-coded SVG with no interactive readout, no local time axis, and no data-table text alternative. |
+| **Reproduce** | Open `/probes/ec`: the chart is a hand-drawn `<svg>` with five value ticks and no time axis, point readout or data table. |
+| **Check** | `apps/client/src/app/probe-page.ts` renders the readings chart through `bx-line-chart` with the phase target band, local wall-clock time axis and point labels (`localAxis`, `localStamp`), stats summary, and data-table disclosure; the old inline SVG code and CSS are removed; unit and Playwright e2e tests pass; `docs/STYLE-GUIDE.md` is updated; owner has checked the page in light and dark mode (`F-030-T02`). |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. F-030-T02: the agent's look of 2026-12-06 at 24 h, 7 days and 30 days, light and dark, on the simulated stack. The owner gave this look to the agent on 2026-12-04 ("revaluate human steps, convert to agent where possible"), so his own yes is not needed; e2e/plant-charts.spec.ts, green in main run 52656171951 (514a0273). Next: `F-030-T02` — after Calvary is updated, look at one probe page (e.g. EC) in light and dark mode. 2026-12-06: F-030-T02 implemented in #110 (Antigravity queue): agent visually inspected `/probes/ec` in light and dark mode on the local simulated dev stack (invented data only, never the live hub) via Playwright (`e2e/plant-charts.spec.ts`, extended with light/dark + `24 h`/`7 days`/`30 days` range checks): target band, latest value, local wall-clock time axis, point readout and expandable Data table all clear and readable in both modes. 2026-12-01: replaced the hand-drawn SVG in `apps/client/src/app/probe-page.ts` with `bx-line-chart` (`@voidbrain/bricks/components`), reusing `localAxis` and `localStamp` from `apps/client/src/app/plant/plant-charts.ts` so axis ticks and point labels show local time; kept the range segmented control (`24 h`, `7 days`, `30 days`), min/avg/max/count stats line, and phase target band; removed all hand-drawn SVG constants and styles; added unit tests (`apps/client/src/app/probe-page.spec.ts`), Playwright e2e check (`e2e/plant-charts.spec.ts`), and updated `docs/STYLE-GUIDE.md`. Next: `F-030-T02` owner check in light and dark mode after Calvary updates. **Owner check (`F-030-T02`):** 1. Open Grover and tap any probe tile (for example **EC** → `/probes/ec`). 2. Check the `24 h`, `7 days`, and `30 days` ranges. Expected: bricks line chart with green target band (for probes with a phase target), latest value top right, local wall-clock times on the axis, tap/Tab point readout, and an expandable **Data table**. 3. Switch between light and dark mode. Expected: line, band, grid, and labels stay readable with no contrast issues. PR / evidence: [#79](https://github.com/voidbrain/Grover/pull/79) (`F-030-T01`); code: `apps/client/src/app/probe-page.ts`, `apps/client/src/app/probe-page.spec.ts`, `e2e/plant-charts.spec.ts`, `docs/STYLE-GUIDE.md`
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-01 |
+| Verification | Pending |
+| Reviewed | 2026-12-01 |
 
 </details>
 
