@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `b4779aa`. PR #247 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 35.25 h agent + 11.5 h owner across 43 open steps of 17 features and 2 other records. Generated from the task files.
+**Remaining effort:** 33.75 h agent + 11.5 h owner across 42 open steps of 16 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -177,7 +177,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
 | 🟢 Small | <a id="f-008-t07"></a>F-008-T07 — Notify the owner with Grover closed (Web Push) | — | 0 h | 0 h agent + 0.25 h owner | Implemented; verification pending | `blocks:F-001-T06` | — | alerts | [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-phone) | [PR #140](https://github.com/voidbrain/Grover/pull/140) record; [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #188](https://github.com/voidbrain/Grover/pull/188) recorded; [PR #199](https://github.com/voidbrain/Grover/pull/199) closing sweep 2026-12-21; [PR #225](https://github.com/voidbrain/Grover/pull/225) implemented; [PR #260](https://github.com/voidbrain/Grover/pull/260) read on main; [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30 |
-| 🟢 Small | <a id="f-008-t03"></a>F-008-T03 — Owner sees a Grover alert delivered by NERV (waits on nerv:F-122-T02) | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | `nerv:F-122-T02` | — | alerts | ⏳ 🧑‍🔧 | — |
+| 🟢 Small | <a id="f-008-t03"></a>F-008-T03 — Owner sees a Grover alert delivered by NERV (waits on nerv:F-122-T02) | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | `nerv:F-122-T02` | — | alerts | ⏳ 🧑‍🔧 | [PR #265](https://github.com/voidbrain/Grover/pull/265) read against newer work |
 | 🟢 Small | **Total** | 6.5 h (6 of 9 steps) | 0 h (0 of 9 steps recorded) | 0.5 h owner | 7 of 9 completed | | | | | |
 
 <details><summary>Done steps (7)</summary>
@@ -201,61 +201,12 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-008-T01: [PR #17](https://github.com/voidbrain/Grover/pull/17) implementation · F-008-T02: [PR #35](https://github.com/voidbrain/Grover/pull/35) feature · F-008-T04: [PR #53](https://github.com/voidbrain/Grover/pull/53) feature · F-008-T05: [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature · F-008-T06: [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature · F-008-T07: [PR #140](https://github.com/voidbrain/Grover/pull/140) record; [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #188](https://github.com/voidbrain/Grover/pull/188) recorded; [PR #199](https://github.com/voidbrain/Grover/pull/199) closing sweep 2026-12-21; [PR #225](https://github.com/voidbrain/Grover/pull/225) implemented; [PR #260](https://github.com/voidbrain/Grover/pull/260) read on main; [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30 · F-008-T08: [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #155](https://github.com/voidbrain/Grover/pull/155) implemented: decision note · F-008-T09: [PR #155](https://github.com/voidbrain/Grover/pull/155) record; [PR #169](https://github.com/voidbrain/Grover/pull/169) closed. — |
+| PR / evidence | Steps: F-008-T01: [PR #17](https://github.com/voidbrain/Grover/pull/17) implementation · F-008-T02: [PR #35](https://github.com/voidbrain/Grover/pull/35) feature · F-008-T03: [PR #265](https://github.com/voidbrain/Grover/pull/265) read against newer work · F-008-T04: [PR #53](https://github.com/voidbrain/Grover/pull/53) feature · F-008-T05: [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature · F-008-T06: [PR #126](https://github.com/voidbrain/Grover/pull/126) record; [PR #140](https://github.com/voidbrain/Grover/pull/140) feature · F-008-T07: [PR #140](https://github.com/voidbrain/Grover/pull/140) record; [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #188](https://github.com/voidbrain/Grover/pull/188) recorded; [PR #199](https://github.com/voidbrain/Grover/pull/199) closing sweep 2026-12-21; [PR #225](https://github.com/voidbrain/Grover/pull/225) implemented; [PR #260](https://github.com/voidbrain/Grover/pull/260) read on main; [PR #263](https://github.com/voidbrain/Grover/pull/263) the owner's answers of 2026-12-30 · F-008-T08: [PR #154](https://github.com/voidbrain/Grover/pull/154) record; [PR #155](https://github.com/voidbrain/Grover/pull/155) implemented: decision note · F-008-T09: [PR #155](https://github.com/voidbrain/Grover/pull/155) record; [PR #169](https://github.com/voidbrain/Grover/pull/169) closed. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-24 |
 | Verification | Pending |
 | Reviewed | 2026-11-27 |
-
-</details>
-
----
-
-### <a id="f-103"></a>[✨ F-103](#top)
-
-**Reconcile Harness v14.1.0 (hand-built UI baseline)**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-103-T02 — Point conventions.uiRoles at Bricks' role map and write the first docs/ui-baseline.json (Planned).
-
-| | |
-|---|---|
-| **Issue** | Harness v14.1.0 (2026-12-14) is a minor: check:conventions can report hand-built UI the shared library's role map lists (conventions.uiRoles) and hold it to docs/ui-baseline.json, which every reconcile lowers; copied tools and procedure pages changed (procedure pages split by trigger, work:close outcome fix). This repository is on 14.0.0 |
-| **Reproduce** | node tools/check-harness.mjs lists the copied files to update and the adapted pages to reconcile |
-| **Check** | check-harness --strict matches v14.1.0; checks and CI green |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-103-t02"></a>F-103-T02 — Point conventions.uiRoles at Bricks' role map and write the first docs/ui-baseline.json | — | 0 h | 0.5 h | Planned | bricks-adoption | [PR #130](https://github.com/voidbrain/Grover/pull/130) Harness v14.1.0 reconcile; [PR #178](https://github.com/voidbrain/Grover/pull/178) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0.5 h | 1 of 2 completed | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-103-t01"></a>F-103-T01 — Copy the changed files from v14.1.0, carry the adapted diffs, move the stamp | — | 0 h | Completed | [PR #130](https://github.com/voidbrain/Grover/pull/130) Harness v14.1.0 reconcile |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-103.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-103-T01: [PR #130](https://github.com/voidbrain/Grover/pull/130) Harness v14.1.0 reconcile · F-103-T02: [PR #130](https://github.com/voidbrain/Grover/pull/130) Harness v14.1.0 reconcile; [PR #178](https://github.com/voidbrain/Grover/pull/178) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-14 |
-| Verification | Pending |
-| Reviewed | 2026-12-14 |
 
 </details>
 
@@ -756,7 +707,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟣 Very large | 12.75 h agent + 0.5 h owner | — | — | 🤖 | ⏳ 🧑‍🔧 | — |
+| 🔴 Open | 🔹 P3 | 🟣 Very large | 11.75 h agent + 0.5 h owner | `bricks:F-094-T09` | — | 🤖 | ⏳ 🧑‍🔧 | — |
 
 💻 **→** Next: F-020-T11 — Primitives, part 2: inputs and selects (Planned).
 
@@ -775,9 +726,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | 🟡 Medium | <a id="f-020-t04"></a>F-020-T04 — Setup pages: form field, data table, card and confirm dialog | 3 h | 0 h | 3 h | Planned | [F-020-T12](#f-020-t12) | [F-020-T05](#f-020-t05) | bricks-adoption | ⏳ 🤖 | [PR #262](https://github.com/voidbrain/Grover/pull/262) records its met prerequisites |
 | 🟡 Medium | <a id="f-020-t05"></a>F-020-T05 — Dashboard and room card: card, status rows, empty state, dialog | 3 h | 0 h | 3 h | Planned | [F-020-T04](#f-020-t04) | [F-020-T06](#f-020-t06) | bricks-adoption | ⏳ 🤖 | [PR #262](https://github.com/voidbrain/Grover/pull/262) records its met prerequisites |
 | 🟡 Medium | <a id="f-020-t06"></a>F-020-T06 — Plant page, probe page and rig map on bricks | 2 h | 0 h | 2 h | Planned | [F-020-T05](#f-020-t05) | [F-020-T07](#f-020-t07) | bricks-adoption | ⏳ 🤖 | — |
-| 🟡 Medium | <a id="f-020-t07"></a>F-020-T07 — Contribute segmented control and stat tile to bricks, then use them | 3 h | 0 h | 3 h | Planned | [F-020-T06](#f-020-t06) | [F-020-T08](#f-020-t08) | bricks-adoption | ⏳ 🤖 | — |
+| 🟡 Medium | <a id="f-020-t07"></a>F-020-T07 — The segmented control and the stat tiles come from Bricks | 2 h | 0 h | 2 h | Planned | [F-020-T06](#f-020-t06), `bricks:F-094-T09` | [F-020-T08](#f-020-t08) | bricks-adoption | ⏳ 🤖 | [PR #265](https://github.com/voidbrain/Grover/pull/265) read against newer work |
 | 🟢 Small | <a id="f-020-t08"></a>F-020-T08 — Owner: look at the client on bricks, phone and desktop | 0 h | 0 h | 0 h agent + 0.5 h owner | Planned | [F-020-T07](#f-020-t07) | — | bricks-adoption | ⏳ 🧑‍🔧 | — |
-| 🟣 Very large | **Total** | 18 h (11 of 12 steps) | 0 h (0 of 12 steps recorded) | 12.75 h agent + 0.5 h owner | 5 of 12 completed | | | | | |
+| 🟣 Very large | **Total** | 17 h (11 of 12 steps) | 0 h (0 of 12 steps recorded) | 11.75 h agent + 0.5 h owner | 5 of 12 completed | | | | | |
 
 <details><summary>Done steps (5)</summary>
 
@@ -798,7 +749,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-020-T01: [PR #41](https://github.com/voidbrain/Grover/pull/41) mapping check · F-020-T02: [PR #42](https://github.com/voidbrain/Grover/pull/42) tokens and Grover theme · F-020-T03: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16; [PR #176](https://github.com/voidbrain/Grover/pull/176) queue 2026-12-15: skipped, bricks gap recorded; [PR #183](https://github.com/voidbrain/Grover/pull/183) skipped, waits on bricks:F-077-T01; [PR #235](https://github.com/voidbrain/Grover/pull/235) bricks:F-077-T01 met; [PR #237](https://github.com/voidbrain/Grover/pull/237) recorded; [PR #241](https://github.com/voidbrain/Grover/pull/241) opened by NERV from coding/f-020-t03-a4d9484b; [PR #247](https://github.com/voidbrain/Grover/pull/247) implemented; [PR #248](https://github.com/voidbrain/Grover/pull/248) closed, records only · F-020-T04: [PR #262](https://github.com/voidbrain/Grover/pull/262) records its met prerequisites · F-020-T05: [PR #262](https://github.com/voidbrain/Grover/pull/262) records its met prerequisites · F-020-T09: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16; [PR #142](https://github.com/voidbrain/Grover/pull/142) bricks 0.33.0 · F-020-T10: [PR #235](https://github.com/voidbrain/Grover/pull/235) implemented; [PR #260](https://github.com/voidbrain/Grover/pull/260) read on main. — |
+| PR / evidence | Steps: F-020-T01: [PR #41](https://github.com/voidbrain/Grover/pull/41) mapping check · F-020-T02: [PR #42](https://github.com/voidbrain/Grover/pull/42) tokens and Grover theme · F-020-T03: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16; [PR #176](https://github.com/voidbrain/Grover/pull/176) queue 2026-12-15: skipped, bricks gap recorded; [PR #183](https://github.com/voidbrain/Grover/pull/183) skipped, waits on bricks:F-077-T01; [PR #235](https://github.com/voidbrain/Grover/pull/235) bricks:F-077-T01 met; [PR #237](https://github.com/voidbrain/Grover/pull/237) recorded; [PR #241](https://github.com/voidbrain/Grover/pull/241) opened by NERV from coding/f-020-t03-a4d9484b; [PR #247](https://github.com/voidbrain/Grover/pull/247) implemented; [PR #248](https://github.com/voidbrain/Grover/pull/248) closed, records only · F-020-T04: [PR #262](https://github.com/voidbrain/Grover/pull/262) records its met prerequisites · F-020-T05: [PR #262](https://github.com/voidbrain/Grover/pull/262) records its met prerequisites · F-020-T07: [PR #265](https://github.com/voidbrain/Grover/pull/265) read against newer work · F-020-T09: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16; [PR #142](https://github.com/voidbrain/Grover/pull/142) bricks 0.33.0 · F-020-T10: [PR #235](https://github.com/voidbrain/Grover/pull/235) implemented; [PR #260](https://github.com/voidbrain/Grover/pull/260) read on main. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-25 |
