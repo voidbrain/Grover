@@ -4,9 +4,10 @@
   "parent": "F-118",
   "title": "Reconcile Harness 14.14.0 to 14.16.0",
   "goal": "Reconcile Harness 14.14.0 to 14.16.0",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "check:freshness names neither; the reconcile follows docs/agents/maintenance.md and the review docs/agents/architecture-review.md; CI passes"
+    "check:freshness names neither; the reconcile follows docs/agents/maintenance.md and the review docs/agents/architecture-review.md; CI passes",
+    "2026-12-29, implemented by later releases, no harness file changed here (branch coding/f-118-t01-9d0ece39): #250 (F-116-T03) took 14.14.0 to 15.0.0 and #254 (F-116-T06) to 16.0.1, past 14.16.0. On main bc15c683 check:freshness names neither the harness version nor the architecture review, and check:maintenance passes. Left, not readable from the job's sandbox (no template tags, no gh): check-harness --strict against v16.0.1, the template diff of the adapted pages from 14.14.0 (docs/backlog/ did not change in #250 or #254), and the CI of #250 and #254"
   ],
   "dependsOn": [],
   "resources": [
@@ -23,11 +24,11 @@
     "Material scope growth or effort increase goes to the owner before adoption"
   ],
   "effort": {
-    "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-28",
-    "agentHours": 2
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-29 at agent speed: only the checks named as left. Not a measurement.",
+    "reviewed": "2026-12-29",
+    "agentHours": 0.25
   },
   "category": "docs",
   "prs": [
@@ -38,6 +39,10 @@
     {
       "pr": 255,
       "note": "built"
+    },
+    {
+      "pr": 256,
+      "note": "opened by NERV from coding/f-118-t01-9d0ece39"
     }
   ],
   "areas": [
