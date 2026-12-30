@@ -56,5 +56,11 @@
   "externalMet": [
     "bricks:F-003-T04",
     "bricks:F-003-T05"
+  ],
+  "prs": [
+    {
+      "pr": 262,
+      "note": "records its met prerequisites"
+    }
   ]
 }
