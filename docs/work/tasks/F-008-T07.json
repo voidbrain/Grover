@@ -13,7 +13,8 @@
     "2026-12-16, implemented on branch queue/x2g-1216: the hub imports @voidbrain/web-push 0.1.0 (exact) and keeps the rest (apps/hub/src/push.ts): VAPID keys made on first start in the data folder (vapid.json next to GROVER_DB, owner-only), subject GROVER_PUSH_SUBJECT or https:// plus the first GROVER_ALLOWED_HOSTS entry (none or .local: push off, Setup says so), subscriptions in push_subscriptions (migration 15), one push per nerv_notices row to each subscription, an ended one (404, 410) deleted, endpoints only at the known push services. Setup → Notifications asks the permission and subscribes (GET /api/push/key, POST /api/push/subscriptions); the subscription carries the language and the client's notice templates, so the hub words each push like the client (noticeBody in contracts). The service worker shows a push and focuses or opens the app on a tap. Tests: apps/hub/test/push.test.ts (a fake push service decrypts one push per notice), pwa.test.ts (worker push and tap), nerv-notice.spec.ts and setup-page.spec.ts. Not checked: the owner check on the phone with the app closed (stopped NERV, one notification within 31 minutes).",
     "2026-12-16, review of #188 (fresh design review, FIX FIRST) fixed on the same branch, tests committed first: the client replaces a browser subscription made with another hub key (a restore without vapid.json); restore docs (README \"Restoring a copy\", DESIGN) say to copy vapid.json across, chosen over adding it to the backups; the send queue never rejects; 429, 5xx and network errors are retried twice; an endpoint with a port is refused; the service worker ignores a non-JSON push. Tests: push.test.ts, pwa.test.ts, nerv-notice.spec.ts.",
     "2026-12-21, kept implemented (closing sweep): owner check on the phone: with the app closed, a stopped NERV gives one notification within 31 minutes",
-    "2026-12-26, read on main: the step stays open. Left: With Grover closed on the phone, the owner checks that a stopped NERV gives one notification within 31 minutes."
+    "2026-12-26, read on main: the step stays open. Left: With Grover closed on the phone, the owner checks that a stopped NERV gives one notification within 31 minutes.",
+    "2026-12-30, read on main by a reader who did not build it: only the owner's word is missing. Question: with Grover closed on your phone, does a stopped NERV give one notification within 31 minutes? (yes/no)"
   ],
   "dependsOn": [
     "F-008-T05",
@@ -35,11 +36,13 @@
     "Material scope growth or effort increase goes to the owner before adoption"
   ],
   "effort": {
-    "size": "medium",
-    "estimate": "3 h agent",
+    "size": "small",
+    "estimate": "0 h agent, 0.25 h owner",
     "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-14",
-    "agentHours": 3
+    "reviewed": "2026-12-30",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "procedure"
   },
   "category": "code",
   "prs": [
@@ -62,9 +65,14 @@
     {
       "pr": 225,
       "note": "implemented"
+    },
+    {
+      "pr": 260,
+      "note": "read on main"
     }
   ],
   "areas": [
     "alerts"
-  ]
+  ],
+  "ownerLink": "docs/work/records/F-008.md"
 }

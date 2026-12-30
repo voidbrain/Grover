@@ -4,10 +4,11 @@
   "parent": "B-059",
   "title": "A wide table does not widen its setup page",
   "goal": "A wide table does not widen its setup page",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The room and plants setup pages do not scroll sideways at 390 px in either language; a wide table still scrolls in its own box",
-    "2026-12-28, The words for screen readers in the tables' heads are placed absolutely and escaped the table's scroll box; the box now holds them (position: relative). Four tests red before, green after. Left: CI"
+    "2026-12-28, The words for screen readers in the tables' heads are placed absolutely and escaped the table's scroll box; the box now holds them (position: relative). Four tests red before, green after. Left: CI",
+    "2026-12-30, read on main by a reader who did not build it, closed: e2e/setup-width.spec.ts, green in main run 52656171951 (514a0273)"
   ],
   "dependsOn": [],
   "resources": [
@@ -26,9 +27,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
-    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-28",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement. No actual: the job's own time was not recorded when it was built. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
     "agentHours": 0
   },
   "category": "code",
@@ -36,6 +37,10 @@
     {
       "pr": 249,
       "note": "implemented"
+    },
+    {
+      "pr": 260,
+      "note": "read on main"
     }
   ],
   "areas": [

@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-054",
-  "kind": "bug",
-  "title": "The alert for an output that may still be on is never cleared once its output and agent are both deleted",
-  "priority": "P3",
-  "opened": "2026-12-28",
-  "reviewed": "2026-12-28"
-}
