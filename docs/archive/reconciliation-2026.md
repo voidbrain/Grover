@@ -170,3 +170,7 @@ Not reviewed here: B-034-T01, B-040-T01, B-043-T01, B-054-T01, B-055-T01 and F-0
 Each hub fix was taken out on this main and its test failed. Two parts of B-044 have no test: the limit of 20 subjects per agent and the end of the hour. All on mock drivers; nothing ran on a real tent.
 
 Still open: B-056 (both steps on main since #239; the closing reader built them, so someone else closes them), F-020 (the next controls are F-020-T11) and F-118 (F-118-T01, the Harness reconcile). #240 was closed without merging; #247 repairs the cause instead.
+
+## 2026-12-31 — merge train #272
+
+Merge train #272: #216, #217, #264, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
