@@ -12,6 +12,7 @@ data/
 .claude/settings.local.json
 .claude/worktrees/
 playwright-report/
+page-pictures/
 test-results/
 .harness/friction.jsonl
 # Optional local agent-behaviour run counts (tools/behaviour.mjs); never automatic telemetry.

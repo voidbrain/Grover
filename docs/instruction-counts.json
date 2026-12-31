@@ -14,9 +14,28 @@
     "README.md": 2
   },
   "effect-reads-first": {},
+  "fixed-wait": {
+    "apps/agent/test/actuators-reload.test.ts": 2,
+    "apps/agent/test/actuators.test.ts": 21,
+    "apps/agent/test/agent-runs-and-faults.test.ts": 1,
+    "apps/agent/test/agent.test.ts": 4,
+    "apps/agent/test/feed.test.ts": 4,
+    "apps/agent/test/hardware.test.ts": 5,
+    "apps/agent/test/main-shutdown.test.ts": 1,
+    "apps/agent/test/never-answers.test.ts": 18,
+    "apps/hub/test/e2e.test.ts": 3,
+    "apps/hub/test/no-tent.test.ts": 19,
+    "apps/hub/test/reconnect.test.ts": 2
+  },
   "full-marker": {},
   "impact-page": {},
   "length-unit": {},
+  "lost-error": {
+    "apps/agent/src/actuators.ts": 3,
+    "apps/agent/src/agent.ts": 6,
+    "apps/agent/src/drivers/hardware.ts": 4,
+    "apps/client/public/sw.js": 2
+  },
   "mock-named": {},
   "mock-owner-check": {},
   "one-run-per-head": {},
@@ -33,6 +52,19 @@
     "docs/work/tasks/F-100-T01.json": 1,
     "docs/work/tasks/F-100-T03.json": 1
   },
+  "page-names-exist": {
+    "AGENTS.md": 3,
+    "docs/DESIGN.md": 3,
+    "docs/agents/angular-checks.md": 2,
+    "docs/backlog/closure.md": 1,
+    "docs/backlog/documentation.md": 6,
+    "docs/backlog/ordering.md": 2,
+    "docs/backlog/records-json.md": 1,
+    "docs/backlog/step-fields.md": 1
+  },
+  "pages-checked": {
+    "apps/client/src/app/app.routes.ts": 1
+  },
   "planner-step": {},
   "printed-token": {},
   "record-links": {},
@@ -42,6 +74,7 @@
     "apps/client/src/app/nerv-notice.ts": 1,
     "apps/client/src/app/page-title.ts": 1
   },
+  "routes-read": {},
   "skill-source": {},
   "step-area": {},
   "template-forms": {},
