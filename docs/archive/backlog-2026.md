@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 4 | 19 |
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 5 | 20 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 4 | 7 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 18 | 8 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 6 | 8 |
@@ -3375,6 +3375,80 @@ nerv chat "quali genetiche ho?"
 | Opened | 2026-12-14 |
 | Verification | Pending |
 | Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+## Closed 2026-12-31
+
+### B-060
+
+**ws 8.23.0 has a high advisory, so CI refuses every pull request**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-31: B-060-T01 is on main (#269): ws 8.23.4, deps:audit passes. Test: tools/test/dependency-audit.test.mjs, which refuses a high advisory.
+
+| | |
+|---|---|
+| **Issue** | The dependency audit fails on ws 8.23.0, which mqtt (the agent) and @fastify/websocket (the hub) bring. The advisory is newer than the last green run on main. |
+| **Reproduce** | npm run deps:audit on main 07e48697. |
+| **Check** | npm run deps:audit passes; the tests of the agent and the hub pass here and in CI. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-31: B-060-T01 is on main (#269): ws 8.23.4, deps:audit passes. Test: tools/test/dependency-audit.test.mjs, which refuses a high advisory. 2026-12-31: opened; first step B-060-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-31 |
+| Verification | Pending |
+| Reviewed | 2026-12-31 |
+
+</details>
+
+---
+
+### F-118
+
+**Reconcile Harness 14.16.0 and write the architecture review**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-31: both steps are closed: the reconcile came with #250 and #254, and the architecture review is docs/reviews/architecture/2026-12-28.md.
+
+| | |
+|---|---|
+| **Issue** | check:freshness on 2026-12-28: the project is on Harness 14.14.0, the template on 14.16.0; the last architecture review is of 2026-11-26, 32 days old where the limit is 30. |
+| **Reproduce** | npm run check:freshness |
+| **Check** | check:freshness names neither; the reconcile follows docs/agents/maintenance.md and the review docs/agents/architecture-review.md; CI passes |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-31: both steps are closed: the reconcile came with #250 and #254, and the architecture review is docs/reviews/architecture/2026-12-28.md. 2026-12-28: opened; first step F-118-T01. 2026-12-28: F-118-T02 implemented on branch coding/f-118-t02-df1ee4c4 (0 h left): docs/reviews/architecture/2026-12-28.md written; the outside-landscape web search was not permitted in the job, so its comparison table repeats the 2026-11-26 rows and the next review refreshes it with sources. The step waits for its PR and CI. 2026-12-28: the review for [#247](https://github.com/voidbrain/Grover/pull/247) corrected the counts, ran the outside search the job could not run, and traced three failure paths; two defects found and repaired there (B-057, and B-044 with B-045).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
 
 </details>
 
