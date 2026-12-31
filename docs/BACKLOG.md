@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `b4779aa`. PR #247 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 33.75 h agent + 11 h owner across 40 open steps of 16 features and 1 other record. Generated from the task files.
+**Remaining effort:** 33.75 h agent + 11 h owner across 41 open steps of 16 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -151,6 +151,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-24 |
 | Verification | Pending |
 | Reviewed | 2026-11-24 |
+
+</details>
+
+---
+
+### <a id="b-060"></a>[🐞 B-060](#top)
+
+**ws 8.23.0 has a high advisory, so CI refuses every pull request**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-060-T01 — ws 8.23.4 in the lock file (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | The dependency audit fails on ws 8.23.0, which mqtt (the agent) and @fastify/websocket (the hub) bring. The advisory is newer than the last green run on main. |
+| **Reproduce** | npm run deps:audit on main 07e48697. |
+| **Check** | npm run deps:audit passes; the tests of the agent and the hub pass here and in CI. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-060-t01"></a>B-060-T01 — ws 8.23.4 in the lock file | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #269](https://github.com/voidbrain/Grover/pull/269) built |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-060.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-060-T01: [PR #269](https://github.com/voidbrain/Grover/pull/269) built. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-31 |
+| Verification | Pending |
+| Reviewed | 2026-12-31 |
 
 </details>
 
