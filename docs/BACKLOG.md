@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `b4779aa`. PR #247 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 36.75 h agent + 11 h owner across 43 open steps of 17 features and 2 other records. Generated from the task files.
+**Remaining effort:** 36.75 h agent + 11 h owner across 44 open steps of 17 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -792,7 +792,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ### <a id="f-119"></a>[✨ F-119](#top)
 
-**This project follows the harness: releases 18.4.0 and 18.5.0**
+**This project follows the harness: releases 18.4.0 to 18.6.0**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
@@ -812,16 +812,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-119-t01"></a>F-119-T01 — Harness 18.4.0 and 18.5.0: dropped errors, fixed waits and names that do not exist are counted, a repair answers eight lines | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #268](https://github.com/voidbrain/Grover/pull/268) built |
 | 🟡 Medium | <a id="f-119-t02"></a>F-119-T02 — The page check runs: pageCheck and its browser test | — | 0 h | 3 h | Planned | maintenance | — |
-| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 3 h | 0 of 2 completed | | |
+| 🟢 Small | <a id="f-119-t03"></a>F-119-T03 — Harness 18.6.0: every pull request says what it repairs, check:fast is complete, and the tests run once a week on another day | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #271](https://github.com/voidbrain/Grover/pull/271) recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 3 h | 0 of 3 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/F-119.md)
+[Full notes & evidence](work/records/F-119.md) · [Notes](work/notes/F-119/)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-119-T01: [PR #268](https://github.com/voidbrain/Grover/pull/268) built. — |
+| PR / evidence | Steps: F-119-T01: [PR #268](https://github.com/voidbrain/Grover/pull/268) built · F-119-T03: [PR #271](https://github.com/voidbrain/Grover/pull/271) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-31 |
