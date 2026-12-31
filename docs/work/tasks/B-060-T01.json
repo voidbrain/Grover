@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "B-060-T01",
+  "parent": "B-060",
+  "title": "ws 8.23.4 in the lock file",
+  "goal": "ws 8.23.4 in the lock file",
+  "status": "implemented",
+  "acceptance": [
+    "npm run deps:audit passes; the tests of the agent and the hub pass here and in CI.",
+    "2026-12-31: the lock file alone moves ws from 8.23.0 to 8.23.4, inside the ranges of mqtt and @fastify/websocket, so no override. npm run deps:audit, which CI runs, is green; tools/test/dependency-audit.test.mjs shows that it refuses a high advisory. The tests of the agent and the hub that open a socket pass. Left: CI"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "package-lock.json"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 h left",
+    "basis": "Built 2026-12-31; what is left is CI. Not a measurement.",
+    "reviewed": "2026-12-31",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 269,
+      "note": "built"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}
