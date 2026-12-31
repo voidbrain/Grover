@@ -4,10 +4,11 @@
   "parent": "F-119",
   "title": "Harness 18.4.0 and 18.5.0: dropped errors, fixed waits and names that do not exist are counted, a repair answers eight lines",
   "goal": "This project runs harness 18.5.0",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Every copied file is the one of v18.5.0 (check:freshness), and what stood before in the new counts is counted once in docs/instruction-counts.json, as measured",
-    "check:fast, the tests and the build pass here and in CI"
+    "check:fast, the tests and the build pass here and in CI",
+    "2026-12-31, read on main by a reader who did not build it, closed: #268 is merged; at that merge each of the 112 copied files is the one of v18.5.0 (compared by hash) and docs/instruction-counts.json is there; main runs 52929952493 and 52931658527 are green, and every test ran on the tree of the first in run 52927502785 of #271."
   ],
   "dependsOn": [],
   "resources": [
@@ -31,8 +32,8 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0 h left",
-    "basis": "Built 2026-12-31; what is left is the reading by a second agent and CI. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Built 2026-12-31; what is left is the reading by a second agent and CI. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-31.",
     "reviewed": "2026-12-31",
     "agentHours": 0
   },
@@ -44,6 +45,10 @@
     {
       "pr": 268,
       "note": "built"
+    },
+    {
+      "pr": 273,
+      "note": "read on main"
     }
   ]
 }

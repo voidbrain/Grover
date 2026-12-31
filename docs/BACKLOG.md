@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `b4779aa`. PR #247 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 36.75 h agent + 11 h owner across 44 open steps of 17 features and 2 other records. Generated from the task files.
+**Remaining effort:** 36.5 h agent + 11 h owner across 40 open steps of 16 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -151,47 +151,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-24 |
 | Verification | Pending |
 | Reviewed | 2026-11-24 |
-
-</details>
-
----
-
-### <a id="b-060"></a>[🐞 B-060](#top)
-
-**ws 8.23.0 has a high advisory, so CI refuses every pull request**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-060-T01 — ws 8.23.4 in the lock file (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | The dependency audit fails on ws 8.23.0, which mqtt (the agent) and @fastify/websocket (the hub) bring. The advisory is newer than the last green run on main. |
-| **Reproduce** | npm run deps:audit on main 07e48697. |
-| **Check** | npm run deps:audit passes; the tests of the agent and the hub pass here and in CI. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-060-t01"></a>B-060-T01 — ws 8.23.4 in the lock file | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #269](https://github.com/voidbrain/Grover/pull/269) built |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-060.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-060-T01: [PR #269](https://github.com/voidbrain/Grover/pull/269) built. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-31 |
-| Verification | Pending |
-| Reviewed | 2026-12-31 |
 
 </details>
 
@@ -741,55 +700,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-118"></a>[✨ F-118](#top)
-
-**Reconcile Harness 14.16.0 and write the architecture review**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-118-T01 — Reconcile Harness 14.14.0 to 14.16.0 (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | check:freshness on 2026-12-28: the project is on Harness 14.14.0, the template on 14.16.0; the last architecture review is of 2026-11-26, 32 days old where the limit is 30. |
-| **Reproduce** | npm run check:freshness |
-| **Check** | check:freshness names neither; the reconcile follows docs/agents/maintenance.md and the review docs/agents/architecture-review.md; CI passes |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-118-t01"></a>F-118-T01 — Reconcile Harness 14.14.0 to 14.16.0 | — | 0 h | 0.25 h | Implemented; verification pending | maintenance | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #255](https://github.com/voidbrain/Grover/pull/255) built; [PR #256](https://github.com/voidbrain/Grover/pull/256) opened by NERV from coding/f-118-t01-9d0ece39 |
-| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0.25 h | 1 of 2 completed | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-118-t02"></a>F-118-T02 — Write the architecture review that is due | — | 0 h | Completed | [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #245](https://github.com/voidbrain/Grover/pull/245) opened by NERV from coding/f-118-t02-df1ee4c4; [PR #247](https://github.com/voidbrain/Grover/pull/247) implemented; [PR #248](https://github.com/voidbrain/Grover/pull/248) closed, records only |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-118.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-118-T01: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #255](https://github.com/voidbrain/Grover/pull/255) built; [PR #256](https://github.com/voidbrain/Grover/pull/256) opened by NERV from coding/f-118-t01-9d0ece39 · F-118-T02: [PR #226](https://github.com/voidbrain/Grover/pull/226) recorded; [PR #245](https://github.com/voidbrain/Grover/pull/245) opened by NERV from coding/f-118-t02-df1ee4c4; [PR #247](https://github.com/voidbrain/Grover/pull/247) implemented; [PR #248](https://github.com/voidbrain/Grover/pull/248) closed, records only. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-28 |
-| Verification | Pending |
-| Reviewed | 2026-12-28 |
-
-</details>
-
----
-
 ### <a id="f-119"></a>[✨ F-119](#top)
 
 **This project follows the harness: releases 18.4.0 to 18.6.0**
@@ -798,7 +708,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-119-T01 — Harness 18.4.0 and 18.5.0: dropped errors, fixed waits and names that do not exist are counted, a repair answers eight lines (Implemented; verification pending).
+💻 **→** Next: F-119-T02 — The page check runs: pageCheck and its browser test (Planned).
 
 | | |
 |---|---|
@@ -810,10 +720,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-119-t01"></a>F-119-T01 — Harness 18.4.0 and 18.5.0: dropped errors, fixed waits and names that do not exist are counted, a repair answers eight lines | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #268](https://github.com/voidbrain/Grover/pull/268) built |
 | 🟡 Medium | <a id="f-119-t02"></a>F-119-T02 — The page check runs: pageCheck and its browser test | — | 0 h | 3 h | Planned | maintenance | — |
-| 🟢 Small | <a id="f-119-t03"></a>F-119-T03 — Harness 18.6.0: every pull request says what it repairs, check:fast is complete, and the tests run once a week on another day | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #271](https://github.com/voidbrain/Grover/pull/271) recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 3 h | 0 of 3 completed | | |
+| 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 3 h | 2 of 3 completed | | |
+
+<details><summary>Done steps (2)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-119-t01"></a>F-119-T01 — Harness 18.4.0 and 18.5.0: dropped errors, fixed waits and names that do not exist are counted, a repair answers eight lines | — | 0 h | Completed | [PR #268](https://github.com/voidbrain/Grover/pull/268) built; [PR #273](https://github.com/voidbrain/Grover/pull/273) read on main |
+| — | <a id="f-119-t03"></a>F-119-T03 — Harness 18.6.0: every pull request says what it repairs, check:fast is complete, and the tests run once a week on another day | — | 0 h | Completed | [PR #271](https://github.com/voidbrain/Grover/pull/271) recorded; [PR #273](https://github.com/voidbrain/Grover/pull/273) read on main |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -822,7 +739,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-119-T01: [PR #268](https://github.com/voidbrain/Grover/pull/268) built · F-119-T03: [PR #271](https://github.com/voidbrain/Grover/pull/271) recorded. — |
+| PR / evidence | Steps: F-119-T01: [PR #268](https://github.com/voidbrain/Grover/pull/268) built; [PR #273](https://github.com/voidbrain/Grover/pull/273) read on main · F-119-T03: [PR #271](https://github.com/voidbrain/Grover/pull/271) recorded; [PR #273](https://github.com/voidbrain/Grover/pull/273) read on main. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-31 |
