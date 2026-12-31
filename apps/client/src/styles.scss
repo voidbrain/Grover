@@ -68,7 +68,8 @@ button.toggle,
   }
 }
 
-input[type='number'] {
+/* A field you type in or pick from: one look for every kind. */
+@mixin field {
   font: inherit;
   font-size: 0.875rem;
   padding: var(--bx-space-1) var(--bx-space-2);
@@ -77,6 +78,10 @@ input[type='number'] {
   border: 1px solid var(--bx-border);
   background: var(--bx-surface-sunken);
   color: var(--bx-text);
+}
+
+input[type='number'] {
+  @include field;
 }
 
 .segmented {
@@ -142,14 +147,7 @@ input[type='text'],
 input[type='date'],
 input[type='time'],
 select {
-  font: inherit;
-  font-size: 0.875rem;
-  padding: var(--bx-space-1) var(--bx-space-2);
-  min-height: 2.25rem;
-  border-radius: var(--bx-radius);
-  border: 1px solid var(--bx-border);
-  background: var(--bx-surface-sunken);
-  color: var(--bx-text);
+  @include field;
   width: 100%;
 }
 
