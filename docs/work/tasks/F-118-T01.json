@@ -4,10 +4,11 @@
   "parent": "F-118",
   "title": "Reconcile Harness 14.14.0 to 14.16.0",
   "goal": "Reconcile Harness 14.14.0 to 14.16.0",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "check:freshness names neither; the reconcile follows docs/agents/maintenance.md and the review docs/agents/architecture-review.md; CI passes",
-    "2026-12-29, implemented by later releases, no harness file changed here (branch coding/f-118-t01-9d0ece39): #250 (F-116-T03) took 14.14.0 to 15.0.0 and #254 (F-116-T06) to 16.0.1, past 14.16.0. On main bc15c683 check:freshness names neither the harness version nor the architecture review, and check:maintenance passes. Left, not readable from the job's sandbox (no template tags, no gh): check-harness --strict against v16.0.1, the template diff of the adapted pages from 14.14.0 (docs/backlog/ did not change in #250 or #254), and the CI of #250 and #254"
+    "2026-12-29, implemented by later releases, no harness file changed here (branch coding/f-118-t01-9d0ece39): #250 (F-116-T03) took 14.14.0 to 15.0.0 and #254 (F-116-T06) to 16.0.1, past 14.16.0. On main bc15c683 check:freshness names neither the harness version nor the architecture review, and check:maintenance passes. Left, not readable from the job's sandbox (no template tags, no gh): check-harness --strict against v16.0.1, the template diff of the adapted pages from 14.14.0 (docs/backlog/ did not change in #250 or #254), and the CI of #250 and #254",
+    "2026-12-31, read on main by a reader who did not build it, closed: #250 and #254 are merged, each with every check green on its merge. What the job could not read is read now: at the merge of #254 each of the 87 copied files is the one of v16.0.1 (compared by hash); the project has since moved to 18.6.0, where check:freshness names neither release; main runs 52929952493 and 52931658527 are green, and every test ran on the tree of the first in run 52927502785 of #271."
   ],
   "dependsOn": [],
   "resources": [
@@ -25,10 +26,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
-    "basis": "Estimated 2026-12-29 at agent speed: only the checks named as left. Not a measurement.",
-    "reviewed": "2026-12-29",
-    "agentHours": 0.25
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-29 at agent speed: only the checks named as left. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-31.",
+    "reviewed": "2026-12-31",
+    "agentHours": 0
   },
   "category": "docs",
   "prs": [
@@ -43,6 +44,10 @@
     {
       "pr": 256,
       "note": "opened by NERV from coding/f-118-t01-9d0ece39"
+    },
+    {
+      "pr": 273,
+      "note": "read on main"
     }
   ],
   "areas": [

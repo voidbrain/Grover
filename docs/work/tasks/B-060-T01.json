@@ -4,10 +4,14 @@
   "parent": "B-060",
   "title": "ws 8.23.4 in the lock file",
   "goal": "ws 8.23.4 in the lock file",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "npm run deps:audit passes; the tests of the agent and the hub pass here and in CI.",
-    "2026-12-31: the lock file alone moves ws from 8.23.0 to 8.23.4, inside the ranges of mqtt and @fastify/websocket, so no override. npm run deps:audit, which CI runs, is green; tools/test/dependency-audit.test.mjs shows that it refuses a high advisory. The tests of the agent and the hub that open a socket pass. Left: CI"
+    "2026-12-31: the lock file alone moves ws from 8.23.0 to 8.23.4, inside the ranges of mqtt and @fastify/websocket, so no override. npm run deps:audit, which CI runs, is green; tools/test/dependency-audit.test.mjs shows that it refuses a high advisory. The tests of the agent and the hub that open a socket pass. Left: CI",
+    "2026-12-31, read on main by a reader who did not build it, closed: #269 is merged; the lock file has ws 8.23.4; npm run deps:audit run here: no high or critical finding; main runs 52929952493 and 52931658527 are green, and every test ran on the tree of the first in run 52927502785 of #271.",
+    "Proof seen: 2026-12-31, on the Mac: deps:audit on main names no high finding, and pull requests pass that check again (#271, #272)",
+    "Looked for elsewhere: ws in the lock files of 13 projects; found in 1 other, NERV, at 8.23.4 too",
+    "Kept away by: the check npm run deps:audit, which CI runs on every pull request"
   ],
   "dependsOn": [],
   "resources": [
@@ -25,8 +29,8 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0 h left",
-    "basis": "Built 2026-12-31; what is left is CI. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Built 2026-12-31; what is left is CI. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-31.",
     "reviewed": "2026-12-31",
     "agentHours": 0
   },
@@ -35,6 +39,10 @@
     {
       "pr": 269,
       "note": "built"
+    },
+    {
+      "pr": 273,
+      "note": "read on main"
     }
   ],
   "areas": [
