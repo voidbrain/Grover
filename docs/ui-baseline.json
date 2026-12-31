@@ -10,7 +10,7 @@
     "tablist",
     "toolbar"
   ],
-  "total": 675,
+  "total": 672,
   "files": {
     "apps/client/src/app/app.ts": {
       "form": 1,
@@ -167,7 +167,7 @@
       "tokens": 54
     },
     "apps/client/src/styles.scss": {
-      "look": 21,
+      "look": 18,
       "rule for a plain element": 6,
       "tokens": 3
     }

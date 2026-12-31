@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `b4779aa`. PR #247 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 33.75 h agent + 11 h owner across 41 open steps of 16 features and 2 other records. Generated from the task files.
+**Remaining effort:** 36.75 h agent + 11 h owner across 43 open steps of 17 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -785,6 +785,48 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-28 |
 | Verification | Pending |
 | Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### <a id="f-119"></a>[✨ F-119](#top)
+
+**This project follows the harness: releases 18.4.0 and 18.5.0**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-119-T01 — Harness 18.4.0 and 18.5.0: dropped errors, fixed waits and names that do not exist are counted, a repair answers eight lines (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | The project is on harness 18.3.0; 18.5.0 is out. The record of the releases before, F-116, is closed. |
+| **Reproduce** | Read the version in .harness.json. |
+| **Check** | .harness.json names 18.5.0, every copied file is the one of that release, and the checks pass here and in CI. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-119-t01"></a>F-119-T01 — Harness 18.4.0 and 18.5.0: dropped errors, fixed waits and names that do not exist are counted, a repair answers eight lines | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #268](https://github.com/voidbrain/Grover/pull/268) built |
+| 🟡 Medium | <a id="f-119-t02"></a>F-119-T02 — The page check runs: pageCheck and its browser test | — | 0 h | 3 h | Planned | maintenance | — |
+| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 3 h | 0 of 2 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-119.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-119-T01: [PR #268](https://github.com/voidbrain/Grover/pull/268) built. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-31 |
+| Verification | Pending |
+| Reviewed | 2026-12-31 |
 
 </details>
 
