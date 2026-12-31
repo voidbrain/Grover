@@ -66,7 +66,8 @@
 .node[data-alert='warn'] {
   border-left-color: var(--bx-warn);
 }
-.node[data-alert='bad'] {
+.node[data-alert='bad'],
+.alert-line[data-level='bad'] {
   border-left-color: var(--bx-danger);
 }
 .node[data-feeding='true'] {
@@ -105,9 +106,6 @@
   font-size: 0.875rem;
   border-left: 3px solid var(--bx-warn);
   padding-left: var(--bx-space-2);
-}
-.alert-line[data-level='bad'] {
-  border-left-color: var(--bx-danger);
 }
 .part {
   display: grid;

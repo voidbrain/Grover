@@ -10,7 +10,7 @@
     "tablist",
     "toolbar"
   ],
-  "total": 672,
+  "total": 671,
   "files": {
     "apps/client/src/app/app.ts": {
       "form": 1,
@@ -26,7 +26,7 @@
     },
     "apps/client/src/app/map/rig-map.scss": {
       "copy": 1,
-      "look": 15
+      "look": 14
     },
     "apps/client/src/app/plant/plant-page.html": {
       "fieldset": 1,
