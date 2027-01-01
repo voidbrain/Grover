@@ -2,7 +2,7 @@
   "version": 1,
   "id": "F-026-T04",
   "parent": "F-026",
-  "title": "Encrypted off-host copy of the backup into iCloud Drive (NERV-backups/grover), pulled by the Mac",
+  "title": "Encrypted off-host copy of the backup onto the home backup drive (NERV-backups/grover), pulled by the Mac",
   "goal": "Each backup is copied to the chosen destination",
   "status": "implemented",
   "acceptance": [
@@ -18,7 +18,8 @@
     "2026-12-21, kept implemented (closing sweep): the alert still fires after two days where the acceptance says 36 h, and the agent-written launchd plist is not recorded as written",
     "2026-12-26, read on main: the step stays open. Left: The alert fires after 48 h, not 36 h, and the launchd plist the agent should write is not on the Mac.",
     "2026-12-30, verified on main and reopened: the copy script, encryption, 7-copy retention and tests are on main (apps/hub/src/backup-pull.ts, offhost.ts; apps/hub/test/backup-pull.test.ts, backup-offhost.test.ts). Missing: OFFHOST_GRACE_MS is 48 h (apps/hub/src/offhost.ts:25) where the acceptance says 36 h, with the 'two days' wording in backup-schedule.ts and backup-offhost.test.ts; and no io.voidbrain.grover-backup-pull.plist is written or recorded (the file lives on the Mac outside the repository). Open that day: whether the file is written here or in F-026-T06; decided 2027-01-01, here",
-    "2027-01-01, 2027-01-01: the alert comes after 36 hours. Test: apps/hub/test/backup-offhost.test.ts, changed and failing first, because it held the two days. The job file ~/Library/LaunchAgents/io.voidbrain.grover-backup-pull.plist is written on the Mac (-rw-------@ 1239 Jan 1 14:50), plutil -lint OK, not loaded, every day at 04:00; the address of the Pi is the SSH name of the Mac's own settings. Loading it stays F-026-T06. Not tried: a real fetch, which needs the key pair and iCloud Drive of that step"
+    "2027-01-01, 2027-01-01: the alert comes after 36 hours. Test: apps/hub/test/backup-offhost.test.ts, changed and failing first, because it held the two days. The job file ~/Library/LaunchAgents/io.voidbrain.grover-backup-pull.plist is written on the Mac (-rw-------@ 1239 Jan 1 14:50), plutil -lint OK, not loaded, every day at 04:00; the address of the Pi is the SSH name of the Mac's own settings. Loading it stays F-026-T06. Not tried: a real fetch, which needs the key pair and iCloud Drive of that step",
+    "2027-01-01, the owner decided that the off-host copies go to the home backup drive, which replaces iCloud Drive in every line above: `<drive>/NERV-backups/grover/` (docs/decisions/off-host-backup.md). The job file on the Mac names that folder; it is still not loaded. The alert, its two texts and the README name the drive; test: apps/hub/test/backup-offhost.test.ts"
   ],
   "dependsOn": [
     "F-026-T03"
@@ -76,6 +77,10 @@
     },
     {
       "pr": 276,
+      "note": "recorded"
+    },
+    {
+      "pr": 277,
       "note": "recorded"
     }
   ],

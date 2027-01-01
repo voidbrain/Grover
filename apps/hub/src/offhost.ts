@@ -12,9 +12,10 @@ import { join } from 'node:path';
 
 /**
  * The off-host copy of the daily backup (F-026-T04, docs/decisions/off-host-backup.md). The Mac pulls the newest copy
- * from the Pi over the tailnet; the Pi encrypts it first with the owner's public key, so iCloud Drive only ever holds
- * ciphertext and the private key stays in the owner's password manager. After saving it, the Mac records the copy as
- * sent in `offhost-sent.json` in the backup folder; the hub raises `backup-offhost` when none has left for 36 hours.
+ * from the Pi over the tailnet; the Pi encrypts it first with the owner's public key, so the home backup drive only
+ * ever holds ciphertext and the private key stays in the owner's password manager. After saving it, the Mac records the
+ * copy as sent in `offhost-sent.json` in the backup folder; the hub raises `backup-offhost` when none has left for 36
+ * hours.
  */
 
 /** A daily copy's file name, as `BackupSchedule` writes it. */

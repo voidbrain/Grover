@@ -712,7 +712,7 @@ export const messages = {
     'hub.alert.backupFailed':
       'Il backup giornaliero non è riuscito: {reason}. L’hub riprova ogni minuto; l’ultima copia buona è in {dir}.',
     'hub.alert.backupOffhost':
-      'Nessuna copia del backup è uscita dal Pi dal {since} ({name}): controlla il job di copia sul Mac e iCloud Drive. Il Mac riprova alla prossima esecuzione.',
+      'Nessuna copia del backup è uscita dal Pi dal {since} ({name}): controlla il job di copia sul Mac e il disco di backup di casa. Il Mac riprova alla prossima esecuzione.',
     'hub.refuse.noAgent': 'La stanza {room} non ha un agente.',
     'hub.refuse.probeDisabled': 'La sonda {probe} è disattivata.',
     'hub.refuse.roomOff': 'La stanza è spenta.',
@@ -1433,7 +1433,7 @@ export const messages = {
     'hub.alert.backupFailed':
       'The daily backup failed: {reason}. The hub tries again every minute; the last good copy is in {dir}.',
     'hub.alert.backupOffhost':
-      'No backup copy has left the Pi since {since} ({name}): check the Mac’s copy job and iCloud Drive. The Mac retries at its next run.',
+      'No backup copy has left the Pi since {since} ({name}): check the Mac’s copy job and the home backup drive. The Mac retries at its next run.',
     'hub.refuse.noAgent': 'Room {room} has no agent.',
     'hub.refuse.probeDisabled': 'Probe {probe} is disabled.',
     'hub.refuse.roomOff': 'The room is off.',

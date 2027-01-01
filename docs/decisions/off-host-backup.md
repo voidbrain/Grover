@@ -1,6 +1,6 @@
 # Where the off-host backup copy goes
 
-Decision record for F-026-T03. Opened 2026-12-14 after F-026-T01 (#141): the hub now keeps a daily copy on the Pi's SD card, which a dead card takes with it. **Decided 2026-12-14.**
+Decision record for F-026-T03. Opened 2026-12-14 after F-026-T01 (#141): the hub now keeps a daily copy on the Pi's SD card, which a dead card takes with it. **Decided 2026-12-14, and again 2027-01-01: the home backup drive replaces iCloud Drive.**
 
 ## Options
 
@@ -8,7 +8,18 @@ Decision record for F-026-T03. Opened 2026-12-14 after F-026-T01 (#141): the hub
 2. **A cloud bucket.** Survives the house; needs an account, a key kept out of Git and a monthly cost.
 3. **NERV's off-host mechanism (nerv:F-062).** One place for every project's copies; waits on that record.
 
-## Decision
+## Decision (2027-01-01)
+
+The owner decided on 2027-01-01 that the home backup drive is the place of the off-host copies of every NERV app that needs one. It replaces the answer of 2026-12-14 below; this is option 1.
+
+- **Folder:** `<drive>/NERV-backups/grover/`, where `<drive>` is the folder in which the Mac shows the drive. Every repository uses the same pattern, `NERV-backups/<app>/`.
+- **How it gets there:** as before, a launchd job on the Mac fetches the newest daily copy from the hub over the tailnet and keeps the newest 7 (F-026-T04). The Mac must be awake, on the tailnet and connected to the drive.
+- **Drive not connected:** it is reported and nothing is created. The job's log has the error, the next run tries again, and once a first copy has left the Pi the hub raises `backup-offhost` after 36 hours without another. The pull makes its own folder when it is missing; with the drive away it cannot, because macOS lets only the system write in the folder where drives appear.
+- **Encrypted:** yes, as before: before the copy leaves the Pi, with a public key. The private key stays in the owner's password manager, never on the Pi, on the drive or in Git. Reason: the database names strains, breeders and plants and holds agent token hashes.
+- **Waits for:** the Pi's hub has a version of November, which makes no daily backup, so there is nothing to fetch. It is updated first (F-029-T03).
+- **Owner's part:** F-026-T06 (save the key, load the job), with commands to paste and their expected results; then the restore drill, F-026-T05.
+
+## Replaced decision (2026-12-14)
 
 Owner, 2026-12-14, in chat, asked where the off-host backup copies go: "iCloud Drive".
 
