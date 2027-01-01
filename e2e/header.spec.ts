@@ -17,3 +17,14 @@ for (const [lang, live] of [
     expect(box!.x + box!.width).toBeLessThanOrEqual(390);
     expect(await page.evaluate('document.documentElement.scrollWidth - innerWidth')).toBeLessThanOrEqual(0);
   });
+
+// F-020-T13: the wider language switch of Bricks 0.42.0 pushed the connection's state to a second line.
+test('the English header stays on one line at 390 px', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('/');
+  const state = page.locator('header.top').getByRole('status');
+  await expect(state).toHaveText('Live');
+  const brand = await page.locator('header.top .brand').boundingBox();
+  const box = await state.boundingBox();
+  expect(box!.y).toBeLessThan(brand!.y + brand!.height);
+});
