@@ -6,7 +6,7 @@
   "goal": "A real restore on the Pi proves the whole path",
   "status": "planned",
   "acceptance": [
-    "The owner runs the README restore commands on the Pi from the off-host copy and the hub shows the old rooms and readings; date and result are recorded here and in the coordinator durable-data table (the copy in iCloud Drive, decrypted with the key from F-026-T06)"
+    "The owner runs the README restore commands on the Pi from the off-host copy and the hub shows the old rooms and readings; date and result are recorded here and in the coordinator durable-data table (the copy on the home backup drive, decrypted with the key from F-026-T06)"
   ],
   "dependsOn": [
     "F-026-T02",

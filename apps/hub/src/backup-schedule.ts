@@ -115,7 +115,7 @@ export class BackupSchedule {
       roomId: '',
       potId: null,
       level: 'warn',
-      message: `No backup copy has left the Pi since ${since} (${sent.name}): check the Mac's copy job and iCloud Drive. The Mac retries at its next run.`,
+      message: `No backup copy has left the Pi since ${since} (${sent.name}): check the Mac's copy job and the home backup drive. The Mac retries at its next run.`,
       text: { code: 'alert.backupOffhost', params: { since, name: sent.name } },
     });
   }

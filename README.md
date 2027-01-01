@@ -50,19 +50,19 @@ sudo systemctl start grover-hub
 
 Expected: `restored /var/lib/grover/backups/hub-<date>.sqlite to /var/lib/grover/hub.sqlite`, and the hub starts with the rooms and readings of that day. The restore refuses a copy that is missing, empty, corrupt or from another schema version, and says which; pick the next older copy then. The copies hold the database only, not the hub's Web Push keys (`vapid.json` next to `GROVER_DB`): restore onto the same data folder and they stay; on a new folder or a new Pi, copy `vapid.json` across too, or the hub makes new keys and each phone must turn notifications on again in Setup → Notifications (it then replaces its old subscription). A test (`apps/hub/test/restore-drill.test.ts`) runs the scheduled backup, restores the newest copy into a fresh folder and starts a hub on it.
 
-**Off-host copy** ([decision](docs/decisions/off-host-backup.md)). The Mac pulls the Pi's newest daily copy over SSH into iCloud Drive; the Pi encrypts it first with your public key, so iCloud only holds ciphertext. The private key stays in your password manager. Make the key pair once on the Mac and put the public half on the Pi (for example `/etc/grover/backup-public.pem`, readable by `grover`):
+**Off-host copy** ([decision](docs/decisions/off-host-backup.md)). The Mac pulls the Pi's newest daily copy over SSH onto the home backup drive; the Pi encrypts it first with your public key, so the drive only holds ciphertext. The private key stays in your password manager. Make the key pair once on the Mac and put the public half on the Pi (for example `/etc/grover/backup-public.pem`, readable by `grover`):
 
 ```bash
 openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out grover-backup-private.pem
 openssl pkey -in grover-backup-private.pem -pubout -out grover-backup-public.pem
 ```
 
-Then, from the Mac's Grover checkout (`<pi>` is the Pi's SSH host on the tailnet):
+Then, from the Mac's Grover checkout (`<pi>` is the Pi's SSH host on the tailnet, `<drive>` the folder where the Mac shows the home backup drive):
 
 ```bash
 npm run hub -- backup-pull --pi <pi> --key /etc/grover/backup-public.pem \
   --hub "cd /opt/grover && sudo -u grover env GROVER_DB=/var/lib/grover/hub.sqlite GROVER_BACKUP_DIR=/var/lib/grover/backups npm run -s hub --" \
-  --to "$HOME/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/grover"
+  --to "<drive>/NERV-backups/grover"
 ```
 
 Expected: `saved …/NERV-backups/grover/hub-<date>.sqlite.enc`. It keeps the newest 7 there (`--keep`). Once a copy has left the Pi, the hub raises the alert `backup-offhost` when none has left for 36 hours; it clears after the next good pull. A failed pull leaves no part file and runs again next time. Running it on a schedule is F-026-T06 (not set up yet). To restore from it: `npm run hub -- backup-decrypt <copy.enc> hub-restored.sqlite --key grover-backup-private.pem`, then restore `hub-restored.sqlite` as above.

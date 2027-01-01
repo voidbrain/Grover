@@ -21,8 +21,9 @@ import { decryptCopy, encryptCopy, lastSent, markSent, newestCopy, readCopy } fr
 import { seedDemo } from '../src/seed.ts';
 import { Store } from '../src/store.ts';
 
-// F-026-T04: the Mac pulls the Pi's newest copy, encrypted on the Pi, into a destination folder (iCloud Drive in real
-// use; a temporary folder here), records it as sent and keeps the newest N. Invented data, a throwaway key pair.
+// F-026-T04: the Mac pulls the Pi's newest copy, encrypted on the Pi, into a destination folder (the home backup
+// drive in real use; a temporary folder here), records it as sent and keeps the newest N. Invented data, a throwaway key
+// pair.
 
 const root = mkdtempSync(join(tmpdir(), 'grover-backup-pull-'));
 after(() => rmSync(root, { recursive: true, force: true }));
