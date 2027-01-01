@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `b4779aa`. PR #247 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 36.5 h agent + 11 h owner across 40 open steps of 16 features and 1 other record. Generated from the task files.
+**Remaining effort:** 37.25 h agent + 11 h owner across 41 open steps of 16 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -756,7 +756,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟣 Very large | 11.75 h agent + 0.5 h owner | `bricks:F-094-T09` | — | 🤖 | ⏳ 🧑‍🔧 | — |
+| 🔴 Open | 🔹 P3 | 🟣 Very large | 12.5 h agent + 0.5 h owner | `bricks:F-094-T09` | — | 🤖 | ⏳ 🧑‍🔧 | — |
 
 💻 **→** Next: F-020-T11 — Primitives, part 2: inputs and selects (Planned).
 
@@ -771,13 +771,14 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
 | 🟡 Medium | <a id="f-020-t11"></a>F-020-T11 — Primitives, part 2: inputs and selects | 1.25 h | 0 h | 1.25 h | Planned | — | [F-020-T12](#f-020-t12) | bricks-adoption | 🤖 | — |
+| 🟢 Small | <a id="f-020-t13"></a>F-020-T13 — Bricks goes from 0.41 to 0.42.0 | — | 0 h | 0.75 h | Planned | — | — | bricks-adoption | 🤖 | [PR #274](https://github.com/voidbrain/Grover/pull/274) recorded |
 | 🟢 Small | <a id="f-020-t12"></a>F-020-T12 — Primitives, part 3: switch and badges | 0.5 h | 0 h | 0.5 h | Planned | [F-020-T11](#f-020-t11) | [F-020-T04](#f-020-t04) | bricks-adoption | ⏳ 🤖 | — |
 | 🟡 Medium | <a id="f-020-t04"></a>F-020-T04 — Setup pages: form field, data table, card and confirm dialog | 3 h | 0 h | 3 h | Planned | [F-020-T12](#f-020-t12) | [F-020-T05](#f-020-t05) | bricks-adoption | ⏳ 🤖 | [PR #262](https://github.com/voidbrain/Grover/pull/262) records its met prerequisites |
 | 🟡 Medium | <a id="f-020-t05"></a>F-020-T05 — Dashboard and room card: card, status rows, empty state, dialog | 3 h | 0 h | 3 h | Planned | [F-020-T04](#f-020-t04) | [F-020-T06](#f-020-t06) | bricks-adoption | ⏳ 🤖 | [PR #262](https://github.com/voidbrain/Grover/pull/262) records its met prerequisites |
 | 🟡 Medium | <a id="f-020-t06"></a>F-020-T06 — Plant page, probe page and rig map on bricks | 2 h | 0 h | 2 h | Planned | [F-020-T05](#f-020-t05) | [F-020-T07](#f-020-t07) | bricks-adoption | ⏳ 🤖 | — |
 | 🟡 Medium | <a id="f-020-t07"></a>F-020-T07 — The segmented control and the stat tiles come from Bricks | 2 h | 0 h | 2 h | Planned | [F-020-T06](#f-020-t06), `bricks:F-094-T09` | [F-020-T08](#f-020-t08) | bricks-adoption | ⏳ 🤖 | [PR #265](https://github.com/voidbrain/Grover/pull/265) read against newer work |
 | 🟢 Small | <a id="f-020-t08"></a>F-020-T08 — Owner: look at the client on bricks, phone and desktop | 0 h | 0 h | 0 h agent + 0.5 h owner | Planned | [F-020-T07](#f-020-t07) | — | bricks-adoption | ⏳ 🧑‍🔧 | — |
-| 🟣 Very large | **Total** | 17 h (11 of 12 steps) | 0 h (0 of 12 steps recorded) | 11.75 h agent + 0.5 h owner | 5 of 12 completed | | | | | |
+| 🟣 Very large | **Total** | 17 h (11 of 13 steps) | 0 h (0 of 13 steps recorded) | 12.5 h agent + 0.5 h owner | 5 of 13 completed | | | | | |
 
 <details><summary>Done steps (5)</summary>
 
@@ -798,7 +799,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-020-T01: [PR #41](https://github.com/voidbrain/Grover/pull/41) mapping check · F-020-T02: [PR #42](https://github.com/voidbrain/Grover/pull/42) tokens and Grover theme · F-020-T03: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16; [PR #176](https://github.com/voidbrain/Grover/pull/176) queue 2026-12-15: skipped, bricks gap recorded; [PR #183](https://github.com/voidbrain/Grover/pull/183) skipped, waits on bricks:F-077-T01; [PR #235](https://github.com/voidbrain/Grover/pull/235) bricks:F-077-T01 met; [PR #237](https://github.com/voidbrain/Grover/pull/237) recorded; [PR #241](https://github.com/voidbrain/Grover/pull/241) opened by NERV from coding/f-020-t03-a4d9484b; [PR #247](https://github.com/voidbrain/Grover/pull/247) implemented; [PR #248](https://github.com/voidbrain/Grover/pull/248) closed, records only · F-020-T04: [PR #262](https://github.com/voidbrain/Grover/pull/262) records its met prerequisites · F-020-T05: [PR #262](https://github.com/voidbrain/Grover/pull/262) records its met prerequisites · F-020-T07: [PR #265](https://github.com/voidbrain/Grover/pull/265) read against newer work · F-020-T09: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16; [PR #142](https://github.com/voidbrain/Grover/pull/142) bricks 0.33.0 · F-020-T10: [PR #235](https://github.com/voidbrain/Grover/pull/235) implemented; [PR #260](https://github.com/voidbrain/Grover/pull/260) read on main. — |
+| PR / evidence | Steps: F-020-T01: [PR #41](https://github.com/voidbrain/Grover/pull/41) mapping check · F-020-T02: [PR #42](https://github.com/voidbrain/Grover/pull/42) tokens and Grover theme · F-020-T03: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16; [PR #176](https://github.com/voidbrain/Grover/pull/176) queue 2026-12-15: skipped, bricks gap recorded; [PR #183](https://github.com/voidbrain/Grover/pull/183) skipped, waits on bricks:F-077-T01; [PR #235](https://github.com/voidbrain/Grover/pull/235) bricks:F-077-T01 met; [PR #237](https://github.com/voidbrain/Grover/pull/237) recorded; [PR #241](https://github.com/voidbrain/Grover/pull/241) opened by NERV from coding/f-020-t03-a4d9484b; [PR #247](https://github.com/voidbrain/Grover/pull/247) implemented; [PR #248](https://github.com/voidbrain/Grover/pull/248) closed, records only · F-020-T04: [PR #262](https://github.com/voidbrain/Grover/pull/262) records its met prerequisites · F-020-T05: [PR #262](https://github.com/voidbrain/Grover/pull/262) records its met prerequisites · F-020-T07: [PR #265](https://github.com/voidbrain/Grover/pull/265) read against newer work · F-020-T09: [PR #122](https://github.com/voidbrain/Grover/pull/122) 2026-12-13 gap review proposals 6, 16; [PR #142](https://github.com/voidbrain/Grover/pull/142) bricks 0.33.0 · F-020-T10: [PR #235](https://github.com/voidbrain/Grover/pull/235) implemented; [PR #260](https://github.com/voidbrain/Grover/pull/260) read on main · F-020-T13: [PR #274](https://github.com/voidbrain/Grover/pull/274) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-25 |
