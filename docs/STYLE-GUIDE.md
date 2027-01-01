@@ -136,7 +136,7 @@ The client is moving to 🧱 bricks (`@voidbrain/bricks`, [F-020](BACKLOG.md#f-0
 | `.empty` | none | bricks F-003-T05 (empty state) |
 | `.segmented` (mode, chart range) | none | Not planned in bricks: contributed in F-020-T07 |
 | Probe and tank tiles (value, unit, label, tone) | none | Not planned in bricks: contributed in F-020-T07 |
-| Plant readings charts, probe page chart, feeds per day | `BxLineChart` `bx-line-chart`, `BxStackedBarChart` `bx-stacked-bar-chart` (0.41.0) | Adopted (F-029, F-030). `--bx-chart-*` defaults read the Grover theme's tokens; nothing overridden |
+| Plant readings charts, probe page chart, feeds per day | `BxLineChart` `bx-line-chart`, `BxStackedBarChart` `bx-stacked-bar-chart` (0.42.0) | Adopted (F-029, F-030). `--bx-chart-*` defaults read the Grover theme's tokens; nothing overridden |
 | Pump control, rig map, nutrient bars and `.swatch`, schedule-days fieldset, `.form-grid` | none | Grover-only: hardware- and grow-specific, or one layout |
 | genUI surfaces (`BxSurface` and the four cards) | — | Not used: the client has no model output to render |
 
