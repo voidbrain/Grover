@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `b4779aa`. PR #247 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 36.5 h agent + 11 h owner across 41 open steps of 16 features and 1 other record. Generated from the task files.
+**Remaining effort:** 34 h agent + 11 h owner across 41 open steps of 16 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -218,9 +218,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2.5 h agent + 0.75 h owner | — | — | 🤖 | ⏳ 🧑‍🔧 | — |
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0.75 h owner | — | — | 🤖 | ⏳ 🧑‍🔧 | — |
 
-💻 **→** Next: F-026-T04 — Encrypted off-host copy of the backup into iCloud Drive (NERV-backups/grover), pulled by the Mac (Planned).
+💻 **→** Next: F-026-T04 — Encrypted off-host copy of the backup into iCloud Drive (NERV-backups/grover), pulled by the Mac (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -232,10 +232,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-026-t04"></a>F-026-T04 — Encrypted off-host copy of the backup into iCloud Drive (NERV-backups/grover), pulled by the Mac | 2.5 h | 0 h | 2.5 h | Planned | — | [F-026-T05](#f-026-t05), [F-026-T06](#f-026-t06) | maintenance | 🤖 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #161](https://github.com/voidbrain/Grover/pull/161) owner answer 2026-12-14 recorded; [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented; [PR #187](https://github.com/voidbrain/Grover/pull/187) closing sweep 2026-12-16; [PR #199](https://github.com/voidbrain/Grover/pull/199) closing sweep 2026-12-21; [PR #259](https://github.com/voidbrain/Grover/pull/259) opened by NERV from coding/f-026-t04-766e621c |
-| 🟢 Small | <a id="f-026-t06"></a>F-026-T06 — Owner: turn on iCloud Drive on the Mac, keep the backup key, load the pull job | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-026-T04](#f-026-t04) | [F-026-T05](#f-026-t05) | maintenance | ⏳ 🧑‍🔧 | [PR #161](https://github.com/voidbrain/Grover/pull/161) owner answer 2026-12-14 recorded |
+| 🟢 Small | <a id="f-026-t04"></a>F-026-T04 — Encrypted off-host copy of the backup into iCloud Drive (NERV-backups/grover), pulled by the Mac | 2.5 h | 0 h | 0 h | Implemented; verification pending | — | [F-026-T05](#f-026-t05), [F-026-T06](#f-026-t06) | maintenance | 🤖 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #161](https://github.com/voidbrain/Grover/pull/161) owner answer 2026-12-14 recorded; [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented; [PR #187](https://github.com/voidbrain/Grover/pull/187) closing sweep 2026-12-16; [PR #199](https://github.com/voidbrain/Grover/pull/199) closing sweep 2026-12-21; [PR #259](https://github.com/voidbrain/Grover/pull/259) opened by NERV from coding/f-026-t04-766e621c; [PR #276](https://github.com/voidbrain/Grover/pull/276) recorded |
+| 🟢 Small | <a id="f-026-t06"></a>F-026-T06 — Owner: turn on iCloud Drive on the Mac, keep the backup key, load the pull job | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-026-T04](#f-026-t04) | [F-026-T05](#f-026-t05) | maintenance | ⏳ 🧑‍🔧 | [PR #161](https://github.com/voidbrain/Grover/pull/161) owner answer 2026-12-14 recorded; [PR #276](https://github.com/voidbrain/Grover/pull/276) recorded |
 | 🟢 Small | <a id="f-026-t05"></a>F-026-T05 — Owner: restore once on the Pi from the off-host copy | 0 h | 0 h | 0 h agent + 0.5 h owner | Planned | [F-026-T04](#f-026-t04), [F-026-T06](#f-026-t06) | — | maintenance | ⏳ 🧑‍🔧 | [PR #52](https://github.com/voidbrain/Grover/pull/52) plan |
-| 🟡 Medium | **Total** | 6 h (5 of 6 steps) | 0 h (0 of 6 steps recorded) | 2.5 h agent + 0.75 h owner | 3 of 6 completed | | | | | |
+| 🟢 Small | **Total** | 6 h (5 of 6 steps) | 0 h (0 of 6 steps recorded) | 0.75 h owner | 3 of 6 completed | | | | | |
 
 <details><summary>Done steps (3)</summary>
 
@@ -254,7 +254,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-026-T01: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #141](https://github.com/voidbrain/Grover/pull/141) implemented; awaiting CI · F-026-T02: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #157](https://github.com/voidbrain/Grover/pull/157) implemented; awaiting CI · F-026-T03: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #161](https://github.com/voidbrain/Grover/pull/161) owner answer 2026-12-14 recorded · F-026-T04: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #161](https://github.com/voidbrain/Grover/pull/161) owner answer 2026-12-14 recorded; [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented; [PR #187](https://github.com/voidbrain/Grover/pull/187) closing sweep 2026-12-16; [PR #199](https://github.com/voidbrain/Grover/pull/199) closing sweep 2026-12-21; [PR #259](https://github.com/voidbrain/Grover/pull/259) opened by NERV from coding/f-026-t04-766e621c · F-026-T05: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan · F-026-T06: [PR #161](https://github.com/voidbrain/Grover/pull/161) owner answer 2026-12-14 recorded. — |
+| PR / evidence | Steps: F-026-T01: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #141](https://github.com/voidbrain/Grover/pull/141) implemented; awaiting CI · F-026-T02: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #157](https://github.com/voidbrain/Grover/pull/157) implemented; awaiting CI · F-026-T03: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #161](https://github.com/voidbrain/Grover/pull/161) owner answer 2026-12-14 recorded · F-026-T04: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan; [PR #161](https://github.com/voidbrain/Grover/pull/161) owner answer 2026-12-14 recorded; [PR #176](https://github.com/voidbrain/Grover/pull/176) implemented; [PR #187](https://github.com/voidbrain/Grover/pull/187) closing sweep 2026-12-16; [PR #199](https://github.com/voidbrain/Grover/pull/199) closing sweep 2026-12-21; [PR #259](https://github.com/voidbrain/Grover/pull/259) opened by NERV from coding/f-026-t04-766e621c; [PR #276](https://github.com/voidbrain/Grover/pull/276) recorded · F-026-T05: [PR #52](https://github.com/voidbrain/Grover/pull/52) plan · F-026-T06: [PR #161](https://github.com/voidbrain/Grover/pull/161) owner answer 2026-12-14 recorded; [PR #276](https://github.com/voidbrain/Grover/pull/276) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-26 |

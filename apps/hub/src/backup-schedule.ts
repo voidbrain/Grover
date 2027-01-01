@@ -94,7 +94,7 @@ export class BackupSchedule {
   }
 
   /**
-   * Once a copy has gone off-host (F-026-T04), raises `backup-offhost` while none has left for two days, and clears it
+   * Once a copy has gone off-host (F-026-T04), raises `backup-offhost` while none has left for 36 hours, and clears it
    * when one does. A hub whose copies never left (no Mac pulling them) raises nothing.
    */
   private checkOffhost(): void {
