@@ -11,7 +11,7 @@ import { seedDemo } from '../src/seed.ts';
 import { Store } from '../src/store.ts';
 
 // F-026-T04: once a copy has gone off-host (the Mac pulls it, docs/decisions/off-host-backup.md), the hub raises the
-// alert `backup-offhost` when none has left for two days, and clears it when one does. Fake clock, invented data.
+// alert `backup-offhost` when none has left for 36 hours, and clears it when one does. Fake clock, invented data.
 
 const HOUR = 60 * 60_000;
 
@@ -34,20 +34,20 @@ function rig() {
   return { clock, alerts, schedule, sent, done };
 }
 
-test('no off-host copy for two days raises backup-offhost; the next copy that leaves clears it', () => {
+test('no off-host copy for 36 hours raises backup-offhost; the next copy that leaves clears it', () => {
   const r = rig();
   try {
     r.schedule.check();
     r.sent('hub-2026-12-07.sqlite', r.clock.now);
-    r.clock.now += 47 * HOUR;
+    r.clock.now += 35 * HOUR;
     r.schedule.check();
     assert.equal(
       r.alerts.list().find((a) => a.key === 'backup-offhost'),
       undefined,
-      'within two days: no alert',
+      'within 36 hours: no alert',
     );
 
-    r.clock.now += 2 * HOUR; // the destination failed: nothing left for 49 hours
+    r.clock.now += 2 * HOUR; // the destination failed: nothing left for 37 hours
     r.schedule.check();
     const alert = r.alerts.list().find((a) => a.key === 'backup-offhost');
     assert.ok(alert, 'a failed destination raises the alert');
@@ -55,7 +55,7 @@ test('no off-host copy for two days raises backup-offhost; the next copy that le
     assert.equal(alert.roomId, '');
     assert.match(alert.message, /2026-12-07/);
 
-    r.sent('hub-2026-12-09.sqlite', r.clock.now); // the next run worked
+    r.sent('hub-2026-12-08.sqlite', r.clock.now); // the next run worked
     r.schedule.check();
     assert.equal(
       r.alerts.list().find((a) => a.key === 'backup-offhost'),

@@ -10,7 +10,7 @@
     "Owner 2026-12-14 in chat, asked whether a personal iCloud account is fine on this work Mac: \"i will try\". The step stays the owner's; the iCloud Drive check and how to turn it on stay as written",
     "Checked 2026-12-14 by the agent: `~/Library/Mobile Documents/com~apple~CloudDocs` does not exist on this Mac, so iCloud Drive is off or the Mac is not signed in to iCloud",
     "1. Paste in Terminal: `ls -d \"$HOME/Library/Mobile Documents/com~apple~CloudDocs\"`. Expected: the path is printed. If it says `No such file or directory`: System Settings > your name > iCloud > iCloud Drive > turn on (sign in with your Apple ID first if asked), wait a minute, paste again",
-    "2. Save the backup private key the agent shows you (F-026-T04) in your password manager as \"Grover backup key\". Expected: you can open it there; without it no copy can be restored",
+    "2. Make the key pair once, with the two openssl commands of README.md, \"Off-host copy\". Save the private half in your password manager as \"Grover backup key\", and put the public half on the Pi as /etc/grover/backup-public.pem. Expected: you can open the key in the password manager; without it no copy can be restored. An agent can do the commands beside you; nobody made the pair yet (2027-01-01)",
     "3. Paste: `mkdir -p \"$HOME/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/grover\" && launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.voidbrain.grover-backup-pull.plist && launchctl kickstart gui/$(id -u)/io.voidbrain.grover-backup-pull; sleep 20; ls \"$HOME/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/grover\"`. Expected: at least one `hub-<date>` encrypted file is listed; if macOS asks whether the job may access iCloud Drive, click Allow and paste the kickstart again",
     "Tell the agent in a Grover session: `F-026-T06 done` and paste the listing; the agent records it here"
   ],
@@ -46,6 +46,10 @@
     {
       "pr": 161,
       "note": "owner answer 2026-12-14 recorded"
+    },
+    {
+      "pr": 276,
+      "note": "recorded"
     }
   ],
   "areas": [

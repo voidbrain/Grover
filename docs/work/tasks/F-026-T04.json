@@ -4,7 +4,7 @@
   "parent": "F-026",
   "title": "Encrypted off-host copy of the backup into iCloud Drive (NERV-backups/grover), pulled by the Mac",
   "goal": "Each backup is copied to the chosen destination",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-14 in chat, asked where the off-host backup copies go: \"iCloud Drive\"",
     "Owner 2026-12-14 in chat, asked whether the Mac can reach the Pi over SSH or Tailscale: \"yes\". The Mac pull stands",
@@ -17,7 +17,8 @@
     "2026-12-16, kept implemented (closing sweep): #176 merged green with the copy script and tests, but two parts of the acceptance are not met: the agent-written ~/Library/LaunchAgents/io.voidbrain.grover-backup-pull.plist (plutil -lint OK, not loaded) is not recorded as written, and the alert fires after two days, where the acceptance says 36 h",
     "2026-12-21, kept implemented (closing sweep): the alert still fires after two days where the acceptance says 36 h, and the agent-written launchd plist is not recorded as written",
     "2026-12-26, read on main: the step stays open. Left: The alert fires after 48 h, not 36 h, and the launchd plist the agent should write is not on the Mac.",
-    "2026-12-30, verified on main and reopened: the copy script, encryption, 7-copy retention and tests are on main (apps/hub/src/backup-pull.ts, offhost.ts; apps/hub/test/backup-pull.test.ts, backup-offhost.test.ts). Missing: OFFHOST_GRACE_MS is 48 h (apps/hub/src/offhost.ts:25) where the acceptance says 36 h, with the 'two days' wording in backup-schedule.ts and backup-offhost.test.ts; and no io.voidbrain.grover-backup-pull.plist is written or recorded (the file lives on the Mac outside the repository). Owner question for the plist: it needs the Mac's home path and the scheduled job is F-026-T06, so does the agent write the plist on the Mac in this step, or is it moved to F-026-T06?"
+    "2026-12-30, verified on main and reopened: the copy script, encryption, 7-copy retention and tests are on main (apps/hub/src/backup-pull.ts, offhost.ts; apps/hub/test/backup-pull.test.ts, backup-offhost.test.ts). Missing: OFFHOST_GRACE_MS is 48 h (apps/hub/src/offhost.ts:25) where the acceptance says 36 h, with the 'two days' wording in backup-schedule.ts and backup-offhost.test.ts; and no io.voidbrain.grover-backup-pull.plist is written or recorded (the file lives on the Mac outside the repository). Open that day: whether the file is written here or in F-026-T06; decided 2027-01-01, here",
+    "2027-01-01, 2027-01-01: the alert comes after 36 hours. Test: apps/hub/test/backup-offhost.test.ts, changed and failing first, because it held the two days. The job file ~/Library/LaunchAgents/io.voidbrain.grover-backup-pull.plist is written on the Mac (-rw-------@ 1239 Jan 1 14:50), plutil -lint OK, not loaded, every day at 04:00; the address of the Pi is the SSH name of the Mac's own settings. Loading it stays F-026-T06. Not tried: a real fetch, which needs the key pair and iCloud Drive of that step"
   ],
   "dependsOn": [
     "F-026-T03"
@@ -41,9 +42,9 @@
   "effort": {
     "size": "medium",
     "estimate": "2.5 h agent",
-    "basis": "Estimated 2026-11-26 at agent speed from the report's effort column. Re-estimated 2026-12-14 for iCloud Drive (owner's answer): encryption and a Mac pull job added. Not a measurement.",
+    "basis": "Estimated 2026-11-26 at agent speed from the report's effort column. Re-estimated 2026-12-14 for iCloud Drive (owner's answer): encryption and a Mac pull job added. Not a measurement. Left: CI",
     "reviewed": "2026-12-14",
-    "agentHours": 2.5,
+    "agentHours": 0,
     "baselineAgentHours": 1.5,
     "estimateAgentHours": 2.5
   },
@@ -72,6 +73,10 @@
     {
       "pr": 259,
       "note": "opened by NERV from coding/f-026-t04-766e621c"
+    },
+    {
+      "pr": 276,
+      "note": "recorded"
     }
   ],
   "areas": [

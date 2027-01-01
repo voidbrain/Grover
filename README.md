@@ -65,7 +65,7 @@ npm run hub -- backup-pull --pi <pi> --key /etc/grover/backup-public.pem \
   --to "$HOME/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/grover"
 ```
 
-Expected: `saved …/NERV-backups/grover/hub-<date>.sqlite.enc`. It keeps the newest 7 there (`--keep`). Once a copy has left the Pi, the hub raises the alert `backup-offhost` when none has left for two days; it clears after the next good pull. A failed pull leaves no part file and runs again next time. Running it on a schedule is F-026-T06 (not set up yet). To restore from it: `npm run hub -- backup-decrypt <copy.enc> hub-restored.sqlite --key grover-backup-private.pem`, then restore `hub-restored.sqlite` as above.
+Expected: `saved …/NERV-backups/grover/hub-<date>.sqlite.enc`. It keeps the newest 7 there (`--keep`). Once a copy has left the Pi, the hub raises the alert `backup-offhost` when none has left for 36 hours; it clears after the next good pull. A failed pull leaves no part file and runs again next time. Running it on a schedule is F-026-T06 (not set up yet). To restore from it: `npm run hub -- backup-decrypt <copy.enc> hub-restored.sqlite --key grover-backup-private.pem`, then restore `hub-restored.sqlite` as above.
 
 The hub listens on loopback only; `tailscale serve` is what makes it reachable, and only from your tailnet; every caller also shows a token (step 4). A second Pi runs only the agent, with `GROVER_HUB_MQTT=mqtt://<hub-pi>:1883` and the hub's `GROVER_MQTT_HOST` set to its Tailscale IP.
 
