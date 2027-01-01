@@ -89,7 +89,8 @@ import { Notices, whenText } from './nerv-notice';
       margin-right: auto;
       margin-left: var(--bx-space-6);
       @media (max-width: 40rem) {
-        margin-left: var(--bx-space-3);
+        gap: var(--bx-space-2);
+        margin-left: var(--bx-space-2);
       }
       a {
         color: var(--bx-text-muted);
@@ -105,10 +106,16 @@ import { Notices, whenText } from './nerv-notice';
     }
     .lang {
       margin-right: var(--bx-space-3);
+      @media (max-width: 40rem) {
+        margin-right: var(--bx-space-1);
+      }
     }
     .conn {
       font-size: 0.8125rem;
       padding: var(--bx-space-1) var(--bx-space-3);
+      @media (max-width: 40rem) {
+        padding-inline: var(--bx-space-2);
+      }
       border-radius: 999px;
       background: color-mix(in srgb, var(--bx-ok) 18%, transparent);
       &.down {
