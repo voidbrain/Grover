@@ -88,6 +88,9 @@ import { Notices, whenText } from './nerv-notice';
       gap: var(--bx-space-4);
       margin-right: auto;
       margin-left: var(--bx-space-6);
+      @media (max-width: 40rem) {
+        margin-left: var(--bx-space-3);
+      }
       a {
         color: var(--bx-text-muted);
         text-decoration: none;
