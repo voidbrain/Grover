@@ -2,19 +2,22 @@
   "version": 1,
   "id": "F-026-T06",
   "parent": "F-026",
-  "title": "Owner: turn on iCloud Drive on the Mac, keep the backup key, load the pull job",
-  "goal": "The encrypted copy lands in iCloud Drive every night",
+  "title": "Owner: keep the backup key and load the pull job, which copies to the home backup drive",
+  "goal": "The encrypted copy lands on the home backup drive every night",
   "status": "planned",
   "acceptance": [
     "Owner 2026-12-14 in chat, asked where the off-host backup copies go: \"iCloud Drive\"",
     "Owner 2026-12-14 in chat, asked whether a personal iCloud account is fine on this work Mac: \"i will try\". The step stays the owner's; the iCloud Drive check and how to turn it on stay as written",
     "Checked 2026-12-14 by the agent: `~/Library/Mobile Documents/com~apple~CloudDocs` does not exist on this Mac, so iCloud Drive is off or the Mac is not signed in to iCloud",
-    "1. Paste in Terminal: `ls -d \"$HOME/Library/Mobile Documents/com~apple~CloudDocs\"`. Expected: the path is printed. If it says `No such file or directory`: System Settings > your name > iCloud > iCloud Drive > turn on (sign in with your Apple ID first if asked), wait a minute, paste again",
+    "2027-01-01, the owner decided that the off-host copies go to the home backup drive; it replaces iCloud Drive, so the three lines above are history and iCloud Drive is not needed. The job file on the Mac names `<drive>/NERV-backups/grover` and is not loaded",
+    "Waits first for F-029-T03: the Pi's hub has a version of November, which makes no daily backup, so there is nothing to fetch until it has the current one",
+    "1. With the home backup drive connected, paste in Terminal on the Mac: `TO=\"$(/usr/libexec/PlistBuddy -c 'Print :ProgramArguments:10' ~/Library/LaunchAgents/io.voidbrain.grover-backup-pull.plist)\"; ls -d \"$(dirname \"$TO\")\"`. Expected: one path that ends in `/NERV-backups`. If it says `No such file or directory`: connect the drive in Finder and paste again",
     "2. Make the key pair once, with the two openssl commands of README.md, \"Off-host copy\". Save the private half in your password manager as \"Grover backup key\", and put the public half on the Pi as /etc/grover/backup-public.pem. Expected: you can open the key in the password manager; without it no copy can be restored. An agent can do the commands beside you; nobody made the pair yet (2027-01-01)",
-    "3. Paste: `mkdir -p \"$HOME/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/grover\" && launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.voidbrain.grover-backup-pull.plist && launchctl kickstart gui/$(id -u)/io.voidbrain.grover-backup-pull; sleep 20; ls \"$HOME/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/grover\"`. Expected: at least one `hub-<date>` encrypted file is listed; if macOS asks whether the job may access iCloud Drive, click Allow and paste the kickstart again",
+    "3. In the same Terminal window paste: `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.voidbrain.grover-backup-pull.plist && launchctl kickstart gui/$(id -u)/io.voidbrain.grover-backup-pull; sleep 20; ls \"$TO\"; tail -3 /tmp/grover-backup-pull.log`. Expected: at least one `hub-<date>` encrypted file is listed, and the log's last line begins with `saved`; if macOS asks whether the job may use files on a network volume, click Allow and paste the kickstart again",
     "Tell the agent in a Grover session: `F-026-T06 done` and paste the listing; the agent records it here"
   ],
   "dependsOn": [
+    "F-029-T03",
     "F-026-T04"
   ],
   "resources": [
@@ -35,8 +38,8 @@
   "effort": {
     "size": "small",
     "estimate": "0.25 h owner",
-    "basis": "Estimated 2026-12-14: an iCloud Drive switch, a key saved, one pasted command. Not a measurement.",
-    "reviewed": "2026-12-14",
+    "basis": "Estimated 2026-12-14: an iCloud Drive switch, a key saved, one pasted command. Read again 2027-01-01 for the home backup drive: a look at the drive in place of the switch, the same time. Not a measurement.",
+    "reviewed": "2027-01-01",
     "agentHours": 0,
     "ownerHours": 0.25,
     "ownerKind": "procedure"
@@ -49,6 +52,10 @@
     },
     {
       "pr": 276,
+      "note": "recorded"
+    },
+    {
+      "pr": 277,
       "note": "recorded"
     }
   ],

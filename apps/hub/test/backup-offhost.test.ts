@@ -54,6 +54,7 @@ test('no off-host copy for 36 hours raises backup-offhost; the next copy that le
     assert.equal(alert.level, 'warn');
     assert.equal(alert.roomId, '');
     assert.match(alert.message, /2026-12-07/);
+    assert.match(alert.message, /copy job and the home backup drive/);
 
     r.sent('hub-2026-12-08.sqlite', r.clock.now); // the next run worked
     r.schedule.check();

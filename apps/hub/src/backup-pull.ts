@@ -4,8 +4,8 @@ import { join } from 'node:path';
 
 /**
  * The Mac's side of the off-host copy (F-026-T04, docs/decisions/off-host-backup.md): asks the Pi for its newest
- * daily copy, already encrypted there, saves it as `<name>.enc` in the destination (iCloud Drive's
- * `NERV-backups/grover/`), records it as sent on the Pi and keeps the newest `keep` copies. A failure leaves no part
+ * daily copy, already encrypted there, saves it as `<name>.enc` in the destination (`NERV-backups/grover/` on
+ * the home backup drive), records it as sent on the Pi and keeps the newest `keep` copies. A failure leaves no part
  * file and records nothing, so the Pi's alert `backup-offhost` stays and the next run tries again.
  */
 export interface PiLink {
