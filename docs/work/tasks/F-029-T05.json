@@ -4,7 +4,7 @@
   "parent": "F-029",
   "title": "Drop the local-time shift: bx-line-chart timeZone local",
   "goal": "The plant and probe charts use bricks' bx-line-chart timeZone=\"local\" (bricks 0.7.0) instead of shifting every instant by the browser offset",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "plant-page.ts and probe-page.ts pass timeZone=\"local\" to bx-line-chart with real instants; localAxis and localStamp in plant-charts.ts go with their tests, and STYLE-GUIDE's local-time note is updated",
     "Client specs and e2e show the same local axis labels and point readouts as before, including across a DST change in a spec",
@@ -35,7 +35,7 @@
     "estimate": "0.5 h agent",
     "basis": "Estimated 2026-12-14 at agent speed. Not a measurement. 2026-12-30: what is left, estimated at agent speed. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -61,6 +61,10 @@
     {
       "pr": 260,
       "note": "read on main"
+    },
+    {
+      "pr": 278,
+      "note": "opened by NERV from coding/f-029-t05-4c59929d"
     }
   ],
   "areas": [
