@@ -62,9 +62,7 @@
     "docs/backlog/records-json.md": 1,
     "docs/backlog/step-fields.md": 1
   },
-  "pages-checked": {
-    "apps/client/src/app/app.routes.ts": 1
-  },
+  "pages-checked": {},
   "planner-step": {},
   "printed-token": {},
   "record-links": {},

@@ -427,6 +427,27 @@
       "apps/client/src/index.html"
     ]
   },
+  "pageCheck": {
+    "routes": [
+      "/",
+      "/probes/ec",
+      "/rooms/grow-1/map",
+      "/plants/nl5h-gen2",
+      "/setup",
+      "/setup/rooms/grow-1",
+      "/setup/calendars/default",
+      "/setup/plants"
+    ],
+    "languages": ["en", "it"],
+    "pairs": [
+      { "text": "--bx-text", "on": "--bx-surface" },
+      { "text": "--bx-text", "on": "--bx-surface-raised" },
+      { "text": "--bx-text-muted", "on": "--bx-surface" },
+      { "text": "--bx-text-muted", "on": "--bx-surface-raised" },
+      { "text": "--bx-on-accent", "on": "--bx-accent" }
+    ],
+    "except": []
+  },
   "codeMap": {
     "folders": [
       "packages/contracts/src",
