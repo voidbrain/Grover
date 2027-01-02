@@ -34,10 +34,15 @@
     "estimate": "3 h agent",
     "basis": "Estimated 2026-12-31 at agent speed: the settings and the test; what the check finds is not known yet. Not a measurement.",
     "reviewed": "2026-12-31",
-    "agentHours": 3
+    "agentHours": 1
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 279,
+      "note": "opened by NERV from coding/f-119-t02-e81e7817"
+    }
+  ],
   "areas": [
     "maintenance"
   ]
